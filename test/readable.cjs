@@ -198,6 +198,30 @@ srv.listen(0, '127.0.0.1', async () => {
           await p.evaluate(() => document.getElementById('hint').className + ' ' + document.getElementById('hint').textContent));
         await p.context().close();
       })(),
+      (async () => {
+        // THE LIP. A jump that lands with only his toes on the far side must
+        // carry on or fall in; it once hung him there for as long as you held
+        // the stick. Stepped by hand at four frame rates, since the wobble was
+        // worst on a slow one.
+        const p = await open('eeri-2-3');
+        const worst = await p.evaluate(() => {
+          const E = window.__eeri, P = E.player; let most = 0, got = 0;
+          E.debug.press('right');
+          for (const fps of [20, 30, 60, 120]) for (let y = 3.8; y < 4; y += 0.02) for (const vy of [-2, -6, -12]) {
+            Object.assign(P, { x: 20.55, y, vx: 5.8, vy, grounded: false, toe: null });
+            let on = 0;
+            for (let t = 0; t < 1; t += 1 / fps) {
+              P.update(1 / fps, E.input);
+              if (P.x > 20.4 && P.x < 21.35 && P.y > 3.6 && P.y < 4.1) { on += 1 / fps; most = Math.max(most, on); }
+              if (P.x > 21.4) { got++; break; }
+            }
+          }
+          E.debug.release('right');
+          return { most: +most.toFixed(2), got };
+        });
+        ok('toes on the far side of a hole never hang there', worst.most < 0.5 && worst.got > 20, JSON.stringify(worst));
+        await p.context().close();
+      })(),
     ]);
   } catch (e) { ok('the run itself', false, e.message); }
   ok('no page errors', errors.length === 0, errors.join(' | '));

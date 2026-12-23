@@ -574,6 +574,7 @@ export class Player {
     this.climbing = false;
     this.cutJump = false;
     this.riseT = 0;
+    this.toe = null;                // the lip he is stepping onto, see hoistOver()
     // the hoist under his feet, if any — kept across frames so RIDING can be
     // told from LANDING (see the platform pass in update)
     this.carrier = null;
@@ -722,6 +723,19 @@ export class Player {
     }
     this.grounded = my.grounded || this.level.grounded(this.box());
 
+    // THE TOE HOLDS. The tile pass stands him on ONE foot, the left, so a boy
+    // hoisted onto a block to his right has nothing under him yet: he sank,
+    // met the wall, was hoisted again, and hung on the lip of the hole for as
+    // long as you held the stick. The edge is ground until that foot arrives,
+    // or until he jumps or backs off it.
+    if (this.toe) {
+      const { c, top } = this.toe;
+      const over = this.x + this.hw > c && this.x - this.hw + 0.02 < c;
+      if (over && this.vy <= 0 && this.y > top - 0.6 && this.level.solidCell(c, top - 1)) {
+        this.y = top; this.vy = 0; this.grounded = true;
+      } else this.toe = null;
+    }
+
     // ---- THE PLATFORM PASS -------------------------------------------
     // The one place in this game where the floor is not a tile. It runs
     // AFTER the tile pass, so a tile always wins: standing on solid ground
@@ -803,6 +817,7 @@ export class Player {
     if (this.level.solidCell(Math.floor(ahead), Math.floor(top + 0.5))
       || this.level.solidCell(Math.floor(ahead), Math.floor(top + 1.3))) return false;
     this.y = top + 0.001; this.x += ax * 0.06; this.vy = 0;
+    this.toe = ax > 0 ? { c: Math.floor(ahead), top } : null;
     return true;
   }
 
