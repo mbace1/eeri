@@ -25,6 +25,16 @@ redrawn. What changed is how the set is lit and what stands on it.
 - **World 1's dressing appears for the first time.** Its builders read the row
   object as a number, so every piece was placed at NaN and never drawn.
 - **Bolts are gold, not brown.**
+- **The night shift has floodlights that light things** (`js/stage.js`,
+  `js/setpieces.js`): five stands, each with a visible beam, and two real
+  spotlights that move to whichever stands are nearest. The kid and the
+  machines step into the light and throw shadows. The stands are plain
+  tripods: the project's floodlight model is a cart on wheels, and nothing on
+  wheels may stand where he cannot ride it.
+- **He no longer hangs on the lip of a hole.** v15.72's kinder edge could
+  catch a toes-only landing and hold him there wobbling, for as long as the
+  stick was held. Now the lip carries him until his other foot arrives.
+  `test/readable.cjs` tries it at four frame rates.
 - A phone that cannot keep up drops the sun's shadows by itself and keeps the
   rest. `?look=high` / `?look=low` pins it.
 

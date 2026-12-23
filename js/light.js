@@ -106,7 +106,7 @@ export function applyMood(world, meshes) {
 // texture rather than a shader because a lamp has to work on the phone
 // this build is judged on, and an additive quad is free there.
 let LAMP_TEX = null;
-function lampTexture(THREE) {
+export function lampTexture(THREE) {
   if (LAMP_TEX) return LAMP_TEX;
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;

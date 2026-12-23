@@ -35,7 +35,7 @@ const LIGHT = {
   groundworks: ['#ffeccb', 3.1, '#d6e6fa', '#c9a27c', 1.55],
   pipeworks:   ['#f6f2e6', 2.5, '#d3e0ee', '#9c948a', 1.55],
   grove:       ['#ffe6b4', 2.6, '#cfe4d6', '#8c8660', 1.45],
-  nightshift:  ['#b8cdf6', 1.25, '#93a9d2', '#4c4c60', 1.25],
+  nightshift:  ['#b8cdf6', 1.15, '#93a9d2', '#4c4c60', 1.35],
 };
 
 const PIN = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('look');
@@ -54,6 +54,21 @@ export class Stage {
     c.left = -SHADOW_TILES; c.right = SHADOW_TILES;
     c.top = 14; c.bottom = -12; c.near = 1; c.far = 70;
     s.bias = -0.0006; s.normalBias = 0.05; s.radius = 4;
+    // FLOODLIGHTS (the night shift). Two real spotlights walk along the row
+    // and stand wherever the two nearest lamps are, so a level can own as
+    // many stands as it likes for the price of two. The nearest one throws
+    // the shadows. Off in every other world, where they would cost for nothing.
+    this.floods = [];
+    this.spots = [0, 1].map((i) => {
+      const s = new THREE.SpotLight('#ffd592', 0, 28, 0.72, 0.85, 1.0);
+      s.visible = false;
+      if (i === 0) {
+        s.shadow.mapSize.set(1024, 1024); s.shadow.camera.near = 1; s.shadow.camera.far = 26;
+        s.shadow.bias = -0.0008; s.shadow.normalBias = 0.04; s.shadow.radius = 5;
+      }
+      scene.add(s, s.target);
+      return s;
+    });
     this.markT = 0;
     this.times = [];
     this.setWorld('groundworks');
@@ -64,11 +79,16 @@ export class Stage {
     const [sun, k, sky, floor, fill] = LIGHT[world] || LIGHT.groundworks;
     this.sun.color.set(sun); this.sun.intensity = k;
     this.hemi.color.set(sky); this.hemi.groundColor.set(floor); this.hemi.intensity = fill;
+    for (const s of this.spots) s.visible = world === 'nightshift';
     this.markT = 0;
   }
 
+  /** Where this level's floodlights stand: [{ x, dir }], dir = which way they lean. */
+  setFloods(list) { this.floods = list || []; }
+
   setHigh(on) {
     this.high = on;
+    this.spots[0].castShadow = on;
     this.sun.castShadow = on;
     PAPER.uHigh.value = on ? 1 : 0;
     for (const m of catchers) m.visible = on;
@@ -81,6 +101,18 @@ export class Stage {
     const cx = Math.round(x / step) * step;
     this.sun.target.position.set(cx, 5, 0);
     this.sun.position.copy(SUN).add(this.sun.target.position);
+    if (this.spots[0].visible) {
+      const near = [...this.floods].sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+      this.spots.forEach((s, i) => {
+        const f = near[i];
+        // the lamp is drawn behind the lane and lights from just in front of
+        // it: lit from behind, he would be a black shape in a bright pool
+        s.intensity = f ? 125 * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
+        if (!f) return;
+        s.position.set(f.x, 11.5, 5.5);
+        s.target.position.set(f.x + f.dir * 3.2, 4, -0.6);
+      });
+    }
     // Models stream in for seconds after a level starts, and pieces are built
     // mid-play, so the marking is a slow sweep and not a call each has to make
     this.markT -= dt;

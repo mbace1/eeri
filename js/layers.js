@@ -990,6 +990,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   return {
     world,
     lamps,
+    floods: setMade.map((g) => g.userData.flood).filter(Boolean),
     // The art lane's own placeable vocabulary for this world, if it has
     // one — world2-dressing's builders, keyed the same way scenery.js
     // names its rows. Read by the dev-page editor for live placement;

@@ -221,6 +221,19 @@ export const SCENERY = {
     { prop: 'lamp', x: 46.0, y: 9.0, r: 9.5, i: 1.2, z: -1.4, colour: '#fff0c8' },
     { prop: 'lamp', x: 68.0, y: 8.0, r: 8.0, i: 1.1, z: -1.0, colour: '#ffd08a' },
     { prop: 'lamp', x: 88.0, y: 7.5, r: 9.0, i: 1.05, z: -1.0, colour: '#ffd08a', flicker: 0.04 },
+    // THE FLOODLIGHTS (2026-12-23). Real light, not a painted glow: each stand
+    // carries a cone of lit dust and, through js/stage.js, a spotlight that
+    // makes the kid and the machines throw shadows across the yard.
+    { prop: 'setFloodlight', x: 7.4, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 33.5, y: 4, h: 5.2, z: -1.7, flood: -1 },
+    { prop: 'setFloodlight', x: 52.0, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 70.5, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 81.6, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setGenerator', x: 5.6, y: 4 },
+    { prop: 'setCableDrum', x: 35.6, y: 4, rot: 0.4 },
+    { prop: 'setGasCart', x: 49.8, y: 4 },
+    { prop: 'setCompressor', x: 93.0, y: 4 },
+
     // …and one cold one far back, so the night has depth rather than just
     // being dark: a lit window on the horizon nobody can reach.
     { prop: 'lamp', x: 60.0, y: 15.0, r: 18, i: 0.45, z: -30, colour: '#6f8fc4' },

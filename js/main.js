@@ -610,7 +610,7 @@ async function boot() {
   if (worldOf(siteIndex) !== diorama.world) {
     diorama.dispose();
     diorama = await buildLayers(scene, worldOf(siteIndex), REDUCED);
-    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world);
+    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world); stage.setFloods(diorama.floods);
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
@@ -835,7 +835,7 @@ async function boot() {
     if (want !== diorama.world) {
       diorama.dispose();
       diorama = await buildLayers(scene, want, REDUCED);
-      applyCastLight(want); stage.setWorld(want);
+      applyCastLight(want); stage.setWorld(want); stage.setFloods(diorama.floods);
     }
 
     // the cast walks on: same kid, but each room's machine is the room's

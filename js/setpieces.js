@@ -13,6 +13,7 @@
 // never shares a screen with the one you are meant to climb into. Small site
 // kit (a generator, a cable drum) can be as bright as it likes.
 import { PAL } from './palette.js?v=66';
+import { lampTexture } from './light.js?v=66';
 
 // name → what an editor calls it, its height in tiles, and how far back
 export const KIT = {
@@ -41,6 +42,73 @@ function load(THREE, Loader, file, base) {
   return cache.get(file);
 }
 
+// THE BEAM. Lit dust from the lamp's head to the yard: one soft cone painted
+// once on a canvas and shared by every stand, plus a hot spot on the lamp. It
+// turns against its stand so it always faces the lens.
+let coneMap = null;
+function cone(THREE) {
+  if (coneMap) return coneMap;
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'), img = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = y / (N - 1), half = 0.05 + 0.43 * v;              // widens as it falls
+    const e = Math.max(0, 1 - Math.abs(x / (N - 1) - 0.5) / half);
+    const soft = e * e * (3 - 2 * e);
+    const i = (y * N + x) * 4;
+    img.data[i] = 255; img.data[i + 1] = 222; img.data[i + 2] = 160;
+    img.data[i + 3] = 255 * soft * (0.8 * (1 - v) ** 1.2 + 0.1 * (1 - v)) * Math.min(1, v * 12 + 0.3);
+  }
+  g.putImageData(img, 0, 0);
+  return (coneMap = new THREE.CanvasTexture(c));
+}
+function beam(THREE, row) {
+  const top = (row.h ?? 5) * 0.9, dir = row.flood;
+  const glow = (w, h, map, opacity) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+      map, transparent: true, opacity, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending,
+    }));
+    m.userData.ownGeometry = true;
+    return m;
+  };
+  const g = new THREE.Group();
+  const shaft = glow(7.6, top + 0.6, cone(THREE), 0.95);
+  shaft.geometry.translate(0, -(top + 0.6) / 2, 0);             // hung from the lamp
+  shaft.rotation.z = dir * 0.42;
+  const hot = glow(4.2, 3.4, lampTexture(THREE), 0.5);
+  hot.material.color.set('#ffe9bd');
+  g.add(shaft, hot);
+  g.position.set(0, top, 0);
+  const turn = new THREE.Group();
+  turn.name = 'beam'; turn.rotation.y = -(row.rot ?? 0); turn.add(g); g.position.z = 0.5;
+  return turn;
+}
+
+// THE STAND. Three legs, a mast and two lamp panels, the shape of the painted
+// ones in this world. Built, not loaded: the project's own floodlight model is
+// a cart on wheels, and nothing on wheels may stand here that he cannot ride.
+function stand(THREE, row) {
+  const h = row.h ?? 5, dir = row.flood, g = new THREE.Group();
+  const part = (w, t, d, colour, x, y, z, rx = 0, rz = 0, glow = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, t, d), new THREE.MeshLambertMaterial({
+      color: colour, emissive: colour, emissiveIntensity: glow,
+    }));
+    m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.userData.ownGeometry = true;
+    g.add(m);
+    return m;
+  };
+  part(0.13, h * 0.86, 0.13, PAL.MACHINE, 0, h * 0.5, 0, 0, 0, 0.22);
+  for (const [x, z] of [[-0.55, 0.25], [0.55, 0.25], [0, -0.55]]) {
+    part(0.09, 1.7, 0.09, PAL.MACHINE, x * 0.72, 0.76, z * 0.72, -z * 0.62, x * 0.62, 0.22);
+  }
+  part(1.9, 0.12, 0.12, PAL.MACHINE, 0, h * 0.9, 0, 0, dir * 0.1, 0.22);
+  for (const x of [-0.5, 0.5]) {
+    const y = h * 0.9 + 0.02 + x * dir * 0.1;
+    part(0.86, 0.66, 0.3, PAL.INK, x, y, 0.1, 0.25, dir * 0.1, 0.1);
+    part(0.7, 0.5, 0.06, '#fff3d2', x, y - 0.03, 0.27, 0.25, dir * 0.1, 1);
+  }
+  return g;
+}
+
 /** One builder per piece, in the shape `placeScenery` takes. */
 export function buildSetBuilders(THREE, Loader, scene, base) {
   const out = {};
@@ -52,6 +120,11 @@ export function buildSetBuilders(THREE, Loader, scene, base) {
       g.position.set(row.x, row.y ?? 4, z);
       g.rotation.y = row.rot ?? 0;
       scene.add(g);
+      if (row.flood) {
+        g.userData.flood = { x: row.x, dir: row.flood };
+        g.add(stand(THREE, row), beam(THREE, row));
+        return g;
+      }
       load(THREE, Loader, k.file, base).then((src) => {
         if (!src || !g.parent) return;            // gone, or the level changed
         const far = Math.min(0.24, Math.max(0, (-z - 1.6) * 0.085));
@@ -79,6 +152,6 @@ export function buildSetBuilders(THREE, Loader, scene, base) {
 export function disposeSet(scene, made) {
   for (const g of made) {
     scene.remove(g);
-    g.traverse((o) => o.material?.dispose?.());
+    g.traverse((o) => { o.material?.dispose?.(); if (o.userData.ownGeometry) o.geometry.dispose(); });
   }
 }
