@@ -77,7 +77,7 @@ export const CAST_LAMP = {
   groundworks: { i: 0 },
   pipeworks:   { i: 0 },
   grove:       { i: 0 },
-  nightshift:  { i: 0.55, r: 5.4, colour: '#ffd9a0', y: 0.9 },
+  nightshift:  { i: 0.2, r: 5.4, colour: '#ffd9a0', y: 0.9 },
 };
 
 // z of the far and near lanes, so the ramp can be read off a position
@@ -162,7 +162,7 @@ export function buildLamp(THREE, { x, y, r = 6, colour = '#ffd9a0', i = 1, z = -
   );
   mesh.name = 'lamp';
   mesh.position.set(x, y, z);
-  mesh.renderOrder = 1;
+  mesh.renderOrder = z;          // order is depth (mountLayer in layers.js)
   // the halo rides as a CHILD, so every existing thing that moves, dims,
   // flickers or disposes a lamp carries it along without knowing it exists
   if (i >= 0.35) {
@@ -181,7 +181,7 @@ export function buildLamp(THREE, { x, y, r = 6, colour = '#ffd9a0', i = 1, z = -
     );
     halo.name = 'halo';
     halo.position.z = -0.01;      // a hair behind its own lamp
-    halo.renderOrder = 0;
+    halo.renderOrder = z - 0.01;
     mesh.add(halo);
   }
   return mesh;

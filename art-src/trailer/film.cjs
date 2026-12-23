@@ -17,34 +17,34 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 
 // A shot: which level, how long, a set-up, and what happens on each frame.
 // These run IN THE PAGE. `H` is the small kit of helpers built below.
+// `H.cam(from, to, k)` flies a real camera between two framings:
+//   who  whose x it follows      lead  how far ahead of them it looks
+//   d    how far back it stands  up    the height it looks at
+//   yaw  degrees round the set   tilt  degrees above it
 const SHOTS = {
+  // the page opens: an empty table, then the whole set stands up round him
   kid: { slug: 'eeri-1-1', secs: 3.8,
-    setup: (E, H) => { H.put(5); H.lens(1.9, 'kid', -0.2, -0.42); },
-    frame: (E, H, t) => { H.run(); H.lens(1.9 - 0.35 * H.ease(t / 4), 'kid', -0.2, -0.42); } },
+    setup: (E, H) => { H.put(5.2); },
+    frame: (E, H, t, once) => { once(0, () => E.debug.fold()); if (t > 1.1) H.run(); H.cam({ who: 'kid', lead: 5, d: 24, up: 7.0, yaw: -14, tilt: 8 }, { lead: 4, d: 25, up: 7.6, yaw: 6, tilt: 5 }, t / 3.8); } },
   asleep: { slug: 'eeri-1-1', secs: 3.4,
-    setup: (E, H) => { H.put(E.debug.machine().x - 5.6); H.lens(1.7, 'machine', 0.1, -0.42); },
-    frame: (E, H, t) => { H.hold('right', E.debug.machine().x - E.player.x > 2.1); H.lens(1.7 + 0.5 * H.ease(t / 3.4), 'machine', 0.1, -0.42); } },
+    setup: (E, H) => { H.put(E.debug.machine().x - 7); },
+    frame: (E, H, t) => { H.hold('right', E.debug.machine().x - E.player.x > 2.1); H.cam({ who: 'machine', lead: 0.6, d: 27, up: 7.6, yaw: 13, tilt: 5 }, { lead: 0, d: 18, up: 6.2, yaw: 4, tilt: 4 }, t / 3.4); } },
   wake: { slug: 'eeri-1-1', secs: 2.8,
-    setup: (E, H) => { H.put(E.debug.machine().x - 2.1); H.lens(2.2, 'machine', 0.1, -0.42); },
-    frame: (E, H, t, once) => { once(0.3, () => H.tap('action')); once(1.5, () => H.tap('jump')); H.lens(2.2 - 0.4 * H.ease((t - 1.2) / 1.6), 'machine', 0.1 - 0.4 * H.ease((t - 1.2) / 1.6), -0.42); } },
+    setup: (E, H) => { H.put(E.debug.machine().x - 2.1); },
+    frame: (E, H, t, once) => { once(0.3, () => H.tap('action')); once(1.5, () => H.tap('jump')); H.cam({ who: 'machine', lead: 0, d: 18, up: 6.2, yaw: 4, tilt: 4 }, { lead: 1.5, d: 25, up: 7.6, yaw: -11, tilt: 6 }, (t - 0.9) / 1.9); } },
   smash: { slug: 'eeri-1-1', secs: 3.4, ride: true,
-    setup: (E, H) => { H.lens(1.7, 'machine', -0.4, -0.42); },
-    frame: (E, H, t) => { H.job(); H.lens(1.7, 'machine', -0.4, -0.42); } },
+    setup: () => {}, frame: (E, H, t) => { H.job(); H.cam({ who: 'machine', lead: 4.5, d: 25, up: 7.4, yaw: -12, tilt: 6 }, { yaw: 9, d: 24 }, t / 3.4); } },
   pump: { slug: 'eeri-2-1', from: 1.7, secs: 2.8, ride: true,
-    setup: (E, H) => { H.lens(1.5, 'machine', -0.4, -0.42); },
-    frame: (E, H, t) => { H.job(); H.lens(1.5, 'machine', -0.4, -0.42); } },
+    setup: () => {}, frame: (E, H, t) => { H.job(); H.cam({ who: 'machine', lead: 4, d: 27, up: 6.6, yaw: 12, tilt: 8 }, { yaw: -4, d: 24, tilt: 10 }, (t - 1.7) / 2.8); } },
   timber: { slug: 'eeri-3-2', from: 0.6, secs: 3.0, ride: true,
-    setup: (E, H) => { H.lens(1.4, 'machine', -0.4, -0.45); },
-    frame: (E, H, t) => { H.job(); H.lens(1.4, 'machine', -0.4, -0.45); } },
+    setup: () => {}, frame: (E, H, t) => { H.job(); H.cam({ who: 'machine', lead: 3.5, d: 29, up: 7.4, yaw: -12, tilt: 6 }, { yaw: 6 }, (t - 0.6) / 3); } },
   night: { slug: 'eeri-4-1', secs: 3.0,
-    setup: (E, H) => { H.put(2.5); H.lens(1.75, 'kid', -0.1, -0.45); },
-    frame: (E, H, t) => { H.run(); H.lens(1.75 - 0.2 * H.ease(t / 4), 'kid', -0.1, -0.45); } },
+    setup: (E, H) => { H.put(2.8); },
+    frame: (E, H, t) => { H.run(); H.cam({ who: 'kid', lead: 3.5, d: 22, up: 7, yaw: 12, tilt: 5 }, { d: 27, up: 7.8, yaw: -6 }, t / 3); } },
   nightride: { slug: 'eeri-4-1', from: 2.7, secs: 2.8, ride: true,
-    setup: (E, H) => { H.lens(1.5, 'machine', -0.4, -0.45); },
-    frame: (E, H, t) => { H.job(); H.lens(1.5, 'machine', -0.4, -0.45); } },
+    setup: () => {}, frame: (E, H, t) => { H.job(); H.cam({ who: 'machine', lead: 4, d: 26, up: 7.4, yaw: -13, tilt: 6 }, { yaw: 3, d: 24 }, (t - 2.7) / 2.8); } },
   end: { slug: 'eeri-1-1', secs: 5.0, ride: true,
-    setup: (E, H) => { H.lens(1.5, 'machine', 0, -0.55); },
-    frame: (E, H, t, once) => { once(0.7, () => H.tap('jump')); H.lens(1.5 + 0.12 * H.ease(t / 5), 'machine', 0, -0.55); } },
+    setup: () => {}, frame: (E, H, t, once) => { once(0.7, () => H.tap('jump')); H.cam({ who: 'machine', lead: 0.3, d: 23, up: 8.2, yaw: 11, tilt: 6 }, { d: 26, up: 8.8, yaw: -9 }, t / 5); } },
 };
 
 const clockwork = () => {
@@ -63,10 +63,7 @@ const helpers = () => {
     hold: (k, on) => { if (!!held[k] !== on) { held[k] = on; on ? D.press(k) : D.release(k); } },
     tap: (k) => { D.press(k); F.later = [...(F.later || []), k]; },
     put: (x) => { D.setPos(x, 4.05); },
-// Keep someone at a chosen spot in the picture (-1…1 both ways), on the
-    // ground line, whatever the game's own camera is doing. Worked out inside
-    // the draw, after the game has placed its camera, so it can never lag.
-    lens: (zoom, who, sx, sy) => { H.want = { zoom, who, sx, sy }; },
+    cam: (from, to, k) => { H.want = { from, to: { ...from, ...to }, k: H.ease(k) }; },
     // right, and jump when a wall or a hole is coming: test/bot.cjs's rule
     run: () => {
       const q = E.player; H.hold('right', true);
@@ -84,14 +81,24 @@ const helpers = () => {
   };
   D.invincible(true);               // he hops them; a brush must not end the take
   let sx = null;
-  E.scene.onBeforeRender = () => {
-    const L = H.want; if (!L) return;
-    const x = L.who === 'kid' ? E.player.x : D.machine().x;
-    sx = sx === null || Math.abs(x - sx) > 3 ? x : sx + (x - sx) * 0.35;
-    cam.clearViewOffset(); cam.zoom = 1; cam.updateProjectionMatrix();
-    const v = new E.THREE.Vector3(sx, 4, 0).project(cam);
-    cam.zoom = L.zoom;
-    cam.setViewOffset(1000, 1000, 500 * (L.zoom * v.x - L.sx), 500 * (L.sy - L.zoom * v.y), 1000, 1000);
+  // Placed inside the draw, after the game has placed its own camera, so it can
+  // never lag; the game keeps thinking with its own.
+  const home = { p: cam.position.clone(), q: cam.quaternion.clone(), fov: cam.fov };
+  E.scene.onBeforeRender = (r, sc, c) => {
+    const W = H.want; if (!W || c !== cam) return;
+    home.p.copy(cam.position); home.q.copy(cam.quaternion); home.fov = cam.fov;
+    const at = (n) => W.from[n] + (W.to[n] - W.from[n]) * W.k, rad = Math.PI / 180;
+    const x = W.from.who === 'kid' ? E.player.x : D.machine().x;
+    sx = sx === null || Math.abs(x - sx) > 3 ? x : sx + (x - sx) * 0.3;
+    const tx = sx + at('lead'), ty = at('up'), d = at('d'), y = at('yaw') * rad, t = at('tilt') * rad;
+    cam.fov = 27; cam.updateProjectionMatrix();
+    cam.position.set(tx + Math.sin(y) * Math.cos(t) * d, ty + Math.sin(t) * d, Math.cos(y) * Math.cos(t) * d);
+    cam.lookAt(tx, ty, 0); cam.updateMatrixWorld();
+    H.away = true;
+  };
+  E.scene.onAfterRender = () => {
+    if (!H.away) return; H.away = false;
+    cam.position.copy(home.p); cam.quaternion.copy(home.q); cam.fov = home.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   };
   for (const m of ['jump', 'land', 'bolt', 'mount', 'stomp', 'horn', 'dismount', 'boom', 'clank', 'thunk', 'warn', 'splat', 'idleLoad']) {
     const was = E.audio[m]; if (!was) continue;
@@ -128,7 +135,7 @@ const helpers = () => {
       const F = window.__film, E = window.__eeri, H = window.__H, breathe = () => new Promise((r) => setTimeout(r, 0));
       const quiet = () => { for (const k of F.later || []) E.debug.release(k); F.later = []; };
       // let the camera arrive before the first picture; climb in if the shot opens in the cab
-      for (let i = 0; i < 75; i++) { if (ride && i === 5) H.tap('action'); F.step(); quiet(); await breathe(); }
+      for (let i = 0; i < 75; i++) { if (ride && i === 5) H.tap('action'); if (i === 66) F.frame(E, H, 0, () => {}); F.step(); quiet(); await breathe(); }
       F.t0 = F.t; F.log = []; F.done = new Set();
     }, s.ride);
     // `from` seconds are acted but not photographed

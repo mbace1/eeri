@@ -23,6 +23,7 @@ import { buildExcavatorModel, Excavator } from './excavator.js?v=66';
 import { buildCraneModel, Crane } from './crane.js?v=66';
 import { Cue } from './cue.js?v=66';
 import { Stage } from './stage.js?v=66';
+import { Magic } from './magic.js?v=66';
 import { Nap } from './sleep.js?v=66';
 import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=66';
 import { buildFlattenerModel } from './flattener.js?v=66';
@@ -162,6 +163,7 @@ async function boot() {
 
   // the sun, its shadows, and the light each world stands in (js/stage.js)
   const stage = new Stage(renderer, scene);
+  const magic = new Magic(scene, REDUCED);
 
   // the camera's aspect is the STAGE's, not the window's — that is the
   // whole point of fixing it
@@ -286,6 +288,7 @@ async function boot() {
   };
   applyCastLight(worldOf(0));
   stage.setWorld(worldOf(0));
+  magic.setWorld(diorama.world, diorama.standing, diorama.walls);
 
   // the background works (§3.5): the same machine, repainted by depth,
   // digging on the FAR layer's ground line — scenery, shared by every site
@@ -610,7 +613,7 @@ async function boot() {
   if (worldOf(siteIndex) !== diorama.world) {
     diorama.dispose();
     diorama = await buildLayers(scene, worldOf(siteIndex), REDUCED);
-    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world); stage.setFloods(diorama.floods);
+    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
@@ -691,6 +694,7 @@ async function boot() {
   };
   // RUN AND JUMP ARE A LESSON, NOT A CAPTION. Once he has done both, the cue
   // goes, and it comes back only if he has been standing still for a while.
+  let wasNapping = null, hadJob = '';
   const learned = { run: 0, jump: false, still: 0 };
 
   // ---- the mode machine ---------------------------------------------------
@@ -835,7 +839,7 @@ async function boot() {
     if (want !== diorama.world) {
       diorama.dispose();
       diorama = await buildLayers(scene, want, REDUCED);
-      applyCastLight(want); stage.setWorld(want); stage.setFloods(diorama.floods);
+      applyCastLight(want); stage.setWorld(want); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
     }
 
     // the cast walks on: same kid, but each room's machine is the room's
@@ -858,6 +862,7 @@ async function boot() {
     // the camera CUTS — a slow pan across a rebuilt world is a lie about geography
     cam.setSite(site.def);
     cam.cut(player.x, player.y + 3);
+    magic.fold();
     // …and the lights come up on the room already built and already framed.
     // `transitioning` is only cleared after that, because it is what the
     // flag, the pause menu and the gate all read to mean "the room change
@@ -942,6 +947,7 @@ async function boot() {
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
       job: () => jobAt(),
+      fold: () => magic.fold(),            // lay the scenery flat and let it open again
       // what one frame costs to draw, shadows included
       cost: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, high: stage.high }),
       robots: () => site.robots.map((r) => ({
@@ -1042,7 +1048,7 @@ async function boot() {
         ...r, ...layerPx(k),
       }])),
       // where the camera actually is, so "it reframes" is testable
-      camera: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z }),
+      camera: () => ({ x: cam.aimX ?? camera.position.x, y: camera.position.y, z: camera.position.z }),
       // …and what the background is doing, so "it works" is too
       bg: () => diorama.positions(),
     },
@@ -1547,6 +1553,7 @@ async function boot() {
           b.state = 'pop'; b.popT = 0;
           collected++;
           audio.bolt(collected);
+          magic.burst(player.x, player.y + 1.4, 3, 0.45);
           setCounts();
         }
       } else { // pop
@@ -1594,7 +1601,7 @@ async function boot() {
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
         if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
           g.state = 'pop'; g.popT = 0;
-          goldenGot++;
+          goldenGot++; magic.burst(player.x, player.y + 1.6, 90, 1.1);
           audio.thunk(); cam.punch(0.7);
           setCounts();
           banner(`GOLDEN BOLT  ✦ ${goldenGot}/${site.def.golden.length}`);
@@ -1658,7 +1665,14 @@ async function boot() {
     const face = mode === 'riding' && exc ? exc.face : kid.face;
     cam.update(dt, focus, face, mode, site.level.w, camera.aspect, FOV);
     camera.updateMatrixWorld();
-    stage.update(dt, camera.position.x);
+    stage.update(dt, cam.aimX);
+    // paper in the air for the two things worth cheering: it woke, and the
+    // job is done. Watched from here, so no machine and no job has to know.
+    const naps = !!exc?.asleep, jobs = site.def.name + (jobAt() ? 1 : 0);
+    if (wasNapping === exc && exc && !naps) { magic.burst(exc.x + 0.5, exc.y + 3, 70, 0.8); }
+    if (hadJob === site.def.name + 1 && jobs === site.def.name + 0) magic.burst((exc?.x ?? player.x) + 3.5, 6, 120, 1.2);
+    wasNapping = naps ? exc : null; hadJob = jobs;
+    magic.update(dt, camera, cam.aimX);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);

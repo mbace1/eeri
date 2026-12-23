@@ -216,11 +216,11 @@ export const SCENERY = {
     { prop: 'cargo',   x: 74, y: 4.0, h: 3.6 },
     { prop: 'dockBay', x: 88, y: 4.0, h: 6.0 },
 
-    { prop: 'lamp', x: 8.0, y: 8.5, r: 7.5, i: 1.15, z: -1.0, colour: '#ffd08a', flicker: 0.05 },
-    { prop: 'lamp', x: 31.0, y: 7.5, r: 8.5, i: 1.0, z: -1.0, colour: '#ffd08a' },
-    { prop: 'lamp', x: 46.0, y: 9.0, r: 9.5, i: 1.2, z: -1.4, colour: '#fff0c8' },
-    { prop: 'lamp', x: 68.0, y: 8.0, r: 8.0, i: 1.1, z: -1.0, colour: '#ffd08a' },
-    { prop: 'lamp', x: 88.0, y: 7.5, r: 9.0, i: 1.05, z: -1.0, colour: '#ffd08a', flicker: 0.04 },
+    { prop: 'lamp', x: 8.0, y: 8.5, r: 7.5, i: 0.3, z: -1.0, colour: '#ffd08a', flicker: 0.05 },
+    { prop: 'lamp', x: 31.0, y: 7.5, r: 8.5, i: 0.3, z: -1.0, colour: '#ffd08a' },
+    { prop: 'lamp', x: 46.0, y: 9.0, r: 9.5, i: 0.4, z: -1.4, colour: '#fff0c8' },
+    { prop: 'lamp', x: 68.0, y: 8.0, r: 8.0, i: 0.3, z: -1.0, colour: '#ffd08a' },
+    { prop: 'lamp', x: 88.0, y: 7.5, r: 9.0, i: 0.4, z: -1.0, colour: '#ffd08a', flicker: 0.04 },
     // THE FLOODLIGHTS (2026-12-23). Real light, not a painted glow: each stand
     // carries a cone of lit dust and, through js/stage.js, a spotlight that
     // makes the kid and the machines throw shadows across the yard.

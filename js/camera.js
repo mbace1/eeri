@@ -39,7 +39,14 @@ const MIN_W = 10;
 // `minW` is that floor per SHOT. Ten units is right for running and wrong for
 // a machine and its job: "you can see the reason before you do the work"
 // (DESIGN §8.4) needs both in one upright picture, and that takes fourteen.
-const RISE = 2.6;
+const RISE = 3.6;
+// ROUND THE SET, A LITTLE. Owner, 2026-12-24: "We want Yoshi's crafted world
+// quality visuals". Square on, a set built in depth looks like the drawing it
+// was made to escape: no top, no sides, no distance between one sheet and the
+// next. So the lens stands a few degrees to the left and looks along the run,
+// and drifts as he travels, which slides every layer against the others. The
+// aim does not move, so every shot frames what it always framed.
+const SWING = 6, DRIFT = 3.5, DRIFT_X = 0.085;      // degrees, degrees, per tile
 
 const DEFAULT = { ...BASE, minW: MIN_W };
 
@@ -152,7 +159,9 @@ export class Camera {
     // the kid's hat, which hides every horizontal surface in the set. Raised
     // and tilted back to the same aim, the play line stays where every room
     // was composed for it and the top of the table comes into view.
-    this.cam.position.set(cx, this.y + RISE * (this.f.z / DEFAULT.z), this.f.z);
+    const yaw = -(SWING + DRIFT * Math.sin(cx * DRIFT_X)) * Math.PI / 180;
+    this.aimX = cx;
+    this.cam.position.set(cx + Math.tan(yaw) * this.f.z, this.y + RISE * (this.f.z / DEFAULT.z), this.f.z);
     this.cam.lookAt(cx, this.y - 0.4, 0);
   }
 }

@@ -168,11 +168,25 @@ const SHEET = {
   near:    { shade: 0.30, drop: 0.22, rim: 0.16, edge: 0.04, blur: 0 },
 };
 
+// COLOUR BY DISTANCE. [how much richer than painted, how far gone into the sky]
+// The paintings were made pale so a small dark game could be read in front of
+// them. With real shadow doing that job the near sheets can have their colour
+// back, and the back of the set, a white lattice on blue that fought with
+// everything, can go quiet.
+const COLOUR = {
+  groundworks: { near: [1.75, 0], mid: [1.6, 0], far: [1.25, 0.18], skyline: [1, 0.5], sky: '#7cc1ee' },
+  pipeworks:   { near: [1.4, 0],  mid: [1.3, 0], far: [1.15, 0.15], skyline: [1, 0.35], sky: '#7fb0cf' },
+  grove:       { near: [1.15, 0], mid: [1.15, 0], far: [1.15, 0.05], skyline: [1.1, 0.12], sky: '#8fc4c8' },
+  nightshift:  { near: [1.1, 0],  mid: [1.1, 0], far: [1, 0], skyline: [1, 0], sky: '#101830' },
+};
+
 /** Turn a painted lane's planes into sheets of cut paper. */
 export function paperLane(scene, name, planes, rect, world) {
   const s = SHEET[name];
   if (!s) return [];
   const extra = [];
+  const hue = COLOUR[world] || COLOUR.groundworks;
+  const sky = new THREE.Color(hue.sky);
   const night = world === 'nightshift' ? 0.45 : 1;
   for (const mesh of planes) {
     const w = mesh.geometry.parameters.width, h = mesh.geometry.parameters.height;
@@ -180,11 +194,12 @@ export function paperLane(scene, name, planes, rect, world) {
     const own = {
       uDrop: { value: new THREE.Vector2(-s.drop / w, (s.drop * 1.1) / h) },
       uEdge: { value: new THREE.Vector2(-s.edge / w, s.edge / h) },
+      uHue: { value: new THREE.Vector2(...hue[name]) }, uSky: { value: sky },
       uSheet: { value: new THREE.Vector3(s.shade, s.rim * night, s.blur) },
     };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, own);
-      sh.fragmentShader = `uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
+      sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
         .replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z );
           float a = ink.a;
@@ -201,6 +216,8 @@ export function paperLane(scene, name, planes, rect, world) {
             if ( a < 0.004 ) discard;
             ink.rgb = mix( vec3( 0.10, 0.09, 0.14 ), ink.rgb, ink.a / a );
           }
+          float grey = dot( ink.rgb, vec3( 0.3, 0.59, 0.11 ) );
+          ink.rgb = mix( max( mix( vec3( grey ), ink.rgb, uHue.x ), 0.0 ), uSky, uHue.y );
           diffuseColor *= vec4( ink.rgb, a );`);
     };
     mat.customProgramCacheKey = () => 'paper';
@@ -215,7 +232,7 @@ export function paperLane(scene, name, planes, rect, world) {
         depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5, side: THREE.DoubleSide,
       });
       const glass = catcher(mat.map, w, h);
-      glass.position.copy(mesh.position); glass.position.z += 0.02;
+      glass.position.copy(mesh.position); glass.position.z += 0.02; glass.renderOrder = mesh.renderOrder + 0.02;
       glass.name = `${mesh.name} shadow-catcher`;
       scene.add(glass);
       extra.push(glass);

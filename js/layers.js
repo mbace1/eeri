@@ -134,7 +134,7 @@ function mountLayer(scene, rect, tex, label = 'layer') {
   return texs.map((t, i) => {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(cw, h),
-      new THREE.MeshBasicMaterial({ map: t, transparent: true }),
+      new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
     );
     // NAME IT. Every one of these was an anonymous `Mesh` sitting directly in
     // the scene, which is fine for the renderer and useless to a person: the
@@ -145,6 +145,10 @@ function mountLayer(scene, rect, tex, label = 'layer') {
     // them can have the seam in it.
     mesh.name = texs.length > 1 ? `${label}:${i + 1}/${texs.length}` : label;
     mesh.position.set(rect.x0 + cw * (i + 0.5), rect.y0 + h / 2, rect.z);
+    // THE ORDER IS THE DEPTH, said out loud. Left to sort by distance, the
+    // sheets only stacked correctly while the lens faced them square; a few
+    // degrees round, the empty half of a front sheet hid the ground.
+    mesh.renderOrder = rect.z;
     scene.add(mesh);
     return mesh;
   });
@@ -912,6 +916,7 @@ function foregroundOccluders(scene, world) {
 export async function buildLayers(scene, world = 'groundworks', reduced = false) {
   const mounted = [];
   const glass = [];        // the shadow-catching sheets (js/stage.js)
+  const walls = [];               // the two painted sheets that rise out of the table (js/magic.js)
   let lampT = 0;
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
@@ -929,7 +934,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     const planes = mountLayer(scene, rect, live || paintCanvas({ ...rect, ...set[name] }),
       `${world}/${name}${live ? '' : ' (painted)'}`);
     mounted.push(...planes);
-    glass.push(...paperLane(scene, name, planes, rect, world));
+    const clear = paperLane(scene, name, planes, rect, world);
+    glass.push(...clear);
+    if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear] });
     if (name === 'fore') foreMeshes.push(...planes);
   }
   const events = backgroundEvents(scene, world);
@@ -953,6 +960,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   const lamps = [];
   const artMade = [];
   const setMade = [];
+  const standing = [];            // every piece that can fold flat (js/magic.js)
   // ART ROWS, FOR EVERY WORLD (v15.57). The keyed cutouts used to be
   // hard-coded calls inside `world34-dressing.js`, which is why only worlds
   // 3 and 4 had any and why the editor could not offer them: a tool can only
@@ -985,11 +993,13 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     made.userData.sceneryRow = row;
     if (made.name?.startsWith('art:')) artMade.push(made);
     if (made.name?.startsWith('set:')) setMade.push(made);
+    if (row.prop !== 'lamp' && made.isObject3D && Math.abs(made.position.x - row.x) < 0.01) standing.push(made);
   });
 
   return {
     world,
     lamps,
+    standing, walls,
     floods: setMade.map((g) => g.userData.flood).filter(Boolean),
     // The art lane's own placeable vocabulary for this world, if it has
     // one — world2-dressing's builders, keyed the same way scenery.js
@@ -1072,7 +1082,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       dressing?.dispose?.();
       events.dispose?.();
       disposeSet(scene, setMade);
-      setMade.length = 0;
+      setMade.length = 0; standing.length = 0;
       for (const q of glass) { scene.remove(q); dropCatcher(q); q.geometry.dispose(); q.material.dispose(); }
       glass.length = 0;
       disposeArt(scene, artMade);

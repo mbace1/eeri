@@ -1,5 +1,30 @@
 # EERI — versions
 
+## v15.74 — the set is pleased to see you
+
+Owner, 2026-12-24, on the first trailer: *"stretched visually … camera is quite
+close. No visual upgrades or enchantment"*, then *"We want Yoshi's crafted
+world quality visuals (and gameplay)"*. The stretch was the film camera's lens
+set square, a fault in the trailer rig and not in the game. The rest was fair.
+
+- **The camera stands a few degrees round the set** (`js/camera.js`), and
+  drifts as he travels, so tops, sides and the gaps between the sheets are all
+  visible. It aims where it always aimed: no room was reframed.
+- **A level opens like a pop-up book** (`js/magic.js`). The two painted walls
+  rise out of the table, then every standing piece swings up; further on they
+  swing up as he arrives.
+- **Sunbeams, drifting dust, and cut-paper confetti** when a machine wakes,
+  when a job is done and for a golden bolt; a pinch for every ordinary one.
+- **Colour.** The near sheets are richer than they were painted and the far
+  framework melts into the sky (`COLOUR` in `js/stage.js`), so the bright
+  things are the near things.
+- **Order is depth, said out loud.** The painted lanes were stacked by a
+  distance sort that only held while the lens faced them square; a few degrees
+  round, the empty half of the front sheet hid the ground. Each now carries its
+  own drawing order.
+- The night's painted lamp glows are down to a third; the real lights do it.
+- Reduced motion gets a still, finished set: nothing folds, drifts or falls.
+
 ## v15.73 — the set is a table with the sun on it
 
 Owner, 2026-12-23: *"keep the look and start refining the visuals closer to

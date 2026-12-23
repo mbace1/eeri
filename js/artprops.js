@@ -139,6 +139,7 @@ export function buildArtBuilders(THREE, scene, zFor, baseURL) {
             opacity: row.o ?? 1, side: THREE.DoubleSide,
           }),
         );
+        m.renderOrder = z + 0.05;       // see mountLane in layers.js: order is depth
         g.add(m);
       });
       return g;
