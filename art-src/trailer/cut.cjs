@@ -144,7 +144,7 @@ const CUT = [
   // ---- the edit. The one thing done to the pictures: a soft glow off the
   // brightest parts and a slightly darker corner, as a lens would.
   const args = ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.txt'), '-i', path.join(tmp, 'sound.wav')];
-  let chain = `[0:v]fps=30,scale=1920:1080,format=gbrp,split[a][b];[b]curves=all='0/0 0.62/0 1/0.9',gblur=sigma=26[g];[a][g]blend=all_mode=screen:all_opacity=0.35,eq=saturation=1.08:contrast=1.03,vignette=PI/7,format=yuv420p[v0];`;
+  let chain = `[0:v]fps=30,scale=1920:1080,format=gbrp,split[a][b];[b]curves=all='0/0 0.62/0 1/0.9',gblur=sigma=26[g];[a][g]blend=all_mode=screen:all_opacity=0.35,vibrance=intensity=0.25,vignette=PI/14,format=yuv420p[v0];`;
   cards.forEach((c, i) => {
     args.push('-i', path.join(tmp, `card${i}.png`));
     // drops in from above with a small overshoot, and is simply gone at the cut

@@ -1672,7 +1672,7 @@ async function boot() {
     if (wasNapping === exc && exc && !naps) { magic.burst(exc.x + 0.5, exc.y + 3, 70, 0.8); }
     if (hadJob === site.def.name + 1 && jobs === site.def.name + 0) magic.burst((exc?.x ?? player.x) + 3.5, 6, 120, 1.2);
     wasNapping = naps ? exc : null; hadJob = jobs;
-    magic.update(dt, camera, cam.aimX);
+    magic.update(dt, camera, cam.aimX, stage.high);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);

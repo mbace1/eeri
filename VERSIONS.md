@@ -23,6 +23,7 @@ set square, a fault in the trailer rig and not in the game. The rest was fair.
   round, the empty half of the front sheet hid the ground. Each now carries its
   own drawing order.
 - The night's painted lamp glows are down to a third; the real lights do it.
+- A slow phone goes without the sunbeams, as it does without the shadows.
 - Reduced motion gets a still, finished set: nothing folds, drifts or falls.
 
 ## v15.73 — the set is a table with the sun on it

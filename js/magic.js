@@ -106,7 +106,7 @@ export class Magic {
     }
   }
 
-  update(dt, camera, cx) {
+  update(dt, camera, cx, high = true) {
     this.t += dt;
     const half = Math.tan(camera.fov * Math.PI / 360) * camera.position.z * camera.aspect / (camera.zoom || 1);
 
@@ -140,6 +140,7 @@ export class Magic {
     // sun, leaning in from the upper left; they breathe, and hold still in the world
     const first = Math.floor(cx / SHAFT_STEP) - 2;
     this.shafts.forEach((s, i) => {
+      s.visible = high;                 // five big see-through sheets: a slow phone goes without
       const n = first + i, w = Math.sin(n * 12.9) * 0.5 + 0.5;
       s.position.set(n * SHAFT_STEP + w * 4, 10.5, -1.75 - w * 3.6);
       const edge = Math.max(0, 1 - Math.abs(s.position.x - cx) / (SHAFT_STEP * 2.6));
