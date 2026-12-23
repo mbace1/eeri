@@ -55,7 +55,7 @@ export function buildGroundworksDressing(scene) {
     box(0.14, 1.1, 0.14, timberDk, x + w / 2 - 0.1, 0.55, BACK_Z + 0.05);
     const b = box(w, 0.7, 0.1, yellow, x, 1.15, BACK_Z + 0.08);
     for (let i = 0; i < 4; i++) {
-      const st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.9, 0.11), ink);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.7, 0.11), ink);
       st.position.set(x - w / 2 + 0.4 + i * (w - 0.8) / 3, 1.15, BACK_Z + 0.09);
       st.rotation.z = 0.5;
       root.add(st);
@@ -130,7 +130,29 @@ export function buildGroundworksDressing(scene) {
 
   // Named once, same reason world2-dressing names its own: the dev-page
   // editor reuses the exact closures for live placement.
-  const builders = { hazardBarrier, materialYard, scaffoldBay, gableFrame, billboard, crateCluster };
+  //
+  // …AND EACH TAKES A ROW. `placeScenery` hands a builder ONE object; these
+  // were written (x, w) and got the object as `x`, so every position came out
+  // NaN and World 1's dressing had never once been drawn. Nothing warned,
+  // because a mesh at NaN is not an error, it is just not there. The rows were
+  // also at y 0 with the ground at 4, which would have buried what survived.
+  const stand = (fn) => (p) => {
+    const n = root.children.length;
+    fn(p);
+    for (let i = n; i < root.children.length; i++) {
+      root.children[i].position.y += p.y || 0;
+      root.children[i].position.z += (p.z ?? BACK_Z) - BACK_Z;
+    }
+    return root.children[n] || null;
+  };
+  const builders = {
+    hazardBarrier: stand((p) => hazardBarrier(p.x, p.w)),
+    materialYard: stand((p) => materialYard(p.x)),
+    scaffoldBay: stand((p) => scaffoldBay(p.x, p.w, p.h)),
+    gableFrame: stand((p) => gableFrame(p.x, p.w, p.h)),
+    billboard: stand((p) => billboard(p.x, p.h)),
+    crateCluster: stand((p) => crateCluster(p.x)),
+  };
   placeScenery('groundworks', builders, (_made, row) => {
     for (let i = root.children.length - 1; i >= 0 && !root.children[i].userData.sceneryRow; i--) {
       root.children[i].userData.sceneryRow = row;

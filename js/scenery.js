@@ -1,4 +1,5 @@
 import { ART } from './artprops.js?v=66';
+import { KIT } from './setpieces.js?v=66';
 
 // EERI — SCENERY AS DATA, which is the thing standing between this game and
 // an editor.
@@ -101,31 +102,27 @@ export const SCENERY = {
   // WORLD 1 is daylight and stays daylight: two lamps only, and both are
   // there to say a machine is running rather than to light the room.
   groundworks: [
-    // OPENING — hazard barrier then a material yard, worksite identity
-    // before the first obstacle in any of the three levels.
-    { prop: 'hazardBarrier', x: 5.0, y: 0, w: 2.4 },
-    { prop: 'materialYard', x: 11.5, y: 0 },
-
-    // LANDMARK — the tallest identifier on the site, once, placed FRONT
-    // rather than in the checkpoint/girder/machine cluster every level
-    // crowds into its back half (measured: 46-66 is never quiet). A
-    // landmark competing with that cluster for attention loses; one that
-    // arrives before it does not.
-    { prop: 'gableFrame', x: 20.0, y: 0, w: 4.2, h: 3.6 },
-
-    // MID — a scaffold bay, clear of every level's early obstacles and its
-    // own checkpoint.
-    { prop: 'scaffoldBay', x: 30.0, y: 0, w: 2.6, h: 3.6 },
-    { prop: 'billboard', x: 39.0, y: 0, h: 2.6 },
+    // Standing on the tabletop between the grass and the fence line. The
+    // small kit is close and bright; the big machines are behind the painted
+    // sheet, paled, and only where the ride is NOT (js/setpieces.js's rule:
+    // the machine you climb into is the only one that looks climbable).
+    { prop: 'hazardBarrier', x: 3.4, y: 4, z: -1.3, w: 2.4 },
+    { prop: 'setCableDrum', x: 10.2, y: 4, rot: 0.5 },
+    { prop: 'setDumpTruck', x: 17.5, y: 4, rot: 0.35 },
+    { prop: 'setGenerator', x: 23.6, y: 4, rot: -0.45 },
+    { prop: 'crateCluster', x: 25.0, y: 4, z: -1.5 },
+    { prop: 'setFloodlight', x: 30.5, y: 4, rot: 0.5 },
+    { prop: 'setWheelbarrow', x: 42.6, y: 4, rot: 0.6 },
+    { prop: 'setForklift', x: 36.6, y: 4, rot: -0.4 },
+    { prop: 'setGasCart', x: 47.4, y: 4, rot: 0.4 },
+    { prop: 'setJackhammer', x: 57.6, y: 4, rot: 0.3 },
+    // from 39 on is a ride and its job in one level or another: small kit
+    // only (test/readable.cjs holds this to fourteen tiles)
+    { prop: 'setCompressor', x: 62.0, y: 4, rot: -0.5 },
+    { prop: 'setFloodlight', x: 88.0, y: 4, rot: -0.5 },
+    { prop: 'crateCluster', x: 90.0, y: 4, z: -1.5 },
+    { prop: 'setCableDrum', x: 93.5, y: 4, rot: -0.4 },
     { prop: 'lamp', x: 40.0, y: 6.4, r: 5.5, i: 0.5, z: -1.0, colour: '#ffe2b0' },
-
-    // BACK HALF stays QUIET by design — every level's own checkpoint,
-    // girder or wall, machine and final obstacle already fill it (a
-    // playthrough screenshot at x56/x77 showed the busiest reads in the
-    // level); one crate cluster past the climax, near the flag, is the
-    // whole of this world's back-half dressing.
-    { prop: 'crateCluster', x: 90.0, y: 0 },
-    { prop: 'lamp', x: 85.0, y: 6.0, r: 6.5, i: 0.55, z: -1.0, colour: '#ffe2b0' },
   ],
 
   pipeworks: [
@@ -236,6 +233,19 @@ export const SCENERY = {
 // The art catalogue joins PROPS on load. Kept as a merge rather than typed
 // out twice: `ART` is the list of files that exist, and a file that exists
 // but is not offered by the editor is the state this release exists to end.
+// the 3D set pieces, one entry each and generated for the same reason. `rot`
+// turns the piece on the table; `z` is how far back it stands.
+for (const [name, k] of Object.entries(KIT)) {
+  PROPS[name] = {
+    label: k.label,
+    layer: 'play',
+    fields: {
+      h:   { def: k.h, min: 0.4, max: 8, step: 0.05 },
+      z:   { def: k.z, min: -5.8, max: -1, step: 0.05 },
+      rot: { def: 0, min: -3.14, max: 3.14, step: 0.05 },
+    },
+  };
+}
 for (const [name, a] of Object.entries(ART)) {
   PROPS[name] = {
     label: a.label,

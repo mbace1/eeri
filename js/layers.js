@@ -24,6 +24,9 @@
 
 import * as THREE from 'three';
 import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=66';
+import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
+import { paperLane, dropCatcher } from './stage.js?v=66';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=66';
 import { getLayerTexture } from './assets.js?v=66';
 import { buildGroundworksDressing } from './world1-dressing.js?v=66';
 import { buildPipeworksDressing } from './world2-dressing.js?v=66';
@@ -908,6 +911,7 @@ function foregroundOccluders(scene, world) {
 // live PNG first and paints its placeholder if there is none.
 export async function buildLayers(scene, world = 'groundworks', reduced = false) {
   const mounted = [];
+  const glass = [];        // the shadow-catching sheets (js/stage.js)
   let lampT = 0;
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
@@ -925,6 +929,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     const planes = mountLayer(scene, rect, live || paintCanvas({ ...rect, ...set[name] }),
       `${world}/${name}${live ? '' : ' (painted)'}`);
     mounted.push(...planes);
+    glass.push(...paperLane(scene, name, planes, rect, world));
     if (name === 'fore') foreMeshes.push(...planes);
   }
   const events = backgroundEvents(scene, world);
@@ -947,6 +952,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   applyMood(world, mounted);
   const lamps = [];
   const artMade = [];
+  const setMade = [];
   // ART ROWS, FOR EVERY WORLD (v15.57). The keyed cutouts used to be
   // hard-coded calls inside `world34-dressing.js`, which is why only worlds
   // 3 and 4 had any and why the editor could not offer them: a tool can only
@@ -961,7 +967,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // sits a little behind the playfield, where a dressing cutout belongs —
   // in front of the near lane, behind anything the player can touch.
   const zFor = (lane) => (lane === 'play' ? -0.85 : LAYER_Z[String(lane).toUpperCase()] ?? -0.85);
-  const artBuilders = buildArtBuilders(THREE, scene, zFor, import.meta.url);
+  const artBuilders = {
+    ...buildArtBuilders(THREE, scene, zFor, import.meta.url),
+    ...buildSetBuilders(THREE, GLTFLoader, scene, import.meta.url),
+  };
   placeScenery(world, {
     lamp: (p) => {
       const m = buildLamp(THREE, p);
@@ -975,6 +984,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     if (!made) return;
     made.userData.sceneryRow = row;
     if (made.name?.startsWith('art:')) artMade.push(made);
+    if (made.name?.startsWith('set:')) setMade.push(made);
   });
 
   return {
@@ -1060,6 +1070,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       lamps.length = 0;
       dressing?.dispose?.();
       events.dispose?.();
+      disposeSet(scene, setMade);
+      setMade.length = 0;
+      for (const q of glass) { scene.remove(q); dropCatcher(q); q.geometry.dispose(); q.material.dispose(); }
+      glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
       if (fore) {

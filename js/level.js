@@ -266,6 +266,7 @@ export class Level {
       // the light soft — both are painted in, and between them they are
       // what makes a rectangle read as a block standing on a floor.
       cutR:   new THREE.MeshLambertMaterial({ color: mix(mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.3), PAL.INK, 0.3) }),
+      tape: new THREE.MeshLambertMaterial({ color: mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.5) }),
       shadow: new THREE.MeshBasicMaterial({ color: PAL.INK, transparent: true, opacity: 0.3, depthWrite: false }),
       // pressed steel in three tones: the painted body, the lit top plate,
       // and the raw edge where the paint stops — one value cannot say
@@ -324,7 +325,23 @@ export class Level {
     });
     // …and a back wall behind the ground band, darker than any face, so a
     // pit reads as a hole receding rather than a notch cut in a wall
-    box(136, 3.98, 0.1, mat.back, 48, 2, -0.9);
+    box(136, 5.98, 0.1, mat.back, 48, 1, -0.9);   // …down past the pit's floor, or the sky shows under it
+
+    // THE TABLETOP (js/stage.js). The ground used to stop dead a hand behind
+    // the grass, so the painted lanes stood on nothing and there was nowhere
+    // for a shadow to fall. It runs back to the `mid` sheet now: a sandy card
+    // top that the standees and the set pieces stand on. It is a floor for
+    // the EYE only; the map has no idea it is there, and it lies behind the
+    // back wall so a pit is still a dark hole.
+    const DEPTH = 5.4;
+    const deck = new THREE.Mesh(new THREE.PlaneGeometry(136, DEPTH),
+      craftMat(mix(mix(STRATA[3], PAL.EARTH[3], 0.7), PAL.CLOUD, 0.22), 'card'));
+    const duv = deck.geometry.attributes.uv;
+    for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * 136 / 5, duv.getY(i) * DEPTH / 5);
+    deck.rotation.x = -Math.PI / 2;
+    deck.position.set(48, 3.985, -0.84 - DEPTH / 2);
+    deck.name = 'tabletop';
+    group.add(deck);
 
     // deterministic, so a screenshot of the same frame is the same picture
     // twice
@@ -384,7 +401,11 @@ export class Level {
     // and a stretched tear is still a tear), the count is a different PRIME-
     // ish number per boundary, and each strip starts at its own offset — so
     // no two boundaries line up with each other anywhere along the room.
-    const EDGE_H = 1.0;
+    // v15.73: a hair TALLER than its band. At exactly one unit, set high, each
+    // sheet left a fifth of a tile of near-black section showing under it, and
+    // five dark bars across a third of the screen read as floorboards. Now the
+    // sheets overlap and what is left is the shadow under a torn lip.
+    const EDGE_H = 1.16;
     const REPS = [11, 13, 9, 14, 12, 10];
     const OFFS = [0, 3.4, 6.1, 1.7, 8.3, 4.9];
     // …AND IN THE BAND'S OWN COLOUR. The first cut drew the strip in the
@@ -401,9 +422,36 @@ export class Level {
       // lifted a little toward the sky tone: the strip multiplies, so at
       // the band's own colour it could only darken, and the night shift's
       // earth went to black. A tear catches the light; it is not a shadow.
-      const q = cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: mix(colour, PAL.SKY_PALE, 0.22) });
-      q.position.set(48 + OFFS[i % OFFS.length], y + EDGE_H * 0.28, 0.86);
-      group.add(q);
+      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: this.world === 'nightshift'
+        ? mix(colour, PAL.SKY_PALE, 0.22) : mix(colour, PAL.CLOUD, 0.3) });
+      const mid = 48 + OFFS[i % OFFS.length];
+      // …AND NEVER ACROSS A HOLE. One strip used to run the whole room, so
+      // every pit had four sheets of card drawn over it and only the top
+      // sliver looked open: a gap that kills you, painted as solid ground.
+      // Each run of real earth gets its own piece, cut from the same strip.
+      const runs = [];
+      if (y < 0) runs.push([mid - w / 2, mid + w / 2]);
+      else {
+        for (let c = 0; c < W; c++) {
+          if (!this.solidCell(c, y)) continue;
+          let e = c;
+          while (e + 1 < W && this.solidCell(e + 1, y)) e++;
+          // held back from a cut end, so its fluted edge shows
+          runs.push([c === 0 ? -20 : c + 0.36, e === W - 1 ? 116 : e + 0.64]);
+          c = e;
+        }
+      }
+      for (const [x0, x1] of runs) {
+        const q = strip();                     // same cached material each time
+        q.geometry.dispose();
+        q.geometry = new THREE.PlaneGeometry(x1 - x0, EDGE_H);
+        const uv = q.geometry.attributes.uv;
+        for (let k = 0; k < uv.count; k++) {
+          uv.setX(k, (x0 + uv.getX(k) * (x1 - x0) - (mid - w / 2)) / w);
+        }
+        q.position.set((x0 + x1) / 2, y + 0.38, 0.86 + i * 0.004);
+        group.add(q);
+      }
     };
     for (const b of DEEP) edgeAt(b.y1, b.c);
     for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
@@ -464,7 +512,7 @@ export class Level {
       // pasted onto the face rather than buried in it — it is the only thing
       // in the section that was not lit by the same light.
       const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
-      q.position.set(x, y, 0.84);
+      q.position.set(x, y, 0.9);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
       group.add(q);
       placed++;
@@ -484,7 +532,14 @@ export class Level {
         const cy = H - 1 - r;
         const cx = (c + e + 1) / 2, w = e - c + 1;
         if (ch === '#') {
-          box(w, 1, 1.6, dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          // A MOUND ON A WORKSITE IS A CARTON (v15.73). Everything above the
+          // table used the topsoil section squeezed into one tile, which came
+          // out as a stack of dark ribs. In a set made of card, the thing you
+          // step up onto is a cardboard box, with its tape on.
+          const carton = cy >= STRATA.length && this.world !== 'grove';
+          box(w, 1, 1.6, carton ? dirtMat(mix(tone(cy), PAL.CLOUD, this.world === 'nightshift' ? 0.06 : 0.2), 'card')
+            : dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          if (carton && w >= 3) box(0.52, 1, 1.612, mat.tape, cx, cy + 0.5, 0);
           // …and the boundary with the stratum below wanders, per run, so a
           // dug hole is never bridged
           // …and the same for the play rows' own boundaries — the torn edge

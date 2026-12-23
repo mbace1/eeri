@@ -22,6 +22,7 @@ import { buildKidModel, Kid, Player } from './kid.js?v=66';
 import { buildExcavatorModel, Excavator } from './excavator.js?v=66';
 import { buildCraneModel, Crane } from './crane.js?v=66';
 import { Cue } from './cue.js?v=66';
+import { Stage } from './stage.js?v=66';
 import { Nap } from './sleep.js?v=66';
 import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=66';
 import { buildFlattenerModel } from './flattener.js?v=66';
@@ -159,11 +160,8 @@ async function boot() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.SKY);
 
-  // one soft rig: hemisphere fill + one directional key from the upper-left
-  scene.add(new THREE.HemisphereLight(0xd8ecf8, 0x9a7c5a, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 1.35);
-  key.position.set(-14, 22, 18);
-  scene.add(key);
+  // the sun, its shadows, and the light each world stands in (js/stage.js)
+  const stage = new Stage(renderer, scene);
 
   // the camera's aspect is the STAGE's, not the window's — that is the
   // whole point of fixing it
@@ -287,6 +285,7 @@ async function boot() {
     castLampY = l.y ?? 0.9;
   };
   applyCastLight(worldOf(0));
+  stage.setWorld(worldOf(0));
 
   // the background works (§3.5): the same machine, repainted by depth,
   // digging on the FAR layer's ground line — scenery, shared by every site
@@ -495,6 +494,12 @@ async function boot() {
         if (!o.isMesh) return;
         o.material = o.material.clone();      // per-bolt, or one pop fades all
         o.material.transparent = true;
+        // A PICKUP GLOWS A LITTLE. The bolt's own map is dark brass with a
+        // black waist, and a hundred of them in full sun still read as brown
+        // beads. It gives back some of its own colour, so it is never in shade.
+        const lamb = new THREE.MeshLambertMaterial({ map: o.material.map ?? null, color: '#ffe2a0',
+          emissive: PAL.MACHINE, emissiveIntensity: 0.42, transparent: true });
+        if (o.material.map) o.material = lamb;
       });
       g.position.set(cell.x, cell.y, 0);
       g.baseY = cell.y; g.phase = bi * 0.7; g.state = 'up'; g.popT = 0;
@@ -605,7 +610,7 @@ async function boot() {
   if (worldOf(siteIndex) !== diorama.world) {
     diorama.dispose();
     diorama = await buildLayers(scene, worldOf(siteIndex), REDUCED);
-    applyCastLight(diorama.world); paleWorker(diorama.world);
+    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world);
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
@@ -830,7 +835,7 @@ async function boot() {
     if (want !== diorama.world) {
       diorama.dispose();
       diorama = await buildLayers(scene, want, REDUCED);
-      applyCastLight(want);
+      applyCastLight(want); stage.setWorld(want);
     }
 
     // the cast walks on: same kid, but each room's machine is the room's
@@ -937,6 +942,8 @@ async function boot() {
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
       job: () => jobAt(),
+      // what one frame costs to draw, shadows included
+      cost: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, high: stage.high }),
       robots: () => site.robots.map((r) => ({
         x: +r.x.toFixed(2), y: +r.y.toFixed(2), h: r.h, kind: r.kind,
         state: r.state, dead: r.dead, stompable: r.stompable,
@@ -1651,6 +1658,7 @@ async function boot() {
     const face = mode === 'riding' && exc ? exc.face : kid.face;
     cam.update(dt, focus, face, mode, site.level.w, camera.aspect, FOV);
     camera.updateMatrixWorld();
+    stage.update(dt, camera.position.x);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);

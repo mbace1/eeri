@@ -1,5 +1,35 @@
 # EERI — versions
 
+## v15.73 — the set is a table with the sun on it
+
+Owner, 2026-12-23: *"keep the look and start refining the visuals closer to
+Yoshi's Crafted World … you can add 3d assets and lights."* No painting was
+redrawn. What changed is how the set is lit and what stands on it.
+
+- **A sun with real shadows** (`js/stage.js`), upper left and in front, one
+  light per world. Machines, blocks and the kid throw shadows on the ground
+  and on the painted fences behind them.
+- **A tabletop.** The ground stopped a hand behind the grass; it now runs back
+  to the `mid` sheet and the lens sits a little higher, so you see the top of
+  things. For the eye only: the map does not know it is there.
+- **Paper with an edge.** Each painted lane has a bright cut edge toward the
+  sun and drops a soft shadow on the sheet behind it; the two far lanes are
+  slightly out of focus.
+- **Twelve 3D set pieces** (`js/setpieces.js`), the project's own unused
+  models cut to a tenth of the size (1.6 MB for all twelve). Nothing big stands
+  near the machine you are meant to ride.
+- **The ground is sheets of card with things buried in it**; the buried pieces
+  were always there, hidden behind the sheets. Raised blocks are taped cartons.
+- **A pit is a hole.** The torn-card strips ran straight across every pit, so
+  a gap that ends your run was painted as solid ground.
+- **World 1's dressing appears for the first time.** Its builders read the row
+  object as a number, so every piece was placed at NaN and never drawn.
+- **Bolts are gold, not brown.**
+- A phone that cannot keep up drops the sun's shadows by itself and keeps the
+  rest. `?look=high` / `?look=low` pins it.
+
+The Godot build does not have any of this yet; it follows.
+
 ## v15.72 — World 1 you can read
 
 From a real playtest: the owner's six-year-old got stuck in World 1. *"It's

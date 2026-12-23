@@ -1,0 +1,212 @@
+// EERI — THE STAGE: a sun, a tabletop, and paper with an edge.
+//
+// Owner, 2026-12-23: "keep the look and start refining the visuals closer to
+// Yoshi's Crafted World … you can add 3d assets and lights."
+//
+// The set was drawn as a hand-built diorama and LIT as a poster: no light in
+// the scene touched a backdrop and nothing threw a shadow, so card, felt and
+// machines sat beside each other without ever sitting ON anything. In the
+// reference it is the shadows that say "this is a real object on a table".
+// Three things here, and none of them repaints an asset:
+//
+//   1 · SUN     one shadow-casting key from the upper left. Everything built
+//               in 3D throws and catches; the painted standees throw too, and
+//               catch through a clear sheet laid over them (`catcher`).
+//   2 · PAPER   each painted lane is a cut-out, so it shows a lit cut edge
+//               toward the sun and drops a soft shadow on whatever hangs
+//               behind it. Both are read off the lane's own alpha in the
+//               shader that was drawing it anyway: no extra draw, no art.
+//   3 · AIR     the far lanes go slightly out of focus, the way a photograph
+//               of a small thing does. It is what makes a set look LITTLE.
+//
+// THE PHONE DECIDES. Shadows are a second pass over the scene. A device that
+// cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
+// are nearly free. `?look=high|low` pins it for a picture or a test.
+
+import * as THREE from 'three';
+
+// Where the sun is, from what it is shining on. Upper left and in FRONT, so a
+// shadow falls right and BACK, along the table, where the camera can see it.
+const SUN = new THREE.Vector3(-14, 17, 15);
+const SHADOW_TILES = 21;        // half-width of the lit patch around the view
+
+// The light each world is standing in: [sun colour, strength, sky, floor, fill]
+const LIGHT = {
+  groundworks: ['#ffeccb', 3.1, '#d6e6fa', '#c9a27c', 1.55],
+  pipeworks:   ['#f6f2e6', 2.5, '#d3e0ee', '#9c948a', 1.55],
+  grove:       ['#ffe6b4', 2.6, '#cfe4d6', '#8c8660', 1.45],
+  nightshift:  ['#b8cdf6', 1.25, '#93a9d2', '#4c4c60', 1.25],
+};
+
+const PIN = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('look');
+
+export class Stage {
+  constructor(renderer, scene) {
+    this.renderer = renderer;
+    this.scene = scene;
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
+    this.sun = new THREE.DirectionalLight(0xffffff, 1);
+    scene.add(this.hemi, this.sun, this.sun.target);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const s = this.sun.shadow, c = s.camera;
+    s.mapSize.set(2048, 1024);
+    c.left = -SHADOW_TILES; c.right = SHADOW_TILES;
+    c.top = 14; c.bottom = -12; c.near = 1; c.far = 70;
+    s.bias = -0.0006; s.normalBias = 0.05; s.radius = 4;
+    this.markT = 0;
+    this.times = [];
+    this.setWorld('groundworks');
+    this.setHigh(PIN ? PIN === 'high' : remembered() !== 'low');
+  }
+
+  setWorld(world) {
+    const [sun, k, sky, floor, fill] = LIGHT[world] || LIGHT.groundworks;
+    this.sun.color.set(sun); this.sun.intensity = k;
+    this.hemi.color.set(sky); this.hemi.groundColor.set(floor); this.hemi.intensity = fill;
+    this.markT = 0;
+  }
+
+  setHigh(on) {
+    this.high = on;
+    this.sun.castShadow = on;
+    PAPER.uHigh.value = on ? 1 : 0;
+    for (const m of catchers) m.visible = on;
+  }
+
+  // x is where the camera looks. The lit patch moves in whole steps of a few
+  // shadow texels: slid smoothly, every shadow edge on screen would crawl.
+  update(dt, x) {
+    const step = (SHADOW_TILES * 2 / 2048) * 8;
+    const cx = Math.round(x / step) * step;
+    this.sun.target.position.set(cx, 5, 0);
+    this.sun.position.copy(SUN).add(this.sun.target.position);
+    // Models stream in for seconds after a level starts, and pieces are built
+    // mid-play, so the marking is a slow sweep and not a call each has to make
+    this.markT -= dt;
+    if (this.markT <= 0) { this.markT = 0.7; this.scene.traverse(mark); }
+    if (this.high && !PIN) this.judge();
+  }
+
+  // Judged on the clock, not on `dt`, which the loop clamps. Two seconds of
+  // real frames after a second of loading; or a third of a second, when the
+  // frames are so slow that nobody needs two seconds to know.
+  judge() {
+    if (this.times === null) return;
+    const now = performance.now(), d = now - (this.last ?? now);
+    this.last = now;
+    if (d > 0 && d < 1000) this.times.push(d);       // a hidden tab is not a slow phone
+    const n = this.times.length;
+    const mid = (from) => this.times.slice(from).sort((x, y) => x - y)[(n - from) >> 1];
+    const hopeless = n === 16 && mid(4) > 70;
+    if (!hopeless && n < 180) return;
+    const slow = hopeless || mid(60) > 25;
+    this.times = null;
+    if (slow) { this.setHigh(false); remember('low'); }
+  }
+}
+
+function remembered() { try { return sessionStorage.getItem('eeriLook'); } catch { return null; } }
+function remember(v) { try { sessionStorage.setItem('eeriLook', v); } catch { /* private mode */ } }
+
+// WHAT THROWS A SHADOW: anything solid that the lights already shade. Not the
+// ink shells (they are the same object again, a hair fatter), not lamps, dust
+// or water sheen, and nothing that opted out with `userData.noShadow`.
+function mark(o) {
+  if (!o.isMesh || o.userData.staged) return;
+  o.userData.staged = true;
+  const m = Array.isArray(o.material) ? o.material[0] : o.material;
+  if (!m || o.userData.noShadow) return;
+  if (!(m.isMeshLambertMaterial || m.isMeshStandardMaterial)) return;
+  if (m.side === THREE.BackSide) return;
+  o.receiveShadow = true;
+  o.castShadow = !m.transparent;
+}
+
+// ---- 2 · paper -----------------------------------------------------------
+const PAPER = { uHigh: { value: 1 } };
+const catchers = new Set();
+
+// per lane: how dark its drop shadow is, how far it hangs off the next sheet
+// (world units), how strong the cut edge catches the light, and the blur
+const SHEET = {
+  skyline: { shade: 0.13, drop: 0.55, rim: 0.10, edge: 0.10, blur: 1.5 },
+  far:     { shade: 0.20, drop: 0.42, rim: 0.16, edge: 0.07, blur: 0.8 },
+  mid:     { shade: 0.26, drop: 0.30, rim: 0.13, edge: 0.05, blur: 0 },
+  near:    { shade: 0.30, drop: 0.22, rim: 0.16, edge: 0.04, blur: 0 },
+};
+
+/** Turn a painted lane's planes into sheets of cut paper. */
+export function paperLane(scene, name, planes, rect, world) {
+  const s = SHEET[name];
+  if (!s) return [];
+  const extra = [];
+  const night = world === 'nightshift' ? 0.45 : 1;
+  for (const mesh of planes) {
+    const w = mesh.geometry.parameters.width, h = mesh.geometry.parameters.height;
+    const mat = mesh.material;
+    const own = {
+      uDrop: { value: new THREE.Vector2(-s.drop / w, (s.drop * 1.1) / h) },
+      uEdge: { value: new THREE.Vector2(-s.edge / w, s.edge / h) },
+      uSheet: { value: new THREE.Vector3(s.shade, s.rim * night, s.blur) },
+    };
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, own);
+      sh.fragmentShader = `uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
+        .replace('#include <map_fragment>', `
+          vec4 ink = texture2D( map, vMapUv, uSheet.z );
+          float a = ink.a;
+          // Two reads a pixel, never three: a pixel is either on the sheet,
+          // where only the cut edge matters, or off it, where only the shadow
+          // does. The lanes are most of the screen five times over.
+          if ( ink.a > 0.5 ) {
+            // the sheet ends facing the light: that sliver is raw, bright card
+            ink.rgb += uSheet.y * clamp( ink.a - textureLod( map, vMapUv + uEdge, 1.0 ).a, 0.0, 1.0 );
+          } else {
+            // no sheet here. Is there one between here and the sun? Read from
+            // a small mip, so the shadow is soft for one fetch.
+            a += textureLod( map, vMapUv + uDrop, 4.0 ).a * uSheet.x * ( 1.0 - ink.a );
+            if ( a < 0.004 ) discard;
+            ink.rgb = mix( vec3( 0.10, 0.09, 0.14 ), ink.rgb, ink.a / a );
+          }
+          diffuseColor *= vec4( ink.rgb, a );`);
+    };
+    mat.customProgramCacheKey = () => 'paper';
+    mat.needsUpdate = true;
+
+    // the two closest sheets stand ON the table: they block the sun, and they
+    // catch the shadow of whatever is in front of them
+    if (name === 'near' || name === 'mid') {
+      mesh.userData.staged = true;
+      mesh.castShadow = true;
+      mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5, side: THREE.DoubleSide,
+      });
+      const glass = catcher(mat.map, w, h);
+      glass.position.copy(mesh.position); glass.position.z += 0.02;
+      glass.name = `${mesh.name} shadow-catcher`;
+      scene.add(glass);
+      extra.push(glass);
+    }
+  }
+  return extra;
+}
+
+// A clear sheet that shows only shadow, cut to the painting's own outline
+function catcher(map, w, h) {
+  const m = new THREE.ShadowMaterial({ color: 0x1b1626, opacity: 0.42, transparent: true, depthWrite: false });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uCut = { value: map };
+    sh.vertexShader = `varying vec2 vCut;\n${sh.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCut = uv;');
+    sh.fragmentShader = `varying vec2 vCut; uniform sampler2D uCut;\n${sh.fragmentShader}`
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.a *= texture2D( uCut, vCut ).a;\n#include <tonemapping_fragment>');
+  };
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+  q.receiveShadow = true;
+  q.userData.staged = true;
+  q.visible = PAPER.uHigh.value === 1;
+  catchers.add(q);
+  return q;
+}
+
+export function dropCatcher(mesh) { catchers.delete(mesh); }

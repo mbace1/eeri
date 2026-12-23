@@ -39,6 +39,8 @@ const MIN_W = 10;
 // `minW` is that floor per SHOT. Ten units is right for running and wrong for
 // a machine and its job: "you can see the reason before you do the work"
 // (DESIGN §8.4) needs both in one upright picture, and that takes fourteen.
+const RISE = 2.6;
+
 const DEFAULT = { ...BASE, minW: MIN_W };
 
 export class Camera {
@@ -146,7 +148,11 @@ export class Camera {
     const halfW = this.f.z * Math.tan((fov * Math.PI) / 360) * aspect;
     const cx = Math.max(halfW * 0.85, Math.min(levelW - halfW * 0.85, this.x));
 
-    this.cam.position.set(cx, this.y, this.f.z);
+    // LOOKING DOWN ONTO THE TABLE, a little. The lens used to sit level with
+    // the kid's hat, which hides every horizontal surface in the set. Raised
+    // and tilted back to the same aim, the play line stays where every room
+    // was composed for it and the top of the table comes into view.
+    this.cam.position.set(cx, this.y + RISE * (this.f.z / DEFAULT.z), this.f.z);
     this.cam.lookAt(cx, this.y - 0.4, 0);
   }
 }

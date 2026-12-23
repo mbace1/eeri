@@ -277,7 +277,9 @@ export async function getLayerTexture(world, layer) {
     const texs = await Promise.all(files.map(async (f) => {
       const tex = await new THREE.TextureLoader().loadAsync(new URL(f + '?v=' + manifest.v, BASE).href);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.minFilter = THREE.LinearFilter;
+      // mips, since v15.73: the lanes are read blurred on purpose (js/stage.js)
+      // and a 4096 painting shown on a phone shimmered without them
+      tex.minFilter = THREE.LinearMipmapNearestFilter;
       return tex;
     }));
     return texs;

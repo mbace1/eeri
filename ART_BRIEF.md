@@ -268,6 +268,13 @@ gradients.
 
 ### 3.4 Light
 
+> **Amended by the owner, 2026-12-23:** *"keep the look and start refining the
+> visuals closer to Yoshi's Crafted World … you can add 3d assets and lights."*
+> The one light is now a sun that CASTS (`js/stage.js`); the "no cast shadow
+> maps" below no longer holds. The painted blob under each character stays: it
+> is the landing aid, and it is all a slow phone gets. Still no post stack.
+
+
 **One soft rig, no drama:** a hemisphere fill + one directional key
 (upper-left), **no cast shadow maps** — every character gets a painted
 **blob shadow** on its ground (also the player's landing aid, Mario's
