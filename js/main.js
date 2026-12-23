@@ -9,35 +9,37 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=65';
-import { Input } from './input.js?v=65';
-import { Level, ROOMS, LAB } from './level.js?v=65';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=66';
+import { Input } from './input.js?v=66';
+import { Level, ROOMS, LAB } from './level.js?v=66';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=65';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=65';
-import { Camera } from './camera.js?v=65';
-import { buildKidModel, Kid, Player } from './kid.js?v=65';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=65';
-import { buildCraneModel, Crane } from './crane.js?v=65';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=65';
-import { buildFlattenerModel } from './flattener.js?v=65';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=65';
-import { Hoist } from './hoist.js?v=65';
-import { Plank } from './plank.js?v=65';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=65';
-import { WreckingBall } from './hazards.js?v=65';
-import { AudioKit } from './audio.js?v=65';
-import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=65';
-import { craftMat, craftBox, setRim } from './craft.js?v=65';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=65';
-import { FXPool, attach as attachFX } from './fx.js?v=65';
-import { t as tr } from './lang.js?v=65';
-import { showIntro } from './intro.js?v=65';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=65';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=65';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=65';
+} from './pieces.js?v=66';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=66';
+import { Camera } from './camera.js?v=66';
+import { buildKidModel, Kid, Player } from './kid.js?v=66';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=66';
+import { buildCraneModel, Crane } from './crane.js?v=66';
+import { Cue } from './cue.js?v=66';
+import { Nap } from './sleep.js?v=66';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=66';
+import { buildFlattenerModel } from './flattener.js?v=66';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=66';
+import { Hoist } from './hoist.js?v=66';
+import { Plank } from './plank.js?v=66';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=66';
+import { WreckingBall } from './hazards.js?v=66';
+import { AudioKit } from './audio.js?v=66';
+import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=66';
+import { craftMat, craftBox, setRim } from './craft.js?v=66';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=66';
+import { FXPool, attach as attachFX } from './fx.js?v=66';
+import { t as tr } from './lang.js?v=66';
+import { showIntro } from './intro.js?v=66';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=66';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=66';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=66';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -288,12 +290,32 @@ async function boot() {
 
   // the background works (§3.5): the same machine, repainted by depth,
   // digging on the FAR layer's ground line — scenery, shared by every site
-  const bg = new Excavator(new Level(ROOMS[0]), 58, 3.7,
+  const bg = new Excavator(new Level(ROOMS[0]), 24, 3.7,
     await getModel('excavator', () => buildExcavatorModel(LAYER_TINT.FAR)));
   bg.group.position.z = LAYER_Z.FAR + 0.4;
   bg.shadow.visible = false;
   bg.face = -1;
   scene.add(bg.group, ...bg.puffs);
+  // …and it has to LOOK like scenery. The live model ignores the depth tint,
+  // so this one stood behind the 1-1 mount in full machine yellow, swinging a
+  // bucket over the player's head: a digger that looks rideable, looks
+  // dangerous and is neither. Mixed most of the way into the sky, and moved
+  // off the ride (it used to work at x=58).
+  bg.group.traverse((o) => {
+    if (!o.isMesh || !o.material?.color) return;
+    o.material = o.material.clone();
+    o.material.userData.base = o.material.color.clone();
+  });
+  const paleWorker = (world) => {
+    const k = world === 'groundworks' ? 0.62 : 0;
+    bg.group.traverse((o) => {
+      const m = o.isMesh && o.material;
+      if (!m?.userData.base) return;
+      m.color.copy(m.userData.base).multiplyScalar(1 - k);
+      m.emissive?.set(PAL.SKY_PALE).multiplyScalar(k);
+    });
+  };
+  paleWorker(worldOf(0));
 
   // ---- sites: one room at a time, built and torn down whole ---------------
   // The count is PER LEVEL and it is the level's completion figure (DESIGN
@@ -419,6 +441,15 @@ async function boot() {
       if (machine.kind === 'flattener') { machine.boomTarget = 0; machine.stickTarget = 0; }
       group.add(machine.group, machine.shadow, ...machine.puffs);
     }
+    // WORLD 1's MACHINES ARE ASLEEP (owner, 2026-12-23: "make the digger
+    // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
+    // first machine a player ever meets is something you wake, not dodge.
+    let nap = null;
+    if (machine && i < 3) {
+      machine.asleep = true;
+      nap = new Nap(machine, REDUCED);
+      group.add(nap.group);
+    }
 
     // the midway gate, and the level's own ending
     const checkpoint = def.checkpoint
@@ -538,7 +569,7 @@ async function boot() {
     scene.add(group);
     return {
       def, level, group, bank, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, checkpoint, flag, hoists, planks,
+      robots, vents, machine, nap, checkpoint, flag, hoists, planks,
     };
   }
 
@@ -574,7 +605,7 @@ async function boot() {
   if (worldOf(siteIndex) !== diorama.world) {
     diorama.dispose();
     diorama = await buildLayers(scene, worldOf(siteIndex), REDUCED);
-    applyCastLight(diorama.world);
+    applyCastLight(diorama.world); paleWorker(diorama.world);
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
@@ -606,7 +637,6 @@ async function boot() {
     document.title = `EERI ${tag} — ${site.def.name}`;
   };
   setSiteName();
-  const setHint = (s) => { if (hintEl.textContent !== s) hintEl.textContent = s; };
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
   // buttons are labelled with these same glyphs, so what you read is what
@@ -639,7 +669,24 @@ async function boot() {
     smash: tr('hSmash'),
     out: tr('hOut'),
     pipe: tr('hPipe'),
+    hop: tr('hHop'),
   };
+  const cue = new Cue(hintEl, HINT);
+  const over = (x, y) => ({ x, y });
+  // the top of whatever this room's machine is for, or null once it is done
+  const jobAt = () => {
+    const d = site.def, G = 4;
+    if (site.bank && !site.bank.cleared) return over((d.bank.c0 + d.bank.c1 + 1) / 2, d.bank.cy0 + site.bank.remaining + 0.5);
+    if (site.sheet && !site.sheet.cleared) return over((d.sheet.c0 + d.sheet.c1 + 1) / 2, d.sheet.cy0 + site.sheet.remaining + 0.5);
+    if (site.wall && !site.wall.cleared) return over((d.wall.c0 + d.wall.c1 + 1) / 2, d.wall.cy0 + d.wall.rows + 0.5);
+    if (site.flooded && !site.flooded.cleared) return over((d.flooded.c0 + d.flooded.c1 + 1) / 2, G + 1.6);
+    if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
+    if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
+    return null;
+  };
+  // RUN AND JUMP ARE A LESSON, NOT A CAPTION. Once he has done both, the cue
+  // goes, and it comes back only if he has been standing still for a while.
+  const learned = { run: 0, jump: false, still: 0 };
 
   // ---- the mode machine ---------------------------------------------------
   let mode = 'foot';          // foot | mounting | riding | dismounting
@@ -677,7 +724,7 @@ async function boot() {
   // down in the sweep — that is the cycle you have to read to get aboard
   const buck = new THREE.Vector3();
   function unmannedStrike() {
-    if (!exc || exc.tamed) return false;
+    if (!exc || exc.tamed || exc.asleep) return false;
     if (exc.kind === 'crane') {
       if (!exc.striking) return false;
       exc.ballWorld(buck);
@@ -692,6 +739,7 @@ async function boot() {
     mode = 'mounting'; moveT = 0;
     from.set(player.x, player.y, 0);
     exc.stepWorld(mid); mid.y += 0.9; mid.z = 0;
+    if (exc.asleep) audio.horn();     // …or the sleeper wakes up and says hello
     exc.tame();                       // the threat becomes the tool
     input.take('action'); input.take('jump');
   }
@@ -885,7 +933,10 @@ async function boot() {
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
       flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
-      machine: () => exc ? { kind: exc.kind, x: exc.x, track: exc.track, tamed: exc.tamed } : null,
+      machine: () => exc ? { kind: exc.kind, x: exc.x, track: exc.track, tamed: exc.tamed, asleep: exc.asleep } : null,
+      // is this world point in the picture? −1…1 on both axes means yes
+      onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
+      job: () => jobAt(),
       robots: () => site.robots.map((r) => ({
         x: +r.x.toFixed(2), y: +r.y.toFixed(2), h: r.h, kind: r.kind,
         state: r.state, dead: r.dead, stompable: r.stompable,
@@ -1080,14 +1131,25 @@ async function boot() {
 
       const near = nearExc();
       const pipeHere = atPipe();
-      setHint(cleared ? HINT.out
-        : near ? HINT.near
-        : pipeHere ? HINT.pipe
-        : player.climbing ? HINT.ladder
-        : (site.flag && site.flag.phase >= 2 && !site.flag.raised
-            && Math.abs(player.x - site.flag.x) < 12) ? HINT.flag
-        : (exc && !exc.tamed && Math.abs(player.x - exc.x) < 6) ? HINT.wary
-        : HINT.foot);
+      learned.run += Math.abs(player.vx) * dt;
+      if (player.justJumped) learned.jump = true;
+      learned.still = Math.abs(player.vx) > 0.4 || !player.grounded ? 0 : learned.still + dt;
+      const job = jobAt();
+      // stood at the job with the machine left behind: this is where a kid
+      // gives up, so the cue points back at the one thing that can do it
+      const stuckAt = exc && job && Math.abs(player.x - exc.x) > 4
+        && Math.abs(player.x - job.x) < 6 && player.x > exc.x;
+      const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
+      if (cleared) cue.set('out');
+      else if (near && (job || !exc.tamed)) cue.set('near', overExc());
+      else if (pipeHere) cue.set('pipe', over(player.x, player.y + 2.1));
+      else if (player.climbing) cue.set('ladder', over(player.x, player.y + 2.1));
+      else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
+          && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
+      else if (exc && !exc.tamed && !exc.asleep && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
+      else if (stuckAt) cue.set('fetchBack', overExc());
+      else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
+      else cue.set(null);
       if (near && input.take('action')) { startMount(); audio.mount(); }
       else if (!near && pipeHere && input.take('action')) {
         piping = pipeHere; pipeT = 0; mode = 'piping';
@@ -1118,9 +1180,10 @@ async function boot() {
         audio.dismount();
         input.take('action'); input.take('jump');
       }
-      setHint(HINT.pipe);
+      cue.set(null);
     } else if (mode === 'mounting') {
       moveT += dt / 0.55;
+      cue.set(null);
       exc.update(dt, null);
       exc.seatWorld(to); to.z = 0;
       bezier(Math.min(moveT, 1), v3);
@@ -1162,7 +1225,7 @@ async function boot() {
       audio.idleLoad(Math.min(1, Math.abs(exc.vx) / 3.4));
       if (Math.abs(exc.n.boom.rotation.z - boomWas) > 0.012) audio.boom();
 
-      let rideHint = HINT.ride;
+      let rideHint = 'ride';
 
       // THE SMASH: the ball that swung at you unmanned is the ball you swing
       // at the wall. It lands when the arc comes through the bottom and the
@@ -1180,7 +1243,11 @@ async function boot() {
               cam.punch(site.wall.cleared ? 1.6 : 1.0);
             }
           }
-          rideHint = Math.abs(exc.x - wd.c0) < 10 ? HINT.smash : HINT.ride;
+          // SAY "SMASH" ONLY WHERE A SWING LANDS, and "drive" until then. The
+          // same for every held job below: a cue that comes up six tiles early
+          // is a kid holding the right button and nothing happening.
+          const hang = exc.x + exc.face * 4.3;      // where the ball hangs
+          rideHint = hang > wd.c0 - 1 && hang < wd.c1 + 2.2 ? 'smash' : 'ride';
         }
       }
 
@@ -1205,7 +1272,7 @@ async function boot() {
           audio.splat();
           cam.punch(site.bank.cleared ? 1.5 : 0.85);
         }
-        if (near || Math.abs(exc.x - bk.c0) < 6) rideHint = HINT.dig;
+        if (near) rideHint = 'dig';
       }
 
       // THE DRAIN (DESIGN §6.6, §8.4): World 2's own verb. Same GESTURE as
@@ -1235,7 +1302,7 @@ async function boot() {
         } else {
           drainT = 0;
         }
-        if (near || Math.abs(exc.x - fl.c0) < 6) rideHint = HINT.drain;
+        if (near) rideHint = 'drain';
       }
 
       // THE GIRDER: the same gesture, the other way round — the bucket
@@ -1252,7 +1319,7 @@ async function boot() {
           } else {
             slingT = 0;
           }
-          if (canSling || Math.abs(exc.x - gd.stackX) < 6) rideHint = HINT.sling;
+          if (canSling || Math.abs(exc.bucketWorld(buck).x - gd.stackX) < 2.4) rideHint = 'sling';
         } else if (g.state === 1) {
           const inWin = exc.x > gd.seat.x0 && exc.x < gd.seat.x1;
           if (inWin && input.down.down) {
@@ -1262,7 +1329,7 @@ async function boot() {
           } else {
             slingT = 0;
           }
-          rideHint = inWin ? HINT.seat : HINT.carry;
+          rideHint = inWin ? 'seat' : 'carry';
         }
       }
 
@@ -1281,13 +1348,23 @@ async function boot() {
         } else {
           flattenT = 0;
         }
-        if (canFlatten || Math.abs(exc.x - sh.c0) < 6) rideHint = HINT.flatten;
+        if (canFlatten || Math.abs(exc.x - sh.c0) < 6) rideHint = 'flatten';
       }
 
-      setHint(rideHint);
-      if (input.take('action') || input.take('jump')) { startDismount(); audio.dismount(); }
+      // the job is done: say how to get out, over the cab, and only then
+      const jobNow = jobAt();
+      if (!jobNow && (site.bank || site.wall || site.sheet || site.flooded || site.girder)) {
+        cue.set('hop', over(exc.x, exc.y + exc.h + 0.9));
+      } else if (jobNow) cue.set(rideHint, jobNow);
+      else cue.set('ride');
+      // Ⓑ IS THE WAY OUT, AND Ⓐ IS THE HORN. Both used to throw him out of the
+      // cab, and Ⓐ is the button a kid presses about anything: he would climb
+      // in, press it, and be standing on the ground again.
+      if (input.take('jump')) { audio.horn(); exc.squashV = 0.9; }
+      if (input.take('action')) { startDismount(); audio.dismount(); }
     } else if (mode === 'dismounting') {
       moveT += dt / 0.5;
+      cue.set(null);
       exc.update(dt, null);
       bezier(Math.min(moveT, 1), v3);
       kid.group.position.copy(v3);
@@ -1321,7 +1398,11 @@ async function boot() {
         nearLadder = true; break;
       }
     }
-    diorama.fore?.(player.climbing || nearLadder ? 0.24 : 1);
+    // …and for a MACHINE, all the way: from the walk up to it until its job
+    // is done. A post across the thing you are being asked to climb into is
+    // the first thing a kid cannot read past.
+    const jobOn = exc && jobAt() && Math.abs(player.x - exc.x) < 16;
+    diorama.fore?.(jobOn ? 0 : player.climbing || nearLadder ? 0.24 : 1);
 
     if (site.flag) {
       const ev = site.flag.update(dt, mode === 'riding' && exc ? exc.x : player.x);
@@ -1558,6 +1639,7 @@ async function boot() {
     // silently settle to a different tilt than the one you left it at
     // while you were off riding something else.
     for (const p of site.planks) p.update(dt, player.x, player.hw, REDUCED);
+    site.nap?.update(dt, player.x);
     site.bank?.update(dt);
     site.wall?.update(dt);
     site.sheet?.update(dt);
@@ -1568,6 +1650,8 @@ async function boot() {
     const focus = (mode === 'riding' || mode === 'mounting') && exc ? exc : player;
     const face = mode === 'riding' && exc ? exc.face : kid.face;
     cam.update(dt, focus, face, mode, site.level.w, camera.aspect, FOV);
+    camera.updateMatrixWorld();
+    cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);
   });

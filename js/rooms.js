@@ -33,7 +33,7 @@ import {
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=65';
+} from './parts.js?v=66';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -95,7 +95,12 @@ export const ROOMS = [
       // ── 4 · TEST, then THE RIDE ── the excavator is the peak. It is not
       // a puzzle: board it, dig the bank out of the way, step off.
       hazard(60, 'steam'),
-      machine('excavator', 63, [50, 92]),
+      mound(63, 65, 1),                   // one easy hop on the way over
+      // PARKED BESIDE ITS JOB (owner's playtest, 2026-12-23: the machine was
+      // the hard part to read). It stood at 63 with the bank at 84, so an
+      // upright phone showed a digger and no reason for one. Now you walk up
+      // to both at once, and the steam vent is well behind you.
+      machine('excavator', 77, [67, 92]),
       girderBeam(66, 72, 7),
       boltRun(5, 64, 69),
       boltRun(6, 64, 69),
@@ -118,8 +123,8 @@ export const ROOMS = [
       flagAt(93),
 
       shot(40, 52, { z: 37.5, y: 3.0 }),
-      shot(52, 74, { z: 41, y: 3.4, lead: 2.2 }),
-      shot(76, 96, { z: 42, y: 3.6, lead: 2.0 }),
+      shot(52, 70, { z: 41, y: 3.4, lead: 2.2 }),
+      shot(70, 96, { z: 42, y: 3.6, lead: 4.6, minW: 16 }),
     ],
   },
 
@@ -174,7 +179,10 @@ export const ROOMS = [
       // sheet metal, too buckled to jump, driven flat by the flattener
       // rather than dug or spanned — no aiming, no hold, the same gesture
       // as everything else in this level's back half except the verb.
-      machine('flattener', 50, [44, 69]),
+      // (53, clear of the scaffold: at 50 it stood behind the deck's leg and
+      // the checkpoint flag, and a machine you cannot pick out is not asleep,
+      // it is missing)
+      machine('flattener', 53, [44, 69]),
       sheet(58, 63, 3),
       boltRun(5, 64, 69),                 // only once the sheet is flat
       golden(7, [66]),
@@ -191,6 +199,7 @@ export const ROOMS = [
 
       shot(16, 26, { z: 37.5, y: 3.0 }),
       shot(42, 72, { z: 44, y: 3.8, lead: 2.2 }),
+      shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 16 }),
     ],
   },
 
@@ -243,7 +252,8 @@ export const ROOMS = [
       // ── 4 · THE RIDE ── the crane, and the wall. The ball that swings at
       // you unmanned is the ball you swing at the wall once the cab is
       // yours: the room's one new object is a whole verb.
-      machine('crane', 66, [34, 92]),
+      // (73, not 66: near enough that the wall is in the picture too)
+      machine('crane', 73, [34, 92]),
       // …and the same fix on this level: 70…76 sat inside the crane's run from
       // 66 to the wall at 80.
       roller(85, 91),
@@ -259,6 +269,7 @@ export const ROOMS = [
 
       shot(24, 36, { z: 38, y: 3.0 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
+      shot(66, 86, { z: 43, y: 3.6, lead: 4.6, minW: 16 }),
     ],
   },
 

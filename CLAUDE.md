@@ -224,6 +224,7 @@ node test/fx-smoke.mjs                              # the FX spec, pool, inferen
 node test/dev-menu.mjs                              # the dev pack's contract
 NODE_PATH=$(npm root -g) node test/smoke.cjs        # the game
 NODE_PATH=$(npm root -g) node test/playthrough.cjs  # a bot finishes every level
+NODE_PATH=$(npm root -g) node test/readable.cjs     # World 1, for a kid who can almost read
 NODE_PATH=$(npm root -g) node test/clockout.cjs     # a WORLD plays to clock-out (Gate C)
 ```
 

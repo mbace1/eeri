@@ -22,7 +22,7 @@
 // compositions" (ART_TARGET rung 2) was never true: it produced one, and
 // then a further one. The default IS the push-in now: ordinary running is
 // the close framing, and crossing into a lock's shot is a visible move.
-const DEFAULT = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
+const BASE = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
 
 // THE PHONE IS HELD UPRIGHT, and the lens does not know. The camera's FOV is
 // VERTICAL (24°, a long lens, chosen for a 16:9 stage), so in a portrait
@@ -35,6 +35,11 @@ const DEFAULT = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
 // portrait it is the whole composition. Owner's number — see VERSIONS
 // v15.53 for the three framings it was chosen from.
 const MIN_W = 10;
+
+// `minW` is that floor per SHOT. Ten units is right for running and wrong for
+// a machine and its job: "you can see the reason before you do the work"
+// (DESIGN §8.4) needs both in one upright picture, and that takes fourteen.
+const DEFAULT = { ...BASE, minW: MIN_W };
 
 export class Camera {
   constructor(camera, def) {
@@ -104,7 +109,7 @@ export class Camera {
     if (!this.reduced) z += Math.sin(this.t * 0.23) * 0.5;
     // …and the portrait floor on the dolly (MIN_W above), applied after
     // every other opinion so a punch cannot dip under it either
-    z = Math.max(z, MIN_W / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
+    z = Math.max(z, want.minW / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
     if (!this.reduced) yOff += Math.sin(this.t * 0.17 + 1.3) * 0.22;
 
     // ease the framing itself, so crossing into a shot is a move, not a cut.

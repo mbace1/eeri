@@ -48,6 +48,13 @@ about a *mount*.
 The loop, in one line: **read the machine's cycle → time the mount →
 reshape the room → get out and climb.**
 
+> **Amended by the owner, 2026-12-23, after a six-year-old's playtest:**
+> *"make the digger asleep and friendly."* **World 1's machines are ASLEEP:**
+> arm down, breathing, paper Zs, no beacon, and nothing about them can hurt
+> you. They stir when you walk up and wake with a hop and a toot when you
+> climb in (`js/sleep.js`). The two rules below are how machines behave from
+> **World 2 on**, once "a machine is a friend" is already known.
+
 - **A machine is dangerous until it is yours.** An unmanned machine runs
   its own work cycle — it is not hunting Eeri, it is simply heavy and
   blind, which is both more unsettling and more fair than a chaser. Being

@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=65';
-import { craftMat, craftBox } from './craft.js?v=65';
+import { PAL, mix } from './palette.js?v=66';
+import { craftMat, craftBox } from './craft.js?v=66';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -142,6 +142,8 @@ export class Excavator {
     // A machine is dangerous until it is yours (ART_BRIEF §1.2). Untamed, it
     // works its own cycle — it is not hunting anybody, it is heavy and blind.
     this.tamed = tamed;
+    this.asleep = false;     // World 1: a parked machine naps (js/sleep.js)
+    this.stir = 0;
     this.carrying = false;   // a slung load: the machine earns its slowness
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
     this.hw = 1.42; this.h = 2.1;
@@ -177,7 +179,18 @@ export class Excavator {
   bucketWorld(v) { return this.n.bucket.getWorldPosition(v); }
 
   // taming it: the threat becomes the tool, and the beacon goes out
-  tame() { this.tamed = true; }
+  tame() {
+    this.tamed = true;
+    if (this.asleep) { this.asleep = false; this.squashV = 1.5; }   // up with a hop
+  }
+
+  // asleep: arm down, bucket on the ground, nothing moving but the breath.
+  // `stir` lifts the arm a little when somebody walks up.
+  doze() {
+    if (this.kind === 'flattener') { this.boomTarget = 0; this.stickTarget = 0; return; }
+    this.boomTarget = 0.06 + this.stir * (0.2 + Math.sin(this.t * 4) * 0.05);
+    this.stickTarget = -1.35;
+  }
 
   // the unmanned work cycle — a slow dig it repeats forever. The bucket
   // sweeping low IS the danger, and the lift is the window you mount in.
@@ -186,6 +199,7 @@ export class Excavator {
     const ph = this.t * 0.62;
     this.boomTarget = 0.5 + Math.sin(ph) * 0.42;      // low = bucket in the dirt
     this.stickTarget = -1.2 + Math.sin(ph + 0.9) * 0.34;
+    if (this.asleep) this.doze();
     this.vx = 0;
     this.vy -= GRAV * dt;
     const my = this.level.moveY(this.box(), this.vy * dt);
@@ -195,7 +209,7 @@ export class Excavator {
 
   // true while the bucket is down in its sweep — the half of the cycle
   // that will knock you flat
-  get swinging() { return this.n.boom.rotation.z < 0.34; }
+  get swinging() { return !this.asleep && this.n.boom.rotation.z < 0.34; }
 
   // controls: {drive: -1|0|1, boomUp, boomDown} — null when nobody is in the cab
   update(dt, controls) {
@@ -305,12 +319,14 @@ export class Excavator {
 
     // the beacon: turning while nobody is driving, dark once it is yours
     if (n.beacon) {
-      n.beacon.visible = !this.tamed;
+      n.beacon.visible = !this.tamed && !this.asleep;
       if (!this.tamed) n.beacon.rotation.y += dt * 5.2;
     }
 
     // idle: the engine ticks over — the machine never freezes
-    n.house.position.y = 0.86 + Math.sin(this.t * 34) * (drive ? 0.009 : 0.005);
+    n.house.position.y = this.asleep
+      ? 0.86 + Math.sin(this.t * 1.7) * 0.035        // …asleep, it breathes
+      : 0.86 + Math.sin(this.t * 34) * (drive ? 0.009 : 0.005);
     // slight pitch under acceleration, settling back
     const lean = -Math.sign(this.vx) * Math.min(0.035, Math.abs(this.vx) * 0.012);
     this.group.rotation.z += (lean - this.group.rotation.z) * Math.min(1, 3 * dt);
@@ -324,7 +340,7 @@ export class Excavator {
 
     // exhaust
     this.puffT -= dt;
-    if (this.puffT <= 0) {
+    if (this.puffT <= 0 && !this.asleep) {
       this.puffT = drive ? 0.28 : 0.62;
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {

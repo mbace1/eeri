@@ -9,10 +9,10 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=65';
+import { PAL } from './palette.js?v=66';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=65';
+import { outlineShell, rimLight } from './craft.js?v=66';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -533,7 +533,15 @@ const BOUNCE_V = JUMP_V * 0.8;
 // More forgiving, because the player is six: a step off an edge and a press
 // a moment early both still count. Wonder is generous here and it is the
 // cheapest kindness in a platformer.
-const COYOTE = 0.12, BUFFER = 0.15;
+//
+// v15.72, after he got stuck: both a little wider (0.12/0.15 before), and two
+// more kindnesses. TAP_V is what is left of the rise when the button is let
+// go: a quick TAP used to be a 0.3-tile twitch that cleared nothing, and a
+// tap is how a six-year-old jumps. Now a tap clears a one-tile step (~1.35)
+// and holding still gives the full jump. LIP is the toe over the edge, see
+// hoistOver(). Neither touches the full jump's height or its reach.
+const COYOTE = 0.15, BUFFER = 0.2;
+const TAP_V = 6.4, LIP = 0.18;
 // THE CLIMB (DESIGN §2). Slower than the run, both ways, so a ladder reads
 // as a decision rather than a lift.
 const CLIMB_V = 3.6;
@@ -565,6 +573,7 @@ export class Player {
     this.mercyT = 0;
     this.climbing = false;
     this.cutJump = false;
+    this.riseT = 0;
     // the hoist under his feet, if any — kept across frames so RIDING can be
     // told from LANDING (see the platform pass in update)
     this.carrier = null;
@@ -681,17 +690,20 @@ export class Player {
     if (input.take('jump') || input.take('up')) this.jumpBufT = BUFFER;
     else this.jumpBufT -= dt;
     if (this.jumpBufT > 0 && this.groundedT > 0) {
-      this.vy = JUMP_V; this.jumpBufT = 0; this.groundedT = 0;
+      this.vy = JUMP_V; this.jumpBufT = 0; this.groundedT = 0; this.riseT = 0;
       this.justJumped = true;
       this.cutJump = true;            // his jump, so his to cut short
     }
-    if (this.cutJump && !input.down.jump && !input.down.up && this.vy > 4) this.vy = 4;
+    if (this.cutJump && !input.down.jump && !input.down.up && this.vy > TAP_V
+      && this.riseT > 0.05) this.vy = TAP_V;
+    this.riseT = this.vy > 0 ? this.riseT + dt : 0;
 
     this.vy -= GRAV * (this.vy < 0 ? FALL_X : 1) * dt;
     this.vy = Math.max(this.vy, -22);
 
     const mx = this.level.moveX(this.box(), this.vx * dt);
-    this.x = mx.x; if (mx.hit) this.vx = 0;
+    this.x = mx.x;
+    if (mx.hit) { if (!this.hoistOver(ax)) this.vx = 0; }
     const wasAt = this.y;                       // …for the platform pass
     const my = this.level.moveY(this.box(), this.vy * dt);
     this.y = my.y;
@@ -772,6 +784,26 @@ export class Player {
     }
 
     this.updateVisual();
+  }
+
+  // THE TOE OVER THE EDGE. A jump that arrives a hair low used to scrape down
+  // the face of the block it had, to every eye watching, landed on. So a foot
+  // within LIP of the top, moving into the block and no longer rising fast,
+  // is put on top of it. LIP is small on purpose: 2.77 + 0.18 is still under
+  // three tiles, so a bank stays the digger's job and never the kid's.
+  hoistOver(ax) {
+    if (!ax || this.grounded || this.climbing || this.vy > 3) return false;
+    const ahead = this.x + ax * (this.hw + 0.12);
+    // …and not onto the far side of a flooded trench: at five tiles it is the
+    // pump's job, and this is the one place a kinder edge would undo a lock.
+    const wet = this.level.def?.flooded;
+    if (wet && Math.floor(ahead) === wet.c1 + 1) return false;
+    const top = this.level.groundTop(ahead, this.y + LIP);
+    if (!(top > this.y && top - this.y <= LIP)) return false;
+    if (this.level.solidCell(Math.floor(ahead), Math.floor(top + 0.5))
+      || this.level.solidCell(Math.floor(ahead), Math.floor(top + 1.3))) return false;
+    this.y = top + 0.001; this.x += ax * 0.06; this.vy = 0;
+    return true;
   }
 
   updateVisual() {

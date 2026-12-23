@@ -349,6 +349,13 @@ a mouse.**
   44 px minimum, `pointerdown`/`touchend` — never `click`.
 - The catalogue entry becomes `pad: 'native'` — Eeri reads a pad itself
   rather than having `hub/padkeys.js` synthesise key events at it.
+- **A prompt is a picture on the thing it is about** (owner, 2026-12-23: the
+  player *"can almost read"*). The button as the pad draws it, a picture of
+  the act, then ONE short word, in a paper bubble hung on the object; if the
+  object is off-screen the bubble waits at that edge and points. The pad's own
+  button lights up with it. One at a time, never a sentence. `js/cue.js`.
+- **In a cab Ⓑ gets out and Ⓐ toots the horn.** Ⓐ used to get out too, and Ⓐ
+  is the button a kid presses about everything.
 - **Every prompt uses glyphs, never key names.** `▶ RUN · Ⓐ JUMP ·
   Ⓑ CLIMB`, never `A D — RUN · SPACE — JUMP`. Current hint strings are all
   keyboard and all wrong; they are a rewrite, not a patch.

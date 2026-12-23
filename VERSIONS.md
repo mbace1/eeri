@@ -1,5 +1,39 @@
 # EERI — versions
 
+## v15.72 — World 1 you can read
+
+From a real playtest: the owner's six-year-old got stuck in World 1. *"It's
+just difficult to read, machine mainly, but jumping is hard too."* The player
+can **almost** read.
+
+- **The machines are asleep** (owner: *"make the digger asleep and
+  friendly"*). World 1 only: arm down, breathing, paper Zs. Nothing swings.
+  They stir when you walk up, and wake with a hop and a toot.
+- **Pictures instead of sentences.** The button, a picture and one short word
+  in a paper bubble hung on the thing itself (`js/cue.js`), and the button
+  lights up under the thumb. The old line, "NOBODY IS DRIVING IT — WAIT FOR
+  THE BUCKET TO LIFT", ran off both sides of an upright phone. Off-screen jobs
+  get a bubble at the edge that points. Walk past a machine you need and the
+  bubble points back at it. Run and jump are taught once, then get out of the
+  way. All twelve levels use it.
+- **The machine stands beside its job.** 1-1's digger was 21 tiles from its
+  bank; an upright phone shows ten. Digger 63 → 77, roller 50 → 53, crane
+  66 → 73, and those stretches frame at least 16 tiles (`minW` on a shot). 1-1
+  gets a one-tile hop where the digger used to stand.
+- **Nothing in front of the machine.** The foreground lane clears completely
+  from the walk up until the job is done. The background digger that worked
+  right behind 1-1's mount, in full yellow, is now pale and off by itself.
+- **Kinder jumps, same jump.** A quick tap clears a one-tile step (it cleared
+  none), a toe over the edge counts as landed, and early and late presses get
+  a little more grace. Full height and reach are unchanged, a three-tile bank
+  is still impossible on foot, and a flooded trench is still the pump's job.
+- **Ⓐ in the cab is the horn.** It used to throw you out.
+
+Browser build only. The Godot port still has the old jump, the swinging
+machines and its own prompt pill; the shorter words, the new parking places
+and the shots reach it through the export. **Not published**: it waits for the
+owner's kid to try it. The Finnish and Japanese words are drafts.
+
 ## v15.71 — editor workflow and presentation polish
 
 The Godot Layers dock opens campaign levels as durable drafts, searches the

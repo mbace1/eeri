@@ -1,4 +1,4 @@
-import { ART } from './artprops.js?v=65';
+import { ART } from './artprops.js?v=66';
 
 // EERI — SCENERY AS DATA, which is the thing standing between this game and
 // an editor.
