@@ -416,7 +416,7 @@ export class Level {
     // and multiplies the colour of the band BELOW the tear, which is the
     // card the tear belongs to.
     let edgeN = 0;
-    const edgeAt = (y, colour) => {
+    const edgeAt = (y, colour, tall = EDGE_H) => {
       const w = 136;
       const i = edgeN++;
       // lifted a little toward the sky tone: the strip multiplies, so at
@@ -444,16 +444,19 @@ export class Level {
       for (const [x0, x1] of runs) {
         const q = strip();                     // same cached material each time
         q.geometry.dispose();
-        q.geometry = new THREE.PlaneGeometry(x1 - x0, EDGE_H);
+        q.geometry = new THREE.PlaneGeometry(x1 - x0, tall);
         const uv = q.geometry.attributes.uv;
         for (let k = 0; k < uv.count; k++) {
           uv.setX(k, (x0 + uv.getX(k) * (x1 - x0) - (mid - w / 2)) / w);
         }
-        q.position.set((x0 + x1) / 2, y + 0.38, 0.86 + i * 0.004);
+        q.position.set((x0 + x1) / 2, y - 0.2 + tall / 2, 0.86 + i * 0.004);
         group.add(q);
       }
     };
-    for (const b of DEEP) edgeAt(b.y1, b.c);
+    // the deep sheets are as tall as the band they cover. An upright phone
+    // shows all of them, and there they were a third of the picture.
+    DEEP.forEach((b, i) => edgeAt(b.y1, b.c, (i ? DEEP[i - 1].y1 : 1) - b.y1 + 0.16));
+    edgeAt(-10, DEEP[2].c, 5.96);
     for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
 
     // LADDERS. Two stiles and a rung every tile — drawn from the map, so a
