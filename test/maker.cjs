@@ -19,14 +19,18 @@ const ready = (p) => until(p, () => window.__eeri?.debug.maker.on() && !window._
 const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
 
 (async () => {
-  const b = await chromium.launch(), base = `http://localhost:${srv.address().port}/`;
+  const base = `http://localhost:${srv.address().port}/`;
   const open = async (url, size, touch = true) => {
+    // a browser EACH: every page of one browser is drawn by one process on one
+    // core, so levels played side by side in it only slowed each other down
+    const b = await chromium.launch(); open.all.push(b);
     const c = await b.newContext({ viewport: size, locale: 'fi-FI', hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' }), p = await c.newPage();
     p.on('pageerror', (e) => errs.push(String(e)));
     await p.goto(base + url);
     await p.waitForFunction(() => window.__eeri && !document.getElementById('boot'), null, { timeout: 90000 });
     return p;
   };
+  open.all = [];
 
   const table = async () => {
     const p = await open('', { width: 390, height: 844 });
@@ -86,15 +90,15 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     p.evaluate(`(${BOT})(200000)`).catch(() => {});
     ok(`${what} can be won, and brings him back to the table`, !!(await won), JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), mode: window.__eeri.mode() }))));
     ok('…as the one that was sent', await won === `3 ${c}`, await won);
-    await p.context().close();
+    await p.context().browser().close();
   };
   const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride') };
   const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));
+  // three at a time, and each level shuts its browser behind it: a finished one
+  // left open goes on drawing
   let n = 0;
-  // two at a time, and each closes behind itself: a finished level left open goes
-  // on drawing, and four of them starved the ones still being played
-  await Promise.all([0, 1].map(async () => { while (n < jobs.length) { const [k, f] = jobs[n++]; await f().catch((e) => ok(k, false, e.message.split('\n')[0])); } }));
+  await Promise.all([0, 1, 2].map(async () => { while (n < jobs.length) { const [k, f] = jobs[n++]; await f().catch((e) => ok(k, false, e.message.split('\n')[0])); } }));
   ok('no page errors', !errs.length, errs[0]);
   console.log(`\n${pass} passed, ${fail} failed`);
-  await b.close(); srv.close(); process.exit(fail ? 1 : 0);
+  await Promise.all(open.all.map((b) => b.close().catch(() => {}))); srv.close(); process.exit(fail ? 1 : 0);
 })();
