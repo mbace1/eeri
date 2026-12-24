@@ -541,7 +541,8 @@ s.listen(0, '127.0.0.1', async () => {
     };
     tick();
   });
-  await p.evaluate(() => window.__eeri.debug.setPos(37, 4.2));
+  // (in the ball's own path: 37 was its last hair's breadth, and a near miss is a miss now)
+  await p.evaluate(() => window.__eeri.debug.setPos(37.9, 4.2));
   // the wind-up is 0.9s of GAME time and this sandbox runs several times
   // slower than the wall clock, so the budget is the frame rate's, not the
   // hazard's — the ORDER below is the actual assertion
@@ -872,7 +873,9 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the foreground lane can crop the top of the frame', contract.fore.y1 >= 12,
     'fore y1=' + contract.fore.y1);
   ok('…and the bottom', contract.fore.y0 <= -1, 'fore y0=' + contract.fore.y0);
-  ok('the foreground sits in front of the gameplay plane', contract.fore.z > 0);
+  // …and BEHIND him, since v16.2: all of it stands on the ground, and a column in
+  // front of the running line is a wall you can walk through
+  ok('nothing painted that stands on the ground stands in front of him', contract.fore.z < 0 && contract.fore.z > contract.near.z, contract.fore.z);
   ok('the layer stack is genuinely stacked, not co-planar',
     new Set(Object.values(contract).map((c) => c.z)).size === Object.keys(contract).length,
     Object.values(contract).map((c) => c.z).join(','));

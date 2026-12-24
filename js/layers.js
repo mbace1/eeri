@@ -95,7 +95,12 @@ export const LAYER_RECTS = {
   near:    { z: LAYER_Z.NEAR,    x0: -8,  x1: 104, y0: 0, y1: 8 },
   // the occluder lane: tall enough to be CROPPED by the frame, top and
   // bottom, which is the whole point of a foreground
-  fore:    { z: LAYER_Z.FORE,    x0: -8,  x1: 104, y0: -2, y1: 14 },
+  // BEHIND HIM, for all its name (playtest: "unclear things and obstacles").
+  // Everything in this strip stands on the ground: a column, a valve as tall as
+  // three of him, a post with rungs on it that is not a ladder. In front of the
+  // running line each was a wall you could walk through. Only what HANGS is
+  // still in front (foregroundOccluders), and it hangs clear of his head.
+  fore:    { z: -1.15,    x0: -8,  x1: 104, y0: -2, y1: 14 },
 };
 
 // Where the ground line falls on each plane. Nearer ground sits lower in
@@ -794,6 +799,11 @@ function foregroundOccluders(scene, world) {
   // picture, which is the opposite of "cropped hard". The anchor moves up
   // with the frame, so only the hanging pieces reach in either way.
   const PORTRAIT = typeof innerWidth === 'number' && innerHeight > innerWidth;
+  // AND CLEAR OF HIS HEAD. The first of these hung at the start of every level,
+  // down to y 8, and a jump tops out at 8.4: in 1-1 the first thing he ever did
+  // was jump behind a beam and vanish. The whole set hangs LIFT higher now.
+  const LIFT = 2.4;
+  g.position.y = LIFT;
   const TOP = PORTRAIT ? 21.5 : 17;
   const slab = (w, h, m, x, y) => {
     const q = craftBox(w, h, 1.2, m);

@@ -1,5 +1,34 @@
 # EERI — versions
 
+## v16.3 — His body, his feet, and what things are for
+
+Playtest: "Jumping animation the boy is smaller than running. Climbing
+animations don't work well. Some unclear things and obstacles. Game play could
+be better and more precise."
+
+- **One size** (`holdHeight`). Running he is drawn a tenth larger so his head
+  stays put; in the air that was let go of, and he shrank. Not any more.
+- **Limbs** (`js/limbs.js`). The library's jump spends its first second bending
+  down and a jump lasts 0.84 s, so he crouched in the air. Now an arm and a knee
+  go up as he rises and his arms open as he falls, from his own speed. On a
+  ladder he faces it, his hands and feet hold the real rungs, and he stops when
+  you stop.
+- **Both feet.** Only his LEFT foot was ever asked whether he was standing.
+- **Precise.** Let go in the air and he comes down in 1.6 tiles, not 4.7. Turns
+  in 0.28 s (0.40), stops in 0.37 of a tile (0.60). A held jump is unchanged,
+  which is what the rooms are proved against. A clipped ceiling corner is slid
+  round; near enough to a ladder takes hold of it; a near miss is a miss; a
+  stomp needs him to actually reach the robot.
+- **What things are for** (`js/gizmos.js`). Yellow ladder: climb. Red striped
+  sheet and an arrow: bounce. Running arrows: the belt. Waves: wet. A striped
+  plate that breathes: steam. The golden bolt is the counter's own star.
+- **Nothing in his way that is not in his way.** The painted columns and valves
+  that stood in front of him are behind him, and what hangs in front clears his
+  head: in 1-1 a beam hid his very first jump.
+- The wrecking ball's stripes are as wide as the ball reaches and on the floor
+  he is on. They were 7.5 tiles for a ball that covers five.
+- `test/body.cjs` holds his size, his hands and his feet.
+
 ## v16.2 — Worlds 2 to 4 can be read
 
 - **You can see him.** Eeri has the white edge of the card he is cut from in

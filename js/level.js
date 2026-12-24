@@ -14,6 +14,7 @@ import { PAL, mix } from './palette.js?v=68';
 import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=68';
 import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=68';
 
+import { shallow, bouncer, beltArrows, LADDER, LADDER_RUNG } from './gizmos.js?v=68';
 import { ROOMS, LAB } from './rooms.js?v=68';
 import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=68';
 
@@ -156,6 +157,15 @@ export class Level {
 
   // Axis-separated AABB sweep. box = {x (centre), y (feet), hw, h}.
   // Speeds here stay well under a tile per step, so single-cell checks hold.
+  // WHERE HE STANDS: both feet. The sweep steps nine tenths of a tile from the
+  // left edge, and he is six tenths wide, so for sixteen versions only his LEFT
+  // foot was ever asked. He dropped off a ledge with half of him still on it
+  // going one way, and slid down blocks he had plainly landed on going the other.
+  *feet(box) {
+    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) yield Math.floor(Math.min(sx, box.x + box.hw - 0.02));
+    if (box.hw < 0.45) yield Math.floor(box.x + box.hw - 0.02);
+  }
+
   moveX(box, dx) {
     if (dx === 0) return { x: box.x, hit: false };
     const s = Math.sign(dx);
@@ -176,16 +186,16 @@ export class Level {
     let ny = box.y + dy;
     if (dy < 0) {
       const row = Math.floor(ny);
-      for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-        if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) {
+      for (const c of this.feet(box)) {
+        if (this.solidCell(c, row)) {
           return { y: row + 1, hit: true, grounded: true };
         }
       }
       return { y: ny, hit: false, grounded: false };
     }
     const row = Math.floor(ny + box.h);
-    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-      if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) {
+    for (const c of this.feet(box)) {
+      if (this.solidCell(c, row)) {
         return { y: row - box.h - EPS, hit: true, grounded: false };
       }
     }
@@ -194,8 +204,8 @@ export class Level {
 
   grounded(box) {
     const row = Math.floor(box.y - 0.05);
-    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-      if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) return true;
+    for (const c of this.feet(box)) {
+      if (this.solidCell(c, row)) return true;
     }
     return false;
   }
@@ -282,6 +292,8 @@ export class Level {
       steelEdge: new THREE.MeshLambertMaterial({ color: PAL.STEEL[0] }),
       girder:new THREE.MeshLambertMaterial({ color: PAL.STEEL[1] }),
       bolt:  new THREE.MeshLambertMaterial({ color: PAL.DARK }),
+      ladder: new THREE.MeshLambertMaterial({ color: LADDER, emissive: LADDER, emissiveIntensity: 0.18 }),
+      rung:   new THREE.MeshLambertMaterial({ color: LADDER_RUNG, emissive: LADDER_RUNG, emissiveIntensity: 0.12 }),
     };
     // Every EARTH surface takes the crafted card grain; steel and bolts stay
     // clean, because one material language does not mean one material.
@@ -311,6 +323,10 @@ export class Level {
       group.add(mesh);
       return mesh;
     };
+
+    // something with a life of its own: main.js runs `live` every frame
+    this.live = [];
+    const put = ({ g, live }, x, y, z) => { g.position.set(x, y, z); group.add(g); this.live.push(live); };
 
     // the deep earth below the playable band — banded, so the eye has
     // somewhere to go, and darkening downward the way a real cut does
@@ -463,18 +479,6 @@ export class Level {
     DEEP.forEach((b, i) => edgeAt(b.y1, b.c, (i ? DEEP[i - 1].y1 : 1) - b.y1 + 0.16));
     edgeAt(-10, DEEP[2].c, 5.96);
     for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
-
-    // LADDERS. Two stiles and a rung every tile — drawn from the map, so a
-    // ladder is where the collision says it is and nowhere else.
-    for (const L of this.def.ladders || []) {
-      const x = L.c + 0.5;
-      for (const dx of [-0.26, 0.26]) {
-        box(0.1, L.cy1 - L.cy0 + 1, 0.1, mat.steel, x + dx, (L.cy0 + L.cy1 + 1) / 2, 0.35);
-      }
-      for (let cy = L.cy0; cy <= L.cy1; cy++) {
-        box(0.62, 0.08, 0.1, mat.girder, x, cy + 0.5, 0.35);
-      }
-    }
 
     // FEATURES embedded in the cut face. This replaces the v4 "cobbles" —
     // ninety grey dodecahedrons at 0.12–0.38 units, mixed toward INK, on a
@@ -726,12 +730,7 @@ export class Level {
           // standing still, not inferred once it has already moved you
           box(w, 0.3, 1.4, mat.steel, cx, cy + 0.82, 0);
           box(w, 0.16, 1.2, mat.girder, cx, cy + 0.6, 0);
-          for (let i = c; i <= e; i++) {
-            const chev = craftBox(0.34, 0.1, 0.34, craftMat(PAL.MACHINE, 'balsa'));
-            chev.position.set(i + 0.5, cy + 0.99, 0);
-            chev.rotation.y = ch === 'C' ? 0.78 : -0.78;
-            group.add(chev);
-          }
+          put(beltArrows(w, ch === 'C' ? 1 : -1), cx, cy + 0.8, 0.74);
         } else if (ch === '~') {
           // SHALLOW WATER. It replaces the ground's top row, so the bed has
           // to be drawn back in underneath or the run reads as a hole with
@@ -742,35 +741,21 @@ export class Level {
           const sheet = craftBox(w, 0.2, 1.5, craftMat(PAL.WATER, 'felt'));
           sheet.position.set(cx, cy + 0.94, 0);
           group.add(sheet);
-          // the hand-cut edge at each end, so a puddle has a rim rather
-          // than fading out — the seam IS the material
-          for (const ex of [c - 0.02, e + 1.02]) {
-            const rim = craftBox(0.12, 0.26, 1.52, craftMat(PAL.WATER_DK, 'felt'));
-            rim.position.set(ex, cy + 0.94, 0); group.add(rim);
-          }
+          put(shallow(w), cx, cy + 0.98, 0);
         } else if (ch === 'T') {
-          // a tarp: sheet stretched over a frame, and it SAGS in the middle,
-          // because a flat one is a plank and reads as somewhere to stand
-          for (let i = c; i <= e; i++) {
-            const t = w === 1 ? 0 : (i - c) / (e - c) * 2 - 1;
-            const sag = (1 - t * t) * 0.22;
-            const sheet = craftBox(1, 0.14, 1.4, craftMat(PAL.CLOUD, 'felt'));
-            sheet.position.set(i + 0.5, cy + 0.86 - sag, 0);
-            group.add(sheet);
-          }
-          for (const bx of [c + 0.08, e + 0.92]) {
-            box(0.16, 0.9, 0.5, mat.girder, bx, cy + 0.45, 0);
-          }
+          // it SAGS in the middle, because a flat one is a plank and reads as
+          // somewhere to stand; the rest of what it says is gizmos.js's
+          put(bouncer(w), cx, cy + 1, 0);
         } else if (ch === 'H') {
           // a ladder: two stiles and a rung per tile, set forward of the
           // play plane so the rungs read against the earth behind them. It
           // goes through box() like everything else, so it is painted balsa
           // rather than the flat paint craft.js exists to stop.
           for (const sx of [cx - 0.3, cx + 0.3]) {
-            box(0.12, 1, 0.12, mat.steel, sx, cy + 0.5, 0.45);
+            box(0.13, 1, 0.12, mat.ladder, sx, cy + 0.5, 0.45);
           }
           for (const ry of [0.2, 0.7]) {
-            box(0.66, 0.1, 0.1, mat.girder, cx, cy + ry, 0.45);
+            box(0.66, 0.1, 0.1, mat.rung, cx, cy + ry, 0.45);
           }
         } else if (ch === 'G') {
           box(w, 0.3, 1.2, mat.girder, cx, cy + 0.85, 0);      // top chord

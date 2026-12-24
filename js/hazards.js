@@ -38,7 +38,8 @@ const REST = CLOCK.ball.rest;     // settling back
 
 export class WreckingBall {
   // pivot (px, py) under a girder; the ball swings in the x/y plane
-  constructor(scene, px, py, len = 2.6, zoneW = 7) {
+  // floor: the top of whatever he stands on under it
+  constructor(scene, px, py, len = 2.6, floor = 4) {
     this.px = px; this.py = py; this.len = len;
     this.state = 'rest'; this.t = 0;
     this.angle = 0; this.r = 0.52;
@@ -65,14 +66,18 @@ export class WreckingBall {
     const br = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.5), M(PAL.MACHINE_DK));
     br.position.y = 0.05; this.group.add(br);
 
-    // the swing zone, striped on the ground: the danger is drawn before it moves
+    // the swing zone, striped on the ground: the danger is drawn before it moves.
+    // AS WIDE AS THE BALL REACHES, and on the floor he is on. It was 7.5 tiles
+    // for a ball that covers five, and in World 4 it was painted on the ground
+    // while the ball swung over a deck: a warning that is wrong is noise.
+    const zoneW = 2 * (Math.sin(0.95) * len + this.r);
     this.zone = new THREE.Mesh(
       new THREE.PlaneGeometry(zoneW, 0.42),
       new THREE.MeshBasicMaterial({ map: chevronTexture(), transparent: true, opacity: 0.62 }),
     );
     this.zone.material.map.repeat.x = zoneW / 1.4;
     this.zone.rotation.x = -Math.PI / 2;
-    this.zone.position.set(px, 4.03, 0.4);
+    this.zone.position.set(px, floor + 0.03, 0.4);
 
     scene.add(this.group, this.zone);
   }

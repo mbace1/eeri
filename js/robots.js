@@ -523,7 +523,7 @@ export class Robot {
   landedOn(x, y, hw, vy) {
     if (this.dead || vy >= 0) return false;
     if (Math.abs(x - this.x) > hw + this.hw + 0.18) return false;
-    return y >= this.y + this.h * 0.35 && y <= this.y + this.h + 0.85;
+    return y >= this.y + this.h * 0.35 && y <= this.y + this.h + 0.4;   // 0.85 bounced him off the air above it
   }
 
   // squashed things do not vanish — they flatten, then go. A kill you do
@@ -560,10 +560,18 @@ export class SteamVent {
     this.group = new THREE.Group();
     this.group.position.set(x, this.y, 0);
     const M = (c) => craftMat(c, 'balsa');
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.16, 10), M(PAL.STEEL[1]));
-    cap.position.y = 0.08; this.group.add(cap);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 6, 14), M(PAL.MACHINE));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; this.group.add(ring);
+    // A HOOP ON THE GRASS, it used to be, until the moment it burned him. It is
+    // a chimney now, on a striped plate as wide as the steam is, and between
+    // blows it always breathes a little: hot, before it is ever dangerous.
+    const plate = craftBox(1.15, 0.08, 1.5, M(PAL.INK)); plate.position.y = 0.04; this.group.add(plate);
+    for (let i = 0; i < 4; i++) {
+      const s = craftBox(0.15, 0.09, 1.52, M(PAL.MACHINE)); s.position.set(-0.42 + i * 0.28, 0.045, 0); this.group.add(s);
+    }
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 0.42, 12), M(PAL.STEEL[1]));
+    cap.position.set(0, 0.26, -0.42); this.group.add(cap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.08, 7, 16), M(PAL.MACHINE));
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.48, -0.42); this.group.add(ring);
+    this.ring = ring; this.cap = cap; this.breath = 0;
 
     this.puffs = [];
     for (let i = 0; i < 8; i++) {
@@ -587,20 +595,26 @@ export class SteamVent {
     if (this.blowing) {
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {
-        p.life = 0;
-        p.position.set(this.x + (Math.random() - 0.5) * 0.3, this.y + 0.2, (Math.random() - 0.5) * 0.6);
+        p.life = 0; p.small = 0;
+        p.position.set(this.x + (Math.random() - 0.5) * 0.3, this.y + 0.5, -0.42 + Math.random() * 0.5);
         p.scale.setScalar(0.6);
       }
+    } else if (!reduced && (this.breath -= dt) < 0) {
+      // …a wisp now and then, and quicker and quicker just before
+      this.breath = this.warning ? 0.16 : 0.55;
+      const p = this.puffs.find((q) => q.life >= 1);
+      if (p) { p.life = 0; p.small = 1; p.position.set(this.x + (Math.random() - 0.5) * 0.12, this.y + 0.5, -0.42); }
     }
     for (const p of this.puffs) {
       if (p.life >= 1) { p.material.opacity = 0; continue; }
       p.life = Math.min(1, p.life + dt / 0.8);
-      p.position.y += 3.4 * dt;
-      p.scale.setScalar(0.6 + p.life * 2.4);
-      p.material.opacity = 0.7 * (1 - p.life);
+      p.position.y += (p.small ? 0.7 : 3.4) * dt;
+      p.scale.setScalar(p.small ? 0.4 + p.life * 0.5 : 0.6 + p.life * 2.4);
+      p.material.opacity = (p.small ? 0.5 : 0.85) * (1 - p.life);
     }
     // the tell: the collar glows before it blows, steady under reduced motion
-    const ring = this.group.children[1];
+    const ring = this.ring;
+    if (!reduced) this.cap.rotation.z = ring.rotation.y = this.warning ? Math.sin(this.t * 40) * 0.05 : 0;
     ring.material.color.set(this.warning
       ? mix(PAL.MACHINE, PAL.HAZARD, reduced ? 0.7 : (Math.sin(this.t * 22) * 0.5 + 0.5))
       : PAL.MACHINE);

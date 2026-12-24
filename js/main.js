@@ -33,6 +33,7 @@ import { Plank } from './plank.js?v=68';
 import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=68';
 import { WreckingBall } from './hazards.js?v=68';
 import { AudioKit } from './audio.js?v=68';
+import { goldStar } from './gizmos.js?v=68';
 import { buildBoard } from './board.js?v=68';
 import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=68';
 import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=68';
@@ -66,6 +67,9 @@ window.__tokoTable = {
   },
 };
 
+// A NEAR MISS IS A MISS. What can hurt him is his middle, not the brim of his hat
+// or a trailing boot; what he can stand on and pick up with is all of him.
+const HURT = { hw: 0.2, h: 1.2 };
 const FOV = 24;   // the dolly distance is the camera director's (js/camera.js)
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -416,7 +420,7 @@ async function boot() {
     // standing in, so its size comes from the room and not from an asset.
     const flooded = def.flooded ? new Flood(group, level, def.flooded) : null;
     const ball = def.ball
-      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, def.ball.zoneW)
+      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, level.groundTop(def.ball.px, def.ball.py - def.ball.len))
       : null;
 
     // the small stuff: robots patrol a span the kit guaranteed is floor,
@@ -552,20 +556,9 @@ async function boot() {
     // …and the three that are hidden. A golden bolt has to be UNMISTAKABLY
     // not a bolt at 32 px (DESIGN §6.3), so it is a different SILHOUETTE
     // rather than a bigger one: a ring around a star, not a fatter nut.
-    // Through the seam, exactly like `bolt` above and for the same reason: the
-    // model existed, was cut, was catalogued — and nothing ever asked for it,
-    // so it could not load under any circumstances. The placeholder builder
-    // returns `{root}` because that is the contract, and getting it wrong is
-    // what crashed the bolt path on whichever branch was not exercised.
-    const goldModel = (await getModel('token_bolt', () => {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0),
-        craftMat(PAL.MACHINE, 'balsa', { transparent: true }));
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 16),
-        craftMat(PAL.MACHINE_DK, 'balsa', { transparent: true }));
-      g.add(core, ring);
-      return { root: g };
-    })).root;
+    // It is the counter's own ✦ now (gizmos.js). The model that stood here was
+    // a bolt in a brown box with its flaps up, and in a picture it was a bat.
+    const goldModel = goldStar();
     // THE BLUEPRINT — one per world, a pickup for now (owner, 2026-08-21:
     // "blueprints can just be collectables for now, we can add a secret art
     // and gallery later"). A rolled sheet, so it is unmistakably not a bolt
@@ -1358,7 +1351,8 @@ async function boot() {
       frame.scale.y = 1 + (REDUCED ? 0 : 0.05 * Math.max(0, 1 - (t - builtAt) * 3));
       cam.update(dt, { x: bayMid(bay) - 1.6, y: 4 }, 1, 'foot', site.level.w, camera.aspect, FOV);
       camera.updateMatrixWorld();
-      for (const b of [...site.bolts, ...site.golden]) b.rotation.y += dt * 1.8;
+      for (const b of site.bolts) b.rotation.y += dt * 1.8;
+      for (const g of site.golden) g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
       // it all moves, but nobody notices him
       if (exc) exc.work(dt);
       for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
@@ -1784,7 +1778,7 @@ async function boot() {
           startDismount(true); audio.splat(); cam.punch(1.4);
         }
       } else if (mode === 'foot') {
-        if (site.ball.hits(player.x, player.y, player.hw, player.h) && player.struck(site.ball.ballPos().x)) {
+        if (site.ball.hits(player.x, player.y + 0.1, HURT.hw, HURT.h) && player.struck(site.ball.ballPos().x)) {
           audio.splat(); cam.punch(1.2);
         }
       }
@@ -1812,7 +1806,7 @@ async function boot() {
           // the roller is too flat to stand on: it shoves you off instead of
           // dying, and it does not also get to hit you for it
           player.bounce(); r.shrug(); audio.land();
-        } else if (r.hits(player.x, player.y, player.hw, player.h)) {
+        } else if (r.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
           if (player.struck(r.x)) { audio.splat(); cam.punch(0.9); }
         }
       }
@@ -1823,7 +1817,7 @@ async function boot() {
         if (player.mercyT <= 0 && v.hits(exc.x, exc.y, exc.hw, exc.h)) {
           startDismount(true); audio.splat(); cam.punch(1.2);
         }
-      } else if (mode === 'foot' && v.hits(player.x, player.y, player.hw, player.h)) {
+      } else if (mode === 'foot' && v.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
         if (player.struck(v.x)) { audio.splat(); cam.punch(0.9); }
       }
     }
@@ -1885,7 +1879,7 @@ async function boot() {
     for (const g of site.golden) {
       if (g.state === 'gone') continue;
       if (g.state === 'up') {
-        g.rotation.y += dt * 1.4;
+        g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
         if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
           g.state = 'pop'; g.popT = 0;
@@ -1964,6 +1958,7 @@ async function boot() {
     wasNapping = naps ? exc : null; hadJob = jobs;
     site.board?.done(!jobAt());
     if (!REDUCED) site.flooded?.update(performance.now() / 1000);
+    if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
     magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);

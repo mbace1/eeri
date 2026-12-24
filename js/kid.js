@@ -13,6 +13,7 @@ import { PAL } from './palette.js?v=68';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
 import { outlineShell, rimLight } from './craft.js?v=68';
+import { Limbs } from './limbs.js?v=68';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -148,6 +149,7 @@ export function buildKidModel() {
 const CLIP_FOR = { idle: 'idle', walk: 'walk', run: 'run', air: 'jump', ride: 'sit', climb: 'climb' };
 // below this he is walking, above it he is running (SPEED.run is 6.2)
 const WALK_MAX = 3.4;
+const AIR_SIZE = 1.1;   // what holdHeight settles on at a run
 
 // FACING, and the trap in it. A rotation of θ about Y sends +z to
 // (sin θ, 0, cos θ). The Meshy rig is modelled facing +Z, and the game's
@@ -159,6 +161,8 @@ const WALK_MAX = 3.4;
 // running. The same -90 left him backwards in the cab, because riding zeroes
 // the turn and he was then facing +z on the nose. One cause, two symptoms.
 const SKIN_YAW = 0;
+// his back to us and his face to the ladder, with a little of one cheek
+const CLIMB_YAW = Math.PI - 0.3;
 
 // riding, the machine owns the facing and the turn goes to zero -- so a
 // +z-forward rig needs the +z->+x quarter turn put back by hand
@@ -215,6 +219,12 @@ class ClipDriver {
     this.current = null;
     this.last = 0;
     this.shotUntil = 0;   // a one-shot owns the rig until this time
+    this.limbs = new Limbs(asset.root);
+    const idle = this.actions.idle;
+    if (idle) {           // the pose his limbs start from: standing, first frame
+      idle.reset().setEffectiveWeight(1).play(); this.mixer.setTime(0);
+      this.limbs.learn(); this.mixer.stopAllAction();
+    }
   }
   /**
    * Play a clip ONCE, over the top of whatever the state machine wants.
@@ -246,13 +256,21 @@ class ClipDriver {
     this.shotUntil = t + Math.min(cap, a.getClip().duration || cap);
   }
 
-  play(state, t, speed) {
+  play(state, t, speed, at = {}) {
+    // A fidget lasts as long as he stands still. Two seconds of looking round
+    // used to go on playing while he ran off.
+    if (this.shotUntil && state !== 'idle' && this.current !== 'hurt' && this.current !== 'stomp') this.shotUntil = 1e-6;
+    const mode = this.current === 'hurt' && this.shotUntil > t ? null
+      : state === 'air' || state === 'climb' ? state : null;
+    const step = (dt) => {
+      this.limbs.before(); this.mixer.update(dt); this.holdHeight(state === 'air' || state === 'climb' ? state : this.current, dt);
+      this.limbs.after(mode, at, dt);
+    };
     // a one-shot owns the rig until it is done; the state resumes after
     if (this.shotUntil && t < this.shotUntil) {
       const dt0 = Math.min(0.1, Math.max(0, t - this.last));
       this.last = t;
-      this.mixer.update(dt0);
-      this.holdHeight(this.current, dt0);
+      step(dt0);
       return;
     }
     // THE STUCK POSE (owner, 2026-08-21: "animations can get stuck while
@@ -294,8 +312,7 @@ class ClipDriver {
     }
     const dt = Math.min(0.1, Math.max(0, t - this.last));
     this.last = t;
-    this.mixer.update(dt);
-    this.holdHeight(this.current, dt);
+    step(dt);
   }
 
   /**
@@ -325,7 +342,10 @@ class ClipDriver {
   holdHeight(state, dt) {
     if (!this.head || !this.root) return;
     const ground = state === 'idle' || state === 'walk' || state === 'run';
-    let want = 1;
+    // HE IS ONE SIZE. Running, he is drawn about a tenth larger so that his
+    // head stays where it was; in the air that was let go of, and he shrank as
+    // he left the ground and grew as he landed.
+    let want = state === 'air' || state === 'climb' ? AIR_SIZE : 1;
     if (ground) {
       this.root.updateWorldMatrix(true, false);
       this.head.updateWorldMatrix(true, false);
@@ -423,14 +443,15 @@ export class Kid {
     // That is the moon-walk: the run clip playing forwards on a body facing
     // the wrong way. For a +z-forward rig the mirror is simply −θ, which
     // sends +z to (−sin θ, 0, cos θ) — screen-left, same tip toward camera.
-    const target = state === 'ride' ? (this.clips ? SKIN_RIDE_YAW : 0)
+    const target = state === 'climb' && this.clips ? CLIMB_YAW * (this.face > 0 ? 1 : -1)
+      : state === 'ride' ? (this.clips ? SKIN_RIDE_YAW : 0)
       : this.face > 0 ? FACE_TURN
       : this.clips ? -FACE_TURN : Math.PI - FACE_TURN;
     this.turn += (target - this.turn) * 0.18;
     this.group.rotation.y = this.turn;
 
     // a skinned rig is driven by clips; the facing above still applies
-    if (this.clips) return this.clips.play(state, t, speed);
+    if (this.clips) return this.clips.play(state, t, speed, this.at);
 
     const n = this.n;
     const lerp = (o, k, v) => { o.rotation.z += (v - o.rotation.z) * k; };
@@ -525,7 +546,14 @@ export class Kid {
 // cannot, with room to spare. A floatier jump that cleared it would delete
 // the puzzle without touching a line of puzzle code.
 const HELP = 1.8;   // see helped(): how much further he carries after two falls
-const RUN = 5.8, ACC = 30, ACC_AIR = 24, FRIC = 26;
+// "GAME PLAY COULD BE MORE PRECISE" (playtest, v16.2), measured on a bare floor
+// (scratch test, real Player). Let go of the stick in the air and he sailed on for 4.7
+// tiles, so there was no aiming a landing; turning round took 0.40 s and carried
+// him half a tile the wrong way; stopping took 0.6 of a tile. TURN and TURN_AIR
+// are the push against the way he is going, DRAG is the air once you let go.
+// None of them touches a jump with the stick held, which is what rooms are
+// proved against.
+const RUN = 5.8, ACC = 30, ACC_AIR = 24, FRIC = 40, TURN = 62, TURN_AIR = 44, DRAG = 10;
 const GRAV = 26, FALL_X = 1.5, JUMP_V = 12.0;
 // A stomp bounces you 80% of a jump: enough to feel like a reward and to
 // chain along a row of them, never enough to reach somewhere a jump cannot,
@@ -545,7 +573,7 @@ const COYOTE = 0.15, BUFFER = 0.2;
 const TAP_V = 6.4, LIP = 0.18;
 // THE CLIMB (DESIGN §2). Slower than the run, both ways, so a ladder reads
 // as a decision rather than a lift.
-const CLIMB_V = 3.6;
+const CLIMB_V = 3.6, GRAB = 0.32;
 // THE GIZMOS (DESIGN §2). A belt carries you while you stand on it — a drift,
 // not a change of speed, so you keep full control and only your ground
 // disagrees with you. A tarp throws you about twice as high as a jump.
@@ -575,7 +603,6 @@ export class Player {
     this.climbing = false;
     this.cutJump = false;
     this.riseT = 0;
-    this.toe = null;                // the lip he is stepping onto, see hoistOver()
     // the hoist under his feet, if any — kept across frames so RIDING can be
     // told from LANDING (see the platform pass in update)
     this.carrier = null;
@@ -627,7 +654,14 @@ export class Player {
     // A ladder is a place where gravity is off and up/down is a speed. You
     // get ON by pressing up or down while standing at one, and OFF three
     // ways — jumping, walking off, or topping out.
-    const onRungs = this.level.climbable(this.x, this.y);
+    let onRungs = this.level.climbable(this.x, this.y);
+    // near enough is on it: a hand's width past the rail, pressing up used to jump
+    if (!onRungs && !this.climbing && (input.down.up || input.down.down)) {
+      for (const d of [GRAB, -GRAB]) {
+        if (!this.level.climbable(this.x + d, this.y)) continue;
+        this.x += d; onRungs = true; break;
+      }
+    }
     if (!onRungs) this.climbing = false;
     else if (input.down.up || input.down.down) this.climbing = true;
     if (this.climbing && this.mercyT <= 0) {
@@ -673,7 +707,8 @@ export class Player {
     }
 
     // horizontal: accelerate hard, stop hard — tap = a step, hold = a run
-    const acc = this.grounded ? ACC : ACC_AIR;
+    const against = ax * this.vx < 0;
+    const acc = this.grounded ? (against ? TURN : ACC) : against ? TURN_AIR : ACC_AIR;
     // …and wading caps the RUN, not the acceleration: you get up to speed as
     // sharply as ever and simply cannot go as fast, which reads as heavy
     // water rather than as sluggish controls.
@@ -682,9 +717,9 @@ export class Player {
       this.vx += ax * acc * dt;
       this.vx = Math.max(-top, Math.min(top, this.vx));
       this.kid.setFace(ax);
-    } else if (this.grounded) {
+    } else if (this.vx) {
       const s = Math.sign(this.vx);
-      this.vx -= s * FRIC * dt;
+      this.vx -= s * (this.grounded ? FRIC : DRAG) * dt;
       if (Math.sign(this.vx) !== s) this.vx = 0;
     }
 
@@ -707,7 +742,17 @@ export class Player {
     this.x = mx.x;
     if (mx.hit) { if (!this.hoistOver(ax)) this.vx = 0; }
     const wasAt = this.y;                       // …for the platform pass
-    const my = this.level.moveY(this.box(), this.vy * dt);
+    let my = this.level.moveY(this.box(), this.vy * dt);
+    // THE CORNER OF A CEILING. Clipping the last quarter tile of a deck with the
+    // side of his hat is not a bonk: he slips round it and keeps his jump.
+    if (my.hit && !my.grounded && this.vy > 0) {
+      for (const slip of [0.14, -0.14, 0.28, -0.28]) {
+        const box = { ...this.box(), x: this.x + slip };
+        const up = this.level.moveY(box, this.vy * dt);
+        if (up.hit || this.level.moveX(this.box(), slip).hit) continue;
+        this.x = box.x; my = up; break;
+      }
+    }
     this.y = my.y;
     if (my.hit) {
       // a tarp answers a landing with a bigger one, and it is checked BEFORE
@@ -723,19 +768,6 @@ export class Player {
       }
     }
     this.grounded = my.grounded || this.level.grounded(this.box());
-
-    // THE TOE HOLDS. The tile pass stands him on ONE foot, the left, so a boy
-    // hoisted onto a block to his right has nothing under him yet: he sank,
-    // met the wall, was hoisted again, and hung on the lip of the hole for as
-    // long as you held the stick. The edge is ground until that foot arrives,
-    // or until he jumps or backs off it.
-    if (this.toe) {
-      const { c, top } = this.toe;
-      const over = this.x + this.hw > c && this.x - this.hw + 0.02 < c;
-      if (over && this.vy <= 0 && this.y > top - 0.6 && this.level.solidCell(c, top - 1)) {
-        this.y = top; this.vy = 0; this.grounded = true;
-      } else this.toe = null;
-    }
 
     // ---- THE PLATFORM PASS -------------------------------------------
     // The one place in this game where the floor is not a tile. It runs
@@ -828,7 +860,6 @@ export class Player {
     if (this.level.solidCell(Math.floor(ahead), Math.floor(top + 0.5))
       || this.level.solidCell(Math.floor(ahead), Math.floor(top + 1.3))) return false;
     this.y = top + 0.001; this.x += ax * 0.06; this.vy = 0;
-    this.toe = ax > 0 ? { c: Math.floor(ahead), top } : null;
     return true;
   }
 
@@ -841,7 +872,7 @@ export class Player {
     // his head was the only part of him not cut in half by a bar. He rides a
     // little in front of the ladder now, which is where a person on a ladder
     // is, and eases there so stepping on and off is not a jump in depth.
-    const wantZ = this.climbing ? 0.62 : 0;
+    const wantZ = this.climbing ? 0.82 : 0;
     this.visZ = (this.visZ ?? 0) + (wantZ - (this.visZ ?? 0)) * 0.35;
     k.group.position.set(this.x, this.y, this.visZ);
     // ---- AMPLITUDE (owner, 2026-08-21: "animations in general very minute,
@@ -875,10 +906,9 @@ export class Player {
     //
     // eeri_v5 ships fifteen animations; the game asked for six. The other
     // nine were loaded, skinned and stepped every frame with nothing ever
-    // selecting them. Five of them have a moment in this game that is
+    // selecting them. Three of them have a moment in this game that is
     // already known here, so they are wired to it:
     //
-    //   climbon / climboff  the frames either side of a ladder
     //   teeter              standing at the lip of a drop
     //   idle2 / lookaround  he has been still for a while
     //
@@ -886,9 +916,6 @@ export class Player {
     // play that means either one, and inventing a trigger to use up a clip
     // is how a character starts doing things for no reason. They belong to
     // the intro or a checkpoint, which is a design call, not this file's.
-    if (state === 'climb' && !this.wasClimbing) k.oneShot('climbon', this.t, 0.9);
-    if (this.wasClimbing && state !== 'climb') k.oneShot('climboff', this.t, 0.9);
-    this.wasClimbing = state === 'climb';
 
     // IDLE BREAKS. Counted in seconds of actually standing still, and reset
     // by any other state — so a break can only ever interrupt stillness,
@@ -919,6 +946,7 @@ export class Player {
       }
     }
 
+    k.at = { x: this.x, y: this.y, z: this.visZ, vy: this.vy, face: k.face };
     k.pose(state, this.t, Math.abs(this.vx));
     // SET AFTER k.pose(), NOT BEFORE (owner playtest, 2026-08-27: "run and
     // stand are different sizes"). `pose()` ends by driving the skinned
