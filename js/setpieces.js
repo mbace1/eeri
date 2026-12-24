@@ -12,8 +12,8 @@
 // toward the sky by its depth, stands behind the painted fence line, and
 // never shares a screen with the one you are meant to climb into. Small site
 // kit (a generator, a cable drum) can be as bright as it likes.
-import { PAL } from './palette.js?v=66';
-import { lampTexture } from './light.js?v=66';
+import { PAL } from './palette.js?v=67';
+import { lampTexture } from './light.js?v=67';
 
 // name → what an editor calls it, its height in tiles, and how far back
 export const KIT = {

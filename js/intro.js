@@ -24,18 +24,43 @@
 // Nothing here blocks the game: if the logo 404s or the manifest has no
 // entry, the wordmark ships and START still starts.
 
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=66';
-import { uiAsset } from './assets.js?v=66';
+import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=67';
+import { uiAsset } from './assets.js?v=67';
 
 const CSS = `
 #intro {
   position: fixed; inset: 0; z-index: 12; display: grid;
   grid-template-rows: 1fr auto 1fr; justify-items: center;
   padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
-  background: radial-gradient(120% 90% at 50% 28%, #6fc2f2 0%, #4aa8e8 55%, #2f86c4 100%);
+  isolation: isolate;
   color: #fff; text-align: center;
   font-family: system-ui, sans-serif; -webkit-user-select: none; user-select: none;
 }
+/* the plain page while the set is being built; once it stands (main.js adds
+   .live) the page lifts and he is looking at the real thing */
+#intro::before, #intro::after { content: ''; position: absolute; inset: 0; z-index: -1; transition: opacity 0.9s ease-out; }
+#intro::before { background: radial-gradient(120% 90% at 50% 28%, #6fc2f2 0%, #4aa8e8 55%, #2f86c4 100%); }
+#intro::after { opacity: 0; background: linear-gradient(#0d2c4a99 0%, #0d2c4a33 45%, #0d2c4a00 60%, #1a1410aa 100%); }
+#intro.live::before { opacity: 0; }
+#intro.live::after { opacity: 1; }
+#intro.live { grid-template-rows: auto 1fr auto auto; gap: 14px; }
+#intro.live .mid { display: contents; }
+#intro.live #introLogoSlot { grid-row: 1; }
+#intro.live #introLogo { max-height: min(42vh, 330px); animation: signIn 0.7s cubic-bezier(.3,1.5,.5,1) backwards; }
+#intro.live #introBrief { grid-row: 2; align-self: start; margin: 0; background: #fff6e0; color: #2a2018; text-shadow: none;
+  padding: 9px 16px; border: 3px solid #2a2018; border-radius: 12px; box-shadow: 0 4px 0 rgba(26,20,16,0.35); font-size: clamp(14px, 3.2vw, 19px); }
+#intro.live #introStart { grid-row: 3; animation: startBob 1.6s ease-in-out infinite; }
+#intro.live .lang { grid-row: 4; }
+@keyframes signIn { from { transform: translateY(-130%) rotate(-7deg); } }
+@keyframes startBob { 50% { transform: scale(1.06); } }
+/* held sideways there is no height to stack in: sign left, button right */
+@media (orientation: landscape) and (max-height: 560px) {
+  #intro.live { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; justify-items: start; }
+  #intro.live #introLogoSlot { grid-area: 1 / 1 / 3 / 2; } #intro.live #introLogo { max-height: 58vh; }
+  #intro.live #introBrief { grid-area: 3 / 1; align-self: end; } #intro.live #introStart { grid-area: 3 / 2; align-self: end; }
+  #intro.live .lang { grid-area: 1 / 2; align-self: start; justify-self: end; }
+}
+html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { display: none !important; }
 #intro.go { animation: introOut 0.32s ease-in forwards; }
 @keyframes introOut { to { opacity: 0; transform: scale(1.04); } }
 
@@ -76,7 +101,7 @@ const CSS = `
   cursor: pointer; touch-action: manipulation;
 }
 #intro .lang button[aria-pressed="true"] { background: #fff; color: #1a1410; border-color: #fff; }
-@media (prefers-reduced-motion: reduce) { #intro.go { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #intro.go { animation: none; opacity: 0; } #intro.live #introLogo, #intro.live #introStart { animation: none; } }
 `;
 
 /**
@@ -84,7 +109,7 @@ const CSS = `
  * awaits it and then builds the level, so nothing heavy competes with the
  * first paint of the thing they are looking at.
  */
-export function showIntro() {
+export function showIntro(started = false) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -123,7 +148,7 @@ export function showIntro() {
 
   const paint = () => {
     brief.textContent = t('brief');
-    start.textContent = t('start');
+    start.textContent = t(started ? 'cont' : 'start');
     document.title = `${STRINGS.en.title.toUpperCase()} — ${t('brief')}`;
     for (const b of langRow.children) {
       b.setAttribute('aria-pressed', String(b.dataset.code === lang()));

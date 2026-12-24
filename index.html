@@ -108,6 +108,25 @@
     #touch button.call { animation: none; box-shadow: 0 0 0 5px rgba(255,214,74,0.95); }
   }
 
+  #pals { display: inline-flex; gap: 3px; vertical-align: -3px; margin-left: 6px; }
+  #pals svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 rgba(26,20,16,0.6)); }
+
+  /* THE END (js/main.js finale): a card low on the picture, because the thing
+     to look at is the building with everybody dancing round it */
+  #finale {
+    position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); z-index: 9;
+    width: min(90vw, 440px); box-sizing: border-box; display: grid; gap: 9px; justify-items: center; text-align: center;
+    padding: 14px 18px 16px; background: #fff6e0; color: #2a2018; border: 4px solid #2a2018; border-radius: 18px;
+    box-shadow: 0 6px 0 rgba(26,20,16,0.45); font: 700 16px/1.3 system-ui, sans-serif; animation: pop 0.5s ease-out;
+  }
+  #finale h2 { margin: 0; font: 900 30px/1 system-ui, sans-serif; letter-spacing: 0.06em; color: #b3202a; }
+  #finale p { margin: 0; }
+  #finale .sum { display: flex; gap: 18px; font-size: 19px; } #finale .sum b { display: inline-flex; gap: 6px; align-items: center; } #finale .sum svg { width: 24px; height: 24px; }
+  #finale button { min-height: 52px; padding: 10px 28px; border: 3px solid #14100c; border-radius: 12px; background: #ffb01f; color: #2a2018;
+    font: 900 19px/1 system-ui, sans-serif; letter-spacing: 0.06em; cursor: pointer; touch-action: manipulation; }
+  #finale button:focus-visible { outline: 4px solid #3fa7e0; outline-offset: 3px; }
+  @media (max-height: 480px) { #finale { left: 12px; transform: none; width: min(46vw, 380px); } }
+
   #clear, #banner {
     position: fixed; inset: 0; display: grid; place-content: center; gap: 10px;
     z-index: 8; pointer-events: none; text-align: center;
@@ -115,6 +134,7 @@
     text-shadow: 0 3px 0 rgba(26,20,16,0.5);
     animation: pop 0.4s ease-out;
   }
+  #clear { place-content: start center; padding-top: max(84px, calc(var(--stage-top, 0px) + 12vh)); }
   #clear span { display: block; font-size: 16px; letter-spacing: 0.12em; color: #ffe9bd; }
   @keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { #clear, #banner { animation: none; } }
@@ -618,7 +638,7 @@
 <div id="veil" aria-hidden="true"></div>
 <div id="boot">EERI</div>
 <script type="module" src="../hub/shell.js?v=31"></script>
-<script type="module" src="./js/main.js?v=66"></script>
+<script type="module" src="./js/main.js?v=67"></script>
 <script type="module">
   // bottom-right: the HOME button owns top-left and the HUD owns top-right.
   // Under a thumb that corner also holds the jump button (#tJ, 62px at

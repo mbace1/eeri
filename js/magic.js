@@ -19,8 +19,8 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=66';
-import { lampTexture } from './light.js?v=66';
+import { PAL } from './palette.js?v=67';
+import { lampTexture } from './light.js?v=67';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },
@@ -73,6 +73,11 @@ export class Magic {
     for (let i = 0; i < SCRAPS; i++) this.paper.setColorAt(i, c.set(PAPER[i % PAPER.length]));
     scene.add(this.paper);
     this.o = new THREE.Object3D();
+    this.rings = [0, 1, 2].map(() => {
+      const m = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), new THREE.MeshBasicMaterial({ color: '#fff8e4', transparent: true, opacity: 0, depthWrite: false }));
+      m.name = 'magic:ring'; m.visible = false; m.renderOrder = 4; scene.add(m);
+      return { m, t: 9, reach: 1 };
+    });
     this.setWorld('groundworks', []);
   }
 
@@ -88,13 +93,34 @@ export class Magic {
     for (const g of pieces) {
       if (g.userData.flood) continue;                  // a light that lies down is a light that is off
       const lift = g.name.startsWith('art:') ? null : 0;   // art hangs from its middle, a model from its foot
-      this.pops.push({ g, x: g.position.x, y: g.position.y, z: g.position.z, foot: lift, k: 0, up: false, wait: 0 });
+      this.pops.push({ g, x: g.position.x, y: g.position.y, z: g.position.z, foot: lift, rz: g.rotation.z, k: 0, up: false, wait: 0 });
       g.visible = false;
     }
   }
 
   /** A level begins: fold everything again, so the page opens for him too. */
   fold() { for (const p of this.pops) { p.up = false; p.k = 0; p.wait = 0; p.g.visible = false; } for (const w of this.walls) w.k = -w.delay; this.fresh = true; }
+
+  /** A sound with a shape: a paper ring off him, and every standing thing it
+   *  passes jumps. `reach` in tiles, `amp` how hard. */
+  toot(x, y, reach = 9, amp = 1) {
+    if (this.reduced) return;
+    this.rings.forEach((r, i) => { r.t = -i * 0.09; r.reach = reach * 0.42; r.m.position.set(x, y, 1.2); });
+    this.nudge(x, reach, amp, 0.045);
+    this.thump = { t: 0, a: amp };          // …and the painted sheets jump on the table
+  }
+
+  /** Shake what stands near x. Landings and passing machines use a small one. */
+  nudge(x, reach, amp, lag = 0) {
+    if (this.reduced) return;
+    for (const p of this.pops) {
+      const d = Math.abs(p.x - x);
+      if (d > reach || p.k < 1) continue;
+      const a = amp * (1 - 0.6 * d / reach);
+      if (p.jig && p.jig.t < 0.6 && a < p.jig.a * 1.3) continue;      // let it finish its hop
+      p.jig = { t: -d * lag, a, s: p.x < x ? 1 : -1 };
+    }
+  }
 
   burst(x, y, n = 60, power = 1) {
     if (this.reduced) return;
@@ -118,6 +144,13 @@ export class Magic {
         p.up = true; p.g.visible = true;
         p.wait = this.fresh ? 0.6 + (p.x - cx + reach) / (reach * 2) * 0.6 : 0;   // the first page opens left to right
       }
+      if (p.jig) {
+        const j = p.jig; j.t += dt;
+        const e = j.t < 0 ? 0 : j.a * Math.exp(-3.6 * j.t);
+        p.g.rotation.z = p.rz + Math.sin(j.t * 17) * 0.17 * e * j.s;
+        p.g.position.y = p.y + Math.abs(Math.sin(j.t * 10)) * 0.55 * e;
+        if (j.t > 1.6) { p.g.rotation.z = p.rz; p.g.position.y = p.y; p.jig = null; }
+      }
       if (p.k >= 1) continue;
       if (p.wait > 0) p.wait -= dt; else p.k = Math.min(1, p.k + dt / 0.62);
       const k = p.k, back = 1 + 2.3 * (k - 1) ** 3 + 1.3 * (k - 1) ** 2;   // …with a little overshoot
@@ -130,11 +163,24 @@ export class Magic {
     }
     this.fresh = false;
 
+    let lift = 0;
+    if (this.thump) {
+      const j = this.thump; j.t += dt;
+      lift = Math.abs(Math.sin(j.t * 11)) * 0.32 * j.a * Math.exp(-4.5 * j.t);
+      if (j.t > 1.3) { this.thump = null; lift = 0; }
+    }
+    this.lift = lift;
     for (const w of this.walls) {
-      if (w.k >= 1) continue;
+      if (w.k >= 1) { for (const s of w.sheets) s.m.position.y = s.y + lift * (w.delay ? 1 : 0.6); continue; }
       w.k = Math.min(1, w.k + dt / 0.9);
       const k = Math.max(0, w.k), back = 1 + (k - 1) ** 3;      // no overshoot: it would show the sheet's foot
       for (const s of w.sheets) s.m.position.y = s.y - (1 - back) * 13;
+    }
+
+    for (const r of this.rings) {
+      r.t += dt; const k = r.t / 0.5;
+      r.m.visible = k > 0 && k < 1;
+      if (r.m.visible) { r.m.scale.setScalar(0.3 + r.reach * k); r.m.material.opacity = 0.75 * (1 - k); }
     }
 
     // sun, leaning in from the upper left; they breathe, and hold still in the world

@@ -9,39 +9,42 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=66';
-import { Input } from './input.js?v=66';
-import { Level, ROOMS, LAB } from './level.js?v=66';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=67';
+import { Input } from './input.js?v=67';
+import { Level, ROOMS, LAB } from './level.js?v=67';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=66';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=66';
-import { Camera } from './camera.js?v=66';
-import { buildKidModel, Kid, Player } from './kid.js?v=66';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=66';
-import { buildCraneModel, Crane } from './crane.js?v=66';
-import { Cue } from './cue.js?v=66';
-import { Stage } from './stage.js?v=66';
-import { Magic } from './magic.js?v=66';
-import { Nap } from './sleep.js?v=66';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=66';
-import { buildFlattenerModel } from './flattener.js?v=66';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=66';
-import { Hoist } from './hoist.js?v=66';
-import { Plank } from './plank.js?v=66';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=66';
-import { WreckingBall } from './hazards.js?v=66';
-import { AudioKit } from './audio.js?v=66';
-import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=66';
-import { craftMat, craftBox, setRim } from './craft.js?v=66';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=66';
-import { FXPool, attach as attachFX } from './fx.js?v=66';
-import { t as tr } from './lang.js?v=66';
-import { showIntro } from './intro.js?v=66';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=66';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=66';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=66';
+} from './pieces.js?v=67';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=67';
+import { Camera } from './camera.js?v=67';
+import { buildKidModel, Kid, Player } from './kid.js?v=67';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=67';
+import { buildCraneModel, Crane } from './crane.js?v=67';
+import { Cue } from './cue.js?v=67';
+import { Stage } from './stage.js?v=67';
+import { Magic } from './magic.js?v=67';
+import { Nap } from './sleep.js?v=67';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=67';
+import { buildFlattenerModel } from './flattener.js?v=67';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=67';
+import { Hoist } from './hoist.js?v=67';
+import { Plank } from './plank.js?v=67';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=67';
+import { WreckingBall } from './hazards.js?v=67';
+import { AudioKit } from './audio.js?v=67';
+import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=67';
+import { craftMat, craftBox, setRim } from './craft.js?v=67';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=67';
+import { FXPool, attach as attachFX } from './fx.js?v=67';
+import { t as tr } from './lang.js?v=67';
+import { showIntro } from './intro.js?v=67';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=67';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=67';
+import { save } from './save.js?v=67';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=67';
+import { Doodles } from './doodles.js?v=67';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=67';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -84,7 +87,7 @@ async function boot() {
   // is lost by knowing what the assets are before drawing the first screen.
   const skipIntro = new URLSearchParams(location.search).has('skip');
   if (!skipIntro) await loadManifest();
-  const introDone = skipIntro ? Promise.resolve() : showIntro();
+  const introDone = skipIntro ? Promise.resolve() : showIntro(save.started());
 
   // renderer: clean edges, and still no post stack (ART_BRIEF §3.4).
   //
@@ -140,7 +143,7 @@ async function boot() {
     // beside a picture that already has the pad below it) wastes the only
     // dimension that room has.
     let w = vw, h = Math.round(vw / STAGE);
-    if (innerHeight > innerWidth) { w = vw; h = vh; }        // portrait: fill it
+    if (innerHeight > innerWidth || document.documentElement.classList.contains('titled')) { w = vw; h = vh; }   // portrait, or the title: fill it
     else if (h > vh) { h = vh; w = Math.round(vh * STAGE); }
     const el = renderer.domElement;
     el.style.width = w + 'px';
@@ -164,16 +167,19 @@ async function boot() {
   // the sun, its shadows, and the light each world stands in (js/stage.js)
   const stage = new Stage(renderer, scene);
   const magic = new Magic(scene, REDUCED);
+  const friends = new Friends(scene, REDUCED);     // who is hiding in this level
+  const doodles = new Doodles(scene);              // drawings on the walls, finds in the earth
 
   // the camera's aspect is the STAGE's, not the window's — that is the
   // whole point of fixing it
   const camera = new THREE.PerspectiveCamera(FOV, STAGE, 0.1, 220);
   camera.aspect = stage0.w / stage0.h;
-  addEventListener('resize', () => {
+  const refit = () => {
     const { w, h } = fitStage();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-  });
+  };
+  addEventListener('resize', refit);
 
   const input = new Input();
   input.bindButtons({ tL: 'left', tR: 'right', tU: 'up', tD: 'down', tJ: 'jump', tA: 'action',
@@ -325,16 +331,22 @@ async function boot() {
   // running total across the whole game is a number nobody can finish.
   let collected = 0;          // this level's bolts
   let goldenGot = 0;          // this level's golden bolts
-  let runBolts = 0, runGolden = 0;   // …and the job, for the last screen
-  let blueprints = 0;                // one per world, kept for the whole run
+  let runBolts = 0;           // …and today's, for the clock-out card
+  let blueprints = save.plans();     // one per world, kept for good
   let momentSeen = false;            // this room's authored camera moment
-  // THE WORLD'S OWN GOLDEN COUNT (DESIGN §4.3). The run total is the whole
+  // THE WORLD'S OWN GOLDEN COUNT (DESIGN §4.3). The save's total is the whole
   // day; this is the nine that build THIS world's building, so it banks a
   // level's find when the level ends and resets when the world does. Kept
-  // separate from `runGolden` because a building cannot be nine-ninths built
+  // separate from that because a building cannot be nine-ninths built
   // by bolts found in another world.
-  let worldGolden = 0, worldOfGolden = null;
-  const bankGolden = () => { worldGolden += goldenGot; };
+  //
+  // …and it is READ FROM THE SAVE (js/save.js), as the set of bolts found in
+  // this world, so going back for the one he missed finishes the building and
+  // finding the same one twice does not. `seeded` is the dev hook's, for
+  // looking at all nine states; nothing in play sets it.
+  let seeded = null;
+  const worldGolden = () => seeded ?? save.worldGold(Math.floor(siteIndex / 3));
+  const real = (i) => i < ROOMS.length;      // the lab is not in the save
 
   function dispose(root) {
     root.traverse((o) => {
@@ -604,7 +616,9 @@ async function boot() {
     if (location.hash !== want) history.replaceState(null, '', want);
   };
 
-  let siteIndex = fromHash();
+  // An address wins, because somebody was sent it. With none, he carries on from
+  // the level he was in when the phone was put down.
+  let siteIndex = parseSlug(location.hash) ? fromHash() : Math.min(save.at(), LAST_LEVEL);
   // THE BACKDROP HAS TO MATCH THE ROOM YOU BOOT INTO, not room 1. The
   // diorama is built above, before the address is read — which is right,
   // because it is the persistent layer — but a deep link (or the menu's
@@ -617,6 +631,23 @@ async function boot() {
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
+  // who is home, what is pinned up, and what he already found last time
+  const furnish = () => {
+    const d = site.def, was = real(siteIndex) ? save.level(siteIndex) : { gold: [], friends: [] };
+    const mid = (p, r = 5) => p && { x: (p.c0 + p.c1 + 1) / 2, r: (p.c1 - p.c0) / 2 + r };
+    const busy = [site.machine && { x: site.machine.x, r: 7 }, mid(d.bank), mid(d.wall), mid(d.sheet), mid(d.flooded),
+      d.girder && { x: d.girder.stackX, r: 6 }, d.girder && { x: (d.girder.seat.x0 + d.girder.seat.x1) / 2, r: 6 },
+      d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, d.checkpoint && { x: d.checkpoint.x, r: 3 },
+      ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
+      ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
+      ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
+    friends.setLevel(siteIndex, site.level, was.friends, busy);
+    doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
+    goldenGot = was.gold.length;
+    // one he already has is still there to touch, as a ghost of itself
+    site.golden.forEach((g, i) => { g.had = was.gold.includes(i); if (g.had) g.traverse((o) => { if (o.isMesh) o.material.opacity = 0.35; }); });
+  };
+  furnish();
 
   const player = new Player(site.level, site.def.spawn.kid, kid);
   // `exc` is whatever machine this room parked here — an excavator, or a
@@ -629,7 +660,12 @@ async function boot() {
   const boltsEl = document.getElementById('bolts');
   const goldEl = document.getElementById('gold');
   const siteEl = document.getElementById('site');
+  const palsEl = document.createElement('span');
+  palsEl.id = 'pals';
+  goldEl.after(palsEl);
+  const face = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V3" stroke="${on ? '#ffd64a' : '#fff'}" stroke-width="2.500" stroke-linecap="round"/><rect x="3" y="6" width="18" height="14" rx="4" fill="${on ? '#ffd64a' : 'rgba(26,20,16,0.35)'}" stroke="${on ? '#2a2018' : '#fff'}" stroke-width="2"/><g fill="${on ? '#2a2018' : '#fff'}"><circle cx="9" cy="12" r="1.800"/><circle cx="15" cy="12" r="1.800"/></g>${on ? '<path d="M9 16q3 2.500 6 0" fill="none" stroke="#2a2018" stroke-width="1.800" stroke-linecap="round"/>' : ''}</svg>`;
   const setCounts = () => {
+    palsEl.innerHTML = friends.all.map((o) => face(o.state === 'out')).join('');
     boltsEl.textContent = `⬡ ${collected}/${site.def.bolts.length}`;
     // BLUEPRINTS ONLY APPEAR ONCE YOU HAVE ONE. A 0/4 on the HUD from the
     // first second is a chore printed on the screen; a count that shows up
@@ -641,9 +677,12 @@ async function boot() {
   // to somebody: "1-2 · LEVEL 2 — THE SCAFFOLD"
   const setSiteName = () => {
     const tag = labelOf(siteIndex, ROOMS.length);
-    siteEl.textContent = `${tag} · ${site.def.name}`;
-    document.title = `EERI ${tag} — ${site.def.name}`;
+    siteEl.textContent = `${tag} · ${nameOf(siteIndex)}`;
+    document.title = `EERI ${tag} — ${nameOf(siteIndex)}`;
   };
+  // `def.name` is the workshop's name for a room and stays English; what he
+  // sees is the level's name in his own language
+  const nameOf = (i) => (real(i) ? tr(`n${i}`) : SITES[i].name);
   setSiteName();
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
@@ -657,28 +696,9 @@ async function boot() {
   // The WORDS now come from `lang.js`. The player is a Finnish six-year-old
   // and read them in English for fourteen versions. The glyphs do not
   // translate — they are the same in all three.
-  const HINT = {
-    foot: tr('hFoot'),
-    ladder: tr('hLadder'),
-    flag: tr('hFlag'),
-    // pointed, not vague: a six-year-old needs the DIRECTION as well as the
-    // fact. ◀ or ▶ depending on which side the machine is parked.
-    fetchBack: tr('hFetchBack'),
-    fetchOn: tr('hFetchOn'),
-    wary: tr('hWary'),
-    near: tr('hNear'),
-    ride: tr('hRide'),
-    dig: tr('hDig'),
-    flatten: tr('hFlatten'),
-    drain: tr('hDrain'),
-    sling: tr('hSling'),
-    carry: tr('hCarry'),
-    seat: tr('hSeat'),
-    smash: tr('hSmash'),
-    out: tr('hOut'),
-    pipe: tr('hPipe'),
-    hop: tr('hHop'),
-  };
+  // Looked up when they are SHOWN, never stored: the game is built behind the
+  // title screen, which is where the language gets chosen.
+  const HINT = new Proxy({}, { get: (_, id) => tr('h' + String(id)[0].toUpperCase() + String(id).slice(1)) });
   const cue = new Cue(hintEl, HINT);
   const over = (x, y) => ({ x, y });
   // the top of whatever this room's machine is for, or null once it is done
@@ -744,6 +764,23 @@ async function boot() {
     return Math.abs(buck.x - player.x) < 1.2 && buck.y < player.y + player.h + 0.3;
   }
 
+  // THE WHISTLE. Ⓑ on foot with nothing to climb into used to do nothing, on
+  // the button a kid presses most. Now the set answers: everything standing
+  // near him hops, and whoever is hiding in it comes out.
+  let tootT = 0;
+  function whistle() {
+    if (tootT > 0) return;
+    tootT = 0.45;
+    audio.whistle(); kid.oneShot('talk', player.t, 0.8);
+    magic.toot(player.x + 0.4, player.y + 1.5, 10, 1);
+    if (!REDUCED) for (const b of site.bolts) { const d = Math.abs(b.position.x - player.x); if (d < 11) b.hop = 0.5 + d * 0.045; }
+    for (const o of friends.call(player.x, player.y, 6.5)) {
+      if (real(siteIndex)) save.friend(siteIndex, o.k);
+      audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
+      banner(tr('friend'), 2000); setCounts();
+    }
+  }
+
   function startMount() {
     mode = 'mounting'; moveT = 0;
     from.set(player.x, player.y, 0);
@@ -778,12 +815,15 @@ async function boot() {
   }
 
   // ---- moving between sites ----------------------------------------------
-  function banner(text) {
+  let bannerT = 0, curtain = 0, ending = null;
+  function banner(text, ms = 0) {
+    clearTimeout(bannerT);
     document.getElementById('banner')?.remove();
     const el = document.createElement('div');
     el.id = 'banner';
     el.textContent = text;
     document.body.appendChild(el);
+    if (ms) bannerT = setTimeout(() => el.remove(), ms);
   }
 
   // ---- THE VEIL --------------------------------------------------------
@@ -812,7 +852,8 @@ async function boot() {
 
   async function goSite(i) {
     transitioning = true;
-    banner(`${site.def.name}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
+    clearTimeout(curtain);
+    banner(`${nameOf(siteIndex)}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
     audio.mount();
     // the lights go down BEFORE the old room is torn out, so the tear-out
     // and every model still in flight happen where nobody can see them
@@ -833,7 +874,7 @@ async function boot() {
     // deep link or a level jump into the middle of world 3 does not arrive
     // carrying world 2's nine.
     const world = worldOf(i);
-    if (world !== worldOfGolden) { worldGolden = 0; worldOfGolden = world; }
+    if (world !== diorama.world) seeded = null;
 
     const want = worldOf(i);
     if (want !== diorama.world) {
@@ -855,7 +896,11 @@ async function boot() {
     player.climbing = false;
     input.take('action'); input.take('jump');
     setSiteName();
-    collected = 0; goldenGot = 0;      // the counts belong to the LEVEL
+    collected = 0;                     // the counts belong to the LEVEL
+    furnish();                         // …and what he found here before is still found
+    cleared = false; ending = null;
+    document.getElementById('clear')?.remove();
+    if (real(i)) save.visit(i);
     momentSeen = false;                // …and so does the world's one camera beat
     setCounts();
 
@@ -1021,8 +1066,14 @@ async function boot() {
       // `setGolden` is a DEV hook and nothing in play calls it — a building
       // has nine readings and a bot that collects nothing can only ever show
       // the first, so this is how the other eight get looked at.
-      worldGolden: () => worldGolden,
-      setGolden: (n) => { worldGolden = Math.max(0, Math.min(BUILD_PARTS, n | 0)); },
+      worldGolden: () => worldGolden(),
+      setGolden: (n) => { seeded = Math.max(0, Math.min(BUILD_PARTS, n | 0)); },
+      friends: () => friends.all.map((o) => ({ k: o.k, x: o.x, state: o.state })),
+      whistle: () => whistle(),
+      jigging: () => magic.pops.filter((p) => p.jig).length,
+      ending: () => !!ending,
+      titled: () => titled,
+      saved: () => save.level(siteIndex),
       buildParts: () => BUILD_PARTS,
       checkpoint: () => site.checkpoint
         ? { x: site.checkpoint.x, lit: site.checkpoint.lit, respawn: site.level.respawn }
@@ -1048,24 +1099,83 @@ async function boot() {
         ...r, ...layerPx(k),
       }])),
       // where the camera actually is, so "it reframes" is testable
-      camera: () => ({ x: cam.aimX ?? camera.position.x, y: camera.position.y, z: camera.position.z }),
+      camera: () => ({ x: cam?.aimX ?? camera.position.x, y: camera.position.y, z: camera.position.z }),
       // …and what the background is doing, so "it works" is too
       bg: () => diorama.positions(),
     },
   };
 
   setCounts();
+  let cam = null;
   document.getElementById('boot').remove();
 
-  // …and only now wait for START. By this point the scene is built, so the
-  // first frame after the title fades is the real game, not a blue screen.
-  await introDone;
+  // THE TITLE IS THE SET (v16). The level is standing by now, so the title
+  // screen stops being a blue page and becomes a window on it: he is there,
+  // whoever he has met is there with him, and the camera wanders. The loop
+  // runs from here on and START only takes the sign down.
+  let titled = !skipIntro;
+  const stand = player.x + (innerWidth > innerHeight ? 5 : 0);   // clear of the sign
+  if (titled) {
+    document.documentElement.classList.add('titled');
+    document.getElementById('intro')?.classList.add('live');
+    friends.party(stand + 3.2, player.y, save.total('friends') || 1);
+    refit();
+    introDone.then(() => {
+      titled = false;
+      document.documentElement.classList.remove('titled');
+      refit(); friends.dismiss(); setSiteName();
+      for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k);
+      cam.setSite(site.def); cam.cut(player.x, player.y + 3); magic.fold();
+      if (real(siteIndex)) save.visit(siteIndex);
+    });
+  } else if (real(siteIndex)) save.visit(siteIndex);
+
+  const menuApi = {
+    get levels() {
+      return ROOMS.slice(0, SHOWN).map((r, i) => ({ i, label: labelOf(i), name: tr(`n${i}`), world: worldOf(i),
+        art: manifestData()?.layers?.[worldOf(i)]?.skyline?.file, of: PALS, ...save.level(i) }));
+    },
+    current: () => siteIndex,
+    goSite: (i) => { if (!transitioning) goSite(i); },
+    restart: () => { if (!transitioning) goSite(siteIndex); },
+    home: () => { location.href = '../'; },
+    relabel: () => { if (!titled) setSiteName(); },
+  };
+
+  // THE END. The last gate used to put up the world's card and then leave it
+  // there for ever: twelve levels, and the game simply stopped answering. Now
+  // the building he made gets its party. Everybody he found turns up and
+  // dances round it, paper falls, and a button opens the map, because the best
+  // thing to do after finishing is to go back for the ones he missed.
+  let partyT = 0, partyFor = 0;
+  function finale(card) {
+    card.remove(); partyT = partyFor = 0;
+    friends.party(site.def.gate.x + 1.4, site.def.gate.y, Math.max(3, save.total('friends')));
+    save.finish();
+    const el = document.createElement('div');
+    el.id = 'finale';
+    el.setAttribute('role', 'dialog');
+    el.innerHTML = '<h2></h2><p></p><div class="sum"></div><button type="button" id="finaleMore"></button>';
+    el.querySelector('h2').textContent = tr('theEnd');
+    el.querySelector('p').textContent = tr('endLine');
+    el.querySelector('.sum').innerHTML = `<b>✦ ${save.total('gold')}/${(LAST_LEVEL + 1) * 3}</b><b>${face(true)} ${save.total('friends')}/${(LAST_LEVEL + 1) * PALS}</b>`;
+    const more = el.querySelector('button');
+    more.textContent = tr('endMore');
+    ending = () => { ending = null; el.remove(); };
+    const go = (e) => { e?.preventDefault(); if (!ending) return; ending(); input.take('jump'); input.take('action'); input.take('menu'); toggleMenu(menuApi); };
+    more.addEventListener('click', go);
+    more.addEventListener('touchend', go);
+    ending.go = go;
+    document.body.appendChild(el);
+    more.focus({ preventScroll: true });
+    audio.friend();
+  }
 
   // ---- the loop ------------------------------------------------------------
-  let t = 0;
+  let t = 0, titleWave = 1.2;
   let god = false;          // dev: an unexpiring mercy timer, see debug.invincible
   let padded = false;       // a real controller is in hand — see the loop
-  const cam = new Camera(camera, site.def);
+  cam = new Camera(camera, site.def);
   cam.reduced = REDUCED;   // the drift is decoration, like everything else
   cam.cut(player.x, player.y + 3);
   const clock = new THREE.Clock();
@@ -1098,33 +1208,53 @@ async function boot() {
       });
     }
 
+    if (titled) {
+      if (input.take('jump') || input.take('action') || input.take('menu')) document.getElementById('intro')?.__padStart?.();
+      t += dt;
+      const wide = camera.aspect > 1;
+      const look = { x: stand + (wide ? 0.5 : 1.4) + (REDUCED ? 0 : Math.sin(t * 0.16) * 2.2), y: player.y + (wide ? 0 : 1.2) };
+      kid.group.position.set(stand, player.y, 0); kid.setFace(1); kid.pose('idle', t);
+      kid.shadow.visible = false;
+      if (t > titleWave) { titleWave = t + 5.5; kid.oneShot('talk', t, 2); if (!REDUCED) magic.nudge(stand + 4, 14, 0.5, 0.06); }
+      cam.update(dt, look, 1, 'foot', site.level.w, camera.aspect, FOV);
+      camera.updateMatrixWorld();
+      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x);
+      site.nap?.update(dt, player.x);
+      if (!REDUCED) bg.auto(dt);
+      magic.update(dt, camera, cam.aimX, stage.high);
+      renderer.render(scene, camera);
+      return;
+    }
+
     // THE MENU, and the pause is REAL. It gates the update half below —
     // not merely input — because a menu that leaves the world running is
     // how you come back to find a robot standing where you were. The clock
     // `t` does not advance either, so nothing on a timer (the hopper's
     // rhythm, the ball's wind-up, mercy frames) creeps while you read.
     if (input.take('menu')) {
-      toggleMenu({
-        levels: ROOMS.slice(0, SHOWN).map((r, i) => ({ i, label: labelOf(i) })),
-        current: () => siteIndex,
-        goSite: (i) => goSite(i),
-        restart: () => goSite(siteIndex),
-        home: () => { location.href = '../'; },
-      });
+      ending?.();
+      toggleMenu(menuApi);
     }
     if (menuOpen()) {
       // …and the menu takes the pad too. A controller that can OPEN a menu
       // and not move inside it is worse than one that cannot open it.
-      if (input.take('down')) menuMove(1);
-      if (input.take('up')) menuMove(-1);
-      if (input.take('right')) menuMove(1);
-      if (input.take('left')) menuMove(-1);
+      if (input.take('down')) menuMove(0, 1);
+      if (input.take('up')) menuMove(0, -1);
+      if (input.take('right')) menuMove(1, 0);
+      if (input.take('left')) menuMove(-1, 0);
       if (input.take('jump') || input.take('action')) menuPick();
       renderer.render(scene, camera);
       return;
     }
 
     t += dt;
+    tootT = Math.max(0, tootT - dt);
+    if (ending) {
+      partyT -= dt;
+      if (partyT <= 0) { partyT = 1.3; magic.burst(site.def.gate.x + 1.4 + (Math.random() - 0.5) * 7, site.def.gate.y + 6, 60, 1.1); }
+      if ((input.take('jump') || input.take('action')) && partyFor > 1.5) { ending.go(); return; }
+      partyFor += dt;
+    }
 
     if (!transitioning) {
     if (mode === 'foot') {
@@ -1134,6 +1264,7 @@ async function boot() {
       if (player.justJumped) audio.jump();
       if (player.justLanded) {
         audio.land();
+        if (player.landVy > 9) magic.nudge(player.x, 4, 0.4, 0.03);
         // scaled by the fall, so a hop kicks a wisp and a drop kicks a cloud
         // — a constant puff is the tell of an effect that was not watched
         if (!REDUCED) fx.burst('dirt', player.x, player.y - player.h / 2, Math.min(1.3, 0.35 + player.landVy / 14));
@@ -1142,6 +1273,9 @@ async function boot() {
       // heavy and blind: stand under the working bucket and it puts you down
       if (exc && unmannedStrike() && player.struck(exc.x)) { audio.splat(); cam.punch(1.1); }
 
+      // the set feels him go by: whatever he runs past sways
+      if (Math.abs(player.vx) > 4) magic.nudge(player.x, 0.8, 0.28);
+      const shy = friends.near(player.x, player.y);
       const near = nearExc();
       const pipeHere = atPipe();
       learned.run += Math.abs(player.vx) * dt;
@@ -1153,13 +1287,14 @@ async function boot() {
       const stuckAt = exc && job && Math.abs(player.x - exc.x) > 4
         && Math.abs(player.x - job.x) < 6 && player.x > exc.x;
       const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
-      if (cleared) cue.set('out');
+      if (cleared) cue.set(null);
       else if (near && (job || !exc.tamed)) cue.set('near', overExc());
       else if (pipeHere) cue.set('pipe', over(player.x, player.y + 2.1));
       else if (player.climbing) cue.set('ladder', over(player.x, player.y + 2.1));
       else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
           && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
       else if (exc && !exc.tamed && !exc.asleep && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
+      else if (shy) cue.set('whistle', over(shy.x, 6.1));
       else if (stuckAt) cue.set('fetchBack', overExc());
       else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
       else cue.set(null);
@@ -1168,7 +1303,7 @@ async function boot() {
         piping = pipeHere; pipeT = 0; mode = 'piping';
         audio.mount();
         input.take('jump');
-      }
+      } else if (input.take('action')) whistle();
     } else if (mode === 'piping') {
       // THE TRIP. He ducks out of sight and reappears at the far mouth —
       // long enough to read as travel, short enough not to take the controls
@@ -1373,7 +1508,7 @@ async function boot() {
       // Ⓑ IS THE WAY OUT, AND Ⓐ IS THE HORN. Both used to throw him out of the
       // cab, and Ⓐ is the button a kid presses about anything: he would climb
       // in, press it, and be standing on the ground again.
-      if (input.take('jump')) { audio.horn(); exc.squashV = 0.9; }
+      if (input.take('jump')) { audio.horn(); exc.squashV = 0.9; magic.toot(exc.x, exc.y + 2, 12, 1.1); }
       if (input.take('action')) { startDismount(); audio.dismount(); }
     } else if (mode === 'dismounting') {
       moveT += dt / 0.5;
@@ -1395,8 +1530,7 @@ async function boot() {
     // being run past. Neither ever stops the player moving.
     if (site.checkpoint && site.checkpoint.update(dt, player.x, player.y)) {
       site.level.respawn = { x: site.checkpoint.x, y: site.checkpoint.y };
-      audio.bolt(8); banner('CHECKPOINT');
-      setTimeout(() => document.getElementById('banner')?.remove(), 1000);
+      audio.bolt(8); banner(tr('checkpoint'), 1000);
     }
     // THE FOREGROUND STANDS ASIDE FOR A CLIMB — AND FOR THE APPROACH TO ONE.
     // Fading only once `player.climbing` was already true meant the fore
@@ -1420,6 +1554,7 @@ async function boot() {
     if (site.flag) {
       const ev = site.flag.update(dt, mode === 'riding' && exc ? exc.x : player.x);
       if (ev === 'phase') audio.clank();
+      if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
       // A LEVEL WITH A GATE DOES NOT AUTO-ADVANCE. The flag ends a level and
       // the gate ends a WORLD (DESIGN §4.2), and while three levels existed
       // those were the same moment so nothing distinguished them. With World
@@ -1428,8 +1563,7 @@ async function boot() {
       // level the flag raises and you walk out yourself.
       if (ev === 'raised' && !transitioning && siteIndex < LAST_LEVEL && !site.def.gate) {
         audio.mount();
-        runBolts += collected; runGolden += goldenGot;
-        bankGolden();                       // …and into this world's building
+        runBolts += collected;
         goSite(siteIndex + 1);
       }
     }
@@ -1441,7 +1575,7 @@ async function boot() {
         && (!site.flag || site.flag.raised) && !cleared) {
       cleared = true;
       audio.mount();
-      bankGolden();
+      if (real(siteIndex)) save.done(siteIndex);
 
       // THE BUILDING (DESIGN §4.3). Twelve levels used to go past with
       // nothing on the site ever getting finished, and the golden bolts were
@@ -1455,13 +1589,14 @@ async function boot() {
       // because a building described in text is a score and a building you
       // walk up to is a building. It is added to `site.group`, so the ordinary
       // room teardown in goSite() disposes it with everything else.
-      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden);
+      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden());
       // INSIDE THE ROOM, not past its end. The camera clamps to the level
       // width, so a building at gate + 7.5 sat in a place the camera is not
       // allowed to look at and rendered half out of frame at the right edge.
       // Three and a half tiles past the gate is where Eeri is standing when
       // he clocks out, and the camera can centre on it.
-      put.root.position.set(site.def.gate.x + 1.7, site.def.gate.y, -2.4);
+      put.root.position.set(site.def.gate.x + 1.7, site.def.gate.y, -1.1);   // in FRONT of the painted wall (NEAR is −2), which had been hiding it
+      put.root.traverse((o) => { if (o.material?.emissive) o.material.emissive.copy(o.material.color).multiplyScalar(worldOf(siteIndex) === 'nightshift' ? 0.45 : 0.12); });
       site.group.add(put.root);
       cam.cut(site.def.gate.x + 1.4, site.def.gate.y + 3.4);
 
@@ -1471,21 +1606,17 @@ async function boot() {
       // how much of it, and the design's rule is that the reward for finding
       // them is seeing more of the thing — never being told off for missing.
       done.innerHTML = tr('clockOut')
-        + `<span>${tr('built')} ${put.name} — ${put.got}/${put.parts}`
+        + `<span>${tr('built')} ${tr(`b${Math.floor(siteIndex / 3)}`)} — ${put.got}/${put.parts}`
         + (put.got === put.parts ? ` · ${tr('builtDone')}` : '') + '</span>'
-        + `<span>⬡ ${runBolts + collected} · ✦ ${runGolden + goldenGot}</span>`;
+        + `<span>⬡ ${runBolts + collected} · ✦ ${save.total('gold')}</span>`;
       document.body.appendChild(done);
       // …and if there is another world behind this one, the curtain is a
       // BEAT rather than an ending: it holds, then the next site loads. Four
       // seconds rather than 2.6 — there is something to look at now.
       if (siteIndex < LAST_LEVEL) {
-        runBolts += collected; runGolden += goldenGot;
-        setTimeout(() => {
-          done.remove();
-          cleared = false;
-          goSite(siteIndex + 1);
-        }, 4000);
-      }
+        runBolts += collected;
+        curtain = setTimeout(() => goSite(siteIndex + 1), 4000);
+      } else curtain = setTimeout(() => finale(done), 4000);
     }
 
     // the hazard: wakes on whoever is near, and takes the ride, not the run
@@ -1548,10 +1679,11 @@ async function boot() {
       if (b.state === 'gone') continue;
       if (b.state === 'up') {
         b.rotation.y += dt * 2.2;
-        b.position.y = b.baseY + Math.sin(t * 2 + b.phase) * 0.09;
+        if (b.hop > 0) { b.hop -= dt; b.rotation.y += dt * 12; }
+        b.position.y = b.baseY + Math.sin(t * 2 + b.phase) * 0.09 + (b.hop > 0 && b.hop < 0.5 ? Math.sin(b.hop * 6.283) * 0.55 : 0);
         if (Math.abs(b.position.x - cx) < cr && Math.abs(b.position.y - cy) < cr) {
           b.state = 'pop'; b.popT = 0;
-          collected++;
+          collected++; if (real(siteIndex)) { save.touch(); save.bolts(siteIndex, collected); }
           audio.bolt(collected);
           magic.burst(player.x, player.y + 1.4, 3, 0.45);
           setCounts();
@@ -1576,10 +1708,9 @@ async function boot() {
         bp.position.y = bp.baseY + Math.sin(t * 1.4) * 0.16;
         if (Math.abs(bp.position.x - cx) < cr + 0.3 && Math.abs(bp.position.y - cy) < cr + 0.3) {
           bp.state = 'pop'; bp.popT = 0;
-          blueprints++;
+          save.plan(worldOf(siteIndex)); blueprints = save.plans();
           audio.thunk(); cam.punch(0.9);
-          banner(tr('blueprint'));
-          setTimeout(() => document.getElementById('banner')?.remove(), 1400);
+          banner(tr('blueprint'), 1400);
           setCounts();
         }
       } else {
@@ -1601,11 +1732,11 @@ async function boot() {
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
         if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
           g.state = 'pop'; g.popT = 0;
-          goldenGot++; magic.burst(player.x, player.y + 1.6, 90, 1.1);
+          if (!g.had) { goldenGot++; if (real(siteIndex)) save.gold(siteIndex, site.golden.indexOf(g)); }
+          magic.burst(player.x, player.y + 1.6, 90, 1.1);
           audio.thunk(); cam.punch(0.7);
           setCounts();
-          banner(`GOLDEN BOLT  ✦ ${goldenGot}/${site.def.golden.length}`);
-          setTimeout(() => document.getElementById('banner')?.remove(), 1200);
+          banner(`${tr('goldBolt')}  ✦ ${goldenGot}/${site.def.golden.length}`, 1200);
         }
       } else {
         g.popT += dt / 0.4;
@@ -1623,6 +1754,7 @@ async function boot() {
     }
     }
 
+    const focusAt = mode === 'riding' && exc ? exc.x : player.x;
     // the cast's lamp rides with him — set from his GROUP, not from
     // `player`, so it follows him into the cab as well as along the floor
     if (castLamp.visible) {
@@ -1653,6 +1785,7 @@ async function boot() {
     // silently settle to a different tilt than the one you left it at
     // while you were off riding something else.
     for (const p of site.planks) p.update(dt, player.x, player.hw, REDUCED);
+    friends.update(dt, focusAt);
     site.nap?.update(dt, player.x);
     site.bank?.update(dt);
     site.wall?.update(dt);
@@ -1661,9 +1794,9 @@ async function boot() {
 
     // camera: the director picks the room's framing, the mode leans it, and
     // heavy events kick the dolly (js/camera.js)
-    const focus = (mode === 'riding' || mode === 'mounting') && exc ? exc : player;
+    const focus = cleared && site.def.gate ? { x: site.def.gate.x + 1.6, y: site.def.gate.y + 1 } : (mode === 'riding' || mode === 'mounting') && exc ? exc : player;
     const face = mode === 'riding' && exc ? exc.face : kid.face;
-    cam.update(dt, focus, face, mode, site.level.w, camera.aspect, FOV);
+    cam.update(dt, focus, face, mode, site.level.w + (cleared ? 7 : 0), camera.aspect, FOV);
     camera.updateMatrixWorld();
     stage.update(dt, cam.aimX);
     // paper in the air for the two things worth cheering: it woke, and the
@@ -1673,6 +1806,7 @@ async function boot() {
     if (hadJob === site.def.name + 1 && jobs === site.def.name + 0) magic.burst((exc?.x ?? player.x) + 3.5, 6, 120, 1.2);
     wasNapping = naps ? exc : null; hadJob = jobs;
     magic.update(dt, camera, cam.aimX, stage.high);
+    doodles.update(magic.lift || 0);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);

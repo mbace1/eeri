@@ -1,0 +1,44 @@
+// EERI — THE SAVE. For fifteen versions the game remembered a language and
+// nothing else: close the phone and he was back on level 1 with every golden
+// bolt gone. A six-year-old plays in ten-minute pieces, so that was not a
+// missing nicety, it was the game not being finishable by the person it is for.
+//
+// What is kept is what was FOUND, as sets rather than counts: golden bolt 2 of
+// level 5 is the same bolt however many times he goes back for it, so a
+// replay can never build a tenth storey (js/clockout.js).
+//
+// Every write is one small JSON in localStorage, on the spot. Private mode or
+// a full disk costs the save and never the game.
+const KEY = 'eeriSave';
+const PER_WORLD = 3;
+
+let s = { v: 1, at: 0, seen: false, ended: false, lv: {}, plans: [] };
+try {
+  const old = JSON.parse(localStorage.getItem(KEY));
+  if (old && old.v === 1 && old.lv && typeof old.lv === 'object') s = { ...s, ...old };
+} catch { /* nothing kept, or nothing readable: a new game */ }
+
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } };
+const list = (v) => (Array.isArray(v) ? v : []);
+const room = (i) => (s.lv[i] = s.lv[i] || { b: 0, g: [], f: [], done: false });
+const add = (i, k, n) => { const r = room(i); r[k] = list(r[k]); if (!r[k].includes(n)) { r[k].push(n); write(); } };
+
+export const save = {
+  /** the level he was last on, and whether there is anything to go back to */
+  at: () => (Number.isInteger(s.at) ? s.at : 0),
+  started: () => !!s.seen,
+  ended: () => !!s.ended,
+  visit(i) { if (s.at !== i || !s.seen) { s.at = i; s.seen = s.seen || i > 0; room(i); write(); } },
+  touch() { if (!s.seen) { s.seen = true; write(); } },
+  bolts(i, n) { const r = room(i); if (n > (r.b || 0)) { r.b = n; write(); } },
+  gold: (i, n) => add(i, 'g', n),
+  friend: (i, n) => add(i, 'f', n),
+  done(i) { const r = room(i); if (!r.done) { r.done = true; write(); } },
+  finish() { s.ended = true; s.at = 0; write(); },
+  plan(w) { s.plans = list(s.plans); if (!s.plans.includes(w)) { s.plans.push(w); write(); } },
+  plans: () => list(s.plans).length,
+  level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, seen: !!s.lv[i] }; },
+  /** golden bolts found across one world: what its building is made of */
+  worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },
+  total(k) { return Object.keys(s.lv).reduce((n, i) => n + (k === 'bolts' ? this.level(i).bolts : this.level(i)[k].length), 0); },
+};

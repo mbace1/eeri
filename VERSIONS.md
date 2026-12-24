@@ -1,5 +1,34 @@
 # EERI — versions
 
+## v16.0 — a game you can finish
+
+Owner, 2026-12-24: *"Looking to make big upgrades towards final shippable."*
+Reading the whole game for that turned up five things worse than any art gap.
+
+- **It remembers** (`js/save.js`). Where he is, his best bolts, which golden
+  bolts, which friends. Close the phone and the button on the title says CARRY
+  ON. Kept as sets, so going back for a missed bolt finishes the building and
+  finding the same one twice does not. An address (`#eeri-2-1`) still wins.
+- **It ends.** The last gate used to put up a card and stop answering. Now the
+  friends he found dance round the building he built, paper falls, and a button
+  opens the map. (The building had also been standing BEHIND the painted wall.)
+- **Friends to find** (`js/friends.js`). Three cardboard robots hide in boxes in
+  every level. A box shuffles, two eyes blink; he whistles and they climb out.
+- **Ⓑ is a whistle** when there is nothing to climb into. The whole set jumps:
+  sheets, drawings, bolts. Scenery sways as he runs past, and shakes for a big
+  landing and for the horn.
+- **The title is the set.** The level stands behind the sign, he waves, and
+  whoever he has met is there. A controller can press START. The sign has a
+  clean edge (`logo_v4`).
+- **The menu is a map**: each world's own picture, each level a ticket with its
+  name, bolts, friends and a tick. Down means down on a controller.
+- **Level names, buildings and banners** in Finnish and Japanese. The rooms'
+  own `def.name` stays English; it is the workshop's word. The language picked
+  on the title now reaches the prompts too, which were built before it.
+- **Drawings and finds** (`js/doodles.js`). Crayon pictures taped up in World 1;
+  a dinosaur, a mole in bed, ants and a chest under the floor everywhere.
+- `test/toy.cjs` holds all of it.
+
 ## v15.74 — the set is pleased to see you
 
 Owner, 2026-12-24, on the first trailer: *"stretched visually … camera is quite
@@ -3902,7 +3931,6 @@ Gates: 99 / 31 / 30 / **269** / 7 / hub.
 > jobs: a label cannot be compared (`'15.10' < '15.9'` lexically) and a
 > float cannot be displayed (`15.0` prints as `15`).
 
-
 ## v15.5 — 2026-08-15 — the plate is cropped, the bank says dig, the mark is a sticker
 
 Four owner notes from one sitting, and the last of them found a bug that
@@ -4048,7 +4076,6 @@ Gates: 251 smoke, 88 rooms, 7 playthrough, 31 fx, 30 dev-pack, hub green.
 > (`"15.1"`) plus a sort key (`15001`), because one number cannot do both
 > jobs: a label cannot be compared (`'15.10' < '15.9'` lexically) and a
 > float cannot be displayed (`15.0` prints as `15`).
-
 
 ## v15.2 — 2026-08-15 — every level has an address, and falls stop teleporting
 

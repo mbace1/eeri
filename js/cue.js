@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=66';
+import { GLYPHS } from './glyphs.js?v=67';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -54,6 +54,9 @@ const PIC = {
   flag: () => svg('<rect x="4" y="2" width="2.600" height="20" rx="1"/><path d="M7 3h14l-4 4.500 4 4.500H7z"/>'),
   pipe: () => svg(`<path d="M10 7h13v12H10z" opacity="0.55"/><ellipse cx="10" cy="13" rx="4" ry="8"/>
     <path d="M1 13h5M4 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>`),
+  // a site whistle, with the noise coming off it
+  whistle: () => svg(`<circle cx="9" cy="14" r="6.500"/><path d="M8 7.500h13v5h-7z"/><circle cx="9" cy="14" r="2.200" fill="#fff6e0"/>
+    <path d="M17 5l1-3M21 6l2-2M13 5l-1-3" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>`),
   // a flat hand
   wait: () => svg(`<path d="M6 11V5a1.500 1.500 0 0 1 3 0v5V3a1.500 1.500 0 0 1 3 0v7V4a1.500 1.500 0 0 1 3 0v7V6a1.500 1.500 0 0 1 3 0v9q0 7-6.500 7-4 0-6-4l-3-5q1.500-2 3.500 0z"/>`),
   out: () => svg('<path d="M3 9h10V4l9 8-9 8v-5H3z"/>'),
@@ -80,6 +83,7 @@ const SHOW = {
   hop:       { pic: ['run'], call: ['tA'] },
   out:       { pic: ['out'], call: ['tR'] },
   pipe:      { pic: ['pipe'], call: ['tA'] },
+  whistle:   { pic: ['whistle'], call: ['tA'] },
 };
 
 const FACE = { 'Ⓐ': 'A', 'Ⓑ': 'B' };

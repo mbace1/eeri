@@ -10,12 +10,12 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=66';
-import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=66';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=66';
+import { PAL, mix } from './palette.js?v=67';
+import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=67';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=67';
 
-import { ROOMS, LAB } from './rooms.js?v=66';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=66';
+import { ROOMS, LAB } from './rooms.js?v=67';
+import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=67';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -56,6 +56,11 @@ export class Level {
     // platform pass walks it every frame and a room without the field would
     // throw on its first step. main.js fills it once the hoists are built.
     this.platforms = [];
+  }
+
+  /** Make room in the earth for something bigger (js/doodles.js). */
+  clearFinds(x, y, w, h) {
+    for (const { q, r } of this.finds || []) if (Math.abs(q.position.x - x) < w / 2 + r && Math.abs(q.position.y - y) < h / 2 + r) q.visible = false;
   }
 
   solidCell(c, cy) {
@@ -517,7 +522,7 @@ export class Level {
       const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
       q.position.set(x, y, 0.9);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
-      group.add(q);
+      group.add(q); (this.finds = this.finds || []).push({ q, r: Math.max(f.w, f.h) * s / 2 });
       placed++;
     }
 

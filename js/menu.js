@@ -23,7 +23,7 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=66';
+import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=67';
 
 const CSS = `
 #menu {
@@ -32,7 +32,7 @@ const CSS = `
   font-family: system-ui, sans-serif; -webkit-user-select: none; user-select: none;
 }
 #menu .card {
-  width: min(92vw, 420px); max-height: 86vh; overflow-y: auto;
+  box-sizing: border-box; width: min(94vw, 520px); max-height: 90vh; overflow-y: auto;
   background: #2b2118; border: 4px solid #14100c; border-radius: 16px;
   box-shadow: 0 10px 0 rgba(0,0,0,0.35); padding: 18px;
   display: grid; gap: 10px;
@@ -58,6 +58,22 @@ const CSS = `
 #menu .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 #menu .grid button { min-height: 48px; font-size: 15px; letter-spacing: 0.02em; }
 #menu .grid button[aria-current="true"] { background: #ffb01f; }
+/* THE MAP. Twelve numbers in a grid asked him to remember what 2-3 was. Each
+   world is a strip of its own painting now, and each level a ticket on it: the
+   number, its name, the golden bolts and the friends he has from there. */
+#menuLevels { display: grid; gap: 8px; }
+#menuLevels .world { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 34px 7px 7px;
+  border: 3px solid #14100c; border-radius: 12px; background-size: auto 210%; background-position: 30% 62%; }
+#menuLevels button { min-height: 74px; padding: 7px 3px; display: grid; gap: 4px; justify-items: center; align-content: center; background: #fff6e0; position: relative; }
+#menuLevels button[aria-current="true"] { background: #ffb01f; }
+#menuLevels b { font-size: 19px; }
+#menuLevels small { font: 800 10px/1.1 system-ui, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; }
+#menuLevels i { display: flex; gap: 2px; align-items: center; font: 900 13px/1 system-ui, sans-serif; }
+#menuLevels .s { color: #2b211833; } #menuLevels .s.on { color: #b36b00; }
+#menuLevels .p { width: 11px; height: 10px; border-radius: 3px; border: 2px solid #2b211844; box-sizing: border-box; }
+#menuLevels .p.on { background: #46b7a8; border-color: #14100c; }
+#menuLevels button.done::after { content: '✓'; position: absolute; top: -9px; right: -5px; width: 22px; height: 22px; display: grid; place-items: center;
+  border-radius: 50%; background: #3f9b3a; color: #fff; border: 2px solid #14100c; font: 900 13px/1 system-ui, sans-serif; }
 `;
 
 let el = null;
@@ -73,11 +89,24 @@ function items() {
   return el ? [...el.querySelectorAll('button')] : [];
 }
 
-export function menuMove(d) {
+// By where things ARE: with a map in it the menu is a picture, and "down" from
+// 1-2 has to be 2-2 rather than 1-3.
+export function menuMove(dx, dy) {
   const list = items(); if (!list.length) return;
-  const at = list.indexOf(document.activeElement);
-  const next = list[(at < 0 ? 0 : at + d + list.length) % list.length];
-  next?.focus({ preventScroll: false });
+  const at = document.activeElement;
+  if (!list.includes(at)) return list[0].focus();
+  const mid = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const [x, y] = mid(at);
+  let best = null, score = Infinity;
+  for (const e of list) {
+    const [ex, ey] = mid(e), on = (ex - x) * dx + (ey - y) * dy, off = Math.abs((ex - x) * dy) + Math.abs((ey - y) * dx);
+    if (e === at || on < 8 || (dx && off > 20)) continue;
+    const s = on * 3 + off;
+    if (s < score) { score = s; best = e; }
+  }
+  best ||= dy ? list[dy > 0 ? 0 : list.length - 1] : null;
+  best?.focus({ preventScroll: true });
+  best?.scrollIntoView({ block: 'nearest' });
 }
 
 export function menuPick() {
@@ -121,7 +150,7 @@ export function openMenu(api) {
       <button type="button" class="go" data-a="resume"></button>
       <button type="button" data-a="restart"></button>
       <div class="rowlbl" data-l="levels"></div>
-      <div class="grid" id="menuLevels"></div>
+      <div id="menuLevels"></div>
       <div class="rowlbl" data-l="lang"></div>
       <div class="grid" id="menuLangs"></div>
       <button type="button" data-a="home"></button>
@@ -134,19 +163,35 @@ export function openMenu(api) {
     el.querySelector('[data-a="home"]').textContent = t('mHome');
     el.querySelector('[data-l="levels"]').textContent = t('mLevels');
     el.querySelector('[data-l="lang"]').textContent = t('mLang');
+    for (const L of api.levels) {
+      const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
+      if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3`); }
+    }
     for (const b of el.querySelectorAll('#menuLangs button')) {
       b.setAttribute('aria-current', String(b.dataset.code === lang()));
     }
   };
 
   const levels = el.querySelector('#menuLevels');
+  const SKY = { groundworks: '#7cc8f0', pipeworks: '#9fc6d4', grove: '#a9d6a0', nightshift: '#1a2448' };
+  let strip = null;
   for (const L of api.levels) {
+    if (strip?.dataset.world !== L.world) {
+      strip = document.createElement('div');
+      strip.className = 'world'; strip.dataset.world = L.world;
+      strip.style.backgroundColor = SKY[L.world] || SKY.groundworks;
+      if (L.art) strip.style.backgroundImage = `url("${new URL('../assets/' + L.art, import.meta.url).href}")`;
+      levels.appendChild(strip);
+    }
     const b = document.createElement('button');
     b.type = 'button';
-    b.textContent = L.label;
+    const pips = (cls, on, ch) => [0, 1, 2].map((k) => `<span class="${cls}${on.includes(k) ? ' on' : ''}">${ch}</span>`).join('');
+    b.innerHTML = `<b>${L.label}</b><small></small><i aria-hidden="true">${pips('s', L.gold, '✦')}</i><i aria-hidden="true">${pips('p', L.friends, '')}</i>`;
+    b.dataset.i = L.i;
+    b.classList.toggle('done', L.done);
     b.setAttribute('aria-current', String(L.i === api.current()));
     b.addEventListener('click', () => { closeMenu(); api.goSite(L.i); });
-    levels.appendChild(b);
+    strip.appendChild(b);
   }
 
   const langs = el.querySelector('#menuLangs');
@@ -157,7 +202,7 @@ export function openMenu(api) {
     b.textContent = STRINGS[code].langName;
     // the language switch REPAINTS rather than reopening: a menu that
     // closes itself when you change the language is a menu that argues
-    b.addEventListener('click', () => { setLang(code); paint(); });
+    b.addEventListener('click', () => { setLang(code); paint(); api.relabel?.(); });
     langs.appendChild(b);
   }
 

@@ -72,6 +72,17 @@ export class AudioKit {
   stomp()   { this._noise(0.08, 0.24, 320, 2); this._blip(240, 0.14, 'square', 0.18, 2.4); }
   // the machine says hello: two friendly toots. Waking up, and Ⓐ in the cab
   horn()    { this._blip(392, 0.13, 'triangle', 0.3); setTimeout(() => this._blip(523, 0.24, 'triangle', 0.3), 150); }
+  // two fingers in his mouth: up, over, and up again
+  whistle() {
+    if (!this.on || !this.ensure()) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine';
+    for (const [d, f] of [[0, 1050], [0.09, 1900], [0.19, 1500], [0.27, 1500], [0.42, 2500]]) o.frequency[d ? 'linearRampToValueAtTime' : 'setValueAtTime'](f, t + d);
+    for (const [d, v] of [[0, 0.0001], [0.03, 0.13], [0.18, 0.12], [0.225, 0.004], [0.26, 0.13], [0.38, 0.1], [0.46, 0.0001]]) g.gain[d ? 'linearRampToValueAtTime' : 'setValueAtTime'](v, t + d);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.5);
+  }
+  // somebody climbs out of a box: five little steps up, one per syllable
+  friend()  { [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => this._blip(f, 0.16, 'triangle', 0.24, 1.06), i * 85)); }
   dismount(){ this._blip(300, 0.16, 'square', 0.15, 0.6); }
   boom()    { this._noise(0.14, 0.09, 260, 3); }          // hydraulics working
   clank()   { this._noise(0.12, 0.2, 1500, 4); this._blip(210, 0.12, 'square', 0.12, 0.8); }  // chains take the load
