@@ -19,6 +19,8 @@ be better and more precise."
   which is what the rooms are proved against. A clipped ceiling corner is slid
   round; near enough to a ladder takes hold of it; a near miss is a miss; a
   stomp needs him to actually reach the robot.
+- **B beside the machine is always "climb in"**, mid-hop too. It wanted both
+  feet on the ground, and gave a hopping kid a whistle instead.
 - **What things are for** (`js/gizmos.js`). Yellow ladder: climb. Red striped
   sheet and an arrow: bounce. Running arrows: the belt. Waves: wet. A striped
   plate that breathes: steam. The golden bolt is the counter's own star.

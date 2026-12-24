@@ -767,8 +767,11 @@ async function boot() {
     return null;
   };
 
+  // …AND IN THE AIR. It asked for both feet on the ground, so a kid hopping up
+  // and down beside a digger pressed B and got a whistle, and the sign over the
+  // cab blinked off with every hop. Beside it is beside it.
   const nearExc = () => !!exc
-    && Math.abs(player.x - exc.x) < 2.6 && player.y > exc.y - 1 && player.y < exc.y + 2.4 && player.grounded;
+    && Math.abs(player.x - exc.x) < 2.6 && player.y > exc.y - 1 && player.y < exc.y + 3.2;
 
   // the danger of an unmanned machine is its bucket, and only while it is
   // down in the sweep — that is the cycle you have to read to get aboard

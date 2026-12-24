@@ -55,6 +55,12 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log(`${c ? '  ok  ' : '  
   ok('…and neither foot does not', !r.edges[2] && !r.edges[3], JSON.stringify(r.edges));
   ok('he stops within half a tile', r.stop < 0.5, r.stop);
   ok('let go in the air and he comes down within two tiles', r.letgo < 2, r.letgo);
+  // ---- B beside the machine, in the middle of a hop
+  const q = await b.newPage({ viewport: { width: 480, height: 270 } });
+  await q.goto(`http://localhost:${srv.address().port}/?skip#eeri-1-1`);
+  await q.waitForFunction(() => window.__eeri && !document.getElementById('boot') && window.__eeri.debug.excPos(), null, { timeout: 90000 });
+  await q.evaluate(() => { const E = window.__eeri; E.debug.setPos(E.debug.excPos().x - 1.2, E.debug.excPos().y + 1.6); E.player.vy = 3; E.debug.press('action'); E.debug.release('action'); });
+  ok('B beside the machine climbs in, even in the air', await q.waitForFunction(() => /mounting|riding/.test(window.__eeri.mode()), null, { timeout: 15000 }).then(() => true).catch(() => false));
   ok('no page errors', !errs.length, errs[0]);
   console.log(`\n${pass} passed, ${fail} failed`);
   await b.close(); srv.close(); process.exit(fail ? 1 : 0);
