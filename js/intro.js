@@ -52,7 +52,8 @@ const CSS = `
 #intro.live #introStart { grid-row: 3; animation: startBob 1.6s ease-in-out infinite; }
 #intro.live .lang { grid-row: 4; }
 @keyframes signIn { from { transform: translateY(-130%) rotate(-7deg); } }
-@keyframes startBob { 50% { transform: scale(1.06); } }
+/* it glows, it does not move: a button that moves is a harder button */
+@keyframes startBob { 50% { box-shadow: 0 5px 0 #1a1410, 0 0 0 9px rgba(255,214,74,0.55); } }
 /* held sideways there is no height to stack in: sign left, button right */
 @media (orientation: landscape) and (max-height: 560px) {
   #intro.live { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; justify-items: start; }

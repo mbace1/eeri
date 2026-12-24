@@ -1796,7 +1796,7 @@ async function boot() {
     // heavy events kick the dolly (js/camera.js)
     const focus = cleared && site.def.gate ? { x: site.def.gate.x + 1.6, y: site.def.gate.y + 1 } : (mode === 'riding' || mode === 'mounting') && exc ? exc : player;
     const face = mode === 'riding' && exc ? exc.face : kid.face;
-    cam.update(dt, focus, face, mode, site.level.w + (cleared ? 7 : 0), camera.aspect, FOV);
+    cam.update(dt, focus, face, mode, site.level.w + (cleared ? (camera.aspect > 1 ? 7 : 2) : 0), camera.aspect, FOV);
     camera.updateMatrixWorld();
     stage.update(dt, cam.aimX);
     // paper in the air for the two things worth cheering: it woke, and the
