@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=67';
-import { PAL } from './palette.js?v=67';
+import { getTexture } from './assets.js?v=68';
+import { PAL } from './palette.js?v=68';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -274,7 +274,7 @@ export function cutQuad(w, h, name, { repeatX = 0, mirror = false, ...opts } = {
 // the rim is a light on the silhouette and not a repaint of the material —
 // and so it survives `applyMood`'s colour multiply (light.js), which is what
 // dims everything else at night.
-const RIM = { color: '#ffffff', power: 2.6, strength: 0.5 };
+const RIM = { color: '#ffffff', power: 2.6, strength: 0.5, lift: 0 };
 
 /**
  * A fresnel rim on every mesh under `root`, skipping the ink shell. Returns
@@ -292,6 +292,7 @@ export function rimLight(root, opts = {}) {
       uRimColor: { value: new THREE.Color(o.color) },
       uRimStrength: { value: o.strength },
       uRimPower: { value: o.power },
+      uLift: { value: o.lift },      // how much of his own colour he gives off
     };
     mat.__rim = u;
     const prev = mat.onBeforeCompile;
@@ -302,9 +303,9 @@ export function rimLight(root, opts = {}) {
         '#include <project_vertex>',
         '#include <project_vertex>\n\tvRimF = pow(1.0 - abs(dot(normalize(transformedNormal), normalize(-mvPosition.xyz))), uRimPower);',
       );
-      sh.fragmentShader = 'varying float vRimF;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\n' + sh.fragmentShader.replace(
+      sh.fragmentShader = 'varying float vRimF;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\nuniform float uLift;\n' + sh.fragmentShader.replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uRimColor * (vRimF * uRimStrength);',
+        '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uRimColor * (vRimF * uRimStrength) + diffuseColor.rgb * uLift;',
       );
     };
     // an injected uniform must not share a program with a material that has
@@ -323,15 +324,31 @@ export function rimLight(root, opts = {}) {
  * is on a night shift — so the colour and the strength are a per-world dial
  * (`CAST_RIM` in light.js), not a constant.
  */
-export function setRim(root, color, strength) {
+export function setRim(root, color, strength, lift = 0) {
   for (const u of root.userData.__rim || []) {
     u.uRimColor.value.set(color);
     u.uRimStrength.value = strength;
+    u.uLift.value = lift;
   }
 }
 
+/**
+ * The line round him: ink where the set is pale, the raw white edge of the
+ * card he is cut from where it is dark. `k` is how many times the usual width.
+ */
+export function setEdge(root, color, k = 1) {
+  root.traverse((o) => {
+    if (!o.userData.__outline) return;
+    o.material.emissive.set(color);
+    o.material.__edge.value = o.userData.__edgeW * k;
+  });
+}
+
 const OUTLINE = 0.028;           // tiles — a line, not a border
-export function outlineShell(root, width = OUTLINE) {
+// `solid` puts the line in the depth buffer. Without it the line is drawn first
+// and every lane, cutout and pipe behind him is then painted over it: he went
+// sixty versions with an outline nobody had ever seen.
+export function outlineShell(root, width = OUTLINE, solid = false) {
   root.updateWorldMatrix(true, true);
   const targets = [];
   root.traverse((o) => { if (o.isMesh && !o.userData.__outline) targets.push(o); });
@@ -355,10 +372,11 @@ export function outlineShell(root, width = OUTLINE) {
     else { m.getWorldScale(_s); k = (Math.abs(_s.x) + Math.abs(_s.y) + Math.abs(_s.z)) / 3; }
     const w = width / Math.max(1e-6, k);
     const mat = new THREE.MeshLambertMaterial({
-      color: 0x000000, emissive: PAL.INK, side: THREE.BackSide, depthWrite: false,
+      color: 0x000000, emissive: PAL.INK, side: THREE.BackSide, depthWrite: solid,
     });
+    const edge = mat.__edge = { value: w };
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uOutline = { value: w };
+      sh.uniforms.uOutline = edge;
       sh.vertexShader = 'uniform float uOutline;\n' + sh.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n\ttransformed += normalize(objectNormal) * uOutline;',
@@ -374,6 +392,7 @@ export function outlineShell(root, width = OUTLINE) {
       shell = new THREE.Mesh(m.geometry, mat);
     }
     shell.userData.__outline = true;
+    shell.userData.__edgeW = w;
     // What the gate reads. The displacement is a shader uniform, so no Box3
     // can see it — an outline that is absent and an outline that swallows the
     // screen are both invisible to every measurement this project already

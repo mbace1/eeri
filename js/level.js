@@ -10,12 +10,12 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=67';
-import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=67';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=67';
+import { PAL, mix } from './palette.js?v=68';
+import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=68';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=68';
 
-import { ROOMS, LAB } from './rooms.js?v=67';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=67';
+import { ROOMS, LAB } from './rooms.js?v=68';
+import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=68';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -791,14 +791,16 @@ export class Level {
     for (const q of this.def.pipes || []) {
       for (const m of [q.a, q.b]) {
         const x = m.c + 0.5, y = m.cy + 0.5;
+        // BEHIND him. They stood in front, and at 2-3's crane that hid all of
+        // him but his hat in the one spot he has to climb in from.
         // the collar, painted balsa like every other made thing here
         const collar = craftBox(1.15, 1.15, 0.5, craftMat(PAL.STEEL[2], 'balsa'));
-        collar.position.set(x, y, 0.5); group.add(collar);
+        collar.position.set(x, y, -0.55); group.add(collar);
         const rim = craftBox(1.35, 1.35, 0.22, craftMat(PAL.MACHINE, 'balsa'));
-        rim.position.set(x, y, 0.42); group.add(rim);
+        rim.position.set(x, y, -0.63); group.add(rim);
         // …and the hole, which is the whole message
         const bore = craftBox(0.78, 0.78, 0.3, craftMat(PAL.INK, 'card'));
-        bore.position.set(x, y, 0.66); group.add(bore);
+        bore.position.set(x, y, -0.39); group.add(bore);
       }
     }
 

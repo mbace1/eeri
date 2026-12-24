@@ -137,6 +137,40 @@ srv.listen(0, '127.0.0.1', async () => {
     return p;
   };
 
+  // WORLDS 2 TO 4. The machine here is awake and its job is often on another
+  // screen, so: the cab side is safe, under the arm it never says "climb in",
+  // it bumps him once and then holds still, and a far job hangs over the
+  // machine as a photograph, all of it on an upright phone.
+  const awake = async (slug) => {
+    const p = await open(slug);
+    const r = await p.evaluate(async () => {
+      const E = window.__eeri, D = E.debug, P = E.player, X = D.machine().x;
+      const word = () => document.querySelector('#hint em')?.textContent;
+      const stay = async (dx, sec, once) => {
+        P.mercyT = 0; D.setPos(X + dx, 4.05);
+        const t0 = P.t; let hits = 0, was = false; const said = new Set();
+        while (P.t - t0 < sec && !(once && hits)) {
+          const on = P.mercyT > 1; if (on && !was) hits++; was = on;
+          if (!hits && P.t - t0 > 0.4 && Math.abs(P.x - X - dx) < 0.3) said.add(word());
+          await new Promise((q) => setTimeout(q, 10));
+        }
+        return { hits, said: [...said] };
+      };
+      const cab = await stay(-2.2, 4);
+      const m = D.machine(), j = D.job(), far = Math.abs(D.onScreen(j.x, j.y).x) > 1;
+      const b = m.board && [D.onScreen(m.board.x - 1.4, m.board.y).x, D.onScreen(m.board.x + 2.1, m.board.y + 1.1)];
+      const arm = await stay(2, 13, true);
+      const waits = D.machine().waits, again = await stay(2, 5);
+      return { cab, arm, again, waits, far, board: b && { l: b[0], r: b[1].x, top: b[1].y } };
+    });
+    ok(`${slug}: the cab side is safe, and says so`, r.cab.hits === 0 && r.cab.said.includes('KYYTIIN!'), JSON.stringify(r.cab));
+    ok(`${slug}: under the arm it says wait, never climb in`, !r.arm.said.includes('KYYTIIN!'), JSON.stringify(r.arm));
+    ok(`${slug}: it bumps him once at most, then holds still`, r.arm.hits <= 1 && r.again.hits === 0 && (r.waits || !r.arm.hits), JSON.stringify(r));
+    ok(`${slug}: ${r.far ? 'the far job hangs over the machine, whole' : 'the job is in the same picture'}`,
+      r.far ? !!r.board && r.board.l > -1 && r.board.r < 1 && r.board.top < 1 : true, JSON.stringify(r.board));
+    await p.context().close();
+  };
+
   // the jump, stepped at 60 Hz through the shipping Player: no wall clock
   const jumps = async (p) => {
     const r = await p.evaluate(async () => {
@@ -177,6 +211,8 @@ srv.listen(0, '127.0.0.1', async () => {
   };
 
   try {
+    // `node test/readable.cjs eeri-3` runs that world's machines and no more
+    if (!process.argv[2]) {
     // two at a time: these are software-rendered pages and they share a CPU
     await Promise.all([
       (async () => { const p = await world1('eeri-1-1'); await jumps(p); await p.context().close(); })(),
@@ -223,6 +259,10 @@ srv.listen(0, '127.0.0.1', async () => {
         await p.context().close();
       })(),
     ]);
+    }
+    for (const set of [['eeri-2-1', 'eeri-2-2', 'eeri-2-3'], ['eeri-3-1', 'eeri-3-2', 'eeri-3-3'], ['eeri-4-1', 'eeri-4-2', 'eeri-4-3']]) {
+      if (!process.argv[2] || set[0].startsWith(process.argv[2])) await Promise.all(set.map(awake));
+    }
   } catch (e) { ok('the run itself', false, e.message); }
   ok('no page errors', errors.length === 0, errors.join(' | '));
   await b.close(); srv.close();

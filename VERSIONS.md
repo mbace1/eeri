@@ -1,5 +1,22 @@
 # EERI — versions
 
+## v16.2 — Worlds 2 to 4 can be read
+
+- **You can see him.** Eeri has the white edge of the card he is cut from in
+  Worlds 2–4 and a dark line in World 1. An outline was always built and never
+  once seen: the scenery was painted over it. At night he keeps his own colours
+  instead of turning grey (`CAST_RIM`), and pipe mouths stand behind him.
+- **The set steps back** (`js/quiet.js`): a little air on everything behind the
+  line he runs along, and on nothing he can stand on, climb, drive or pick up.
+- **THE JOB BOARD** (`js/board.js`). Where a machine's job is on another screen,
+  a photograph of that very job hangs over the machine with an arrow. It gets a
+  green tick when the job is done.
+- **The machine is fair.** Under the arm the cue says WAIT, never HOP IN; it
+  bumps him once and from then on holds its arm up for him.
+- The flooded trench in 2-1 is water now, with waves, not a dark lid.
+- 3-2: two clear tiles between the hole and the cab.
+- `test/readable.cjs` holds all of that for the nine later levels.
+
 ## v16.1 — his own site, and a polish round
 
 - **THE BUILDER'S TABLE** (`js/maker.js`, `js/ownroom.js`). From the title, the

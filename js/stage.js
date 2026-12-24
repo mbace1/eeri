@@ -175,9 +175,9 @@ const SHEET = {
 // everything, can go quiet.
 const COLOUR = {
   groundworks: { near: [1.75, 0], mid: [1.6, 0], far: [1.25, 0.18], skyline: [1, 0.5], sky: '#7cc1ee' },
-  pipeworks:   { near: [1.4, 0],  mid: [1.3, 0], far: [1.15, 0.15], skyline: [1, 0.35], sky: '#7fb0cf' },
-  grove:       { near: [1.15, 0], mid: [1.15, 0], far: [1.15, 0.05], skyline: [1.1, 0.12], sky: '#8fc4c8' },
-  nightshift:  { near: [1.1, 0],  mid: [1.1, 0], far: [1, 0], skyline: [1, 0], sky: '#101830' },
+  pipeworks:   { near: [1.3, 0.12],  mid: [1.25, 0.08], far: [1.15, 0.15], skyline: [1, 0.35], sky: '#7fb0cf' },
+  grove:       { near: [1.1, 0.14], mid: [1.15, 0.08], far: [1.15, 0.1], skyline: [1.1, 0.12], sky: '#8fc4c8' },
+  nightshift:  { near: [1, 0.2],  mid: [1.05, 0.1], far: [1, 0], skyline: [1, 0], sky: '#101830' },
 };
 
 /** Turn a painted lane's planes into sheets of cut paper. */

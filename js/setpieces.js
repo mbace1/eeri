@@ -12,8 +12,8 @@
 // toward the sky by its depth, stands behind the painted fence line, and
 // never shares a screen with the one you are meant to climb into. Small site
 // kit (a generator, a cable drum) can be as bright as it likes.
-import { PAL } from './palette.js?v=67';
-import { lampTexture } from './light.js?v=67';
+import { PAL } from './palette.js?v=68';
+import { lampTexture } from './light.js?v=68';
 
 // name → what an editor calls it, its height in tiles, and how far back
 export const KIT = {
@@ -110,7 +110,7 @@ function stand(THREE, row) {
 }
 
 /** One builder per piece, in the shape `placeScenery` takes. */
-export function buildSetBuilders(THREE, Loader, scene, base) {
+export function buildSetBuilders(THREE, Loader, scene, base, painted = () => {}) {
   const out = {};
   for (const [name, k] of Object.entries(KIT)) {
     out[name] = (row) => {
@@ -133,6 +133,7 @@ export function buildSetBuilders(THREE, Loader, scene, base) {
           color: new THREE.Color(1, 1, 1).multiplyScalar(1 - far),
           emissive: new THREE.Color(PAL.SKY_PALE).multiplyScalar(far * 0.8),
         }));
+        painted(m);
         m.applyMatrix4(src.matrixWorld);
         const box = new THREE.Box3().setFromObject(m);
         const s = (row.h ?? k.h) / Math.max(0.01, box.max.y - box.min.y);

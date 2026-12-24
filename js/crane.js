@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=67';
-import { craftMat, craftBox } from './craft.js?v=67';
+import { PAL, mix } from './palette.js?v=68';
+import { craftMat, craftBox } from './craft.js?v=68';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -139,6 +139,7 @@ export class Crane {
     this.boomLen = asset.boomLen ?? 4.6;
     this.tamed = tamed;
     this.asleep = false;     // World 1: a parked machine naps (js/sleep.js)
+    this.waits = false;      // it has bumped him once: the ball hangs still
     this.stir = 0;
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
     this.hw = 1.6; this.h = 2.3;
@@ -202,7 +203,7 @@ export class Crane {
     if (this.asleep) {
       // the ball hangs still and the jib only nods (js/sleep.js)
       this.boomTarget = 0.42 + this.stir * (0.08 + Math.sin(this.t * 4) * 0.03);
-    } else if (this.swing === 'rest' && Math.sin(this.t * 0.55) > 0.985) this.heave();
+    } else if (this.swing === 'rest' && !this.waits && Math.sin(this.t * 0.55) > 0.985) this.heave();
     this.animate(dt, 0);
   }
 

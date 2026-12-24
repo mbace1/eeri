@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=67';
-import { craftMat, craftBox } from './craft.js?v=67';
+import { PAL, mix } from './palette.js?v=68';
+import { craftMat, craftBox } from './craft.js?v=68';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -143,6 +143,7 @@ export class Excavator {
     // works its own cycle — it is not hunting anybody, it is heavy and blind.
     this.tamed = tamed;
     this.asleep = false;     // World 1: a parked machine naps (js/sleep.js)
+    this.waits = false;      // it has bumped him once: arm up, and it stays up
     this.stir = 0;
     this.carrying = false;   // a slung load: the machine earns its slowness
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
@@ -199,6 +200,7 @@ export class Excavator {
     const ph = this.t * 0.62;
     this.boomTarget = 0.5 + Math.sin(ph) * 0.42;      // low = bucket in the dirt
     this.stickTarget = -1.2 + Math.sin(ph + 0.9) * 0.34;
+    if (this.waits) { this.boomTarget = 0.86; this.stickTarget = -1.05; }
     if (this.asleep) this.doze();
     this.vx = 0;
     this.vy -= GRAV * dt;

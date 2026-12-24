@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=67';
-import { craftMat, craftBox } from './craft.js?v=67';
+import { PAL, mix } from './palette.js?v=68';
+import { craftMat, craftBox } from './craft.js?v=68';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
@@ -696,24 +696,31 @@ export class Flood {
     wall.position.set(cx, rect.cy - 0.6, 0);
     this.group.add(wall);
 
-    // the surface: one cut sheet of felt, the same material and the same
-    // rule as the shallow water in level.js — flat, matte, never a
-    // transparency and never a shader (ART_BRIEF §3.2).
-    //
-    // DEEP, so `WATER_DK` and not `WATER`. palette.js calls that pair
-    // load-bearing in as many words — telling SHALLOW from DEEP is "the
-    // level's real difficulty, so they must read apart at a glance and at
-    // 32 px" — and this trench is a hole in the collision map. Painting it
-    // the shallow colour would be telling a six-year-old to wade in.
-    this.top = craftBox(w, 0.22, 1.5, craftMat(PAL.WATER_DK, 'felt'));
-    this.group.add(this.top);
-    // the hand-cut rim at each end, so the water has an edge rather than
-    // fading out — same reason level.js gives for its own puddles
-    this.rims = [];
-    for (const ex of [rect.c0 - 0.02, rect.c1 + 1.02]) {
-      const rim = craftBox(0.12, 0.28, 1.52, craftMat(mix(PAL.WATER_DK, PAL.INK, 0.3), 'felt'));
-      this.rims.push(rim); this.group.add(rim);
-    }
+    // THE WATER ITSELF: three sheets of blue card with a wave cut along the
+    // top, one behind the other, rocking. It was one flat felt lid seen edge
+    // on, and in a picture of the level it was a dark box: nobody could have
+    // said what the pump was for. Blue and not the puddles' green, because
+    // telling SHALLOW from DEEP is the level's real difficulty (palette.js).
+    this.water = new THREE.Group();
+    this.sheets = [];
+    const cut = (colour, z, dy, step, high) => {
+      const s = new THREE.Shape(), n = Math.round(w / step), k = w / n;
+      s.moveTo(-w / 2, -2.6); s.lineTo(-w / 2, 0);
+      for (let q = 0; q < n; q++) {
+        const x = -w / 2 + q * k;
+        s.quadraticCurveTo(x + k * 0.5, high * 2, x + k, 0);
+      }
+      s.lineTo(w / 2, -2.6); s.closePath();
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 6), new THREE.MeshLambertMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.22 }));
+      m.position.set(0, dy, z);
+      this.water.add(m); this.sheets.push(m);
+    };
+    cut('#d8f4fa', 0.50, 0.17, 0.84, 0.15);
+    cut('#45b4dc', 0.62, 0.05, 0.84, 0.15);
+    cut('#d8f4fa', 0.70, -0.38, 1.0, 0.13);
+    cut('#2f8fc4', 0.76, -0.47, 1.0, 0.13);
+    cut('#2272a8', 0.82, -1.05, 1.25, 0.12);
+    this.group.add(this.water);
     this.place();
   }
 
@@ -723,14 +730,18 @@ export class Flood {
   // where the surface sits for the number of passes done so far. Full at
   // the top of the trench, and one step lower each pass.
   place() {
-    const y = this.rect.cy + 0.9 - (this.done / this.passes) * 2.0;
-    this.top.position.set((this.rect.c0 + this.rect.c1) / 2 + 0.5, y, 0);
-    for (let i = 0; i < this.rims.length; i++) {
-      this.rims[i].position.set(i === 0 ? this.rect.c0 - 0.02 : this.rect.c1 + 1.02, y, 0);
+    const y = this.rect.cy + 0.8 - (this.done / this.passes) * 2.0;
+    this.water.position.set((this.rect.c0 + this.rect.c1) / 2 + 0.5, y, 0);
+    this.water.visible = !this.cleared;
+    // the bed: what is below it has gone down the pump's own hose
+    const bed = this.rect.cy - 1.7;
+    this.water.scale.y = Math.min(1, Math.max(0.2, (y - bed) / 2.5));
+  }
+
+  update(t) {
+    for (let i = 0; i < this.sheets.length; i++) {
+      this.sheets[i].position.x = Math.sin(t * 1.3 + (i >> 1) * 2.1) * 0.1;
     }
-    const gone = this.cleared;
-    this.top.visible = !gone;
-    for (const r of this.rims) r.visible = !gone;
   }
 
   // One pass of the pump. The last one hands the floor back: the trench

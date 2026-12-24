@@ -23,7 +23,7 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, shallow, GROUND,
-} from './parts.js?v=67';
+} from './parts.js?v=68';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -194,7 +194,9 @@ export const WORLD34_ROOMS = [
       // 4 · RIDE — the existing span is an honest proxy for moving/placing
       // a felled log across a clearing. The row over the chasm is the
       // receipt: it is not collectable until the girder is seated.
-      machine('skidder', 64, [60, 70]),
+      // two clear tiles between the hole and the cab: it stood at 64, and the
+      // only place to climb in from was the lip (test/readable.cjs)
+      machine('skidder', 66, [62, 70]),
       girderStack(68),
       boltRun(5, 62, 66),
       chasm(72, 79),

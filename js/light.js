@@ -27,7 +27,7 @@
 // option that would cost the Godot port a week. Rim-from-alpha is the
 // next step up and it comes after there are lights worth rimming.
 
-import { mix } from './palette.js?v=67';
+import { mix } from './palette.js?v=68';
 
 // ---- 1 · mood -----------------------------------------------------------
 // Per world: what the lanes are multiplied by, from the far end of the
@@ -65,12 +65,12 @@ export const MOOD = {
 // `i: 0` means no follow lamp, which is every daylight world — the entry is
 // still written out so the table reads as a set rather than a special case.
 export const CAST_RIM = {
-  groundworks: { color: '#fff3dc', strength: 0.22 },
-  pipeworks:   { color: '#dceaff', strength: 0.34 },
-  grove:       { color: '#e8ffd8', strength: 0.40 },
-  // the big one. The depot is dark, blue and busy, and the rim is the only
-  // thing on him that the backdrop cannot also be.
-  nightshift:  { color: '#cfe2ff', strength: 0.72 },
+  groundworks: { color: '#fff3dc', strength: 0.22, lift: 0, edge: null, wide: 1 },
+  pipeworks:   { color: '#fff3dc', strength: 0.26, lift: 0.34, edge: '#fff6e2', wide: 1.7 },
+  grove:       { color: '#fff3dc', strength: 0.26, lift: 0.34, edge: '#fff6e2', wide: 1.7 },
+  // at 0.72 the cold rim covered him: a small round figure is nearly all
+  // edge, so he turned grey. His own colours, given off, are what say Eeri.
+  nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.45, edge: '#ecd2a2', wide: 1.2 },
 };
 
 export const CAST_LAMP = {

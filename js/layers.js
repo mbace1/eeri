@@ -23,17 +23,18 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=67';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=68';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=67';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=67';
-import { getLayerTexture } from './assets.js?v=67';
-import { buildGroundworksDressing } from './world1-dressing.js?v=67';
-import { buildPipeworksDressing } from './world2-dressing.js?v=67';
-import { craftMat, craftBox } from './craft.js?v=67';
-import { placeScenery } from './scenery.js?v=67';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=67';
-import { applyMood, buildLamp, flicker } from './light.js?v=67';
+import { paperLane, dropCatcher } from './stage.js?v=68';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=68';
+import { getLayerTexture } from './assets.js?v=68';
+import { buildGroundworksDressing } from './world1-dressing.js?v=68';
+import { buildPipeworksDressing } from './world2-dressing.js?v=68';
+import { craftMat, craftBox } from './craft.js?v=68';
+import { placeScenery } from './scenery.js?v=68';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=68';
+import { applyMood, buildLamp, flicker } from './light.js?v=68';
+import { stepBack } from './quiet.js?v=68';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -976,8 +977,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // in front of the near lane, behind anything the player can touch.
   const zFor = (lane) => (lane === 'play' ? -0.85 : LAYER_Z[String(lane).toUpperCase()] ?? -0.85);
   const artBuilders = {
-    ...buildArtBuilders(THREE, scene, zFor, import.meta.url),
-    ...buildSetBuilders(THREE, GLTFLoader, scene, import.meta.url),
+    ...buildArtBuilders(THREE, scene, zFor, import.meta.url, (m) => stepBack(m, world)),
+    ...buildSetBuilders(THREE, GLTFLoader, scene, import.meta.url, (m) => stepBack(m, world)),
   };
   placeScenery(world, {
     lamp: (p) => {
@@ -995,6 +996,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     if (made.name?.startsWith('set:')) setMade.push(made);
     if (row.prop !== 'lamp' && made.isObject3D && Math.abs(made.position.x - row.x) < 0.01) standing.push(made);
   });
+
+  for (const o of scene.children) if (/dressing|artpass/.test(o.name)) stepBack(o, world);
 
   return {
     world,

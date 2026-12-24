@@ -98,7 +98,7 @@ export const ART = {
  * `zFor(layer)` maps a lane name to its depth — `layers.js` passes its own
  * `LAYER_Z` through, so the numbers stay in one place.
  */
-export function buildArtBuilders(THREE, scene, zFor, baseURL) {
+export function buildArtBuilders(THREE, scene, zFor, baseURL, painted = () => {}) {
   const cache = new Map();
   const loader = new THREE.TextureLoader();
   const texture = (file, done) => {
@@ -139,6 +139,7 @@ export function buildArtBuilders(THREE, scene, zFor, baseURL) {
             opacity: row.o ?? 1, side: THREE.DoubleSide,
           }),
         );
+        painted(m);
         m.renderOrder = z + 0.05;       // see mountLane in layers.js: order is depth
         g.add(m);
       });

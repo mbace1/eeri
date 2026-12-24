@@ -24,9 +24,9 @@
 // Nothing here blocks the game: if the logo 404s or the manifest has no
 // entry, the wordmark ships and START still starts.
 
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=67';
-import { uiAsset } from './assets.js?v=67';
-import { HAMMER } from './maker.js?v=67';
+import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=68';
+import { uiAsset } from './assets.js?v=68';
+import { HAMMER } from './maker.js?v=68';
 
 const CSS = `
 #intro {
