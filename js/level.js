@@ -730,7 +730,7 @@ export class Level {
           // standing still, not inferred once it has already moved you
           box(w, 0.3, 1.4, mat.steel, cx, cy + 0.82, 0);
           box(w, 0.16, 1.2, mat.girder, cx, cy + 0.6, 0);
-          put(beltArrows(w, ch === 'C' ? 1 : -1), cx, cy + 0.8, 0.74);
+          put(beltArrows(w, ch === 'C' ? 1 : -1), cx, cy + 1, -0.55);
         } else if (ch === '~') {
           // SHALLOW WATER. It replaces the ground's top row, so the bed has
           // to be drawn back in underneath or the run reads as a hole with

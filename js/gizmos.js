@@ -62,21 +62,21 @@ export function bouncer(w) {
     coil.rotation.x = Math.PI / 2 - 0.25; coil.position.set(-w / 2 + i + 0.5, -0.42 - r * 0.13, 0.5); g.add(coil);
   }
   for (const s of [-1, 1]) { const leg = craftBox(0.16, 0.95, 1.5, craftMat(PAL.MACHINE, 'balsa')); leg.position.set(s * (w / 2 - 0.08), -0.5, 0); g.add(leg); }
-  const up = arrowCard(1.15, '#ffffff', PAL.HAZARD); up.position.set(0, 1.55, -0.95); g.add(up);
+  const up = arrowCard(1.15, '#ffffff', PAL.HAZARD); up.position.set(0, 1.55, -0.55); g.add(up);
   return { g, live: (t) => { up.position.y = 1.55 + Math.abs(Math.sin(t * 2.6)) * 0.35; } };
 }
 
-/** A belt's arrows, big ones, along the front where the camera can see them. */
+/** A belt: arrows stand up behind it and glide the way it carries you. Painted
+ *  on its edge they were hazard tape, and half of that was under the grass. */
 export function beltArrows(w, dir) {
-  const g = new THREE.Group(), n = Math.max(2, Math.round(w / 0.8)), k = w / n, all = [];
-  const s = poly([[-.27, -.19], [.03, -.19], [.27, 0], [.03, .19], [-.27, .19], [-.03, 0]]);
+  const g = new THREE.Group(), n = Math.max(1, Math.round(w / 3)), k = w / n, all = [];
   for (let i = 0; i < n; i++) {
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), flat(LADDER, 0.45));
-    m.scale.x = dir; g.add(m); all.push(m);
+    const m = arrowCard(0.95, LADDER, '#2a2018'); m.rotation.z = -dir * Math.PI / 2;
+    m.position.y = 0.95; g.add(m); all.push(m);
   }
   const live = (t) => all.forEach((m, i) => {
-    const u = ((i + 0.5) * k + dir * t * 1.3) % w, x = u < 0 ? u + w : u;
-    m.position.x = x - w / 2; m.scale.y = Math.min(1, Math.min(x, w - x) * 5);   // folds away at either end
+    const u = ((i + 0.5) * k + dir * t * 1.6) % w, x = u < 0 ? u + w : u;
+    m.position.x = x - w / 2; m.scale.setScalar(0.95 * Math.min(1, 0.02 + Math.min(x, w - x) * 2.2));   // pops up at one end, folds away at the other
   });
   live(0);
   return { g, live };
