@@ -10,13 +10,13 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=69';
-import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=69';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=69';
+import { PAL, mix } from './palette.js?v=70';
+import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=70';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=70';
 
-import { shallow, bouncer, beltArrows, LADDER, LADDER_RUNG } from './gizmos.js?v=69';
-import { ROOMS, LAB } from './rooms.js?v=69';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=69';
+import { shallow, bouncer, beltArrows, LADDER, LADDER_RUNG } from './gizmos.js?v=70';
+import { ROOMS, LAB } from './rooms.js?v=70';
+import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=70';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -127,6 +127,9 @@ export class Level {
   }
 
   tarpAt(x, y) { return this.underfoot(x, y) === TARP_CHAR; }
+  // …and the one on a tunnel's floor is the way out of a chase, so it does not
+  // wait to be jumped on: run onto it and up you go
+  springs(x) { return this.def.tarps.some((t) => t.cy === 0 && x > t.c0 + 0.5 && x < t.c1 + 1); }
 
   // Standing in shallow water. Same one-character read as the belt and the
   // tarp — the gizmos are all "what is under your boot", which is why they
@@ -538,9 +541,12 @@ export class Level {
         // a bank, a wall and a sheet are PIECES — they carry their own
         // states and are built by pieces.js, so the tile painter leaves
         // their cells alone
-        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F') { c++; continue; }
+        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F' || ch === 'L') { c++; continue; }
         let e = c;
-        while (e + 1 < W && this.map[r][e + 1] === ch) e++;
+        // a tunnel's floor has air over it and the earth beside it has not
+        const open = (k) => r > 0 && this.map[r - 1][k] === ' ';
+        const cut = this.def.tunnels.length && ch === '#';
+        while (e + 1 < W && this.map[r][e + 1] === ch && (!cut || open(e + 1) === open(c))) e++;
         const cy = H - 1 - r;
         const cx = (c + e + 1) / 2, w = e - c + 1;
         if (ch === '#') {
@@ -560,7 +566,9 @@ export class Level {
           // grass lip on tops with air above — the ACCENT GREEN "safe edge"
           // role — and a hard shadow under it. The lip is where the game is
           // played; without the shadow it was a 0.14 hairline on a flat wall.
-          if (r === 0 || this.map[r - 1][c] === ' ') {
+          // nothing grows at the bottom of a tunnel
+          if (cut && cy === 0 && open(c)) box(w, 0.12, 1.68, mat.top, cx, cy + 0.95, 0);
+          else if (r === 0 || this.map[r - 1][c] === ' ') {
             box(w, 0.14, 1.66, mat.lip, cx, cy + 0.94, 0);
             // THE TOP OF THE GROUND, TESTED AS THE OWNER ASKED (v15.59, the
             // red arrow): under the grass there used to be a 0.22 band of

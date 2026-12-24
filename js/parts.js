@@ -153,6 +153,8 @@ export const TILES = {
   bank: solid('B'),
   brick: solid('K'),
   sheet: solid('F'),
+  // a floor until somebody stands on it (js/events.js)
+  lid: solid('L'),
   // A BELT carries you along it — the character carries the direction, so a
   // belt cannot disagree with itself about which way it runs.
   beltR: solid('C'),
@@ -170,7 +172,7 @@ export const TILES = {
   // of a ladder on it.
   ladder: { ch: 'H', solid: false },
 };
-export const SOLID_CHARS = '#=GBKFCcT~';
+export const SOLID_CHARS = '#=GBKFLCcT~';
 export const BELT_CHARS = 'Cc';
 export const TARP_CHAR = 'T';
 export const WATER_CHAR = '~';
@@ -270,6 +272,34 @@ export const chasm = (c0, c1) => ({
   stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, c0, c1, ' '),
   pit: { c0, c1, backX: c0 - 3 },
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'span' },
+  blocksMachine: true,
+});
+
+// ---- THINGS THAT HAPPEN (js/events.js) -------------------------------------
+// Boxes to run through. Not a floor, not a wall, not in anybody's way.
+export const crates = (x, n = 3) => ({ kind: 'crates', x, crates: { x, n } });
+// A run dug through the ground. Its floor is the bottom row; `h` of 3 is open
+// to the sky, which is how you get out of it (put a tarp under that end).
+export const tunnel = (c0, c1, h = 2) => ({
+  kind: 'tunnel', c0, c1, h,
+  stamp: (g) => rows(g, rowOf(h), rowOf(1), c0, c1, ' '),
+  tunnel: { c0, c1, h },
+});
+// Planks over it. They hold for a third of a second. With `drum`, something
+// comes down the hole after him and chases him out.
+export const lid = (c0, c1, drum = false) => ({
+  kind: 'lid', c0, c1,
+  stamp: (g) => { rows(g, rowOf(3), rowOf(3), c0, c1, 'L'); rows(g, rowOf(2), rowOf(1), c0, c1, ' '); },
+  lid: { c0, c1, drum },
+});
+// A gap too wide to jump, with a tower on the near lip that is only held up by
+// the bank in front of it. Dig the bank and the tower is the bridge.
+export const tower = (c0, c1) => ({
+  kind: 'tower', c0, c1,
+  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, c0, c1, ' '),
+  tower: { c0, c1 },
+  pit: { c0, c1, backX: c0 - 3 },
+  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'dig' },
   blocksMachine: true,
 });
 
@@ -575,6 +605,7 @@ export function compile(room) {
     parts: room.parts.flat(),
     bolts: [], golden: [], blueprint: null, pits: [], shots: [], machines: [], robots: [], hazards: [],
     pieces: [], obstacles: [], ladders: [], belts: [], tarps: [], water: [], pipes: [], hoists: [], planks: [],
+    crates: [], tunnels: [], lids: [], tower: null,
     ball: null, checkpoint: null, flag: null,
     spawn: { kid: { x: 4.5, y: GROUND }, machines: {} },
     exit: { x: W - 4, y: GROUND },
@@ -597,6 +628,10 @@ export function compile(room) {
     if (p.pipe) out.pipes.push(p.pipe);
     if (p.hoist) out.hoists.push(p.hoist);
     if (p.plank) out.planks.push(p.plank);
+    if (p.crates) out.crates.push(p.crates);
+    if (p.tunnel) out.tunnels.push(p.tunnel);
+    if (p.lid) out.lids.push(p.lid);
+    if (p.tower) out.tower = p.tower;
     if (p.drained) (out.drained ||= []).push(p.drained);
     if (p.checkpoint) out.checkpoint = p.checkpoint;
     if (p.flag) out.flag = p.flag;
@@ -669,6 +704,8 @@ function finishedGrid(r) {
   for (const d of r.drained || []) {
     for (let c = d.c0; c <= d.c1; c++) g[H - 1 - d.cy][c] = '#';
   }
+  for (const l of r.lids) for (let c = l.c0; c <= l.c1; c++) g[H - 1 - 3][c] = ' ';
+  if (r.tower) for (let c = r.tower.c0; c <= r.tower.c1 + 1; c++) g[H - 1 - GROUND][c] = 'G';
   if (r.girder) {
     for (let c = r.girder.gap.c0; c <= r.girder.gap.c1; c++) {
       g[H - 1 - r.girder.gap.cy][c] = 'G';
@@ -722,6 +759,8 @@ export function deadAir(room) {
   for (const w of r.water || []) at.push((w.c0 + w.c1) / 2);
   for (const m of r.machines || []) at.push(m.x);
   if (r.ball) at.push(r.ball.px);
+  // a floor that goes is one ask, and what comes after you down the hole another
+  for (const l of r.lids) { at.push(l.c0); if (l.drum) at.push(l.c1 + 2); }
   at.sort((a, b) => a - b);
 
   // THE DRIVE IS NOT DEAD AIR, and getting this wrong put an enemy somewhere
@@ -1063,6 +1102,22 @@ export function check(room) {
     }
   }
 
+  // ---- the floor that goes: he has to land on something, and get out -------
+  for (const l of r.lids) {
+    for (let c = l.c0; c <= l.c1; c++) {
+      if (!solidAt(c, 0)) { note(`${r.name}: the lid at ${l.c0}…${l.c1} drops him where there is no floor, at x=${c}`); break; }
+    }
+    const out = r.tarps.find((t) => t.cy === 0 && t.c0 > l.c1);
+    if (!out) note(`${r.name}: there is no way up out of the hole under the lid at ${l.c0}…${l.c1} — put a tarp on the tunnel's floor`);
+    else for (let c = l.c0; c <= out.c1; c++) {
+      if (solidAt(c, 1) || solidAt(c, 2)) { note(`${r.name}: the tunnel from the lid at ${l.c0} is blocked at x=${c}`); break; }
+    }
+  }
+  // …and the tower stands on the lip, right behind the bank that holds it up
+  if (r.tower && !(r.bank && r.tower.c0 - r.bank.c1 >= 2 && r.tower.c0 - r.bank.c1 <= 4)) {
+    note(`${r.name}: the tower at x=${r.tower.c0} needs a bank ending two to four tiles before it`);
+  }
+
   // ---- the plank: a floor on both banks, open air underneath ------------
   // No shaft, no cycle — it never leaves the height band `cy0 ± PLANK_DROP`,
   // so the only two ways this can be wrong are the ones a still picture
@@ -1239,7 +1294,9 @@ export function check(room) {
     const cy = H - 1 - row;
     const t = surfaceBelow(fin, col, cy);
     const overAHole = t === null;
-    if (!overAHole && cy - t < 2) {
+    // …unless it lies back the way nobody runs, behind where the floor dropped him
+    const behind = r.lids.some((l) => r.tunnels.some((q) => q.c0 <= col && l.c0 <= q.c1 && l.c0 >= q.c0 && l.c0 - col > 2 && cy <= q.h));
+    if (!overAHole && cy - t < 2 && !behind) {
       note(`${r.name}: the golden bolt at (cy ${cy}, x ${col}) is ${(cy - t).toFixed(0)} tile(s) off the floor — `
         + 'you would take it by walking, and a secret you cannot miss is not a secret');
     }

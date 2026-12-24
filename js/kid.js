@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=69';
+import { PAL } from './palette.js?v=70';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=69';
-import { Actor } from './acting.js?v=69';
+import { outlineShell, rimLight } from './craft.js?v=70';
+import { Actor } from './acting.js?v=70';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -526,7 +526,7 @@ export class Player {
     if (my.hit) {
       // a tarp answers a landing with a bigger one, and it is checked BEFORE
       // the landing is zeroed, because the bounce IS the landing
-      if (my.grounded && this.level.tarpAt(this.x, my.y) && this.vy < -1) {
+      if (my.grounded && this.level.tarpAt(this.x, my.y) && (this.vy < -1 || this.level.springs(this.x))) {
         this.vy = TARP_V;
         this.cutJump = false;         // …and this one
         this.justBounced = true;

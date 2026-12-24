@@ -31,100 +31,76 @@ import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
-  bucketBot, hoist, plank,
+  bucketBot, hoist, plank, crates, tunnel, lid, tower,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=69';
+} from './parts.js?v=70';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
-  // THE STOMP. A hopper is a rhythm you either wait out or land on, and
-  // landing on it throws you higher than a jump ever does — which is the
-  // whole reason the verb exists and the reason the first secret is up
-  // where only a bounce feels natural.
+  // THINGS HAPPEN. It taught the stomp and the digger, correctly, and the kid
+  // it was made for said it was boring: run, jump, machine, up, down, done.
+  // Same lessons, but now the set starts it (js/events.js).
   {
     name: 'LEVEL 1 — GROUNDWORKS',
-    idea: 'the stomp',
+    idea: 'things happen',
     parts: [
       ground(),
       startAt(4.5),
-      // a trail out of the gate: bolts at head height are collected by
-      // walking, which is how the level says "this way" without a word
-      boltRun(5, 8, 13),
 
-      // ── 1 · INTRODUCE ── one hopper, open floor, nothing else on screen.
-      // The arc over it is the timing, drawn: follow the bolts and the jump
-      // is already right.
-      hopper(15, 21),
-      boltArc(5, 15, 20, 2),
-      boltRun(5, 16, 19),
-      boltRun(5, 22, 24),
+      // ── 1 · HELLO ── boxes to run through before anything asks anything,
+      // then one hopper on open floor with the jump drawn over it.
+      boltRun(5, 7, 9),
+      crates(11, 3),
+      boltRun(5, 13, 14),
+      hopper(16, 21),
+      boltArc(5, 15, 21, 2),
 
-      // ── 2 · VARY ── the same thing from a step, then two of them at
-      // different spacings, and a deck to read them from.
-      mound(25, 30, 2),
-      boltRun(6, 25, 30),
-      boltRun(7, 26, 29),
-      ledge(31, 35, 6),
-      boltRun(8, 31, 35),
-      boltRun(9, 32, 34),
-      golden(9, [33]),                    // one jump off that deck
-      blueprint(9, 35),                   // world 1's, on the same deck
-      hopper(33, 38),
-      boltRun(5, 36, 38),
-      hopper(42, 46),
-      boltRun(5, 39, 41),
-      boltRun(5, 42, 46),
-      // The ball hangs where only the KID ever walks. It used to hang at 70,
-      // squarely across the excavator's run from its park at 63 to the bank
-      // at 84 — a hit takes the ride, so the ride kept ending on the way to
-      // its own job. Found by somebody actually playing it.
-      girderBeam(36, 42, 7),
-      swingBall(39, 8),
+      // ── 2 · THE FLOOR GOES ── planks over a hole, six wide, which no jump
+      // clears. Down he goes, and something comes down after him. Run right,
+      // and the tarp at the end throws him back out into the daylight.
+      // The first golden bolt is the other way: left, where nobody runs.
+      tunnel(21, 41),
+      lid(25, 30, true),
+      golden(1, [22]),
+      boltRun(1, 28, 40),
+      boltRun(2, 30, 40),
+      tunnel(42, 45, 3),
+      tarp(42, 45, 0),
+      boltCol(43, 2, 5),
+      boltCol(44, 2, 4),
+      boltRun(6, 24, 24),
+      golden(7, [41]),
+      boltArc(5, 44, 48, 2),
+      // …and what he ran underneath is a place too, for whoever goes back
+      boltRun(5, 32, 37),
+      blueprint(7, 34),
 
-      // ── 3 · COMBINE ── the hole and the hopper in one breath, and the
-      // golden bolt is IN the hole: a pit costs you nothing but the walk
-      // back, so going in on purpose is a fair thing to ask.
-      pit(48, 50),
-      boltArc(5, 47, 51, 2),
-      golden(4, [49]),
-      checkpoint(53),
-      boltRun(5, 54, 58),
-      boltRun(6, 54, 57),
-      boltRun(5, 59, 63),
+      // ── 3 · A CHAIN ── three hoppers a bounce apart
+      checkpoint(49),
+      hopper(51, 53),
+      hopper(55, 57),
+      hopper(59, 61),
+      boltRun(6, 51, 60),
+      golden(7, [62]),
 
-      // ── 4 · TEST, then THE RIDE ── the excavator is the peak. It is not
-      // a puzzle: board it, dig the bank out of the way, step off.
-      hazard(60, 'steam'),
-      mound(63, 65, 1),                   // one easy hop on the way over
-      // PARKED BESIDE ITS JOB (owner's playtest, 2026-12-23: the machine was
-      // the hard part to read). It stood at 63 with the bank at 84, so an
-      // upright phone showed a digger and no reason for one. Now you walk up
-      // to both at once, and the steam vent is well behind you.
-      machine('excavator', 77, [67, 92]),
-      girderBeam(66, 72, 7),
-      boltRun(5, 64, 69),
-      boltRun(6, 64, 69),
-      boltRun(5, 70, 73),
-      // PAST THE BANK, not before it. This skitter patrolled 74…80, which is
-      // squarely inside the excavator's run from its park at 63 to the bank at
-      // 84 — and a hit takes the RIDE, so it ended the ride on the way to the
-      // ride's own job. That is the exact bug the note above records for the
-      // wrecking ball, left standing for a robot; the prover asked about balls
-      // and vents in that corridor and never about small machines. It does
-      // now. Here it is the last thing between the dug bank and the flag.
-      robot(89, 92),
-      boltRun(5, 74, 79),
-      boltRun(6, 81, 83),
+      // ── 4 · THE DIGGER ── asleep, in sight. Whistle and it comes, through
+      // the boxes. Then drive it back through the rest of them, dig the bank
+      // that is holding the tower up, and walk out over what falls down.
+      machine('excavator', 73, [62, 84]),
+      crates(68, 4),
+      crates(76.6, 3),
+      boltRun(5, 63, 78),
+      boltRun(6, 69, 78),
+      bank(80, 83, 3),
+      tower(86, 90),
+      boltRun(6, 85, 91),
+      boltRun(5, 92, 93),
+      flagAt(94),
 
-      bank(84, 88, 3),                    // 3 tiles — above his jump
-      boltRun(5, 89, 92),                 // only once it is dug
-      boltRun(6, 89, 92),
-      golden(6, [90]),
-      flagAt(93),
-
-      shot(40, 52, { z: 37.5, y: 3.0 }),
-      shot(52, 70, { z: 41, y: 3.4, lead: 2.2 }),
-      shot(70, 96, { z: 42, y: 3.6, lead: 4.6, minW: 16 }),
+      shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
+      shot(47, 62, { z: 34, y: 2.8 }),
+      shot(62, 74, { z: 38, y: 3.2, lead: 3.2 }),
+      shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 16 }),
     ],
   },
 

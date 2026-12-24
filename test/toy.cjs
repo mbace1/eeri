@@ -28,18 +28,18 @@ const errs = [];
   // THE HELPING HAND: he is put back three tiles from a three-wide hole, and
   // a jump from standing there is short. Twice in, and the third one makes it.
   const help = async () => {
-    const p = await open('?skip');
-    const fall = async () => { await p.evaluate(() => window.__eeri.debug.setPos(49.5, 1.5)); await until(p, () => window.__eeri.player.grounded && Math.abs(window.__eeri.player.x - 45) < 0.2); };
+    const p = await open('?skip#eeri-1-3');
+    const fall = async () => { await p.evaluate(() => window.__eeri.debug.setPos(29.5, 1.5)); await until(p, () => window.__eeri.player.grounded && Math.abs(window.__eeri.player.x - 25) < 0.2); };
     const jump = () => p.evaluate(() => new Promise((done) => {
       const E = window.__eeri, q = E.player, t0 = q.t; E.debug.press('right'); E.debug.press('jump');
-      const look = () => { const t = q.t - t0; if (t > 0.45) E.debug.release('jump'); if (t > 0.3 && (q.grounded || q.y < 3)) { E.debug.release('right'); E.debug.release('jump'); done(q.x > 50.7 && q.y > 3.9); } else setTimeout(look, 5); }; look();
+      const look = () => { const t = q.t - t0; if (t > 0.45) E.debug.release('jump'); if (t > 0.3 && (q.grounded || q.y < 3)) { E.debug.release('right'); E.debug.release('jump'); done(q.x > 30.7 && q.y > 3.9); } else setTimeout(look, 5); }; look();
     }));
     await fall(); ok('after one fall the hole is the hole', !(await jump()));
     await until(p, () => window.__eeri.player.grounded); await fall(); ok('after two, the same jump carries him over', await jump());
   };
 
   const toy = async () => {
-    const p = await open('?skip');
+    const p = await open('?skip#eeri-1-3');
     const F = await p.evaluate(() => window.__eeri.debug.friends());
     ok('three friends are hiding in 1-1', F.length === 3 && F.every((f) => f.state === 'box'), JSON.stringify(F));
     ok('and none on top of the machine he has to read', await p.evaluate(() => window.__eeri.debug.friends()

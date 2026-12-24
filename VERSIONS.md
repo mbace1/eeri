@@ -1,5 +1,28 @@
 # EERI — versions
 
+## v17.0 — Things happen
+
+Playtest: "We played the world 1 and it was quite boring. Jump run, use machine,
+up down, up down. Finish level." Everything in the set stood still until he did
+something to it. Level 1-1 is rebuilt so that it starts things itself
+(`js/events.js`).
+
+- **Boxes to run through.** A stack of cardboard goes everywhere, and further if
+  it is a digger that hits it. Never in anybody's way.
+- **The floor goes.** Planks six wide creak for a third of a second and drop him
+  into a tunnel; a cable drum comes down the hole and rolls after him. It keeps
+  up with a runner and never catches one. It is cardboard: catch him standing
+  and it shoves him along and bursts. The trampoline at the end throws him out
+  without being asked, and the drum after him.
+- **The digger comes when he whistles**, through a stack of boxes, as far as its
+  track goes, in all three levels of World 1. Beside it, Ⓑ still climbs in.
+- **The tower.** It leans on the bank. Every bite makes it lurch, the last one
+  brings it down across a gap nobody can jump, and that is the way out.
+- Off the route: a golden bolt left of where he falls, one off the trampoline
+  the wrong way, the blueprint over the tunnel's roof.
+- Reduced motion: nothing shakes, everything still happens.
+- `test/events.cjs` plays the four on its own clock, both ways, in seconds.
+
 ## v16.4 — Eeri acts
 
 Playtest: "Can you use current mesh and just make more and more better

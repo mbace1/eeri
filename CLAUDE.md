@@ -136,7 +136,7 @@ and nothing about the split changes it):
 | Lane | Owns |
 |---|---|
 | **Art** | `assets/**`, `art-src/**`, `js/craft.js`, `js/layers.js` paintings, `PAL` colour values, `ASSET_PLAN.md`, `ART_BRIEF.md` |
-| **Design/Level** | `js/rooms.js`, `js/parts.js`, `js/level.js`, `js/kid.js`, `js/acting.js`, `js/input.js`, `js/robots.js`, `js/flag.js`, `test/**`, `DESIGN.md` |
+| **Design/Level** | `js/rooms.js`, `js/parts.js`, `js/level.js`, `js/kid.js`, `js/acting.js`, `js/input.js`, `js/robots.js`, `js/events.js`, `js/flag.js`, `test/**`, `DESIGN.md` |
 | **Engine (Godot)** | `godot/autoload/`, `godot/scenes/` logic, `godot/tools/`, `godot/tests/` |
 | **Shared — coordinate first** | `js/main.js`, `js/assets.js`, `js/palette.js` (structure), `assets/manifest.json`, `index.html`, `godot/project.godot` |
 

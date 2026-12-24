@@ -9,46 +9,47 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=69';
-import { Input } from './input.js?v=69';
-import { Level, ROOMS, LAB } from './level.js?v=69';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=70';
+import { Input } from './input.js?v=70';
+import { Level, ROOMS, LAB } from './level.js?v=70';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=69';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=69';
-import { Camera } from './camera.js?v=69';
-import { buildKidModel, Kid, Player } from './kid.js?v=69';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=69';
-import { buildCraneModel, Crane } from './crane.js?v=69';
-import { Cue } from './cue.js?v=69';
-import { Stage } from './stage.js?v=69';
-import { Magic } from './magic.js?v=69';
-import { Nap } from './sleep.js?v=69';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=69';
-import { buildFlattenerModel } from './flattener.js?v=69';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=69';
-import { Hoist } from './hoist.js?v=69';
-import { Plank } from './plank.js?v=69';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=69';
-import { WreckingBall } from './hazards.js?v=69';
-import { AudioKit } from './audio.js?v=69';
-import { goldStar } from './gizmos.js?v=69';
-import { buildBoard } from './board.js?v=69';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=69';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=69';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=69';
-import { FXPool, attach as attachFX } from './fx.js?v=69';
-import { t as tr } from './lang.js?v=69';
-import { showIntro } from './intro.js?v=69';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=69';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=69';
-import { save } from './save.js?v=69';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=69';
-import { Doodles } from './doodles.js?v=69';
-import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=69';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=69';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=69';
+} from './pieces.js?v=70';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=70';
+import { Camera } from './camera.js?v=70';
+import { buildKidModel, Kid, Player } from './kid.js?v=70';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=70';
+import { buildCraneModel, Crane } from './crane.js?v=70';
+import { Cue } from './cue.js?v=70';
+import { Stage } from './stage.js?v=70';
+import { Magic } from './magic.js?v=70';
+import { Crates, Lid, Drum, Tower } from './events.js?v=70';
+import { Nap } from './sleep.js?v=70';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=70';
+import { buildFlattenerModel } from './flattener.js?v=70';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=70';
+import { Hoist } from './hoist.js?v=70';
+import { Plank } from './plank.js?v=70';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=70';
+import { WreckingBall } from './hazards.js?v=70';
+import { AudioKit } from './audio.js?v=70';
+import { goldStar } from './gizmos.js?v=70';
+import { buildBoard } from './board.js?v=70';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=70';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=70';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=70';
+import { FXPool, attach as attachFX } from './fx.js?v=70';
+import { t as tr } from './lang.js?v=70';
+import { showIntro } from './intro.js?v=70';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=70';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=70';
+import { save } from './save.js?v=70';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=70';
+import { Doodles } from './doodles.js?v=70';
+import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=70';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=70';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=70';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -438,6 +439,14 @@ async function boot() {
     const hoists = (def.hoists || []).map((h) => new Hoist(group, level, h));
     const planks = (def.planks || []).map((p) => new Plank(group, level, p));
     level.platforms = [...hoists, ...planks];
+    // the things that happen on their own (js/events.js)
+    const lids = def.lids.map((l) => new Lid(group, level, l));
+    const drums = def.lids.map((l, k) => {
+      const t = l.drum && def.tarps.find((q) => q.cy === 0 && q.c0 > l.c1);
+      return t && new Drum(group, { c0: l.c0, tarp: t, end: t.c1 + 1 }, lids[k]);
+    }).filter(Boolean);
+    const towers = def.tower ? [new Tower(group, level, def.tower)] : [];
+    const events = [...def.crates.map((c) => new Crates(group, c)), ...lids, ...drums, ...towers];
     const vents = def.hazards.filter((h) => h.type === 'steam')
       .map((h) => new SteamVent(group, level, h.x));
 
@@ -609,7 +618,7 @@ async function boot() {
     scene.add(group);
     return {
       def, level, group, bank, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, nap, board, checkpoint, flag, hoists, planks,
+      robots, vents, machine, nap, board, checkpoint, flag, hoists, planks, events,
     };
   }
 
@@ -661,9 +670,13 @@ async function boot() {
       d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, d.checkpoint && { x: d.checkpoint.x, r: 3 },
       ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
       ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
+      ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.tarps.map((q) => mid(q, 2)),
       ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
     friends.setLevel(siteIndex, site.level, was.friends, busy);
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
+    // the set belongs to the world and the holes belong to the level: nothing
+    // that stands on the ground stands over one
+    scene.traverse((o) => { const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = site.level.solidCell(Math.floor(r.x), 3); });
     goldenGot = was.gold.length;
     // one he already has is still there to touch, as a ghost of itself
     site.golden.forEach((g, i) => { g.had = was.gold.includes(i); if (g.had) g.traverse((o) => { if (o.isMesh) o.material.opacity = 0.35; }); });
@@ -804,14 +817,36 @@ async function boot() {
       audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
       banner(tr('friend'), 2000); setCounts();
     }
+    if (hears()) { if (exc.asleep) audio.horn(); exc.tame(); exc.coming = true; }
   }
+  // …AND THE DIGGER IS A DOG. One he has woken, or could wake, comes when it
+  // is whistled for: over to him, as far as its own track goes, and stops.
+  const hears = () => exc && (exc.asleep || exc.tamed) && jobAt() && !nearExc()
+    && Math.abs(player.x - exc.x) < 14 && Math.abs(player.y - exc.y) < 3;
+  function heel(dt) {
+    const d = player.x - exc.x, [a, b] = exc.track || [exc.x, exc.x];
+    if (exc.coming && (Math.abs(d) < 2.3 || (d < 0 ? exc.x <= a + 0.1 : exc.x >= b - 0.1))) {
+      exc.coming = false; exc.squashV = 1.2;
+    }
+    exc.update(dt, exc.coming ? { drive: Math.sign(d) } : null);
+  }
+
+  // how a thing that happens makes itself felt
+  let fright = 0;
+  const say = {
+    struck: (x) => player.struck(x),
+    scare: () => { fright = 0.9; },
+    shake: (k) => { if (!REDUCED) cam.punch(k); },
+    dust: (kind, x, y, k) => { if (!REDUCED) fx.burst(kind, x, y, k); },
+    paper: (x, y, n, k) => magic.burst(x, y, n, k),
+  };
 
   function startMount() {
     mode = 'mounting'; moveT = 0;
     from.set(player.x, player.y, 0);
     exc.stepWorld(mid); mid.y += 0.9; mid.z = 0;
     if (exc.asleep) audio.horn();     // …or the sleeper wakes up and says hello
-    exc.tame();                       // the threat becomes the tool
+    exc.tame(); exc.coming = false;   // the threat becomes the tool
     input.take('action'); input.take('jump');
   }
 
@@ -1065,6 +1100,11 @@ async function boot() {
       release: (n) => input.release(n),
       setPos: (x, y) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; },
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
+      // what has happened so far, of the things that happen (js/events.js)
+      events: () => {
+        const of = (C) => site.events.filter((e) => e instanceof C), [d] = of(Drum);
+        return { crates: of(Crates).map((c) => c.hit), lid: of(Lid)[0]?.state, drum: d?.state, drumX: d?.group.position.x, tower: of(Tower)[0]?.state };
+      },
       hazard: () => site.ball ? { state: site.ball.state, ...site.ball.ballPos() } : { state: 'none' },
       mercy: () => player.mercyT,
       // ---- the five the DEV PACK asked for (dev/README.md) --------------
@@ -1404,7 +1444,7 @@ async function boot() {
     if (mode === 'foot') {
       pipeCool = Math.max(0, pipeCool - dt);
       player.update(dt, input);
-      if (exc) { if (exc.tamed) exc.update(dt, null); else exc.work(dt); }
+      if (exc) { if (exc.tamed) heel(dt); else exc.work(dt); }
       if (player.justJumped) audio.jump();
       if (player.justLanded) {
         audio.land();
@@ -1429,6 +1469,7 @@ async function boot() {
       player.look = shy ? over(shy.x, 5) : gold ? gold.position : exc && Math.abs(exc.x - player.x) < 7 ? over(exc.x, exc.y + 2.4) : null;
       player.scare = site.robots.some((r) => !r.dead && Math.abs(r.x - player.x) < 2.2 && Math.abs(r.y - player.y) < 2)
         || (site.ball && Math.abs(site.ball.ballPos().x - player.x) < 2.4 && player.y < 6);
+      if ((fright -= dt) > 0) player.scare = true;
       player.party = !!ending;
       const pipeHere = atPipe();
       learned.run += Math.abs(player.vx) * dt;
@@ -1450,7 +1491,8 @@ async function boot() {
       else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
           && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
       else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
-      else if (shy) cue.set('whistle', over(shy.x, 6.1));
+      else if (shy && player.y > 3) cue.set('whistle', over(shy.x, 6.1));
+      else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) cue.set('whistle', overExc());
       else if (stuckAt) cue.set('fetchBack', overExc());
       else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
       else cue.set(null);
@@ -1826,6 +1868,13 @@ async function boot() {
           if (player.struck(r.x)) { audio.splat(); cam.punch(0.9); }
         }
       }
+    }
+    if (site.events.length) {
+      const on = mode === 'riding';
+      const w = { ...say, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
+        riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
+        movers: [...(mode === 'foot' ? [player] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
+      for (const e of site.events) e.update(dt, w);
     }
     for (const v of site.vents) {
       v.update(dt, REDUCED);
