@@ -26,6 +26,7 @@
 
 import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=67';
 import { uiAsset } from './assets.js?v=67';
+import { HAMMER } from './maker.js?v=67';
 
 const CSS = `
 #intro {
@@ -49,7 +50,7 @@ const CSS = `
 #intro.live #introLogo { max-height: min(42vh, 330px); animation: signIn 0.7s cubic-bezier(.3,1.5,.5,1) backwards; }
 #intro.live #introBrief { grid-row: 2; align-self: start; margin: 0; background: #fff6e0; color: #2a2018; text-shadow: none;
   padding: 9px 16px; border: 3px solid #2a2018; border-radius: 12px; box-shadow: 0 4px 0 rgba(26,20,16,0.35); font-size: clamp(14px, 3.2vw, 19px); }
-#intro.live #introStart { grid-row: 3; animation: startBob 1.6s ease-in-out infinite; }
+#intro.live .go2 { grid-row: 3; } #intro.live #introStart { animation: startBob 1.6s ease-in-out infinite; }
 #intro.live .lang { grid-row: 4; }
 @keyframes signIn { from { transform: translateY(-130%) rotate(-7deg); } }
 /* it glows, it does not move: a button that moves is a harder button */
@@ -58,7 +59,7 @@ const CSS = `
 @media (orientation: landscape) and (max-height: 560px) {
   #intro.live { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; justify-items: start; }
   #intro.live #introLogoSlot { grid-area: 1 / 1 / 3 / 2; } #intro.live #introLogo { max-height: 58vh; }
-  #intro.live #introBrief { grid-area: 3 / 1; align-self: end; } #intro.live #introStart { grid-area: 3 / 2; align-self: end; }
+  #intro.live #introBrief { grid-area: 3 / 1; align-self: end; } #intro.live .go2 { grid-area: 3 / 2; align-self: end; }
   #intro.live .lang { grid-area: 1 / 2; align-self: start; justify-self: end; }
 }
 html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { display: none !important; }
@@ -87,6 +88,12 @@ html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { disp
   font: 900 22px/1 system-ui, sans-serif; letter-spacing: 0.14em;
   box-shadow: 0 5px 0 #1a1410; cursor: pointer; touch-action: manipulation;
 }
+#intro .go2 { display: flex; gap: 12px; justify-content: center; align-items: stretch; }
+#introMake { display: grid; place-items: center; align-content: center; gap: 3px; min-width: 76px; min-height: 56px; padding: 4px 10px; border: 4px solid #1a1410; border-radius: 14px;
+  background: #fff6e0; color: #1a1410; font: 900 11px/1 system-ui, sans-serif; letter-spacing: 0.04em; box-shadow: 0 5px 0 #1a1410; cursor: pointer; touch-action: manipulation; }
+#introMake svg { width: 26px; height: 26px; }
+#introMake:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a1410; }
+#introMake:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
 #introStart:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a1410; }
 #introStart:focus-visible, #intro .lang button:focus-visible {
   outline: 4px solid #fff; outline-offset: 3px;
@@ -121,7 +128,7 @@ export function showIntro(started = false) {
     <div class="mid">
       <div id="introLogoSlot"></div>
       <p id="introBrief"></p>
-      <button id="introStart" type="button"></button>
+      <div class="go2"><button id="introStart" type="button"></button><button id="introMake" type="button"></button></div>
     </div>
     <div class="lang" role="group"></div>`;
   document.body.appendChild(el);
@@ -150,6 +157,7 @@ export function showIntro(started = false) {
   const paint = () => {
     brief.textContent = t('brief');
     start.textContent = t(started ? 'cont' : 'start');
+    el.querySelector('#introMake').innerHTML = `${HAMMER}<span>${t('build')}</span>`;
     document.title = `${STRINGS.en.title.toUpperCase()} — ${t('brief')}`;
     for (const b of langRow.children) {
       b.setAttribute('aria-pressed', String(b.dataset.code === lang()));
@@ -168,13 +176,13 @@ export function showIntro(started = false) {
 
   return new Promise((resolve) => {
     let gone = false;
-    const go = () => {
+    const go = (how) => {
       if (gone) return;
       gone = true;
       el.classList.add('go');
       // resolve immediately rather than after the fade: the level build is
       // the slow part, and running it under the fade hides the wait
-      resolve();
+      resolve(how === 'make' ? 'make' : 'play');
       setTimeout(() => { el.remove(); style.remove(); }, 340);
     };
     // pointerup AND touchend, never click — the trap `hub/shell.js` and
@@ -182,6 +190,10 @@ export function showIntro(started = false) {
     // outside its own UI, which kills the synthesised click.
     start.addEventListener('pointerup', go);
     start.addEventListener('touchend', go);
+    // his own site, straight from the front door
+    const make = el.querySelector('#introMake');
+    for (const ev of ['pointerup', 'touchend']) make.addEventListener(ev, () => go('make'));
+    make.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.stopPropagation(); go('make'); } });
     // and any way in from a pad or a keyboard, since this is a
     // controller-first game and START must not need a pointer
     addEventListener('keydown', (e) => {

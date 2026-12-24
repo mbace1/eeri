@@ -27,6 +27,9 @@ export const LANGS = ['fi', 'en', 'ja'];
 
 export const STRINGS = {
   en: {
+    // his own site (js/maker.js)
+    own: 'MY SITE', build: 'BUILD', play: 'PLAY', undo: 'take it back', send: 'send it to somebody', sent: 'LINK COPIED', ownDone: 'YOU BUILT THAT!',
+    p_bolts: 'BOLTS', p_steps: 'STEPS', p_hole: 'HOLE', p_ladder: 'LADDER', p_tarp: 'BOUNCE', p_water: 'WATER', p_belt: 'BELT', p_hopper: 'HOPPER', p_roller: 'ROLLER', p_steam: 'STEAM', p_ball: 'BALL', p_digger: 'DIGGER', p_crane: 'CRANE', p_pump: 'PUMP', p_floor: 'FLOOR',
     cont: 'CARRY ON',
     hWhistle: 'Ⓑ  WHISTLE!',
     friend: 'A NEW FRIEND!',
@@ -99,6 +102,9 @@ export const STRINGS = {
     hOut: '▶  WAY OUT!',
   },
   fi: {
+    // his own site (js/maker.js)
+    own: 'OMA TYÖMAA', build: 'RAKENNA', play: 'PELAA', undo: 'peru', send: 'lähetä kaverille', sent: 'LINKKI KOPIOITU', ownDone: 'SINÄ TEIT TÄMÄN!',
+    p_bolts: 'MUTTERIT', p_steps: 'PORTAAT', p_hole: 'KUOPPA', p_ladder: 'TIKKAAT', p_tarp: 'POMPPU', p_water: 'VESI', p_belt: 'HIHNA', p_hopper: 'HYPPIJÄ', p_roller: 'RULLA', p_steam: 'HÖYRY', p_ball: 'PALLO', p_digger: 'KAIVURI', p_crane: 'NOSTURI', p_pump: 'PUMPPU', p_floor: 'LATTIA',
     cont: 'JATKA',
     hWhistle: 'Ⓑ  VIHELLÄ!',
     friend: 'UUSI KAVERI!',
@@ -164,6 +170,9 @@ export const STRINGS = {
     hOut: '▶  ULOS!',
   },
   ja: {
+    // his own site (js/maker.js)
+    own: 'じぶんの現場', build: 'つくる', play: 'あそぶ', undo: 'もどす', send: 'だれかに おくる', sent: 'リンクを コピーしたよ', ownDone: 'きみが つくった！',
+    p_bolts: 'ナット', p_steps: 'かいだん', p_hole: 'あな', p_ladder: 'はしご', p_tarp: 'トランポリン', p_water: 'みず', p_belt: 'ベルト', p_hopper: 'ぴょん', p_roller: 'ローラー', p_steam: 'ゆげ', p_ball: 'てっきゅう', p_digger: 'ショベル', p_crane: 'クレーン', p_pump: 'ポンプ', p_floor: 'ゆか',
     cont: 'つづける',
     hWhistle: 'Ⓑ  ふえを ふこう！',
     friend: 'あたらしい ともだち！',

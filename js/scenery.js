@@ -122,7 +122,7 @@ export const SCENERY = {
     { prop: 'setFloodlight', x: 88.0, y: 4, rot: -0.5 },
     { prop: 'crateCluster', x: 90.0, y: 4, z: -1.5 },
     { prop: 'setCableDrum', x: 93.5, y: 4, rot: -0.4 },
-    { prop: 'lamp', x: 40.0, y: 6.4, r: 5.5, i: 0.5, z: -1.0, colour: '#ffe2b0' },
+    { prop: 'lamp', x: 40.0, y: 6.4, r: 5.5, i: 0.14, z: -1.0, colour: '#ffe2b0' },
   ],
 
   pipeworks: [
@@ -155,8 +155,8 @@ export const SCENERY = {
 
     // …and the pump hall is lit, because it is the one interior read in a
     // world of open trenches.
-    { prop: 'lamp', x: 43.1, y: 6.9, r: 7.5, i: 0.8, z: -0.9, colour: '#ffdca8' },
-    { prop: 'lamp', x: 61.0, y: 10.6, r: 6.0, i: 0.6, z: -1.4, colour: '#d8ecff' },
+    { prop: 'lamp', x: 43.1, y: 6.9, r: 7.5, i: 0.2, z: -0.9, colour: '#ffdca8' },
+    { prop: 'lamp', x: 61.0, y: 10.6, r: 6.0, i: 0.16, z: -1.4, colour: '#d8ecff' },
   ],
 
   // WORLD 3 — the forest is lit by gaps in the canopy, so the lamps are

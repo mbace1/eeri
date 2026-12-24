@@ -9,6 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
+import { BLANK, SAMPLE, clean } from './ownroom.js?v=67';
+
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
 
@@ -37,6 +39,10 @@ export const save = {
   finish() { s.ended = true; s.at = 0; write(); },
   plan(w) { s.plans = list(s.plans); if (!s.plans.includes(w)) { s.plans.push(w); write(); } },
   plans: () => list(s.plans).length,
+  /** the sites he made: three of his own, and a fourth somebody sent him. The
+   *  first one starts as an example, so the table is never bare. */
+  own: (k) => clean(list(s.own)[k]) || [SAMPLE, BLANK, BLANK, null][k],
+  keep(k, code) { s.own = list(s.own); s.own[k] = code; write(); },
   level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, seen: !!s.lv[i] }; },
   /** golden bolts found across one world: what its building is made of */
   worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },

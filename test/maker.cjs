@@ -1,0 +1,97 @@
+// HIS OWN SITE, driven the way he drives it: tap a bay, tap a card, press PLAY,
+// and a bot that never gives up walks what he made to the flag.
+//   NODE_PATH=$(npm root -g) node test/maker.cjs          everything
+//   NODE_PATH=$(npm root -g) node test/maker.cjs table    just the cards
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const { BOT } = require('./bot.cjs');
+const ROOT = path.resolve(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary' };
+const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')), (e, d) => {
+  if (e) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': MIME[path.extname(q.url.split('?')[0])] || 'text/html' }); r.end(d);
+})).listen(0);
+let pass = 0, fail = 0;
+const ok = (n, v, x = '') => { v ? pass++ : fail++; console.log(`  ${v ? 'ok  ' : 'FAIL'} ${n}${v ? '' : '  ' + x}`); };
+const errs = [];
+const until = (p, f, a, t = 60000) => p.waitForFunction(f, a ?? null, { timeout: t }).then(() => true).catch(() => false);
+const ready = (p) => until(p, () => window.__eeri?.debug.maker.on() && !window.__eeri.debug.maker.busy());
+const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
+
+(async () => {
+  const b = await chromium.launch(), base = `http://localhost:${srv.address().port}/`;
+  const open = async (url, size, touch = true) => {
+    const c = await b.newContext({ viewport: size, locale: 'fi-FI', hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' }), p = await c.newPage();
+    p.on('pageerror', (e) => errs.push(String(e)));
+    await p.goto(base + url);
+    await p.waitForFunction(() => window.__eeri && !document.getElementById('boot'), null, { timeout: 90000 });
+    return p;
+  };
+
+  const table = async () => {
+    const p = await open('', { width: 390, height: 844 });
+    ok('the title offers to build', await until(p, () => /RAKENNA/.test(document.getElementById('introMake')?.textContent || '')));
+    await p.tap('#introMake');
+    ok('and it opens the table', await ready(p));
+    const small = await p.evaluate(() => [...document.querySelectorAll('#maker button, #makerSwipe button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map((e) => e.className));
+    ok('every control is big enough for a thumb', !small.length, small.join());
+    const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
+    ok('and none of it is off the glass', off === 0, String(off));
+    ok('fifteen cards, each with a word', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].filter((e) => e.textContent && !/^p_/.test(e.textContent)).length) === 15);
+    ok('no card word is cut off', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].every((e) => e.scrollWidth <= e.clientWidth + 1)));
+    const was = await code(p);
+    await p.tap('#makerSwipe .r'); await p.tap('#maker .tray [data-ch="c"]');
+    ok('a hole lands in the second bay', await ready(p) && (await code(p))[2] === 'c');
+    ok('and it is really a hole', await p.evaluate(() => !window.__eeri.level.solidCell(19, 3)));
+    await p.tap('#maker .tray [data-ch="l"]'); await ready(p);
+    ok('a digger replaces it, and the old digger is gone', (await code(p)).split('l').length === 2 && await p.evaluate(() => window.__eeri.exc.x > 16 && window.__eeri.exc.x < 24));
+    ok('…drawn where it stands', await until(p, () => { const m = window.__eeri.exc; const v = new window.__eeri.THREE.Box3().setFromObject(m.group); return v.min.x > 12 && v.max.x < 28; }));
+    await p.tap('#maker .undo'); await p.tap('#maker .undo'); await ready(p);
+    ok('two take-backs and it is as it was', await code(p) === was, await code(p));
+    await p.tap('#maker .bays [data-k="6"]'); await p.tap('#maker .tray [data-ch="d"]'); await ready(p);
+    await p.tap('#maker .sky[data-k="3"]'); await ready(p);
+    const mine = await code(p);
+    ok('the night is one tap away, and keeps what he made', mine[0] === '4' && mine[7] === 'd');
+    await p.tap('#maker .own[data-k="1"]'); await until(p, () => window.__eeri.debug.maker.code() === '1oooooooooo'); await ready(p);
+    ok('his second site starts empty', await code(p) === '1oooooooooo');
+    ok('nothing here counted as playing the campaign', await p.evaluate(() => { const s = JSON.parse(localStorage.eeriSave); return !Object.values(s.lv).some((l) => l.done || l.g.length || l.f.length); }));
+    await p.goto('about:blank'); await p.goto(base + '?skip'); await until(p, () => window.__eeri && !document.getElementById('boot'));
+    ok('close it and come back: the campaign is where he left it', await p.evaluate(() => window.__eeri.site()) < 12);
+    await p.evaluate(() => window.__eeri.debug.maker.open(0)); await ready(p);
+    ok('…and so is his site', await code(p) === mine, await code(p));
+    await p.tap('#makerSwipe .exit');
+    ok('the cross goes back to the game', await until(p, () => window.__eeri.site() < 12 && !window.__eeri.debug.transitioning() && !document.getElementById('maker')));
+  };
+
+  const pad = async () => {
+    const p = await open('?skip', { width: 844, height: 390 }, false);
+    const tap = async (k) => { await p.evaluate((n) => { window.__eeri.debug.press(n); }, k); await p.waitForTimeout(150); await p.evaluate((n) => window.__eeri.debug.release(n), k); await p.waitForTimeout(150); };
+    await p.evaluate(() => window.__eeri.debug.maker.open(1)); await ready(p);
+    await tap('right'); await tap('down'); await ready(p);
+    ok('a controller builds too', /^1o[^o]/.test(await code(p)), await code(p));
+    await tap('jump');
+    ok('and plays it', await until(p, () => !window.__eeri.debug.maker.on() && !window.__eeri.debug.transitioning() && window.__eeri.mode() === 'foot'));
+    ok('the way back to the table is on the glass', await p.evaluate(() => !document.getElementById('ownBtn').hidden));
+    await p.click('#ownBtn');
+    ok('…and works', await ready(p));
+    await p.evaluate(() => document.querySelector('#maker .play').click());
+    await until(p, () => !window.__eeri.debug.maker.on() && !window.__eeri.debug.transitioning());
+  };
+
+  // somebody sent him one: it opens to PLAY, it is his fourth, and it can be won
+  const play = (c, what) => async () => {
+    const p = await open(`?skip#oma-${c}`, { width: 480, height: 270 }, false);
+    // (read on the frame it opens: the bot goes on pressing things afterwards)
+    const won = p.waitForFunction(() => { const m = window.__eeri.debug.maker; return m.on() && `${m.api.slot()} ${m.code()}`; }, null, { timeout: 200000 }).then((h) => h.jsonValue()).catch(() => '');
+    p.evaluate(`(${BOT})(200000)`).catch(() => {});
+    ok(`${what} can be won, and brings him back to the table`, !!(await won), JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), mode: window.__eeri.mode() }))));
+    ok('…as the one that was sent', await won === `3 ${c}`, await won);
+  };
+  const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride') };
+  const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));
+  let n = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (n < jobs.length) { const [k, f] = jobs[n++]; await f().catch((e) => ok(k, false, e.message.split('\n')[0])); } }));
+  ok('no page errors', !errs.length, errs[0]);
+  console.log(`\n${pass} passed, ${fail} failed`);
+  await b.close(); srv.close(); process.exit(fail ? 1 : 0);
+})();

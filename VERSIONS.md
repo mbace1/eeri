@@ -1,5 +1,23 @@
 # EERI — versions
 
+## v16.1 — his own site, and a polish round
+
+- **THE BUILDER'S TABLE** (`js/maker.js`, `js/ownroom.js`). From the title, the
+  menu or a controller: a level is ten bays, he taps a bay and then a picture
+  card, and the piece is built in the real set while he watches. Fifteen cards,
+  four worlds, three sites of his own, take-back without limit, one big PLAY.
+  The cards are photographs of the pieces (`assets/2d/maker_cards_v1.webp`).
+- **Whatever he makes can be finished.** Pieces start and end on plain floor and
+  `test/maker.mjs` walks every piece, every pair and 2000 random levels against
+  his real jump; `test/maker.cjs` has the bot win four of them.
+- **A level is a link** (`#oma-…`). One that somebody sends goes in a fourth
+  slot, so it never lands on top of his own.
+- **THE HELPING HAND.** The same hole twice, and the next jump carries him to the
+  other side. Nothing says so.
+- Work lamps no longer burn a white hole in the daylight worlds.
+- A sideways phone: the strips beside the picture are the controller now, not
+  black; the score stays inside the picture and the running hint clears it.
+
 ## v16.0 — a game you can finish
 
 Owner, 2026-12-24: *"Looking to make big upgrades towards final shippable."*

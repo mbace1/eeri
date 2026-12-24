@@ -50,7 +50,7 @@
 
   /* top-RIGHT: hub/shell.js owns the top-left corner with the HOME button */
   #hud {
-    position: fixed; top: max(10px, env(safe-area-inset-top), var(--stage-top, 0px)); right: 14px; z-index: 5;
+    position: fixed; top: max(10px, env(safe-area-inset-top), var(--stage-top, 0px)); right: calc(var(--stage-left, 0px) + 14px); z-index: 5;
     text-align: right;
     color: #fff; font: 800 18px/1.3 system-ui, sans-serif; letter-spacing: 0.14em;
     /* an ink halo as well as the drop: white on a white cloud was unreadable */
@@ -108,6 +108,22 @@
     #touch button.call { animation: none; box-shadow: 0 0 0 5px rgba(255,214,74,0.95); }
   }
 
+  /* A SIDEWAYS PHONE. The picture keeps its shape, so there is a strip either
+     side, and the thumbs live there: it is the controller, so it is painted
+     as one instead of being left black. The running hint steps left and down a
+     size, clear of the score. */
+  @media (pointer: coarse) and (orientation: landscape) {
+    html:not(.titled):not(.making):not(.padded) body { background: #56779f repeating-linear-gradient(90deg, #ffffff0a 0 3px, #0000000d 3px 7px); }
+    #game canvas { box-shadow: 0 0 0 4px #14100c; }
+    #hint:not(.at):not(.off-l):not(.off-r) { left: calc(var(--stage-left, 0px) + 84px); transform: none; font-size: 14px; gap: 9px; }
+    #hint:not(.at):not(.off-l):not(.off-r) .key { width: 26px; height: 26px; }
+    #hint:not(.at):not(.off-l):not(.off-r) .pic { width: 28px; height: 28px; }
+  }
+  /* back to the table with the site he is playing (js/maker.js) */
+  #ownBtn { position: fixed; left: calc(var(--stage-left, 0px) + 12px); top: max(66px, calc(env(safe-area-inset-top) + 60px)); z-index: 7; width: 56px; height: 56px; padding: 0;
+    border: 3px solid #14100c; border-radius: 14px; background: #ffb01f; box-shadow: 0 4px 0 rgba(26,20,16,0.5); cursor: pointer; touch-action: manipulation; }
+  #ownBtn[hidden], html.titled #ownBtn { display: none; }
+  #ownBtn svg { width: 34px; height: 34px; display: block; margin: auto; }
   #pals { display: inline-flex; gap: 3px; vertical-align: -3px; margin-left: 6px; }
   #pals svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 0 rgba(26,20,16,0.6)); }
 

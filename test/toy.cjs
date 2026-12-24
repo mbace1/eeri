@@ -25,6 +25,19 @@ const errs = [];
     await p.goto(base + url); await up(p); return p;
   };
 
+  // THE HELPING HAND: he is put back three tiles from a three-wide hole, and
+  // a jump from standing there is short. Twice in, and the third one makes it.
+  const help = async () => {
+    const p = await open('?skip');
+    const fall = async () => { await p.evaluate(() => window.__eeri.debug.setPos(49.5, 1.5)); await until(p, () => window.__eeri.player.grounded && Math.abs(window.__eeri.player.x - 45) < 0.2); };
+    const jump = () => p.evaluate(() => new Promise((done) => {
+      const E = window.__eeri, q = E.player, t0 = q.t; E.debug.press('right'); E.debug.press('jump');
+      const look = () => { const t = q.t - t0; if (t > 0.45) E.debug.release('jump'); if (t > 0.3 && (q.grounded || q.y < 3)) { E.debug.release('right'); E.debug.release('jump'); done(q.x > 50.7 && q.y > 3.9); } else setTimeout(look, 5); }; look();
+    }));
+    await fall(); ok('after one fall the hole is the hole', !(await jump()));
+    await until(p, () => window.__eeri.player.grounded); await fall(); ok('after two, the same jump carries him over', await jump());
+  };
+
   const toy = async () => {
     const p = await open('?skip');
     const F = await p.evaluate(() => window.__eeri.debug.friends());
@@ -93,7 +106,7 @@ const errs = [];
     await p.context().close();
   };
 
-  await Promise.all([toy(), title(), end()].map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
+  await Promise.all((process.argv[2] === "help" ? [help()] : [help(), toy(), title(), end()]).map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
   ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed`);

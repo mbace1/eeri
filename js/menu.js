@@ -23,6 +23,7 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
+import { HAMMER } from './maker.js?v=67';
 import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=67';
 
 const CSS = `
@@ -58,6 +59,9 @@ const CSS = `
 #menu .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 #menu .grid button { min-height: 48px; font-size: 15px; letter-spacing: 0.02em; }
 #menu .grid button[aria-current="true"] { background: #ffb01f; }
+#menuOwn { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
+#menuOwn button { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 0; }
+#menuOwn svg { width: 26px; height: 26px; }
 /* THE MAP. Twelve numbers in a grid asked him to remember what 2-3 was. Each
    world is a strip of its own painting now, and each level a ticket on it: the
    number, its name, the golden bolts and the friends he has from there. */
@@ -149,6 +153,8 @@ export function openMenu(api) {
       <h2>${STRINGS.en.title.toUpperCase()}</h2>
       <button type="button" class="go" data-a="resume"></button>
       <button type="button" data-a="restart"></button>
+      <div class="rowlbl" data-l="own"></div>
+      <div class="grid" id="menuOwn"></div>
       <div class="rowlbl" data-l="levels"></div>
       <div id="menuLevels"></div>
       <div class="rowlbl" data-l="lang"></div>
@@ -163,6 +169,7 @@ export function openMenu(api) {
     el.querySelector('[data-a="home"]').textContent = t('mHome');
     el.querySelector('[data-l="levels"]').textContent = t('mLevels');
     el.querySelector('[data-l="lang"]').textContent = t('mLang');
+    el.querySelector('[data-l="own"]').textContent = t('own');
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
       if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3`); }
@@ -192,6 +199,14 @@ export function openMenu(api) {
     b.setAttribute('aria-current', String(L.i === api.current()));
     b.addEventListener('click', () => { closeMenu(); api.goSite(L.i); });
     strip.appendChild(b);
+  }
+
+  for (const o of api.own?.list || []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.own = o.k; b.innerHTML = `${HAMMER}<span>${o.k === 3 ? '✉' : o.k + 1}</span>`;
+    b.setAttribute('aria-label', `${t('own')} ${o.k + 1}`); b.setAttribute('aria-current', String(o.here));
+    b.addEventListener('click', () => { closeMenu(); api.own.open(o.k); });
+    el.querySelector('#menuOwn').appendChild(b);
   }
 
   const langs = el.querySelector('#menuLangs');

@@ -151,7 +151,25 @@ function paintedToy(root) {
 }
 
 
-export async function getModel(name, buildPlaceholder, kind = 'models') {
+// THE SHELF. Everything here is parsed afresh for each room, which nobody
+// notices behind a fade and everybody notices at the builder's table, where the
+// room is rebuilt on every tap. So while the table is open there is one spare of
+// each thing ready, and taking it starts the next. Each is its own copy: the room
+// that got it may throw it away.
+let shelf = null;
+export function stock(list) {
+  if (!list) { shelf = null; return; }
+  shelf ||= new Map();
+  for (const [name, build, kind = 'models'] of list) if (!shelf.has(kind + name)) shelf.set(kind + name, loadModel(name, build, kind));
+}
+export function getModel(name, buildPlaceholder, kind = 'models') {
+  if (!shelf || manifest?.[kind]?.[name]?.status !== 'live') return loadModel(name, buildPlaceholder, kind);
+  const ready = shelf.get(kind + name);
+  shelf.set(kind + name, loadModel(name, buildPlaceholder, kind));
+  return ready || loadModel(name, buildPlaceholder, kind);
+}
+
+async function loadModel(name, buildPlaceholder, kind) {
   const entry = manifest?.[kind]?.[name];
   if (!entry || entry.status !== 'live') return buildPlaceholder();
   try {

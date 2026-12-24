@@ -33,7 +33,7 @@ import { Plank } from './plank.js?v=67';
 import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=67';
 import { WreckingBall } from './hazards.js?v=67';
 import { AudioKit } from './audio.js?v=67';
-import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=67';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=67';
 import { craftMat, craftBox, setRim } from './craft.js?v=67';
 import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=67';
 import { FXPool, attach as attachFX } from './fx.js?v=67';
@@ -44,6 +44,8 @@ import { slugOf, labelOf, parseSlug } from './levelid.js?v=67';
 import { save } from './save.js?v=67';
 import { Friends, PER_LEVEL as PALS } from './friends.js?v=67';
 import { Doodles } from './doodles.js?v=67';
+import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=67';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=67';
 import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=67';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
@@ -142,14 +144,24 @@ async function boot() {
     // preserve there, and letterboxing a portrait phone twice over (bars
     // beside a picture that already has the pad below it) wastes the only
     // dimension that room has.
+    // HIS OWN SITE ON THE TABLE: the cards take the foot of an upright phone and
+    // the side of anything wider, and the set gets everything they leave
+    if (document.documentElement.classList.contains('making')) {
+      const tall = innerHeight > innerWidth, mw = tall ? 0 : Math.round(Math.min(460, vw * 0.45)), mh = tall ? Math.min(436, Math.round(innerHeight * 0.56)) : 0;
+      document.documentElement.style.setProperty('--maker-w', mw + 'px'); document.documentElement.style.setProperty('--maker-h', mh + 'px');
+      return setStage(vw - mw, innerHeight - mh, 0, 0);
+    }
     let w = vw, h = Math.round(vw / STAGE);
     if (innerHeight > innerWidth || document.documentElement.classList.contains('titled')) { w = vw; h = vh; }   // portrait, or the title: fill it
     else if (h > vh) { h = vh; w = Math.round(vh * STAGE); }
+    return setStage(w, h, Math.round((vw - w) / 2), Math.round((vh - h) / 2));
+  }
+  function setStage(w, h, left, top) {
     const el = renderer.domElement;
     el.style.width = w + 'px';
     el.style.height = h + 'px';
-    el.style.left = Math.round((vw - w) / 2) + 'px';
-    el.style.top = Math.round((vh - h) / 2) + 'px';
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
     renderer.setSize(w, h, false);
     document.documentElement.style.setProperty('--stage-h', h + 'px');
     document.documentElement.style.setProperty('--stage-w', w + 'px');
@@ -226,7 +238,15 @@ async function boot() {
   // this is arithmetic rather than a table — until a world wants a name
   // that is not its backdrop's, at which point it becomes one.
   const WORLDS = ['groundworks', 'pipeworks', 'grove', 'nightshift'];
-  const worldOf = (i) => WORLDS[Math.floor(i / 3)] || 'groundworks';
+  const worldOf = (i) => (i === OWN ? WORLDS[worldIn(own.code)] : WORLDS[Math.floor(i / 3)]) || 'groundworks';
+
+  // HIS OWN SITE (js/ownroom.js, js/maker.js) is one more room past the lab. It
+  // is rebuilt from its code every time, and it is never counted in the save's
+  // campaign: `real()` below says no to it.
+  const OWN = ROOMS.length + 1;
+  const sent = parseOwn(location.hash);
+  if (sent) save.keep(3, sent);                 // somebody sent him one: it gets the envelope
+  const own = { slot: sent ? 3 : 0, code: sent || save.own(0), undo: [] };
 
   // WHAT IS FINISHED IS WHAT THE MANIFEST HAS PAINTED. Worlds 3 and 4 are
   // built and structurally proved (`test/world34.mjs`) but UNDRESSED — no
@@ -359,15 +379,16 @@ async function boot() {
   const boltGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.12, 6);
   const hubGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.14, 6);
 
-  const SITES = [...ROOMS, LAB];
+  const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
   const LAST_LEVEL = SHOWN - 1;   // the last DRESSED room — see SHOWN above
 
   async function buildSite(i) {
     // the world is the campaign's fact, not the room's — handed in so level.js
     // can tint its earth and its grass lip from it
-    const level = new Level(SITES[i], worldOf(i));
+    const level = new Level(i === OWN ? ownRoom(own.code) : SITES[i], worldOf(i));
     const def = level.def;
     const group = new THREE.Group();
+    group.name = 'site';
     level.buildMeshes(group);
 
     // the lock piece this room carries, through the asset seam
@@ -459,7 +480,7 @@ async function boot() {
     // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
     // first machine a player ever meets is something you wake, not dodge.
     let nap = null;
-    if (machine && i < 3) {
+    if (machine && (i < 3 || i === OWN)) {
       machine.asleep = true;
       nap = new Nap(machine, REDUCED);
       group.add(nap.group);
@@ -603,6 +624,7 @@ async function boot() {
   // grows three levels at a time, so the address space is the whole twelve
   // from the start and the rooms arrive later.
   const fromHash = () => {
+    if (sent) return OWN;
     const p = parseSlug(location.hash);
     if (!p) return 0;
     if (p.lab) return ROOMS.length;              // SITES[ROOMS.length] is LAB
@@ -612,13 +634,13 @@ async function boot() {
   // back at the handler that just moved the level, and the game reloads the
   // room it is already standing in. Same trap gameoflife documents.
   const setHash = (i) => {
-    const want = '#' + slugOf(i, ROOMS.length);
+    const want = '#' + (i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
     if (location.hash !== want) history.replaceState(null, '', want);
   };
 
   // An address wins, because somebody was sent it. With none, he carries on from
   // the level he was in when the phone was put down.
-  let siteIndex = parseSlug(location.hash) ? fromHash() : Math.min(save.at(), LAST_LEVEL);
+  let siteIndex = sent || parseSlug(location.hash) ? fromHash() : Math.min(save.at(), LAST_LEVEL);
   // THE BACKDROP HAS TO MATCH THE ROOM YOU BOOT INTO, not room 1. The
   // diorama is built above, before the address is read — which is right,
   // because it is the persistent layer — but a deep link (or the menu's
@@ -670,19 +692,19 @@ async function boot() {
     // BLUEPRINTS ONLY APPEAR ONCE YOU HAVE ONE. A 0/4 on the HUD from the
     // first second is a chore printed on the screen; a count that shows up
     // the moment you find the first one is a discovery that stayed.
-    goldEl.textContent = `✦ ${goldenGot}/${site.def.golden.length}`
+    goldEl.textContent = (site.def.golden.length ? `✦ ${goldenGot}/${site.def.golden.length}` : '')
       + (blueprints ? `  ▤ ${blueprints}/4` : '');
   };
   // the address beside the name, so what is on screen is what you can paste
   // to somebody: "1-2 · LEVEL 2 — THE SCAFFOLD"
   const setSiteName = () => {
-    const tag = labelOf(siteIndex, ROOMS.length);
+    const tag = siteIndex === OWN ? '✎' : labelOf(siteIndex, ROOMS.length);
     siteEl.textContent = `${tag} · ${nameOf(siteIndex)}`;
     document.title = `EERI ${tag} — ${nameOf(siteIndex)}`;
   };
   // `def.name` is the workshop's name for a room and stays English; what he
   // sees is the level's name in his own language
-  const nameOf = (i) => (real(i) ? tr(`n${i}`) : SITES[i].name);
+  const nameOf = (i) => (i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
   setSiteName();
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
@@ -850,10 +872,90 @@ async function boot() {
     return new Promise((res) => setTimeout(res, ms));
   }
 
+  // ---- HIS OWN SITE ------------------------------------------------------
+  // The level IS the drawing board. Making is a mode of the loop, like the
+  // title: the set stands there, nothing in it can touch him, and every card he
+  // taps rebuilds the room under the camera.
+  let making = false, makeNext = false, bay = 0, stale = false, building = false, builtAt = 0;
+  const frame = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffd64a' });
+    for (const x of [-1, 1]) for (const [w, h, dx, dy] of [[0.16, 1.5, 0, 0.7], [1.2, 0.16, -x * 0.52, 0], [0.16, 1.5, 0, 6.1], [1.2, 0.16, -x * 0.52, 6.8]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), mat);
+      m.position.set(x * (BAY / 2) + dx, 4.1 + dy, 1); frame.add(m);
+    }
+    frame.visible = false; scene.add(frame);
+  }
+  function setMaking(on) {
+    making = on; frame.visible = on;
+    if (!on) stock(null);
+    document.documentElement.classList.toggle('making', on);
+    const hammer = document.getElementById('ownBtn');
+    if (on) { ending?.(); openMakerPanel(makerApi); player.x = bayX(bay); }
+    else closeMakerPanel();
+    if (hammer) hammer.hidden = on || siteIndex !== OWN;
+    refit();
+    cam.setSite(on ? { shots: [{ x0: -99, x1: 999, z: 31, y: 2.4, minW: 13 }] } : site.def);
+  }
+  const openMaker = (slot = own.slot) => {
+    if (transitioning) return;
+    if (slot !== own.slot) { own.slot = slot; own.code = save.own(slot); own.undo = []; bay = 0; }
+    // on the shelf before the room is, so the very first card he taps is quick too
+    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel]]);
+    makeNext = true; goSite(OWN);
+  };
+  /** Build what the code says NOW. Taps can outrun it, so it goes round again. */
+  async function rebuild() {
+    stale = true;
+    if (building) return;
+    building = true; makerWaits(true);
+    while (stale) {
+      stale = false;
+      const next = await buildSite(OWN), old = site;
+      if (!making) { dispose(next.group); break; }
+      site = next; exc = site.machine; player.level = site.level;
+      scene.remove(old.group); dispose(old.group);
+      collected = 0; furnish();
+    }
+    building = false; makerWaits(false);
+  }
+  function write(code, undo = true) {
+    if (code === own.code) return;
+    if (undo) { own.undo.push([own.code, bay]); if (own.undo.length > 60) own.undo.shift(); }
+    const world = worldIn(code) !== worldIn(own.code);
+    own.code = code; save.keep(own.slot, code); setHash(OWN);
+    if (world) { makeNext = true; goSite(OWN); } else rebuild();
+  }
+  const makerApi = {
+    code: () => own.code, bay: () => bay, slot: () => own.slot, slots: () => (save.own(3) ? 4 : 3), canUndo: () => own.undo.length > 0,
+    art: (w) => new URL('../assets/' + (manifestData()?.layers?.[WORLDS[w]]?.skyline?.file || ''), import.meta.url).href,
+    setBay(k) { const n = Math.max(0, Math.min(BAYS - 1, k)); if (n !== bay) { bay = n; audio.bolt(bay); } },
+    put(ch) {
+      if (transitioning || pieceIn(own.code, bay) === ch) return;
+      write(putPiece(own.code, bay, ch));
+      audio.thunk(); cam.punch(0.5); magic.burst(bayMid(bay), 6, 40, 0.7); magic.nudge(bayMid(bay), 9, 0.5, 0.04); builtAt = t;
+    },
+    setWorld(w) { if (!transitioning) write(setOwnWorld(own.code, w)); },
+    setSlot(k) { if (k !== own.slot) openMaker(k); },
+    undo() { const last = !transitioning && own.undo.pop(); if (last) { bay = last[1]; write(last[0], false); audio.dismount(); } },
+    play() { if (!transitioning) { makeNext = false; goSite(OWN); } },
+    async send() {
+      const url = location.origin + location.pathname + '#' + ownSlug(own.code);
+      try { if (navigator.share) await navigator.share({ title: 'EERI', url }); else { await navigator.clipboard.writeText(url); banner(tr('sent'), 1600); } } catch { /* he changed his mind */ }
+    },
+    exit() { if (!transitioning) { makeNext = false; goSite(Math.min(save.at(), LAST_LEVEL)); } },
+  };
+  {
+    const b = document.createElement('button');
+    b.id = 'ownBtn'; b.type = 'button'; b.hidden = siteIndex !== OWN; b.innerHTML = HAMMER; b.setAttribute('aria-label', tr('build'));
+    b.addEventListener('click', () => openMaker());
+    document.body.appendChild(b);
+  }
+
   async function goSite(i) {
     transitioning = true;
     clearTimeout(curtain);
-    banner(`${nameOf(siteIndex)}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
+    if (i !== OWN && siteIndex !== OWN) banner(`${nameOf(siteIndex)}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
     audio.mount();
     // the lights go down BEFORE the old room is torn out, so the tear-out
     // and every model still in flight happen where nobody can see them
@@ -901,18 +1003,21 @@ async function boot() {
     cleared = false; ending = null;
     document.getElementById('clear')?.remove();
     if (real(i)) save.visit(i);
+    setMaking(makeNext); makeNext = false;
     momentSeen = false;                // …and so does the world's one camera beat
     setCounts();
 
     // the camera CUTS — a slow pan across a rebuilt world is a lie about geography
-    cam.setSite(site.def);
-    cam.cut(player.x, player.y + 3);
+    if (!making) cam.setSite(site.def);
+    cam.cut(making ? bayMid(bay) : player.x, player.y + 3);
     magic.fold();
     // …and the lights come up on the room already built and already framed.
     // `transitioning` is only cleared after that, because it is what the
     // flag, the pause menu and the gate all read to mean "the room change
     // is finished" — clearing it early would let a press land in the dark.
     await veil(false);
+    // whatever was still held when he ran through the flag is not a card he chose
+    if (making) for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k);
     // THE CARD IS TIMED FROM THE LIGHTS, not from the swap. Scheduling its
     // removal before the fade spent 420 ms of the card's 1.4 s behind a
     // rising veil — so on a slow machine the level you just finished could
@@ -1074,6 +1179,7 @@ async function boot() {
       ending: () => !!ending,
       titled: () => titled,
       saved: () => save.level(siteIndex),
+      maker: { open: (k) => openMaker(k), api: makerApi, on: () => making, busy: () => building || stale || transitioning, code: () => own.code, OWN },
       buildParts: () => BUILD_PARTS,
       checkpoint: () => site.checkpoint
         ? { x: site.checkpoint.x, lit: site.checkpoint.lit, respawn: site.level.respawn }
@@ -1120,8 +1226,9 @@ async function boot() {
     document.getElementById('intro')?.classList.add('live');
     friends.party(stand + 3.2, player.y, save.total('friends') || 1);
     refit();
-    introDone.then(() => {
+    introDone.then((how) => {
       titled = false;
+      if (how === 'make') setTimeout(() => openMaker(own.slot), 0);
       document.documentElement.classList.remove('titled');
       refit(); friends.dismiss(); setSiteName();
       for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k);
@@ -1139,6 +1246,7 @@ async function boot() {
     goSite: (i) => { if (!transitioning) goSite(i); },
     restart: () => { if (!transitioning) goSite(siteIndex); },
     home: () => { location.href = '../'; },
+    own: { get list() { return [0, 1, 2, 3].map((k) => ({ k, code: save.own(k), here: siteIndex === OWN && own.slot === k })).filter((o) => o.code); }, open: (k) => openMaker(k) },
     relabel: () => { if (!titled) setSiteName(); },
   };
 
@@ -1222,6 +1330,37 @@ async function boot() {
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magic.update(dt, camera, cam.aimX, stage.high);
+      renderer.render(scene, camera);
+      return;
+    }
+
+    if (making && !transitioning) {
+      t += dt;
+      // a pad builds too: along the bays, through the pieces, Ⓐ or START plays it
+      if (input.take('left')) { makerApi.setBay(bay - 1); paintMaker(); }
+      if (input.take('right')) { makerApi.setBay(bay + 1); paintMaker(); }
+      const step = input.take('down') ? 1 : input.take('up') ? -1 : 0;
+      if (step) { makerApi.put(ORDER[(ORDER.indexOf(pieceIn(own.code, bay)) + step + ORDER.length) % ORDER.length]); paintMaker(); }
+      if (input.take('action')) { makerApi.undo(); paintMaker(); }
+      if (input.take('jump') || input.take('menu')) { makerApi.play(); }
+      // he walks over to have a look at whatever is being built
+      const to = bayX(bay) - 0.2, d = to - player.x, far = Math.abs(d) > 0.08;
+      player.x += Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(7, Math.abs(d) * 3));
+      kid.group.position.set(player.x, 4, 0.5); kid.setFace(far ? Math.sign(d) : 1); kid.pose(far ? 'run' : 'idle', t, far ? 6 : 0);
+      kid.shadow.visible = false;
+      frame.position.x += (bayMid(bay) - frame.position.x) * Math.min(1, dt * 12);
+      frame.scale.y = 1 + (REDUCED ? 0 : 0.05 * Math.max(0, 1 - (t - builtAt) * 3));
+      cam.update(dt, { x: bayMid(bay) - 1.6, y: 4 }, 1, 'foot', site.level.w, camera.aspect, FOV);
+      camera.updateMatrixWorld();
+      for (const b of [...site.bolts, ...site.golden]) b.rotation.y += dt * 1.8;
+      // it all moves, but nobody notices him
+      if (exc) exc.work(dt);
+      for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
+      for (const v of site.vents) v.update(dt, REDUCED);
+      diorama.fore?.(0);      // nothing stands between him and what he is making
+      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x); site.nap?.update(dt, player.x);
+      if (!REDUCED) bg.auto(dt);
+      magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);
       return;
     }
@@ -1555,6 +1694,12 @@ async function boot() {
       const ev = site.flag.update(dt, mode === 'riding' && exc ? exc.x : player.x);
       if (ev === 'phase') audio.clank();
       if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
+      // he finished one he made himself: a cheer, and back to the table with it
+      if (ev === 'raised' && siteIndex === OWN) {
+        audio.friend(); banner(tr('ownDone'), 2400);
+        for (let k = 0; k < 4; k++) setTimeout(() => magic.burst(site.def.flag.x - 4 + k * 2, 9, 70, 1.1), k * 260);
+        curtain = setTimeout(() => { if (siteIndex === OWN) openMaker(); }, 2600);
+      }
       // A LEVEL WITH A GATE DOES NOT AUTO-ADVANCE. The flag ends a level and
       // the gate ends a WORLD (DESIGN §4.2), and while three levels existed
       // those were the same moment so nothing distinguished them. With World

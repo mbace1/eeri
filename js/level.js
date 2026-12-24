@@ -147,7 +147,7 @@ export class Level {
   // cost this game promised it would never charge (DESIGN §4)
   fallRespawn(x) {
     for (const p of this.def.pits) {
-      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5 };
+      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5, to: p.c1 + 1 };
     }
     if (this.respawn) return { x: this.respawn.x, y: this.respawn.y + 1 };
     const s = this.def.spawn.kid;

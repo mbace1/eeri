@@ -524,6 +524,7 @@ export class Kid {
 // whole of World 1's lock is that the kid cannot jump it; at 2.77 he still
 // cannot, with room to spare. A floatier jump that cleared it would delete
 // the puzzle without touching a line of puzzle code.
+const HELP = 1.8;   // see helped(): how much further he carries after two falls
 const RUN = 5.8, ACC = 30, ACC_AIR = 24, FRIC = 26;
 const GRAV = 26, FALL_X = 1.5, JUMP_V = 12.0;
 // A stomp bounces you 80% of a jump: enough to feel like a reward and to
@@ -676,7 +677,7 @@ export class Player {
     // …and wading caps the RUN, not the acceleration: you get up to speed as
     // sharply as ever and simply cannot go as fast, which reads as heavy
     // water rather than as sluggish controls.
-    const top = (this.grounded && this.level.waterAt(this.x, this.y)) ? RUN * WADE : RUN;
+    const top = (this.grounded && this.level.waterAt(this.x, this.y)) ? RUN * WADE : RUN * (this.helped() ? HELP : 1);
     if (ax !== 0) {
       this.vx += ax * acc * dt;
       this.vx = Math.max(-top, Math.min(top, this.vx));
@@ -794,11 +795,21 @@ export class Player {
     // written for exactly this and was simply never called.
     if (this.y < 0.9) {
       const r = this.level.fallRespawn(this.x);
+      // THE HELPING HAND. The same hole twice running, and from then on he
+      // carries further through the air, just as far as the other side. Nothing says so:
+      // it is simply the time he makes it. (A fall leaves him so near the lip
+      // that a jump from standing lands short, which is how a hole turns into
+      // the place somebody stops playing.)
+      this.falls = this.fellAt === r.x ? (this.falls || 0) + 1 : 1;
+      this.fellAt = r.x; this.helpTo = r.to ? r.to + 0.5 : -1;
       this.x = r.x; this.y = r.y; this.vx = 0; this.vy = 0;
     }
 
     this.updateVisual();
   }
+
+  // in the air, short of the far side of the hole that has had him twice
+  helped() { return this.falls >= 2 && !this.grounded && this.x > this.fellAt - 4 && this.x < this.helpTo; }
 
   // THE TOE OVER THE EDGE. A jump that arrives a hair low used to scrape down
   // the face of the block it had, to every eye watching, landed on. So a foot
