@@ -17,7 +17,7 @@ const ok = (n, c, d) => { c ? pass++ : fail++; console.log(`${c ? '  ok  ' : '  
   await p.goto(`http://localhost:${srv.address().port}/?skip#eeri-1-2`);
   await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && window.__eeri.player.grounded, null, { timeout: 90000 });
   const r = await p.evaluate(() => {
-    const E = window.__eeri, P = E.player, k = P.kid, c = k.clips, B = c.limbs.b, V = P.kid.group.position.constructor, out = {};
+    const E = window.__eeri, P = E.player, k = P.kid, B = k.actor.b, V = P.kid.group.position.constructor, out = {};
     const step = P.update.bind(P); P.update = () => {};          // the game loop draws; this moves
     const I = { d: {}, down: {}, ax: 0, axis() { return this.ax; }, take(n) { const v = this.d[n]; this.d[n] = 0; return v; } };
     const go = (n, f) => { for (let i = 0; i < n; i++) { step(1 / 60, I); f?.(); } };

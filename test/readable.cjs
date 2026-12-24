@@ -178,8 +178,8 @@ srv.listen(0, '127.0.0.1', async () => {
       const { Player } = await import(`./js/kid.js?${v}`);
       const { Level } = await import(`./js/level.js?${v}`);
       const nop = () => {};
-      const part = { position: { set: nop }, rotation: {}, scale: { setScalar: nop }, material: {} };
-      const stub = { group: part, shadow: part, face: 1, setFace: nop, pose: nop, oneShot: nop };
+      const part = { position: { set: nop }, rotation: {}, scale: { setScalar: nop, set: nop }, material: {} };
+      const stub = { group: part, shadow: part, face: 1, setFace: nop, pose: nop, act: nop };
       const world = (solid) => {
         const l = Object.create(Level.prototype);
         l.solidCell = (c, cy) => cy < 0 || solid(c, cy);

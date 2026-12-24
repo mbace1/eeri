@@ -1,5 +1,33 @@
 # EERI — versions
 
+## v16.4 — Eeri acts
+
+Playtest: "Can you use current mesh and just make more and more better
+animations?" Same boy, same model, all new movement (`js/acting.js`).
+
+- **Every pose is made for this game.** He used to play clips from a motion
+  library: grown-ups, filmed for something else. Now a pose is a short list of
+  numbers anyone can read, the game picks it from what is really happening, and
+  every number chases it on a spring. So arms arrive after the body, a stop
+  rocks, a landing sinks and comes back, and no move ever cuts to another.
+- **Running**: feet that hold the ground, a lean, and after a while his arms
+  stream out behind. Heels in when he stops, a scramble when he turns.
+- **In the air**: a leap at a run, first one foot and then the other, and the
+  third in a row goes over in a somersault. Straight up from standing. A flip
+  off a robot, a double one off the trampoline. A long fall: he runs on nothing.
+- **Leaning on a wall**, wading, a wobble at the edge of a drop and then a look
+  down, hands up when something is coming for him. Down is a duck.
+- **Standing about**: he stretches, kicks a pebble, hops, pokes the ground,
+  straightens his cap, waves at you, sits down, falls asleep.
+- **He looks at things**: the box with somebody in it, a star, the machine.
+- **Moments**: two fingers for the whistle, both arms up for a star, a fist at
+  the checkpoint and when a job is done, a cord to pull for the horn, a dance
+  when the building is up, a somersault out of the cab.
+- **In the cab** his hands work the levers, and the levers are what the machine
+  is really doing.
+- He is one size in every move by construction. `limbs.js` is gone; its ladder
+  hands live on in `acting.js`. Reduced motion: no somersaults, no streaming arms.
+
 ## v16.3 — His body, his feet, and what things are for
 
 Playtest: "Jumping animation the boy is smaller than running. Climbing

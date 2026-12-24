@@ -23,18 +23,18 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=68';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=69';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=68';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=68';
-import { getLayerTexture } from './assets.js?v=68';
-import { buildGroundworksDressing } from './world1-dressing.js?v=68';
-import { buildPipeworksDressing } from './world2-dressing.js?v=68';
-import { craftMat, craftBox } from './craft.js?v=68';
-import { placeScenery } from './scenery.js?v=68';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=68';
-import { applyMood, buildLamp, flicker } from './light.js?v=68';
-import { stepBack } from './quiet.js?v=68';
+import { paperLane, dropCatcher } from './stage.js?v=69';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=69';
+import { getLayerTexture } from './assets.js?v=69';
+import { buildGroundworksDressing } from './world1-dressing.js?v=69';
+import { buildPipeworksDressing } from './world2-dressing.js?v=69';
+import { craftMat, craftBox } from './craft.js?v=69';
+import { placeScenery } from './scenery.js?v=69';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=69';
+import { applyMood, buildLamp, flicker } from './light.js?v=69';
+import { stepBack } from './quiet.js?v=69';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //

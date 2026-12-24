@@ -9,7 +9,7 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { BLANK, SAMPLE, clean } from './ownroom.js?v=68';
+import { BLANK, SAMPLE, clean } from './ownroom.js?v=69';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;

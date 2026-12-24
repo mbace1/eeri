@@ -1437,35 +1437,17 @@ s.listen(0, '127.0.0.1', async () => {
   }
 
   // ---- the two MOMENTS on the rig ---------------------------------------
-  // `stomp` and `hurt` are one-shot clips over the top of the state machine,
-  // and the first wiring of them never fired at all: main.js resolves stomps
-  // and hits AFTER player.update() has drawn the frame, so a flag set then
-  // was cleared at the top of the next update before the visual read it.
-  // Nothing else in the suite would notice — the game plays identically with
-  // a rig that simply never reacts.
+  // A bounce and a hit are resolved by main.js AFTER player.update() has drawn
+  // the frame, and the first wiring of them never fired at all. Nothing else in
+  // the suite would notice: the game plays the same with a boy who never reacts.
   {
-    const rigged = await p.evaluate(() => !!window.__eeri.player.kid.clips);
-    ok('the kid is on a skinned rig with clips', rigged);
-    if (rigged) {
-      const has = await p.evaluate(() => Object.keys(window.__eeri.player.kid.clips.actions));
-      ok('the rig carries stomp and hurt', has.includes('stomp') && has.includes('hurt'), has.join(','));
-
-      await p.evaluate(() => window.__eeri.player.bounce());
-      ok('a bounce plays the stomp clip',
-        await p.evaluate(() => window.__eeri.player.kid.clips.current) === 'stomp');
-
-      await p.evaluate(() => { window.__eeri.player.mercyT = 0; window.__eeri.player.struck(window.__eeri.player.x + 5); });
-      ok('a hit plays the hurt clip',
-        await p.evaluate(() => window.__eeri.player.kid.clips.current) === 'hurt');
-
-      // …and it must RELEASE. Judged on game time, never the wall clock:
-      // this sandbox renders at a handful of frames a second.
-      const t0 = await p.evaluate(() => window.__eeri.player.t);
-      const freed = await p.waitForFunction(
-        (t) => window.__eeri.player.t > t + 1.2 && !window.__eeri.player.kid.clips.shotUntil,
-        t0, { timeout: ms(60000) }).then(() => true).catch(() => false);
-      ok('…and a one-shot hands the rig back to the state machine', freed);
-    }
+    ok('Eeri is on the model that can act', await p.evaluate(() => !!window.__eeri.player.kid.actor));
+    ok('a bounce turns him over', await p.evaluate(() => { const P = window.__eeri.player; P.bounce(); return !!P.kid.actor.flip; }));
+    ok('a hit throws him', await p.evaluate(() => { const P = window.__eeri.player; P.mercyT = 0; P.struck(P.x + 5); return P.kid.actor.hurtT > 0; }));
+    // …and it must let go again. Judged on game time, never the wall clock
+    const t0 = await p.evaluate(() => window.__eeri.player.t);
+    ok('…and it lets go of him again', await p.waitForFunction((t) => { const P = window.__eeri.player; return P.t > t + 1.2 && !P.kid.actor.flip && !(P.kid.actor.hurtT > 0); },
+      t0, { timeout: ms(60000) }).then(() => true).catch(() => false));
   }
 
   scrubKnown404s();
