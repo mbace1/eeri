@@ -86,11 +86,14 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     p.evaluate(`(${BOT})(200000)`).catch(() => {});
     ok(`${what} can be won, and brings him back to the table`, !!(await won), JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), mode: window.__eeri.mode() }))));
     ok('…as the one that was sent', await won === `3 ${c}`, await won);
+    await p.context().close();
   };
   const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride') };
   const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));
   let n = 0;
-  await Promise.all([0, 1, 2].map(async () => { while (n < jobs.length) { const [k, f] = jobs[n++]; await f().catch((e) => ok(k, false, e.message.split('\n')[0])); } }));
+  // two at a time, and each closes behind itself: a finished level left open goes
+  // on drawing, and four of them starved the ones still being played
+  await Promise.all([0, 1].map(async () => { while (n < jobs.length) { const [k, f] = jobs[n++]; await f().catch((e) => ok(k, false, e.message.split('\n')[0])); } }));
   ok('no page errors', !errs.length, errs[0]);
   console.log(`\n${pass} passed, ${fail} failed`);
   await b.close(); srv.close(); process.exit(fail ? 1 : 0);
