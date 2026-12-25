@@ -172,6 +172,8 @@ function forestSite(THREE, scene, site) {
   root.name = `world3-artpass2-${site + 1}`;
   scene.add(root);
   world3Backdrop(THREE, root);
+  // more earth under the earth: an upright phone sees that far down
+  panel(THREE, root, 48, -17, 180, 21, 0x3d3428, 5.6);
 
   if (site === 6) { // 3-1 THE CUT BANK — springy/root floor
     // Big early hollow establishes the forest immediately, then the level opens
@@ -192,7 +194,6 @@ function forestSite(THREE, scene, site) {
     logBeam(THREE, root, 65.5, 3.4, 9.4, -0.89);
   } else { // 3-3 ROOT WORKS — denser clearing / world peak
     cutout(THREE, root, 'forestTunnel', 3, 6.5, 8.4, -0.98, 0.94);
-    rootPocket(THREE, root, 27, 5.0, false, 1.15);
     cutout(THREE, root, 'forestClearing', 49, 5.8, 7.5, -0.92, 0.95);
     rootPocket(THREE, root, 61, 4.9, true, 1.10);
     // The machine/wall end now sits in an obvious ROOT-CLEARING zone so the

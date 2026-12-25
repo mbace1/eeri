@@ -3,6 +3,7 @@ module.exports = async ({ open, ok }) => {
   const at = (x, y = 4.02) => { __eeri.debug.setPos(x, y); play([], 5); };
   const J = JSON.stringify;
   for (const [tag, opt] of [['', {}], [' (reduced motion)', { reducedMotion: 'reduce' }]]) {
+    if (process.env.MOTION && (process.env.MOTION === 'reduced') !== !!tag) continue;   // half at a time, on a slow machine
     // ---- 3-1: the tree is the bridge ----
     let p = await open('3-1', opt);
     await p.evaluate(`window.at = ${at}`);
@@ -24,6 +25,13 @@ module.exports = async ({ open, ok }) => {
       return out;
     });
     ok('the giant too, all the way to the flag' + tag, f.end > 91 && f.y > 3.9, J(f));
+    // the giant sticks half way, for as long as he likes, until he walks up to it
+    await p.context().close(); p = await open('3-1', opt); await p.evaluate(`window.at = ${at}`);
+    const g = await p.evaluate(() => {
+      const T = () => S().more.filter((e) => e.is === 'timber')[2].state, out = {};
+      at(76); play([], 300); out.wait = T(); play(['right'], 60, () => P.x > 78.4); out.go = T(); play(['left'], 60); play([], 60); out.down = T(); return out;
+    });
+    ok('the giant sticks half way, and comes down when he walks up to it' + tag, g.wait === 'stuck' && g.go === 'going' && g.down === 'down', J(g));
     // the one who is dropped in the hole before it is down comes back to it
     await p.context().close(); p = await open('3-1', opt); await p.evaluate(`window.at = ${at}`);
     const h = await p.evaluate(() => {
@@ -49,10 +57,10 @@ module.exports = async ({ open, ok }) => {
     const c = await p.evaluate(() => {
       const R = () => S().more.filter((e) => e.is === 'topple')[0];
       at(24); play(['right'], 100, () => R().gone > 0); play([], 400);
-      const out = { hit: R().hit, mercy: P.mercyT, down: R().down, y: P.y, x: P.x };
-      play(['left'], 200, () => P.x < 24); for (let k = 0; k < 12 && P.x < 46; k++) { play(['right'], 30); play(['right', 'jump'], 26); } out.end = P.x; return out;
+      const out = { hit: R().hit, mercy: P.mercyT, wait: R().down, y: P.y, x: P.x };
+      play(['left'], 200, () => P.x < 24); for (let k = 0; k < 12 && P.x < 46; k++) { play(['right'], 30); play(['right', 'jump'], 26); } out.end = P.x; out.down = R().down; return out;
     });
-    ok('whoever stops to look gets leaves on his head, is not hurt, and goes on' + tag, c.hit && c.mercy <= 0 && c.down === 5 && c.y > 3.9 && c.end > 45, J(c));
+    ok('whoever stops to look is not hurt, and the rest of the row waits for him' + tag, c.wait < 4 && c.mercy <= 0 && c.y > 3.9 && c.down === 5 && c.end > 45, J(c));
     await p.context().close();
 
     // ---- 3-3: up with the trees ----
@@ -74,6 +82,17 @@ module.exports = async ({ open, ok }) => {
     ok('the board throws him up on to the deck, however he got on it' + tag, d.land.every(([, y, top]) => Math.abs(y - top) < 0.1), J(d));
     ok('…and it can be done again' + tag, d.more === 1, J(d));
     ok('…and walking under is a way on as well' + tag, d.under > 22, J(d));
+    // the child who jumps, whenever he likes: over the red end, on it, as it goes
+    const j = tag ? { n: 99, miss: [] } : await p.evaluate(() => {
+      const out = { n: 0, miss: [] }, C = (k) => S().more.filter((e) => e.is === 'catapult')[k];
+      for (const [k, x, top] of [[0, 13, 10], [1, 34, 12]]) for (let off = -5.6, hold = 6; off <= 1.6; off += 0.9, hold = 30 - hold) {
+        at(x - 14); play([], 240, () => C(k).state === 'up'); at(x - 6.5); const n = C(k).shots; play(['right'], 200, () => P.x > x + off);
+        play(['right', 'jump'], hold); play(['right'], 60, () => C(k).shots > n); play(['right'], 14); play([], 140, () => P.grounded);
+        out.n++; if (C(k).shots === n || Math.abs(P.y - top) > 0.1) out.miss.push([k, +off.toFixed(1), hold, +P.x.toFixed(1), +P.y.toFixed(1)]);
+      }
+      return out;
+    });
+    if (!tag) ok('the board throws a child who jumps, too, whenever he jumps', j.n > 14 && !j.miss.length, J(j));
     const e = await p.evaluate(() => {
       const out = {}; at(72); let low = 9; play(['right'], 300, () => { low = Math.min(low, P.y); return P.x > 90; });
       out.x = P.x; out.low = low; out.hit = S().more.some((q) => q.hit); return out;

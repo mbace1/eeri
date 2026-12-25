@@ -57,7 +57,8 @@ export const WORLD34_ROOMS = [
   // ── LEVEL 7 / WORLD 3-1 — THE CUT BANK ──────────────────────────────
   // One idea: THE TREE IS THE BRIDGE. A yellow tree with a wedge cut out of it
   // stands by a hole. First a small hole anybody could jump, then one nobody
-  // could, then the biggest of all, behind the bank the skidder digs.
+  // could, then the biggest of all, behind the bank the skidder digs: that one gets
+  // stuck half way, and comes down when he walks up to it.
   {
     name: 'LEVEL 7 — THE CUT BANK',
     idea: 'the tree is the bridge',
@@ -94,16 +95,16 @@ export const WORLD34_ROOMS = [
       boltRun(5, 74, 77),
 
       // 4 · THE GIANT ── nine wide, and the sun comes in where it stood
-      timber(81, 89, 6.4),
+      timber(81, 89, 9, true),
       boltRun(5, 80, 90), boltRun(6, 82, 88),
       golden(7, [85]),
       flagAt(93.5),
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
       shot(21, 34, { z: 38, y: 3.4 }),
-      shot(32, 52, { z: 44, y: 4.6, lead: 4.6, minW: 16 }),
+      shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 21 }),
       shot(52, 74, { z: 40, y: 3.6, lead: 3 }),
-      shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 16 }),
+      shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 21 }),
     ],
   },
 
@@ -170,9 +171,9 @@ export const WORLD34_ROOMS = [
       boltRun(5, 6, 12),
 
       // 1 · UP ── the red end of the board is the end to stand on
-      catapult(13, 21.5, 10),
+      catapult(13, 21.5, 10, 3.7),
       boltsAt(6, [14]), boltsAt(8, [15]), boltsAt(10, [16]), boltsAt(11, [17]), boltsAt(12, [18, 19]),
-      ledge(19, 23, 9), ledge(26, 30, 9),
+      ledge(19, 30, 9),
       boltRun(11, 20, 28),
       robot(27, 30, 'skitter', 10),
       golden(12, [30]),
@@ -180,7 +181,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 23, 31), boltRun(6, 24, 30),
 
       // 2 · HIGHER ── the same again, to the top of the wood
-      catapult(34, 42.5, 12),
+      catapult(34, 42.5, 12, 5.4),
       boltsAt(8, [35]), boltsAt(11, [36]), boltsAt(13, [37]), boltsAt(14, [38, 39]),
       ledge(40, 44, 11), ledge(47, 50, 11),
       boltRun(13, 41, 47),
@@ -202,8 +203,8 @@ export const WORLD34_ROOMS = [
       flagAt(91, true),
       exitAt(94),
 
-      shot(4, 32, { z: 44, y: 5.2, lead: 2.6, minW: 16 }),
-      shot(30, 50, { z: 46, y: 6, lead: 2.6, minW: 16 }),
+      shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 20 }),
+      shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 20 }),
       shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
       shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 16 }),
     ],
