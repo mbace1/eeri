@@ -898,8 +898,7 @@ function foregroundOccluders(scene, world) {
     g.add(fall);
     mover = { kind: 'fall', obj: fall, t: 0, x0: 18, x1: 82 };
   } else if (world === 'nightshift') {
-    // a gantry leg and its beam over the depot, and a work lamp swinging on
-    // a cable under it. The lamp is the one bright thing this close, which
+    // a work lamp swinging on a cable over the depot. The lamp is the one bright thing this close, which
     // is what a night shift looks like from inside it.
     // A FOREGROUND AT NIGHT IS NEARLY A SILHOUETTE, and this went the wrong
     // way twice before it went the right one. The daylight occluders were
@@ -910,10 +909,7 @@ function foregroundOccluders(scene, world) {
     // on the picture. The rule is not "light" or "dark", it is that the
     // nearest thing is the FURTHEST from its own backdrop in tone.
     const steel = D(PAL.STEEL[2], 0.66);
-    slab(1.2, 9, steel, 6.2, TOP - 4.5);
-    slab(9, 0.9, steel, 11, TOP - 7.2);
-    const knee = slab(2.6, 0.4, steel, 7.6, TOP - 6.3);
-    knee.rotation.z = -0.7;
+    // (the leg and its beam are gone: with the lamps out they were a black bar)
     mover = { kind: 'swing', obj: hang(58, 7.8, steel, 1.4, 0.9, D(PAL.MACHINE, 0.02)), t: 0 };
   }
 

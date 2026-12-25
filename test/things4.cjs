@@ -66,15 +66,17 @@ module.exports = async ({ open, ok }) => {
 
     // ---- 4-2
     p = await open('4-2', opt); await p.evaluate(helpers);
-    const b = await p.evaluate(() => {
+    const b = await p.evaluate(async () => {
       const o = { dark: L().on }, str = () => S().more.filter((e) => e.type === 'Bulbs').map((e) => e.lit + '/' + e.of);
       o.none = str(); go(400, () => P.x > 12); o.some = str(); o.lit = at(9); o.ahead = at(26);
       go(1500, () => P.x > 45); play([], 300); o.three = str(); o.on = L().on;
       __eeri.debug.setPos(22.5, 8.02); play([], 4); play(['right'], 110); o.x = P.x; o.y = P.y;
       __eeri.debug.setPos(83, 4.02); play([], 5); play(['right'], 90); play([], 400); o.all = L().on; o.end = str();
+      await site(9); await site(10); __eeri.debug.setPos(24, 4.02); play(['right'], 60); o.under = str();
       return o;
     });
     ok('4-2 starts dark' + name, !b.dark.includes('1'), b.dark);
+    ok('the string on the deck is for whoever goes up there' + name, b.under[1][0] === '0' && b.under[0][0] !== '0', b.under);
     ok('a bulb comes on over him, and not the ones ahead' + name, +b.some[0][0] > 1 && b.some[0] !== '7/7' && b.lit > 0.6 && b.ahead < 0.1, JSON.stringify(b));
     ok('the third string brings the big lamps, not the far end' + name, b.on.startsWith('111111111') && b.on.endsWith('0'), b.on);
     ok('the boards hold for somebody who runs' + name, b.y > 7 || b.x > 30, JSON.stringify(b));
@@ -87,14 +89,15 @@ module.exports = async ({ open, ok }) => {
       const o = {}; go(700, () => L().cut); play([], 420); o.dark = L().on;
       __eeri.debug.setPos(26.5, 4.02); go(300, () => B()[0].down); play([], 300); o.one = L().on;
       __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); o.two = B()[1].down;
-      let near = 99, seen = L().on, off = 0; go(900, () => { const l = L(); if (l.on !== seen) { [...l.on].forEach((q, k) => { if (q === '0' && seen[k] === '1') { off++; near = Math.min(near, P.x - k * 8 - 4); } }); seen = l.on; } return B()[2].down; });
+      let near = 99, seen = L().on, off = 0, n = 0, last = -99; o.gap = 99; go(900, () => { n++; const l = L(); if (l.on !== seen) { [...l.on].forEach((q, k) => { const d = P.x - k * 8 - 4; if (q === '0' && seen[k] === '1' && d < 16) { off++; near = Math.min(near, d); o.gap = Math.min(o.gap, n - last); last = n; } }); seen = l.on; } return B()[2].down; });
       o.off = off; o.near = near; o.three = B()[2].down; play([], 500); o.all = L().on; o.chase = L().chase;
       // sit still in the middle of it, then walk on: still nothing shut
       return o;
     });
     ok('4-3 goes dark all at once' + name, !c.dark.includes('1'), c.dark);
     ok('the first button is good for a stretch, not the lot' + name, c.one.includes('1') && c.one.includes('0'), c.one);
-    ok('the dark comes after him, lamp by lamp, and stays behind' + name, c.two && c.off >= 2 && c.near > 2, JSON.stringify(c));
+    ok('the dark comes after him, lamp by lamp, and stays behind' + name, c.two && c.off >= 3 && c.near > 2, JSON.stringify(c));
+    ok('…and never two of them inside half a second' + name, c.gap >= 30, c.gap + ' frames');
     ok('the third one ends it' + name, c.three && !c.all.includes('0') && !c.chase, JSON.stringify(c));
     if (!name) {
     const d = await p.evaluate(async () => {

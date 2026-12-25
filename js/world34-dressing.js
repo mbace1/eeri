@@ -213,10 +213,9 @@ function forestSite(THREE, scene, site) {
 // -------------------------------------------------------------------------
 
 function nightBase(THREE, root) {
-  panel(THREE, root, 48, 10.0, 124, 22, 0x14263c, -1.72);
+  // tall and wide enough that no phone sees where it stops
+  panel(THREE, root, 48, 24.5, 220, 51, 0x14263c, -1.72);
   panel(THREE, root, 48, 4.1, 124, 3.0, 0x101b28, -1.62);
-  // Soft-looking but flat pools: scenery circles, not gameplay lights.
-  for (const x of [18, 48, 78]) disc(THREE, root, x, 7.0, 6.0, 0xffbd48, -1.48, 0.055);
 }
 
 function loadingDock(_THREE, _root, _opts = {}) {
@@ -272,7 +271,7 @@ function gantry(THREE, root) {
   for (const x of [76.1, 77.9]) panel(THREE, root, x, 10.6, 0.21, 4.9, 0x282522, -0.36);
   panel(THREE, root, 77, 8.0, 3.3, 2.8, 0x3b3c3d, -0.34);
   stripe(THREE, root, 77, 8.45, 2.9, -0.30);
-  warmWindow(THREE, root, 59.5, 13.1, 1.1, 0.9, -0.31, true);
+  warmWindow(THREE, root, 59.5, 13.1, 1.1, 0.9, -0.31);
 }
 
 function eveningSite(THREE, scene, site) {
@@ -304,7 +303,7 @@ function eveningSite(THREE, scene, site) {
   } else { // 4-3 LAST LIGHTS — gantry owns the finale
     loadingDock(THREE, root, { x0: 2, width: 90, blue: true, bays: 3 });
     // Quiet the warehouse and leave a darker visual runway to the machine.
-    panel(THREE, root, 48, 9.0, 98, 13.0, 0x0f1f30, -0.72, 0.46);
+    panel(THREE, root, 48, 26.25, 220, 47.5, 0x0f1f30, -0.72, 0.46);
     dockSlab(THREE, root, 18, 3.9, 13.0, -0.58);
     dockSlab(THREE, root, 36, 3.9, 11.0, -0.58);
     gantry(THREE, root);

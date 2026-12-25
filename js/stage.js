@@ -60,7 +60,7 @@ export class Stage {
     // the shadows. Off in every other world, where they would cost for nothing.
     this.floods = [];
     this.spots = [0, 1].map((i) => {
-      const s = new THREE.SpotLight('#ffd592', 0, 28, 0.72, 0.85, 1.0);
+      const s = new THREE.SpotLight('#ffd592', 0, 28, 0.8, 1, 1.0);
       s.visible = false;
       if (i === 0) {
         s.shadow.mapSize.set(1024, 1024); s.shadow.camera.near = 1; s.shadow.camera.far = 26;
