@@ -1,7 +1,7 @@
 // EERI: World 3, falling trees. See js/events.js for how one of these is written.
 //
 //   Timber    the half-cut giant on the lip of a hole. It groans, it goes, and
-//             it is the bridge.
+//             it is the bridge. The biggest one sticks half way, and waits.
 //   Topple    a row of thin ones. They come down one by one at his heels.
 //   Catapult  a tree that lands on one end of a board. He is on the other end.
 //
@@ -46,7 +46,7 @@ function tree(h, r, crown, cut = 1) {
 }
 
 // ---- the big one ------------------------------------------------------------
-const TR = 0.52;
+const TR = 0.52, HANG = 0.6;
 export class Timber {
   constructor(scene, level, def) {
     this.level = level; this.def = def; this.state = 'up'; this.a = 0; this.v = 0; this.t = 0; this.creak = 0;
@@ -63,6 +63,13 @@ export class Timber {
 
   debug() { return { is: 'timber', c0: this.def.c0, state: this.state }; }
 
+  // stuck half way, straining. His step at the lip is what frees it
+  stuck(dt, far, w) {
+    if ((this.creak -= dt) < 0) { this.creak = 0.7; this.v += 0.3; w.audio.boom(); w.dust('dirt', this.x0, 4.3, 0.3); }
+    this.v += ((HANG - this.a) * 60 - this.v * 5) * dt; this.a += this.v * dt;
+    if (far < 3.4 && far > -20 && !w.riding) { this.state = 'going'; this.freed = true; this.v = 2.6; w.audio.warn(); w.audio.stomp(); w.shake(0.8); w.scare(); }
+  }
+
   update(dt, w) {
     if (this.state === 'down') return;
     this.t += dt;
@@ -75,9 +82,11 @@ export class Timber {
       // it leans a bit more with every crack, and does not go until he is here
       if ((this.creak -= dt) < 0) { this.creak = 0.5; this.v += 0.35; w.audio.stomp(); w.dust('dirt', this.x0, 4.3, 0.3); }
       this.v += ((0.07 - this.a) * 50 - this.v * 5) * dt; this.a += this.v * dt;
-      if (far < this.def.near && !w.riding) { this.state = 'going'; this.v = 0.45; this.a = Math.max(0.05, this.a); w.audio.warn(); w.scare(); }
-    } else {
+      if (far < this.def.near && (!w.riding || this.def.sticks)) { this.state = 'going'; this.v = 0.45; this.a = Math.max(0.05, this.a); w.audio.warn(); w.scare(); }
+    } else if (this.state === 'stuck') this.stuck(dt, far, w);
+    else {
       this.v += Math.sin(Math.max(0.16, this.a)) * 8.5 * dt; this.a += this.v * dt;
+      if (this.def.sticks && !this.freed && this.a > HANG) { this.state = 'stuck'; w.audio.thunk(); w.shake(0.8); w.paper(this.x0 + 5, 11, 40, 1); }
       if (this.a >= FLAT) {
         this.a = FLAT;
         if (!this.landed) {
@@ -115,9 +124,9 @@ export class Topple {
       if (d.down) return;
       const x = d.g.position.x, prev = this.list[k - 1];
       if (!d.go) {
-        // the first waits for him; the rest keep up with him, or come anyway
+        // the first waits for him; the rest keep up with him, and wait if he does
         const past = !w.riding && w.x > x + d.h * 0.55 && w.x < x + 14;
-        if (prev ? !prev.go || !(prev.t > 0.55 || (past && prev.t > 0.2)) : !past) {
+        if (prev ? !prev.go || !((prev.t > 0.55 && !w.riding && w.x > x + 1.2) || (past && prev.t > 0.2)) : !past) {
           if (!prev && !w.riding && w.x > x - 5 && w.x < x + 6) d.g.rotation.z = -0.03 - Math.sin((d.t += dt) * 9) * 0.02;
           return;
         }
@@ -157,10 +166,10 @@ export class Catapult {
     const log = rod(scene, 0.5, 0.5, 1.4, M(PAL.EARTH[1]), def.x + BL / 2, 4.1, -0.25); log.rotation.x = FLAT;
     rod(scene, 0.4, 0.4, 0.06, M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), def.x + BL / 2, 4.1, 0.46).rotation.x = FLAT;
     rod(scene, 0.2, 0.2, 0.08, M(PAL.EARTH[2]), def.x + BL / 2, 4.1, 0.47).rotation.x = FLAT;
-    const g = this.group = tree(6, 0.3, 1.25, -1);
-    this.base = def.x + BL + 5.6; g.position.set(this.base, 4, -1.1); scene.add(g);
+    const g = this.group = tree(def.tall, 0.3, def.tall * 0.09 + 0.7, -1);
+    this.base = def.x + BL + def.tall - 0.4; g.position.set(this.base, 4, -1.1); scene.add(g);
     const s = this.strings = new THREE.Group(); g.add(s); s.visible = false;
-    for (const y of [3, 6]) add(s, 0.035, 14, 0.035, M(PAL.CLOUD), 0, y + 7, 0.3);
+    for (const y of [def.tall / 2, def.tall]) add(s, 0.035, 14, 0.035, M(PAL.CLOUD), 0, y + 7, 0.3);
     this.tilt = TIP;
   }
 
@@ -169,19 +178,35 @@ export class Catapult {
   throw_(w) {
     const p = w.player, over = 2.2, vy = Math.sqrt(60 * (this.def.top - p.y + over));
     this.flying = vy / 30 + Math.sqrt(2 * over / 40.5) + 0.25;
-    this.vx = Math.min(6.2, (this.def.to - p.x) / (this.flying - 0.25));
-    p.vy = vy; p.vx = this.vx; p.cutJump = false; p.jumpBufT = p.groundedT = 0; p.grounded = false;
+    p.vy = vy; p.cutJump = false; p.jumpBufT = p.groundedT = 0; p.grounded = false;
     p.kid?.actor?.flung(); this.shots++; w.audio.jump();
+    this.steer(p);
+  }
+
+  // straight up until he is past the edge of the deck, then over on to it
+  steer(p) {
+    const d = this.def, left = Math.max(0.12, this.flying - 0.25);
+    const go = (d.to - p.x) / left, room = (d.x + BL - 0.9 - p.x) / 0.12;
+    p.vx = Math.max(-8, Math.min(8, p.y < d.top ? Math.min(go, room) : go));
+  }
+
+  // how high the board is under him, so he is drawn walking on it and not in it
+  lift(dt, w) {
+    const d = this.def, k = w.player.kid?.group, off = w.x - d.x - BL / 2;
+    const want = k && w.grounded && w.y < 4.5 && Math.abs(off) < BL / 2 ? Math.max(0, 0.72 + off * Math.tan(this.tilt)) : 0;
+    this.up = (this.up || 0) + (want - (this.up || 0)) * Math.min(1, dt * 16);
+    if (k && this.up > 0.01 && w.grounded && w.y < 4.5) k.position.y += this.up;
   }
 
   update(dt, w) {
     this.t += dt;
-    const d = this.def, on = !w.riding && w.grounded && w.y < 4.2 && w.x > d.x + 0.4 && w.x < d.x + 2.6;
+    // running or jumping, over any part of it. Not on his way back to the left
+    const d = this.def, on = !w.riding && w.y < 7.5 && w.vx > -1 && w.x > d.x - 0.3 && w.x < d.x + 4.6;
     // in the air he is a thrown thing, and it always gets him there
-    if (this.flying > 0) { this.flying = w.grounded || w.riding || w.player.mercyT > 0 ? 0 : this.flying - dt; if (this.flying > 0) w.player.vx = this.vx; }
+    if (this.flying > 0) { this.flying = w.grounded || w.riding || w.x < d.x - 2 || w.x > d.to + 3 ? 0 : this.flying - dt; if (this.flying > 0) this.steer(w.player); }
     let want = 0;
     if (this.state === 'up') {
-      if (!w.riding && w.y < 5.5 && w.x > d.x - 7 && w.x < d.x + 5) { this.state = 'hang'; w.audio.clank(); w.audio.stomp(); }
+      if (!w.riding && w.y < d.top + 3 && w.x > d.x - 7 && w.x < d.x + 5) { this.state = 'hang'; w.audio.clank(); w.audio.stomp(); }
     } else if (this.state === 'hang') {
       // half over, on its last splinter, for as long as it takes him to get here
       want = Math.min(0.72, 0.16 + Math.max(0, w.x - d.x + 7) * 0.09);
@@ -195,7 +220,7 @@ export class Catapult {
         this.a = FLAT - 0.12; this.state = 'down'; this.t = 0;
         w.audio.thunk(); w.audio.splat(); w.shake(1.6); w.magic.nudge(d.x + BL, 8, 1.2);
         w.dust('dirt', d.x + BL - 0.4, 4.3, 1.2); w.paper(d.x + BL, 5, 80, 1.1);
-        if (!w.riding && w.y < 5 && w.x > d.x - 0.3 && w.x < d.x + 3.4) this.throw_(w);
+        if (!w.riding && w.y < d.top - 1 && w.x > d.x - 1 && w.x < d.x + BL + 0.6) this.throw_(w);
       }
     } else if (this.state === 'down') {
       if (this.t > 2.4) { this.state = 'back'; this.t = 0; this.strings.visible = true; }
@@ -207,7 +232,7 @@ export class Catapult {
     }
     const down = this.state === 'down' || (this.state === 'back' && this.t < 0.5);
     this.tilt += ((down ? -TIP : TIP) - this.tilt) * Math.min(1, dt * (down ? 34 : 7));
-    this.board.rotation.z = this.tilt;
+    this.board.rotation.z = this.tilt; this.lift(dt, w);
     this.group.rotation.z = this.a + (this.state === 'hang' ? Math.sin(this.t * 30) * 0.008 : 0);
     this.group.position.z = -1.1 + 0.75 * Math.max(0, this.a / FLAT);
     this.group.position.y = 4 + 0.35 * Math.max(0, this.a / FLAT);

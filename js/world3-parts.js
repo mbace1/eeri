@@ -9,15 +9,16 @@ import { GROUND, H } from './parts.js?v=71';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.
-// `near` is how far off he is when it goes.
-export const timber = (c0, c1, near = 7) => ({
+// `near` is how far off he is when it goes. With `sticks` it stops half way and
+// hangs there, and comes down the rest of the way when he walks up to it.
+export const timber = (c0, c1, near = 7, sticks = false) => ({
   kind: 'timber', c0, c1,
   stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
   pit: { c0, c1, backX: c0 - 3 },
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: null, tree: true },
   blocksMachine: true,
   event: {
-    type: 'timber', c0, c1, near,
+    type: 'timber', c0, c1, near, sticks,
     asks: [c0 - near, c0],
     busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 5 },
     finished: (g) => { for (let c = c0; c <= c1; c++) g[H - 1 - (GROUND - 1)][c] = 'G'; },
@@ -30,7 +31,8 @@ export const timber = (c0, c1, near = 7) => ({
 });
 
 // A row of thin trees behind the walking line. Run past the first and they come
-// down one after another at his heels. Nobody is ever stopped by one.
+// down one after another at his heels. Stop, and the rest wait for him. Nobody is
+// ever stopped by one.
 export const topple = (x, n, gap = 2.2, tall = 4.2) => ({
   kind: 'topple', x, n, gap,
   event: {
@@ -43,13 +45,13 @@ export const topple = (x, n, gap = 2.2, tall = 4.2) => ({
   },
 });
 
-// A board on a log, and a tree beyond it that lands on the far end. Whoever is
-// on the near end goes up, to the deck whose top is `top`, at x=`to`. Afterwards
+// A board on a log, and a tree beyond it (`tall`) that lands on the far end.
+// Whoever is on the board, or in the air over it, goes up to the deck whose top is `top`, at x=`to`. Afterwards
 // the tree is hauled back up, so there is always another go.
-export const catapult = (x, to, top) => ({
+export const catapult = (x, to, top, tall = 6) => ({
   kind: 'catapult', x, to, top,
   event: {
-    type: 'catapult', x, to, top,
+    type: 'catapult', x, to, top, tall,
     asks: [x + 1, to],
     busy: { x: x + 5, r: 9 },
     reaches: (cy, c) => c >= x && c <= to && cy >= GROUND && cy <= top + 3,
