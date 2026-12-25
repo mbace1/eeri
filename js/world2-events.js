@@ -118,7 +118,7 @@ const blow = (m, dt, floor) => {                // the plate goes, and does not 
 const FULL = 3.86, BED = 1;
 export class Fill {
   constructor(scene, level, def) {
-    this.level = level; this.def = def; this.on = false; this.t = 0; this.s = 0.7; this.rides = 0; this.noise = 0;
+    this.level = level; this.def = def; this.on = false; this.t = 0; this.s = 0.7; this.rides = 0; this.noise = 0; this.dir = 1; this.turn = 0;
     this.a = def.c0 + HW + 0.05; this.b = def.c1 + 1 - HW - 0.05;
     this.raft = new Raft(scene, this.a, BED + 0.67); level.platforms.push(this.raft);
     this.pipe = mouth(scene, def.c0 + 0.7, 2.75, -0.5, 0.5, 0);
@@ -150,14 +150,18 @@ export class Fill {
       // never below the bed: the card is squeezed, not sunk
       const room = Math.max(0.02, this.s + m.userData.dy - BED); m.scale.y = Math.min(1, room / 3); m.position.x = w.reduced ? 0 : Math.sin(this.t * 1.4 + m.userData.dy * 5) * 0.08;
     }
-    // where the raft wants to be: under him, or taking him across, or waiting on his side
+    // where the raft wants to be: under him, or taking him the way he faces, or waiting on his side
     // (a hop on the way does not count as getting off)
     const on = p.carrier === r, sunk = inside && !on && p.y < this.s + 0.1, aboard = on || (!!this.was && inside && !sunk);
-    const to = aboard ? this.b : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 11 : aboard ? 4.4 : 4;
+    // a look back is not a change of mind: it turns round once he has meant it a while
+    this.turn = aboard && !rising && p.kid.face !== this.dir ? this.turn + dt : 0;
+    if (this.turn > 0.18 || (aboard && !this.was && !rising)) { this.dir = p.kid.face; this.turn = 0; }
+    if (!this.was && rising) this.dir = 1;
+    const shore = this.dir < 0 ? this.a : this.b, to = aboard ? shore : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 11 : aboard ? 4.4 : 4;
     const want = Math.max(-top, Math.min(top, (Math.max(this.a, Math.min(this.b, to)) - r.x) * 7));
     r.vx += (want - r.vx) * Math.min(1, dt * 6);
     const wasX = r.x; r.x = Math.max(this.a, Math.min(this.b, r.x + r.vx * dt));
-    const home = Math.abs(r.x - this.b) < 0.25 && !rising;
+    const home = Math.abs(r.x - shore) < 0.25 && !rising;
     r.y = Math.max(BED + 0.67, this.s + 0.14) + (home || w.reduced ? 0 : Math.sin(this.t * 4) * 0.04);
     if (foot) { if (aboard && !this.was) this.rides++; r.carry(r.x - wasX, w, aboard && !home); }
     // water lifts: he bobs up like a cork, and the raft is there when he does
@@ -211,8 +215,10 @@ export class Spout {
       if (close && !w.reduced) { shake = 0.05; if (Math.random() < dt * 9) this.drops.throw(this.x + (Math.random() < 0.5 ? -1 : 1), d.cy + 0.1, 2, 0, 3); }
       if (close && !this.told) { this.told = true; w.audio.boom(); } else if (!close) this.told = false;
       const on = foot && p.grounded && Math.abs(p.x - this.x) < 0.8 && Math.abs(p.y - d.cy) < 0.3;
-      if (on && this.t > 0.35) {
-        this.state = 'up'; this.v = 4; this.t = 0; this.pops++; p.carrier = this; p.vy = 0;
+      // hopping over it is no way past: the water comes up and gets him
+      const over = foot && !p.grounded && Math.abs(p.x - this.x) < 1 && p.y > low - 0.1 && p.y < d.cy + 2.9;
+      if ((on || over) && this.t > 0.35) {
+        this.state = 'up'; this.v = on ? 4 : 7; this.t = 0; this.pops++; this.grab = !on; if (on) { p.carrier = this; p.vy = 0; }
         w.audio.splat(); w.audio.jump(); w.shake(1); p.kid.actor?.flung?.(); if (!w.reduced) this.drops.throw(this.x, d.cy + 0.2, 16, 0, 8);
       }
     } else if (this.state === 'up') {
@@ -224,6 +230,13 @@ export class Spout {
       if (this.t > 2.6) this.state = 'down';
     } else { this.y = Math.max(low, this.y - 2.6 * dt); if (this.y <= low) { this.state = 'rest'; this.t = 0; } }
     if (this.state !== 'rest' && (this.noise -= dt) < 0) { this.noise = 0.32; rush(w, 0.7); if (!w.reduced) this.drops.throw(this.x, this.y - 0.5, 3, 0, 3); }
+    if (this.grab) {
+      if (!foot || this.state !== 'up') this.grab = false;
+      else {
+        p.x += Math.max(-0.45, Math.min(0.45, p.x - this.x)) - (p.x - this.x); p.vx = 0; p.kid.group.position.x = p.x;
+        if (this.y >= p.y - 0.1) { this.grab = false; p.carrier = this; w.audio.splat(); }
+      }
+    }
     if (foot && p.carrier === this) {
       p.y = this.y;
       // on the way up it has him: no running off a thing he has not noticed yet
@@ -243,11 +256,11 @@ export class Spout {
 }
 
 // ---- the wave ---------------------------------------------------------------------------
-const LONG = 15, BACK = 2.5;
+const LONG = 15, BACK = 2.5, BEHIND = -1.5;
 export class Wave {
   constructor(scene, level, def) {
     this.level = level; this.def = def; this.state = 'wait'; this.t = 0; this.f = def.x0; this.v = 0; this.k = 0; this.rides = 0; this.runs = 0; this.noise = 0;
-    this.big = def.tank ? 1.4 : 1; this.deck = 0.98 * this.big;          // the last one is the big one
+    this.big = 1; this.deck = 0.98;
     this.pipe = mouth(scene, def.x0, 5.05, -1.25, 0.85, -0.45);
     add(scene, 0.35, 1, 0.5, M(PAL.MACHINE_DK), def.x0 - 0.5, 4.4, -1.3);
     if (def.tank) this.tank(scene, def.x0 - 2.6);
@@ -285,7 +298,8 @@ export class Wave {
   }
 
   start(w) {
-    this.state = 'run'; this.t = 0; this.f = this.def.x0; this.v = 8; this.k = 0; this.runs++; this.got = false;
+    this.state = 'run'; this.t = 0; this.f = this.def.x0; this.v = 8; this.k = 0; this.runs++; this.got = false; this.sea.position.z = BEHIND;
+    this.raft.x = this.def.x0; this.raft.vx = 0;
     this.raft.group.visible = this.sea.visible = true; this.raft.group.position.z = 0;
     if (!this.level.platforms.includes(this.raft)) this.level.platforms.push(this.raft);
     w.audio.warn(); w.audio.splat(); w.audio.thunk(); w.scare(); w.shake(this.def.tank ? 1.8 : 1.2); w.magic.nudge(this.def.x0, 8, 1.1);
@@ -296,7 +310,10 @@ export class Wave {
   sweep(w) {
     const me = { x: this.f, y: 4, vx: this.v, hw: 0.8, heavy: true };
     for (const r of w.site.robots) if (r.crush(this.f, 0.8)) { w.audio.splat(); this.drops.throw(this.f, 5, 8, 4, 8); }
-    for (const e of w.site.events) if ((e.boxes && !e.hit) || (e.list && e.gone === false)) if (e !== this) e.update(0, { ...w, movers: [me] });
+    for (const e of w.site.events) if ((e.boxes && !e.hit) || (e.list && e.gone === false)) if (e !== this) {
+      e.update(0, { ...w, movers: [me] });
+      if (e.hit) for (const b of e.boxes) b.vz = Math.min(0, b.vz);            // on the road or in the pond, never out in front of the ground
+    }
   }
 
   update(dt, w) {
@@ -312,9 +329,11 @@ export class Wave {
     }
     if (this.state === 'done') { if (foot && p.x < d.x0 - 1) this.state = 'wait'; return; }
     const end = d.x1, left = end - r.x;
+    // the last one is the big one, and it is still growing when it gets there
+    this.big = d.tank ? 1.2 + 0.4 * Math.max(0, Math.min(1, (this.f - d.at) / (end - d.at))) : 1; this.deck = 0.98 * this.big;
     if (this.state === 'run') {
       this.k = Math.min(1, this.k + dt * 2.5);
-      const want = Math.max(2.6, Math.min(this.got ? 9 : 15, left * 2.6 + 1));
+      const want = Math.max(2.6, Math.min(this.got ? (d.tank ? 6 : 6.5) : 15, left * 2.6 + 1));
       this.v += (want - this.v) * Math.min(1, dt * 5); this.f += this.v * dt;
       if ((this.noise -= dt) < 0) { this.noise = 0.28; rush(w, 1.2); if (!w.reduced) this.drops.throw(this.f + 0.6, 5.2, 4, this.v * 0.7, 5); }
       this.sweep(w);
@@ -338,7 +357,9 @@ export class Wave {
     if (this.state !== 'run') r.group.position.z += (-1.5 - r.group.position.z) * Math.min(1, dt * 2);
     r.group.rotation.z = this.got && !w.reduced ? 0.05 + Math.sin(this.t * 5) * 0.035 : 0;
     r.place(dt);
-    this.sea.position.set(this.f, 4, 0); this.sea.scale.y = Math.max(0.01, this.k * this.big * (w.reduced ? 1 : 1 + Math.sin(this.t * 9) * 0.04));
+    // it comes up behind him, and round him once he has got his feet on the boards
+    if (this.state !== 'run' || p.carrier === r) this.sea.position.z = near(this.sea.position.z, 0, dt * 4);
+    this.sea.position.x = this.f; this.sea.position.y = 4; this.sea.scale.y = Math.max(0.01, this.k * this.big * (w.reduced ? 1 : 1 + Math.sin(this.t * 9) * 0.04));
     this.tail.scale.x = Math.max(0.02, Math.min(1, (this.f - d.x0) / LONG));
     this.jet.visible = this.state === 'run' && this.f - d.x0 < LONG + 6;
     if (this.jet.visible) this.jet.scale.y = w.reduced ? 1 : 1 + Math.sin(this.t * 30) * 0.06;
@@ -351,18 +372,19 @@ export class Wave {
 // ---- deep water, just lying there ----------------------------------------------------------
 export class Pond {
   constructor(scene, level, def) {
-    this.def = def; this.t = 0; this.in = false; this.sheets = [];
-    for (const [c, z, y, step] of [[FOAM, 0.62, 3.62, 0.8], [BLUE[0], 0.7, 3.5, 0.8], [FOAM, 0.76, 2.95, 1], [BLUE[1], 0.8, 2.86, 1], [BLUE[2], 0.84, 1.9, 1.25]]) {
-      const m = cut(scene, sheet(def.c0, def.c1 + 1, -6 - y, step, 0.13, () => 0), c, z); m.position.y = y; this.sheets.push(m);
+    this.def = def; this.t = 0; this.in = false; this.sheets = []; this.y = def.y ?? 3.62;
+    for (const [c, z, at, step] of [[FOAM, 0.62, 3.62, 0.8], [BLUE[0], 0.7, 3.5, 0.8], [FOAM, 0.76, 2.95, 1], [BLUE[1], 0.8, 2.86, 1], [BLUE[2], 0.84, 1.9, 1.25]]) {
+      const y = at + this.y - 3.62; if (y < 0.3) continue;
+      const m = cut(scene, sheet(def.c0, def.c1 + 1, 0.02 - y, step, 0.13, () => 0), c, z); m.position.y = y; this.sheets.push(m);
     }
-    this.drops = new Drops(scene, 3.4, 16);
+    this.drops = new Drops(scene, this.y - 0.2, 16);
   }
 
   update(dt, w) {
     this.t += dt; this.drops.update(dt);
     if (!w.reduced) this.sheets.forEach((m, k) => { m.position.x = Math.sin(this.t * 1.3 + (k >> 1) * 2.1) * 0.05; });
-    const under = w.mode === 'foot' && w.x > this.def.c0 && w.x < this.def.c1 + 1 && w.y < 3.2;
-    if (under && !this.in) { rush(w, 1.4); w.audio.land(); this.drops.throw(w.x, 3.6, 14, 0, 8); }
+    const under = w.mode === 'foot' && w.x > this.def.c0 && w.x < this.def.c1 + 1 && w.y < this.y - 0.4;
+    if (under && !this.in) { rush(w, 1.4); w.audio.land(); this.drops.throw(w.x, this.y, 14, 0, 8); }
     this.in = under;
   }
 }

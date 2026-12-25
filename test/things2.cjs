@@ -37,6 +37,18 @@ module.exports = async ({ open, ok }) => {
     ok('nobody is left on the bed at the far end' + name, far.x > 61, J(far));
     await p.context().close();
 
+    p = await open('2-1', opt);
+    const left = await p.evaluate(() => {
+      const o = {};
+      __eeri.debug.setPos(16, 4.02); play([], 10); play(['right'], 600, () => P.x > 27.5); o.there = P.x;
+      o.t = play(['left'], 500, () => P.x < 17); o.back = P.x; o.y = P.y;
+      o.r = play(['right'], 500, () => P.x > 27.5);
+      __eeri.debug.setPos(42, 4.02); play([], 10); play(['right'], 900, () => P.x > 61); o.long = play(['left'], 900, () => P.x < 43); o.end = P.x;
+      return o;
+    });
+    ok('the raft goes back the other way too' + name, left.back < 17 && left.y > 3.9 && left.r < 500 && left.end < 43, J(left));
+    await p.context().close();
+
     // ---- 2-2: the lids
     p = await open('2-2', opt);
     const b = await p.evaluate(() => {
@@ -48,29 +60,50 @@ module.exports = async ({ open, ok }) => {
     });
     ok('the lid throws him up to the deck, and the next one higher' + name, b.one && b.two && b.p1 === 1 && b.p2 === 1, J(b));
     ok('…and does it again for whoever comes back' + name, b.rest === 'rest' && b.twice === 2, J(b));
+    const h = await p.evaluate(() => {
+      const Q = (k) => S().more.filter((e) => e.type === 'spout')[k], o = { got: [] };
+      for (const [k, x, y] of [[0, 15.5, 4.02], [1, 25.5, 8.02]]) for (const d of [3.4, 2.4, 1.5]) {
+        __eeri.debug.setPos(x - 6 > 17 || k === 0 ? x - 5 : 18, y); play([], 420, () => Q(k).state === 'rest'); play([], 25); const n = Q(k).pops;
+        play(['right'], 90, () => P.x > x - d); play(['right', 'jump'], 16); play(['right'], 70, () => P.y > y + 3.7 && P.grounded); o.got.push([Q(k).pops - n, +P.y.toFixed(1)]);
+      }
+      return o;
+    });
+    ok('hopping over a lid does not get past it' + name, h.got.every(([n, y]) => n === 1 && y > 7), J(h));
     const c = await p.evaluate(() => {
       const V = () => S().more.find((e) => e.type === 'wave'), o = {};
       __eeri.debug.setPos(81.5, 4.02); play([], 30); o.wait = V().state; play(['right'], 500, () => V().got); o.got = V().got; o.at = P.x;
       play([], 400, () => V().state === 'done'); o.x = P.x; o.y = P.y; return o;
     });
+    const c2 = await p.evaluate(() => {
+      const V = () => S().more.find((e) => e.type === 'wave'), o = [];
+      for (let k = 0; k < 3; k++) { __eeri.debug.setPos(78, 4.02); play([], 10); const n = V().rides, t = play(['right'], 600, () => V().state === 'out'); o.push([V().rides - n, t]); play([], 200, () => V().state === 'done'); }
+      return o;
+    });
+    ok('…every time he comes back for it' + name, c2.every(([n, t]) => n === 1 && t > 60), J(c2));
     ok('the first wave picks him up and puts him down at the end' + name, c.wait === 'wait' && c.got && c.x > 89 && Math.abs(c.y - 4) < 0.1, J(c));
     await p.context().close();
 
     // ---- 2-3: the river
     p = await open('2-3', opt);
     const d = await p.evaluate(() => {
-      const V = () => S().more.find((e) => e.type === 'wave'), o = { low: 9 };
+      const V = () => S().more.find((e) => e.type === 'wave'), o = { low: 9 }; let k = 0;
       __eeri.debug.setPos(63, 4.02); play([], 20); play(['right'], 60, () => V().state === 'run');
-      play([], 200, () => V().got); play([], 40);
+      play([], 200, () => V().got); o.t = play([], 700, () => V().state !== 'run' || (o.low = Math.min(o.low, k++ < 40 ? 9 : P.y), false));
       play([], 700, () => { if (V().state === 'run') o.low = Math.min(o.low, P.y); return V().state === 'done'; });
       o.x = P.x; o.n = V().rides; o.mercy = P.mercyT; o.boxes = S().crates.slice(-2);
       return o;
     });
-    ok('the big one carries him over everything to the flag' + name, d.x > 82 && d.low > 4.4 && d.n === 1 && !d.mercy, J(d));
+    ok('the big one carries him over everything to the flag' + name, d.x > 82 && d.low > 4.4 && d.n === 1 && !d.mercy && d.t > 210, J(d));
     ok('…and takes the boxes with it' + name, d.boxes.every(Boolean), J(d));
+    const d2 = await p.evaluate(() => {
+      const V = () => S().more.find((e) => e.type === 'wave');
+      play(['left'], 900, () => P.x < 60.5 || P.mercyT); __eeri.debug.setPos(60, 4.02); play([], 10); const n = V().rides;
+      const t = play(['right'], 700, () => V().state === 'out'); return { t, n: V().rides - n, x: P.x };
+    });
+    ok('…and does it again after a walk back' + name, d2.n === 1 && d2.t > 210 && d2.x > 82, J(d2));
     const e = await p.evaluate(() => {
       const V = () => S().more.find((q) => q.type === 'wave');
-      __eeri.debug.setPos(74, 4.02); play([], 5); play(['right'], 60, () => P.y < 3); play([], 60); const back = P.x;       // on foot, into the hole, after it has gone
+      play([], 200, () => V().state === 'done'); __eeri.debug.setPos(74, 4.02); play([], 5); play(['right'], 60, () => P.y < 3); play([], 60); const back = P.x;       // on foot, into the hole, after it has gone
       return { back, y: P.y, state: V().state };
     });
     ok('a fall after the wave has gone puts him on the near lip' + name, e.back < 75 && e.y > 3.9, J(e));

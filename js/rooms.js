@@ -34,7 +34,7 @@ import {
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
 } from './parts.js?v=71';
-import { fills, spout, wave, pond } from './world2-parts.js?v=71';
+import { fills, spout, wave, pond, seep } from './world2-parts.js?v=71';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -353,7 +353,7 @@ export const ROOMS = [
       machine('excavator', 63, [59, 70]),
       girderStack(65),
       boltRun(5, 62, 65),
-      chasm(71, 77),
+      seep(71, 77),
       wave(79.5, 81.5, 91),
       boltRun(5, 79, 83),
       boltRun(6, 84, 91),
