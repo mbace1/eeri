@@ -99,7 +99,7 @@ export const ROOMS = [
 
       shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
       shot(47, 62, { z: 34, y: 2.8 }),
-      shot(62, 74, { z: 38, y: 3.2, lead: 3.2 }),
+      shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 16 }),
       shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 16 }),
     ],
   },

@@ -39,7 +39,7 @@ const errs = [];
   };
 
   const toy = async () => {
-    const p = await open('?skip#eeri-1-3');
+    const p = await open('?skip');
     const F = await p.evaluate(() => window.__eeri.debug.friends());
     ok('three friends are hiding in 1-1', F.length === 3 && F.every((f) => f.state === 'box'), JSON.stringify(F));
     ok('and none on top of the machine he has to read', await p.evaluate(() => window.__eeri.debug.friends()

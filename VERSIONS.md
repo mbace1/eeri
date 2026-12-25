@@ -23,6 +23,13 @@ something to it. Level 1-1 is rebuilt so that it starts things itself
 - Reduced motion: nothing shakes, everything still happens.
 - `test/events.cjs` plays the four on its own clock, both ways, in seconds.
 
+**And three things the trailer camera caught**, all older than this version: the
+brick wall in 1-3, 2-3, 3-3 and 4-3 came down in the map and stayed standing in
+the picture, so he walked through solid brick (it cracks, then falls, now);
+holding the button to swing also lowered the crane's jib, which put the ball
+under the ground; and the hanging load in 4-2 wound up, warned him, and swung
+four tiles over his head.
+
 ## v16.4 — Eeri acts
 
 Playtest: "Can you use current mesh and just make more and more better

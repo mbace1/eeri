@@ -822,7 +822,7 @@ async function boot() {
   // …AND THE DIGGER IS A DOG. One he has woken, or could wake, comes when it
   // is whistled for: over to him, as far as its own track goes, and stops.
   const hears = () => exc && (exc.asleep || exc.tamed) && jobAt() && !nearExc()
-    && Math.abs(player.x - exc.x) < 14 && Math.abs(player.y - exc.y) < 3;
+    && Math.abs(player.x - exc.x) < (exc.tamed ? 30 : 14) && Math.abs(player.y - exc.y) < 3;
   function heel(dt) {
     const d = player.x - exc.x, [a, b] = exc.track || [exc.x, exc.x];
     if (exc.coming && (Math.abs(d) < 2.3 || (d < 0 ? exc.x <= a + 0.1 : exc.x >= b - 0.1))) {
@@ -1132,7 +1132,7 @@ async function boot() {
       tamed: () => !!exc?.tamed,
       bank: () => site.bank ? { remaining: site.bank.remaining, cleared: site.bank.cleared } : null,
       girder: () => site.girder ? { state: site.girder.state, carrying: !!exc?.carrying } : null,
-      wall: () => site.wall ? { hits: site.wall.hits, cracked: site.wall.cracked, cleared: site.wall.cleared } : null,
+      wall: () => site.wall ? { hits: site.wall.hits, cracked: site.wall.cracked, cleared: site.wall.cleared, shown: [0, 1, 2].filter((k) => site.wall.n[`state${k}`]?.visible) } : null,
       sheet: () => site.sheet ? { remaining: site.sheet.remaining, cleared: site.sheet.cleared } : null,
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
@@ -1493,6 +1493,7 @@ async function boot() {
       else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
       else if (shy && player.y > 3) cue.set('whistle', over(shy.x, 6.1));
       else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) cue.set('whistle', overExc());
+      else if (stuckAt && hears()) cue.set('whistle', over(player.x, player.y + 2.4));
       else if (stuckAt) cue.set('fetchBack', overExc());
       else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
       else cue.set(null);

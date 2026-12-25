@@ -231,7 +231,9 @@ export class Crane {
 
     if (controls) {
       const dir = (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0);
-      this.boomTarget = Math.max(0.12, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
+      // DOWN SWINGS; it does not lower the jib as well. It did both, and a held
+      // button put the ball a tile under the ground it was swinging over.
+      this.boomTarget = Math.max(0.4, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
       if (controls.swing) this.heave();
     }
     this.animate(dt, drive);
