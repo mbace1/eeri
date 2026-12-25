@@ -235,22 +235,16 @@
       }
     },
     "floodlight": {
-      "file": "3d/floodlight_v1.glb",
-      "status": "placeholder",
-      "_note": "NOT RIDEABLE \u2014 no seat, no step, deliberately: it is site furniture that lights a dark span. `lamps` animates by EMISSIVE SWAP rather than by transform, the only machine in the fleet whose animation is a material. Weakest mesh of the eight: Meshy fused the four lamps into one head.",
+      "file": "3d/ride/floodlight.glb",
+      "status": "live",
+      "_note": "He stands on the roof, so it needs no seat of its own: js/floodtruck.js adds one. The model looks left and is turned round there. `lamps` tips.",
       "nodes": [
         "body",
         "mast",
         "lamps",
         "wheels",
         "beacon"
-      ],
-      "paint": {
-        "body": "MACHINE",
-        "mast": "DARK",
-        "lamps": "STEEL1",
-        "wheels": "DARK"
-      }
+      ]
     },
     "workerbot": {
       "file": "3d/workerbot_v1.glb",

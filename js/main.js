@@ -29,6 +29,7 @@ import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?
 import { Nap } from './sleep.js?v=74';
 import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=74';
 import { buildPickerModel, Picker } from './picker.js?v=74';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=74';
 import { buildFlattenerModel } from './flattener.js?v=74';
 import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=74';
 import { Hoist } from './hoist.js?v=74';
@@ -472,6 +473,7 @@ async function boot() {
       flattener: { key: 'flattener', build: buildFlattenerModel },
       pump: { key: 'pump', build: buildPumpModel },
       cherrypicker: { key: 'cherrypicker', build: buildPickerModel },
+      floodlight: { key: 'floodlight', build: buildFloodlightModel },
     };
     const md = def.machines[0];
     let machine = null;
@@ -484,6 +486,7 @@ async function boot() {
       machine = (md.verbs || []).includes('smash')
         ? new Crane(level, md.x, y, asset, false)
         : md.type === 'cherrypicker' ? new Picker(level, md.x, y, asset)
+        : md.type === 'floodlight' ? new FloodTruck(level, md.x, y, asset)
         : new Excavator(level, md.x, y, asset, false);
     }
     if (machine) {
@@ -496,12 +499,13 @@ async function boot() {
       // per-kind rest pose it otherwise has no reason to know about.
       if (machine.kind === 'flattener') { machine.boomTarget = 0; machine.stickTarget = 0; }
       group.add(machine.group, machine.shadow, ...machine.puffs);
+      if (machine.beam) group.add(machine.beam);
     }
     // WORLD 1's MACHINES ARE ASLEEP (owner, 2026-12-23: "make the digger
     // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
     // first machine a player ever meets is something you wake, not dodge.
     let nap = null;
-    if (machine && (i < 3 || i === OWN || md.type === 'cherrypicker')) {   // nothing on that one swings
+    if (machine && (i < 3 || i === OWN || machine.perch)) {   // nothing on that one swings
       machine.asleep = true;
       nap = new Nap(machine, REDUCED);
       group.add(nap.group);
@@ -749,6 +753,8 @@ async function boot() {
     if (site.wall && !site.wall.cleared) return over((d.wall.c0 + d.wall.c1 + 1) / 2, d.wall.cy0 + d.wall.rows + 0.5);
     if (site.flooded && !site.flooded.cleared) return over((d.flooded.c0 + d.flooded.c1 + 1) / 2, G + 1.6);
     if (d.lift && (mode === 'riding' || player.x < d.lift.c0)) return over(d.lift.c0 + 0.6, d.lift.top + 0.6);
+    // over the truck, not over the flower: it is the flower he has to see
+    if (exc?.lights && exc.want) return over(exc.lamp().x + 0.6, exc.lamp().y + 2);
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
     if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
     return null;
@@ -852,7 +858,7 @@ async function boot() {
     mode = 'mounting'; moveT = 0;
     from.set(player.x, player.y, 0);
     exc.stepWorld(mid); mid.y += 0.9; mid.z = 0;
-    if (exc.basketX) mid.set((player.x + exc.basketX) / 2, exc.floor + 2.6, 0);
+    if (exc.perch) mid.set((player.x + exc.perch.x) / 2, exc.perch.y + 2.6, 0);
     if (exc.asleep) audio.horn();     // …or the sleeper wakes up and says hello
     exc.tame(); exc.coming = false;   // the threat becomes the tool
     input.take('action'); input.take('jump');
@@ -864,7 +870,7 @@ async function boot() {
   // ordinary jump: he steers it, and he lands on whatever he lands on.
   function leap(v = 9) {
     mode = 'foot'; scene.add(kid.group);
-    player.x = exc.basketX; player.y = exc.floor + 0.15;
+    player.x = exc.perch.x; player.y = exc.perch.y + 0.15;
     player.vx = input.axis() * 4.5; player.vy = v;
     player.cutJump = false; player.jumpBufT = 0; player.groundedT = 0; player.grounded = false; player.climbing = false;
     kid.setFace(input.axis() || 1); kid.shadow.visible = true;
@@ -872,7 +878,7 @@ async function boot() {
     input.take('action'); input.take('jump'); input.take('up');
   }
   function startDismount(thrown = false) {
-    if (exc.basketX) { leap(); if (thrown) player.mercyT = 1.3; return; }
+    if (exc.perch) { leap(); if (thrown) player.mercyT = 1.3; return; }
     mode = 'dismounting'; moveT = 0;
     exc.seatWorld(from); from.z = 0;
     const gx = exc.x - exc.face * (thrown ? 4.2 : 2.6);
@@ -960,7 +966,7 @@ async function boot() {
     if (transitioning) return;
     if (slot !== own.slot) { own.slot = slot; own.code = save.own(slot); own.undo = []; bay = 0; }
     // on the shelf before the room is, so the very first card he taps is quick too
-    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel]]);
+    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel]]);
     makeNext = true; goSite(OWN);
   };
   /** Build what the code says NOW. Taps can outrun it, so it goes round again. */
@@ -1159,7 +1165,7 @@ async function boot() {
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
       flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
-      machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, bumped: !!exc.bumped, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
+      machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, bumped: !!exc.bumped, aim: exc.aim, lamp: exc.lamp?.() ?? null, want: exc.want ?? null, on: exc.on, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
       job: () => jobAt(),
@@ -1258,6 +1264,7 @@ async function boot() {
       cleared: () => cleared,
       dig: () => site.bank?.dig(),
       flatten: () => site.sheet?.flatten(),
+      asleep: () => site.events.find((e) => e.next)?.next() ?? null,
       drain: () => site.flooded?.drain(),
       goSite: (i) => goSite(i),
       tris: () => renderer.info.render.triangles,
@@ -1568,7 +1575,7 @@ async function boot() {
         // never to allow. A little up and a little toward the camera puts his
         // head and shoulders clear of the machine, which is the whole read:
         // a kid too small for the seat, driving anyway.
-        if (exc.basketX) kid.group.position.set(0, 0, 0); else kid.group.position.set(0.04, 0.2, 0.16);
+        if (exc.perch) kid.group.position.set(0, 0, 0); else kid.group.position.set(0.04, 0.2, 0.16);
         kid.group.rotation.y = 0; kid.turn = 0;
         // drain the way IN or the same press is read again as the way OUT —
         // a player who mashes E would climb in and fall straight back out
@@ -1587,14 +1594,14 @@ async function boot() {
         boomDown: hasBoom && input.down.down,
         swing: input.down.down,       // the crane reads DOWN as "heave"
       });
-      player.x = exc.basketX || exc.x; player.y = exc.floor ?? exc.y + 1; player.vx = 0; player.vy = 0;
+      player.x = exc.perch?.x ?? exc.x; player.y = exc.perch?.y ?? exc.y + 1; player.vx = 0; player.vy = 0;
       player.mercyT = Math.max(0, player.mercyT - dt);
       if (god) player.mercyT = 9;   // dev: invincible, see debug.invincible
       // his hands are on the levers, and the levers are what it is really doing
       const did = exc.n.boom.rotation.z - boomWas;
       leverNow += (Math.max(-1, Math.min(1, did * 45)) - leverNow) * Math.min(1, dt * 10);
       Object.assign(kid.at, { lever: leverNow, drive: input.axis() * exc.face, look: null });
-      if (exc.basketX) { if (input.axis()) kid.setFace(input.axis()); kid.pose('idle', t); } else kid.pose('ride', t);   // he stands, in a basket
+      if (exc.perch) { if (input.axis()) kid.setFace(input.axis()); kid.pose('idle', t); } else kid.pose('ride', t);   // he stands, in a basket or on a roof
       kid.shadow.visible = false;
       kid.group.visible = true;
       audio.idleLoad(Math.min(1, Math.abs(exc.vx) / 3.4));
@@ -1614,6 +1621,13 @@ async function boot() {
         if (Math.abs(exc.rising) > 1 && (hydroT -= dt) < 0) { hydroT = 0.26; audio.boom(); }
         exc.pushT = high && near && exc.blocked > 0 && input.axis() > 0 ? exc.pushT + dt : 0;
         
+      }
+
+      // SHINE. The picture sits on whoever is asleep and says which way to tip it
+      if (exc.lights) {
+        const l = exc.lamp(), b = exc.want, d = b ? Math.atan2(b.y - l.y, b.x - l.x) - exc.aim : 0;
+        rideHint = !b || b.x - l.x > 14 ? 'ride' : exc.lights(b.x, b.y) > 0.2 ? null : d > 0 ? 'aimUp' : 'aimDown';
+        if (Math.abs(exc.aimV) > 0.5 && (hydroT -= dt) < 0) { hydroT = 0.3; audio.boom(); }
       }
 
       // THE SMASH: the ball that swung at you unmanned is the ball you swing
@@ -1742,7 +1756,7 @@ async function boot() {
 
       // the job is done: say how to get out, over the cab, and only then
       const jobNow = jobAt();
-      if (!jobNow && (site.bank || site.wall || site.sheet || site.flooded || site.girder)) {
+      if (!jobNow && (site.bank || site.wall || site.sheet || site.flooded || site.girder || exc.lights)) {
         // …unless there is still a row of boards in front of him to push over
         const row = site.events.find((e) => e instanceof Dominoes && !e.gone && e.def.x > exc.x);
         cue.set(row ? 'ride' : 'hop', over(exc.x, exc.y + exc.h + 0.9));

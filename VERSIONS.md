@@ -1,5 +1,25 @@
 # EERI — versions
 
+## v18.0 — New machines
+
+Worlds 3 and 4 each get a ride of their own. Both do something no other machine
+in the game does, and the jobs they replace were World 1's over again.
+
+- **World 3: the cherry picker.** He stands in the basket and goes up through
+  the treetops. The leaves rustle and part, a bird flies out, and he steps out
+  on a cliff nothing else gets him to. In 3-3 there is a deck in the way, so he
+  goes round it. He can jump out anywhere; an empty basket comes down again.
+- **World 4: the floodlight truck.** He stands on the roof and tips the big
+  lamp. What it shines on wakes up: flowers asleep in their pots lift their
+  heads, open, and hold him. In 4-2 they fill a hole, in 4-3 they are a stair up
+  to the last lamp of all. Roughly right is right: near a flower the lamp leans
+  toward it by itself.
+- **Everything that flies has its colours back.** Confetti, dust, chips and
+  leaves had been drawn black, in every level, for a long time.
+- `js/picker.js`, `js/floodtruck.js`, `js/world3-*.js`, `js/world4-*.js`;
+  `test/things3.cjs`, `test/things4.cjs`.
+- The iPad version does not have any of this yet.
+
 ## v17.3 — His own surprises
 
 - **The surprises are on his building table.** Nine new cards: boxes, a floor

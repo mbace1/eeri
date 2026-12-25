@@ -29,7 +29,12 @@ const lamp = (k) => k * LAMP + LAMP / 2;             // where lamp k hangs
 
 // how lit it is at x, from the row of cells
 const SHADE = `
-  uniform float uB[${N}]; uniform vec3 uHim; varying vec2 vAt;
+  uniform float uB[${N}]; uniform vec3 uHim; uniform vec4 uBeam; varying vec2 vAt;
+  // the floodlight's beam: how far along it, how far off the middle
+  float beam() {
+    vec2 d = vAt - uBeam.xy, a = vec2( cos( uBeam.z ), sin( uBeam.z ) ); float u = dot( d, a ), v = abs( a.x * d.y - a.y * d.x );
+    return uBeam.w * step( 0.0, u ) * ( 1.0 - smoothstep( 0.6, 1.25, v / ( 0.5 + u * 0.151 ) ) ) * ( 1.0 - smoothstep( 13.0, 17.0, u ) );
+  }
   float lit() {
     float c = clamp( vAt.x / ${CELL}.0 - 0.5, 0.0, ${N - 1}.0 ), i = floor( c );
     return mix( uB[int( i )], uB[min( int( i ) + 1, ${N - 1} )], smoothstep( 0.0, 1.0, c - i ) );
@@ -43,12 +48,12 @@ export class Lights {
     const L = Math.ceil(96 / LAMP);
     this.on = Array(L).fill(!def.dark); this.queue = []; this.spots = new Map();
     this.now = new Float32Array(N).fill(def.dark ? 0 : 1);
-    const u = this.u = { uB: { value: this.now }, uHim: { value: new THREE.Vector3(4, 5, 4) } };
+    const u = this.u = { uB: { value: this.now }, uHim: { value: new THREE.Vector3(4, 5, 4) }, uBeam: { value: new THREE.Vector4(0, 0, 0, 0) } };
 
     const sheet = (z, order, body) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(150, 46), shader(u, `
         float d = length( ( vAt - uHim.xy ) * vec2( 0.86, 1.0 ) );
-        float open = max( lit(), 1.0 - smoothstep( uHim.z * 0.55, uHim.z * 1.45, d ) );
+        float open = max( lit(), 1.0 - smoothstep( uHim.z * 0.55, uHim.z * 1.45, d ) ); open = max( open, beam() );
         ${body}`));
       m.position.set(48, 10, z); m.renderOrder = order; m.userData.noShadow = m.userData.staged = true; m.name = 'dark'; m.visible = false;
       scene.add(m); return m;
@@ -215,8 +220,9 @@ export class Lights {
     for (const s of this.set) this.dim(s, s.far ? 1 - 0.6 * dark : this.at(s.x));
 
     // the hole he carries about with him; the cab's is bigger and looks ahead
-    const cab = w.riding && w.exc, him = this.u.uHim.value, x = cab ? w.exc.x + 2.5 : w.x + Math.sign(w.vx) * Math.min(1, Math.abs(w.vx) / 5) * 0.9, k = Math.min(1, dt * 6);
+    const truck = w.exc?.lights ? w.exc : null, cab = w.riding && w.exc && !truck, him = this.u.uHim.value, x = cab ? w.exc.x + 2.5 : w.x + Math.sign(w.vx) * Math.min(1, Math.abs(w.vx) / 5) * 0.9, k = Math.min(1, dt * 6);
     him.x += (x - him.x) * (Math.abs(x - him.x) > 12 ? 1 : k); him.y += ((cab ? 5.6 : w.y + 1.1) - him.y) * Math.min(1, dt * 9); him.z += ((cab ? 9 : 5.4) - him.z) * k;
+    if (truck) { const l = truck.lamp(); this.u.uBeam.value.set(l.x, l.y, truck.aim, truck.on); }
     const here = 1 - this.at(w.x);
     this.beam.visible = here > 0.02; this.beam.material.opacity = 0.55 * here; this.beam.position.set(him.x, him.y, -0.16); this.beam.scale.setScalar(him.z / 5);
     this.torch.x = him.x - 1.2; this.torch.on = dark > 0.02 ? Math.max(0.85 * here, 0.7 * dark) : 0;      // on for as long as any lamp is out
@@ -343,4 +349,80 @@ export class Bulbs {
   debug() { return { type: 'Bulbs', lit: this.lit, of: this.list.length, sign: !!this.def.sign }; }
 }
 
-export const WORLD4 = { Lights, Button, Bulbs };
+// ---- the ones who are asleep ------------------------------------------------------------
+// A flower a head: shut and hanging in the dark, wide open and something to stand
+// on once the floodlight has been on it for about half a second.
+const NEED = 0.45, EYE = PAL.INK;
+export class Garden {
+  constructor(scene, level, def) {
+    this.level = level; this.def = def; this.t = 0;
+    const green = M(PAL.GREEN_DK, 'card'), lime = M(PAL.GREEN, 'felt'), pot = M(PAL.HAZARD), rim = M(mix(PAL.HAZARD, PAL.CLOUD, 0.25)), ink = flat(EYE);
+    this.list = def.heads.map(([c, top], i) => {
+      const x = c + 1, tall = top - def.foot, g = new THREE.Group(); g.position.set(x, def.foot, -0.35); scene.add(g);
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.46, 0.8, 18), pot); p.position.y = 0.4; g.add(p);
+      const r = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.2, 18), rim); r.position.y = 0.8; g.add(r);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 1, 10), green); stem.geometry.translate(0, 0.5, 0); stem.position.y = 0.75; g.add(stem);
+      const leaves = [-1, 1].map((s) => { const l = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), lime); m.scale.set(1.25, 0.16, 0.6); m.position.x = s * 0.5; l.add(m); l.rotation.z = s * 0.35; g.add(l); return { l, s }; });
+      // the head: a cup with a face on it, and the petals round the top
+      const head = new THREE.Group(); g.add(head);
+      const hue = PAINT[(i * 2 + 1) % 5], petal = M(hue, 'felt'), back = M(mix(hue, PAL.INK, 0.28), 'card'), gold = M(PAL.MACHINE, 'felt');
+      const cup = new THREE.Mesh(new THREE.SphereGeometry(0.62, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), gold); cup.scale.set(1.12, 1.15, 1); head.add(cup);
+      const top_ = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.69, 0.16, 24), gold); top_.position.y = -0.02; head.add(top_);
+      const petals = [];
+      for (let k = 0; k < 9; k++) {
+        const a = new THREE.Group(), b = new THREE.Group(); a.rotation.y = k * Math.PI * 2 / 9; a.add(b); b.position.x = 0.6; b.position.y = -0.03;
+        for (const [m, y, q] of [[petal, 0, 1], [back, -0.05, 1.1]]) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), m); f.scale.set(1.15 * q, 0.13, 0.72 * q); f.position.set(0.42, y, 0); b.add(f); }
+        head.add(a); petals.push(b);
+      }
+      const eyes = [-1, 1].map((s) => { const e = new THREE.Mesh(new THREE.CircleGeometry(0.085, 14), ink); e.position.set(s * 0.2, -0.27, 0.6); head.add(e); return e; });
+      const grin = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 14, Math.PI), ink); grin.rotation.z = Math.PI; grin.position.set(0, -0.4, 0.55); head.add(grin);
+      return { c, top, x, tall, g, stem, leaves, head, petals, eyes, grin, k: 0, v: 0, up: 0, awake: false, bow: i % 2 ? 1 : -1 };
+    });
+    for (const f of this.list) this.lay(f);
+  }
+
+  /** The next one that is still asleep, and where its head hangs. */
+  next() { const f = this.list.find((q) => !q.awake); return f ? this.bud(f) : null; }
+  bud(f) { return { x: f.x - 0.35, y: this.def.foot + this.height(f, 0) - 0.3 }; }
+  height(f, up) { return f.tall * (0.62 + 0.38 * up); }
+
+  lay(f) {
+    const u = f.up, o = Math.max(0, Math.min(1, u)), y = this.height(f, u), still = 1 - o;
+    f.stem.scale.y = Math.max(0.1, y - 0.75 - 0.55 * o - 0.1); f.head.position.set(-0.42 * still, y - 0.08 * o, 0.1);
+    f.head.rotation.z = still * (1.15 + Math.sin(this.t * 1.5 + f.x) * 0.05) - f.k * 0.5 * still;       // it lifts its head as the light warms it
+    for (const { l, s } of f.leaves) { l.position.y = 0.75 + (y - 0.75) * 0.45; l.rotation.z = s * (0.35 - 0.9 * still); }
+    for (const p of f.petals) p.rotation.z = still * 1.35 + 0.06;
+    for (const e of f.eyes) e.scale.y = f.awake ? ((this.t * 0.35 + f.x) % 1 > 0.96 ? 0.15 : 1) : 0.16;
+    f.grin.scale.setScalar(0.5 + o * 0.5);
+  }
+
+  update(dt, w) {
+    this.t += dt;
+    const truck = w.exc?.lights ? w.exc : null;
+    if (truck) truck.want = this.next();
+    this.list.forEach((f, i) => {
+      if (!f.awake) {
+        const b = this.bud(f), lit = truck && w.riding ? truck.lights(b.x, b.y) : 0;
+        f.k = Math.max(0, Math.min(1, f.k + (lit > 0.15 ? dt / NEED : -dt * 0.7)));
+        if (f.k >= 1) {
+          f.awake = true; f.v = w.reduced ? 0 : 3; for (let cy = this.def.climb ? this.def.foot : f.top - 1; cy < f.top; cy++) this.level.fillRow(f.c, f.c + 1, cy, this.def.climb ? 'L' : 'G');
+          w.audio.bolt(3 + i * 3); w.audio.friend(); w.shake(0.5); w.paper(f.x, f.top, 70, 1);
+        }
+      } else if (f.up !== 1 || f.v) {
+        if (w.reduced) f.up = Math.min(1, f.up + dt * 3);
+        else { f.v += ((1 - f.up) * 130 - f.v * 13) * dt; f.up += f.v * dt; if (Math.abs(f.v) < 0.02 && Math.abs(1 - f.up) < 0.004) { f.up = 1; f.v = 0; } }
+      }
+      if (f.awake) {
+        w.site.events.find((e) => e instanceof Lights)?.spot(f.x, 0.9);
+        // it gives a little when he lands on it
+        const on = !w.riding && w.grounded && Math.abs(w.x - f.x) < 1.3 && Math.abs(w.y - f.top) < 0.15;
+        if (on && !f.on && !w.reduced) { f.v = -1.1; w.audio.land(); } f.on = on;
+      }
+      this.lay(f);
+    });
+  }
+
+  debug() { return { type: 'Garden', awake: this.list.filter((f) => f.awake).length, of: this.list.length }; }
+}
+
+export const WORLD4 = { Lights, Button, Bulbs, Garden };

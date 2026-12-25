@@ -37,4 +37,28 @@ export const bulbs = (c0, c1, y, to = null, up = 0) => ({
 });
 
 // The last ones: the gold bolt off the counter, big as a house, in bulbs.
-export const sign = (x, y, r, at) => ({ kind: 'sign', x, event: { type: 'Bulbs', sign: { x, y, r }, at, to: null } });
+export const sign = (x, y, r, at, to = null) => ({ kind: 'sign', x, event: { type: 'Bulbs', sign: { x, y, r }, at, to } });
+
+// FLOWERS THAT ARE ASLEEP (js/picker.js's truck, the floodlight). Each is shut and
+// hanging its head in the dark. Shine on it and it wakes, grows, opens, and its
+// face is somewhere to stand. `heads`: [left column, the height it holds him at].
+// With `h` they climb a cliff at c0, and he cannot run by underneath; without, c0 to c1 is a hole they fill.
+export const garden = (c0, c1, heads, h = 0) => ({
+  kind: 'garden', c0, c1, h, heads,
+  stamp: (g) => { for (let cy = h ? GROUND : 0; cy < (h ? GROUND + h : GROUND); cy++) row(g, cy, c0, c1, h ? '#' : ' '); },
+  ...(h ? {} : { pit: { c0, c1, backX: c0 - 3 }, blocksMachine: true }),
+  obstacle: { at: c0, kind: h ? 'step' : 'gap', size: h || c1 - c0 + 1, clears: 'shine', heads: heads.length },
+  event: {
+    type: 'Garden', heads, climb: !!h, foot: h ? GROUND : 0, asks: heads.map(([c]) => c + 1), busy: { x: (heads[0][0] + c1) / 2, r: (c1 - heads[0][0]) / 2 + 3 },
+    finished: (g) => { for (const [c, top] of heads) for (let cy = h ? GROUND : top - 1; cy < top; cy++) row(g, cy, c, c + 1, h ? 'L' : 'G'); },
+    check: (room, solidAt, note) => {
+      // from the lip, head to head, to the far side: no more than he can jump
+      let x = h ? null : c0, y = GROUND;
+      for (const [c, top] of [...heads, h ? [c0, GROUND + h] : [c1 + 1, GROUND]]) {
+        if (top - y > 2) note(`the flower at x=${c} holds him ${top - y} higher than the one before`);
+        if (x !== null && c - x > 3) note(`it is ${c - x} tiles to the flower at x=${c}`);
+        x = c + 2; y = top;
+      }
+    },
+  },
+});

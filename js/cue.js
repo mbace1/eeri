@@ -47,6 +47,8 @@ const PIC = {
   // somebody in a basket, going up
   rise: () => svg(`<path d="M12 11h11l-1.500 9h-8z"/><circle cx="17.500" cy="6" r="3"/><path d="M14.500 11q3-3.500 6 0z"/>
     <path d="M6 22V4M2 8l4-5 4 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/>`),
+  // a lamp, and what is in front of it
+  shine: () => svg(`<path d="M9 8.500 23 2v20L9 15.500z" opacity="0.45"/><rect x="1" y="9.500" width="5" height="5" rx="1"/><path d="M5 7h4.500v10H5z"/>`),
   // water going up a pipe
   pump: () => svg(`<g opacity="0.55"><path d="M1 17q3-3 5.500 0t5.500 0 5.500 0 5.500 0v6H1z"/></g>
     <path d="M9 21V5h9" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -83,6 +85,8 @@ const SHOW = {
   carry:     { pic: ['lift'], call: ['tR'] },
   seat:      { pic: ['lift'], call: ['tD'], hold: true },
   rise:      { pic: ['rise'], call: ['tU'], hold: true },
+  aimUp:     { pic: ['shine'], call: ['tU'], hold: true },
+  aimDown:   { pic: ['shine'], call: ['tD'], hold: true },
   basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },
   smash:     { pic: ['smash'], call: ['tD'], hold: true },
   hop:       { pic: ['run'], call: ['tA'] },

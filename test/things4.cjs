@@ -98,18 +98,49 @@ module.exports = async ({ open, ok }) => {
     ok('the first button is good for a stretch, not the lot' + name, c.one.includes('1') && c.one.includes('0'), c.one);
     ok('the dark comes after him, lamp by lamp, and stays behind' + name, c.two && c.off >= 3 && c.near > 2, JSON.stringify(c));
     ok('…and never two of them inside half a second' + name, c.gap >= 30, c.gap + ' frames');
-    ok('the third one ends it' + name, c.three && !c.all.includes('0') && !c.chase, JSON.stringify(c));
+    ok('the third one ends it, as far as the floodlight' + name, c.three && c.all === '111111111000' && !c.chase, JSON.stringify(c));
     if (!name) {
     const d = await p.evaluate(async () => {
       const o = {}; await site(11); __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); play([], 1200); o.slept = L().on; o.x0 = P.x;
       go(900, () => B()[2].down); play([], 500); o.on = L().on; o.x = P.x;
-      // the wall comes down and the last lamp of all goes on
-      __eeri.debug.setPos(86, 4.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit;
+      // up on the cliff the last lamp of all goes on, and with it the rest
+      __eeri.debug.setPos(81, 12.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit; play([], 240); o.rest = L().on;
       return o;
     });
-    ok('stand still in the chase and it can still be finished' + name, d.slept.indexOf('1') < 0 && !d.on.includes('0'), JSON.stringify(d));
+    ok('stand still in the chase and it can still be finished' + name, d.slept.indexOf('1') < 0 && d.on === '111111111000', JSON.stringify(d));
     ok('the big star lights up' + name, d.sign === 32, d.sign);
+    ok('…and every lamp with it', !d.rest.includes('0'), d.rest);
     }
     await p.context().close();
+
+    // ---- the floodlight, and who it wakes
+    for (const [slug, x, of, gap] of [['4-2', 63, 2, 76], ['4-3', 68, 3, 78]]) {
+      p = await open(slug, opt); await p.evaluate(helpers);
+      const f = await p.evaluate(([x, gap]) => {
+        const o = {}, M = () => __eeri.debug.machine(), G = () => S().more.find((e) => e.type === 'Garden');
+        const press = (k, n = 4) => { play([k], n); play([], 2); };
+        __eeri.debug.setPos(x, 4.02); play([], 20); o.off = M().on; o.mode0 = __eeri.mode();
+        press('action'); play([], 90); o.mode = __eeri.mode(); o.on = M().on; o.stand = P.y - __eeri.debug.excPos().y;
+        o.awake0 = G().awake;
+        // a child: hold it toward the flower, let go when the light is on it
+        const aim = () => { const m = M(); return m.want ? Math.atan2(m.want.y - m.lamp.y, m.want.x - m.lamp.x) - m.aim : 0; };
+        o.slow = 0;
+        for (let k = 0; k < 8 && M().want; k++) { const was = G().awake, d = aim(); let n = 0; if (Math.abs(d) > 0.2) n += play([d > 0 ? 'up' : 'down'], 300, () => Math.abs(aim()) < 0.2 || G().awake > was); n += play([], 120, () => G().awake > was); o.slow = Math.max(o.slow, n); }
+        o.awake = G().awake; o.of = G().of; o.want = M().want;
+        // it cannot be tipped past its ends, and it does not fall in the hole
+        play(['up'], 200); o.hi = M().aim; play(['down'], 300); o.lo = M().aim; play(['right'], 200); o.tx = __eeri.debug.excPos().x; o.ty = __eeri.debug.excPos().y;
+        press('action'); play([], 80); o.out = __eeri.mode(); play([], 40); o.offAgain = M().on;
+        go(900, () => P.x > gap + 8 && P.grounded); o.x = P.x; o.y = P.y;
+        return o;
+      }, [x, gap]);
+      ok(`${slug}: the lamp is off until he is on it` + name, f.off < 0.05 && f.mode === 'riding' && f.on > 0.9 && f.offAgain < 0.05, JSON.stringify(f));
+      ok('…and he stands on the roof' + name, f.stand > 1.6, f.stand);
+      ok('they sleep until it shines on them, then all wake' + name, f.awake0 === 0 && f.awake === of && f.of === of && !f.want, JSON.stringify(f));
+      ok('…each inside three seconds' + name, f.slow < 180, f.slow);
+      ok('the lamp stops at both ends' + name, f.hi < 1.06 && f.lo > -1.13, JSON.stringify(f));
+      ok('the truck stays out of the hole' + name, f.ty > 3.9, JSON.stringify(f));
+      ok('and they hold him, all the way over' + name, f.x > gap + 8, JSON.stringify(f));
+      await p.context().close();
+    }
   }
 };

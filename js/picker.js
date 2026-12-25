@@ -39,11 +39,66 @@ export function buildPickerModel() {
   return { root, nodes };
 }
 
-export class Picker extends Excavator {
+// What the two of them share: a small truck that faces right, always, and backs up.
+export class Truck extends Excavator {
   constructor(level, x, y, asset) {
     super(level, x, y, asset, false);
-    this.hw = HW; this.h = 2.2; this.face = 1; this.turn = -0.2;
-    this.up = PICK.low; this.upV = 0; this.manned = false; this.pushT = 0;
+    this.face = 1; this.turn = -0.2; this.manned = false; this.shadow.scale.set(2, 1, 0.75);
+  }
+  get swinging() { return false; }
+  body() { return { x: this.x, y: this.y, hw: this.hw, h: 2 }; }
+  work(dt) { this.update(dt, null); }
+
+  // drive, as far as the first thing in the way of any of these boxes
+  roll(dt, drive, boxes = [this.body()]) {
+    const L = this.level;
+    this.vx += (drive * PICK.top - this.vx) * Math.min(1, 5 * dt);
+    if (Math.abs(this.vx) < 0.02 && !drive) this.vx = 0;
+    const want = this.vx * dt; let dx = want; this.blocked = 0;
+    for (const b of boxes) {
+      const m = L.moveX(b, want);
+      if (Math.abs(m.x - b.x) < Math.abs(dx)) dx = m.x - b.x;
+      if (m.hit) { this.blocked = Math.sign(want); this.vx = 0; }
+    }
+    const nose = this.x + dx + Math.sign(want) * this.hw;
+    if (want && L.groundTop(nose, this.y + 0.5) < this.y - 1.5) { dx = 0; this.vx = 0; }
+    this.x += dx;
+    this.vy -= 30 * dt;
+    const my = L.moveY(this.body(), this.vy * dt); this.y = my.y; if (my.hit) this.vy = 0;
+  }
+
+  // the body: wheels, springs, breath, smoke. `r` is a wheel, `back` the exhaust
+  animate(dt, busy, r = 0.36, back = 1.9) {
+    const n = this.n;
+    this.group.rotation.y = this.turn;
+    for (const w of n.wheels.children) w.rotation.z -= (this.vx * dt) / r;
+    this.squashV += -this.squash * 30 * dt - this.squashV * 8 * dt;
+    this.squash += this.squashV * dt;
+    const nap = this.asleep ? Math.sin(this.t * 1.7) * 0.012 + this.stir * Math.sin(this.t * 5) * 0.012 : 0;
+    this.group.scale.y = 1 + Math.max(-0.1, Math.min(0.06, this.squash)) + nap;
+    if (n.beacon) n.beacon.rotation.y += dt * (this.manned ? 6 : 0);
+    this.group.position.set(this.x, this.y, this.group.position.z);
+    const gy = this.level.groundTop(this.x, this.y + 0.1);
+    this.shadow.position.set(this.x + 0.3, gy + 0.02, this.group.position.z); this.shadow.visible = gy > -3;
+    this.puffT -= dt;
+    if (this.puffT <= 0 && this.manned && busy) {
+      this.puffT = 0.3; const p = this.puffs.find((q) => q.life >= 1);
+      if (p) { p.life = 0; p.position.set(this.x - back, this.y + 0.7, 0.3); }
+    }
+    for (const p of this.puffs) {
+      if (p.life >= 1) { p.material.opacity = 0; continue; }
+      p.life = Math.min(1, p.life + dt / 0.9);
+      p.position.y += 0.9 * dt; p.position.x -= 0.5 * dt; p.scale.setScalar(1 + p.life * 2.2);
+      p.material.opacity = 0.45 * (1 - p.life);
+    }
+  }
+}
+
+export class Picker extends Truck {
+  constructor(level, x, y, asset) {
+    super(level, x, y, asset);
+    this.hw = HW; this.h = 2.2;
+    this.up = PICK.low; this.upV = 0; this.pushT = 0;
     const n = this.n, base = n.body.parent;
     asset.root.scale.setScalar(S);
     base.updateWorldMatrix(true, true);
@@ -64,14 +119,12 @@ export class Picker extends Excavator {
     pin.rotation.x = Math.PI / 2; slide.add(pin);
     // he stands on the floor of it, so he is not scaled with the truck
     n.seat = new THREE.Group(); this.group.add(n.seat);
-    this.shadow.scale.set(2, 1, 0.75);
     this.lay();
   }
 
-  get swinging() { return false; }
   get floor() { return this.y + this.up; }
   get basketX() { return this.x + PICK.ahead; }
-  body() { return { x: this.x, y: this.y, hw: HW, h: 2 }; }
+  get perch() { return { x: this.basketX, y: this.floor }; }      // where he stands
   cup() { return { x: this.basketX, y: this.floor, hw: BW, h: this.manned ? KID : 0.9 }; }
 
   // where the arm has to be for the basket to be where it is
@@ -86,29 +139,15 @@ export class Picker extends Excavator {
     n.seat.position.set(PICK.ahead + 0.12, this.up + 0.1, 0);
   }
 
-  work(dt) { this.update(dt, null); }
-
   update(dt, controls) {
     this.t += dt; this.manned = !!controls && 'boomUp' in controls;
     // left resting on the cliff, it would be up there for good and he would be
     // down here. It backs off until the basket is clear of the edge
     if (this.manned || this.up <= PICK.low + 0.05) this.backing = false;
     const drive = this.backing ? -0.6 : controls ? controls.drive : 0, L = this.level;
-    this.vx += (drive * PICK.top - this.vx) * Math.min(1, 5 * dt);
-    if (Math.abs(this.vx) < 0.02 && !drive) this.vx = 0;
-
     // the truck and the basket are two boxes on one arm: whichever meets
     // something first stops them both
-    this.blocked = 0;
-    const want = this.vx * dt, a = L.moveX(this.body(), want), c = L.moveX(this.cup(), want);
-    let dx = a.x - this.x; const cx = c.x - this.basketX;
-    if (Math.abs(cx) < Math.abs(dx)) dx = cx;
-    const nose = this.x + dx + Math.sign(want) * HW;
-    if (want && L.groundTop(nose, this.y + 0.5) < this.y - 1.5) { dx = 0; this.vx = 0; }
-    if (a.hit || c.hit) { this.blocked = Math.sign(want); this.vx = 0; }
-    this.x += dx;
-    this.vy -= 30 * dt;
-    const my = L.moveY(this.body(), this.vy * dt); this.y = my.y; if (my.hit) this.vy = 0;
+    this.roll(dt, drive, [this.body(), this.cup()]);
 
     // up and down. With nobody in it, it comes down again by itself
     const lift = this.manned ? (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0) : -1;
@@ -120,33 +159,8 @@ export class Picker extends Excavator {
     if (m.hit) this.upV = 0;
     this.atTop = this.up >= PICK.high - 0.02;
     this.rising = (this.up - was) / Math.max(dt, 1e-4);
-    this.animate(dt, drive);
-  }
-
-  animate(dt, drive) {
-    const n = this.n;
     this.lay();
-    this.group.rotation.y = this.turn;
-    for (const w of n.wheels.children) w.rotation.z -= (this.vx * dt) / 0.36;
-    this.squashV += -this.squash * 30 * dt - this.squashV * 8 * dt;
-    this.squash += this.squashV * dt;
-    const nap = this.asleep ? Math.sin(this.t * 1.7) * 0.012 + this.stir * Math.sin(this.t * 5) * 0.012 : 0;
-    this.group.scale.y = 1 + Math.max(-0.1, Math.min(0.06, this.squash)) + nap;
-    n.basket.rotation.z = Math.sin(this.t * 2.1) * 0.012 - this.vx * 0.018;    // it swings a touch, and hangs level
-    if (n.beacon) n.beacon.rotation.y += dt * (this.manned ? 6 : 0);
-    this.group.position.set(this.x, this.y, this.group.position.z);
-    const gy = this.level.groundTop(this.x, this.y + 0.1);
-    this.shadow.position.set(this.x + 0.4, gy + 0.02, this.group.position.z); this.shadow.visible = gy > -3;
-    this.puffT -= dt;
-    if (this.puffT <= 0 && this.manned && (drive || Math.abs(this.upV) > 0.4)) {
-      this.puffT = 0.3; const p = this.puffs.find((q) => q.life >= 1);
-      if (p) { p.life = 0; p.position.set(this.x - 1.9, this.y + 0.7, 0.3); }
-    }
-    for (const p of this.puffs) {
-      if (p.life >= 1) { p.material.opacity = 0; continue; }
-      p.life = Math.min(1, p.life + dt / 0.9);
-      p.position.y += 0.9 * dt; p.position.x -= 0.5 * dt; p.scale.setScalar(1 + p.life * 2.2);
-      p.material.opacity = 0.45 * (1 - p.life);
-    }
+    this.n.basket.rotation.z = Math.sin(this.t * 2.1) * 0.012 - this.vx * 0.018;    // it swings a touch, and hangs level
+    this.animate(dt, drive || Math.abs(this.upV) > 0.4);
   }
 }

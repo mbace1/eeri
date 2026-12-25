@@ -51,6 +51,8 @@ module.exports.BOT = `async (budgetMs) => {
     if (d.flooded && E.debug.flooded && E.debug.flooded() && !E.debug.flooded().cleared) {
       return { at: d.flooded.c0, verb: 'down' };
     }
+    const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
+    if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
     if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
     if (d.girder && E.debug.girder()) {
       const g = E.debug.girder();
@@ -92,6 +94,15 @@ module.exports.BOT = `async (budgetMs) => {
         E.debug[go || !up ? 'press' : 'release']('right');
         continue;
       }
+      // the floodlight: stand still and tip the lamp until it is on whoever is asleep
+      const f = E.debug.machine();
+      if (f && f.lamp && f.want) {
+        const d = Math.atan2(f.want.y - f.lamp.y, f.want.x - f.lamp.x) - f.aim;
+        E.debug[d > 0.08 ? 'press' : 'release']('up'); E.debug[d < -0.08 ? 'press' : 'release']('down');
+        E.debug.release('right'); E.debug.release('left');
+        continue;
+      }
+      if (f && f.lamp) E.debug.release('up');
       // job done — GET OUT. The flag only finishes on foot, and a bot that
       // stays in the cab drives happily past the end of the level forever.
       if (!job) {
