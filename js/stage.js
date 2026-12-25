@@ -107,7 +107,7 @@ export class Stage {
         const f = near[i];
         // the lamp is drawn behind the lane and lights from just in front of
         // it: lit from behind, he would be a black shape in a bright pool
-        s.intensity = f ? 125 * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
+        s.intensity = f ? 125 * (f.on ?? 1) * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
         if (!f) return;
         s.position.set(f.x, 11.5, 5.5);
         s.target.position.set(f.x + f.dir * 3.2, 4, -0.6);
