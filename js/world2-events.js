@@ -108,10 +108,10 @@ const mouth = (scene, x, y, z, r, face) => {
   g.position.set(x, y, z); g.rotation.y = face; scene.add(g);
   return { g, plate, v: null };
 };
-const blow = (m, dt) => {                       // the plate goes, and does not come back
+const blow = (m, dt, floor) => {                // the plate goes, and does not come back
   if (!m.v) m.v = { x: 9, y: 6 };
   m.v.y -= 22 * dt; m.plate.position.x += m.v.x * dt; m.plate.position.y += m.v.y * dt; m.plate.rotation.z -= 11 * dt;
-  m.plate.visible = m.plate.position.y > -6;
+  m.plate.visible = m.g.position.y + m.plate.position.y > floor;
 };
 
 // ---- the trench that fills ----------------------------------------------------------
@@ -140,7 +140,7 @@ export class Fill {
     this.t += dt; this.drops.floor = this.s;
     if (this.t < 0.3) { this.pipe.g.rotation.z = Math.sin(this.t * 80) * 0.05; r.place(dt); return; }
     if (!this.water.visible) { this.water.visible = this.fall.visible = true; w.audio.splat(); w.audio.clank(); w.shake(1); if (!w.reduced) this.drops.throw(d.c0 + 1.2, 2.8, 14, 5, 5); }
-    blow(this.pipe, dt);
+    blow(this.pipe, dt, this.s);
     this.s = near(this.s, FULL, dt * 1.75);
     const rising = this.s < FULL;
     if (rising && (this.noise -= dt) < 0) { this.noise = 0.3; rush(w); if (!w.reduced) this.drops.throw(d.c0 + 1.3, this.s + 0.1, 3, 2, 4); }
@@ -151,7 +151,8 @@ export class Fill {
       const room = Math.max(0.02, this.s + m.userData.dy - BED); m.scale.y = Math.min(1, room / 3); m.position.x = w.reduced ? 0 : Math.sin(this.t * 1.4 + m.userData.dy * 5) * 0.08;
     }
     // where the raft wants to be: under him, or taking him across, or waiting on his side
-    const aboard = p.carrier === r, sunk = inside && !aboard && p.y < this.s + 0.1;
+    // (a hop on the way does not count as getting off)
+    const on = p.carrier === r, sunk = inside && !on && p.y < this.s + 0.1, aboard = on || (!!this.was && inside && !sunk);
     const to = aboard ? this.b : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 11 : aboard ? 4.4 : 4;
     const want = Math.max(-top, Math.min(top, (Math.max(this.a, Math.min(this.b, to)) - r.x) * 7));
     r.vx += (want - r.vx) * Math.min(1, dt * 6);
@@ -301,12 +302,12 @@ export class Wave {
   update(dt, w) {
     const p = w.player, d = this.def, r = this.raft, foot = w.mode === 'foot';
     this.t += dt; this.drops.update(dt);
-    if (this.pipe.v) blow(this.pipe, dt);
+    if (this.pipe.v) blow(this.pipe, dt, 4);
     if (this.state === 'wait') {
       const close = foot && p.x > d.x0 - 6 && p.x < d.at;
       this.pipe.g.rotation.z = close && !w.reduced ? Math.sin(this.t * 50) * 0.03 : 0;
       if (close && !w.reduced && Math.random() < dt * 10) this.drops.throw(d.x0 + 0.4, 5, 1, 3, 2);
-      if (foot && p.x > d.at && p.x < d.x1 - 3 && p.y < 8) { this.start(w); blow(this.pipe, dt); }
+      if (foot && p.x > d.at && p.x < d.x1 - 3 && p.y < 8) { this.start(w); blow(this.pipe, dt, 4); }
       return;
     }
     if (this.state === 'done') { if (foot && p.x < d.x0 - 1) this.state = 'wait'; return; }

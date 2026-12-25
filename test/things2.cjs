@@ -15,7 +15,6 @@ module.exports = async ({ open, ok }) => {
       __eeri.debug.setPos(16.5, 4.02); play([], 10); play(['right'], 400, () => P.x > 27); o.near = P.x > 27;
       // the long one, holding right and nothing else
       __eeri.debug.setPos(42, 4.02); play([], 10); o.long = play(['right'], 900, () => P.x > 61); o.trip = P.x > 61 && F(1).rides;
-      // …and standing still in the middle of the bed, away from the raft
       return o;
     });
     ok('the trench is dry until he is in it' + name, a.dry && a.on, J(a));
@@ -28,6 +27,13 @@ module.exports = async ({ open, ok }) => {
       __eeri.debug.setPos(57, 1.05); play([], 5); const t = play([], 700, () => P.grounded && P.y > 3.8);
       play(['right'], 300, () => P.x > 61); return { t, x: P.x };
     });
+    const hop = await p.evaluate(() => {
+      const F = () => S().more.filter((e) => e.type === 'fill')[1]; let off = 0;
+      __eeri.debug.setPos(42, 4.02); play([], 10); play(['right'], 300, () => F().aboard && P.y > 2.4);
+      for (let k = 0; k < 3; k++) { play(['right', 'jump'], 22); play(['right'], 40); if (P.x < 58 && P.y < F().level) off++; }
+      play(['right'], 400, () => P.x > 61); return { off, x: P.x };
+    });
+    ok('he can hop about on the raft without losing it' + name, !hop.off && hop.x > 61, J(hop));
     ok('nobody is left on the bed at the far end' + name, far.x > 61, J(far));
     await p.context().close();
 
