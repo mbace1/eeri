@@ -70,10 +70,12 @@ export class Crates {
     for (const b of this.boxes) {
       const p = b.g.position;
       b.vy -= 24 * dt;
-      p.x += b.vx * dt; p.y += b.vy * dt; p.z = Math.max(-0.5, Math.min(0.9, p.z + b.vz * dt));   // on the table: past its edge they fell down the front of the soil
+      p.x += b.vx * dt; p.y += b.vy * dt; p.z = Math.max(-0.5, Math.min(0.5, p.z + b.vz * dt));   // on the table: past its edge they fell down the front of the soil
       b.g.rotation.x += b.sx * dt; b.g.rotation.z += b.sz * dt;
       const floor = Math.max(0, w.level.groundTop(p.x, 9)) + S / 2;
-      if (p.y < floor && b.vy < 0 && p.y > floor - 1) { p.y = floor; b.vy *= -0.42; b.vx *= 0.6; b.vz *= 0.5; b.sx *= 0.4; b.sz *= 0.4; }
+      if (p.y < floor && b.vy < 0 && p.y > floor - 1) { p.y = floor; b.vy *= -0.42; b.vx *= 0.6; b.vz *= 0.5; b.sx *= 0.4; b.sz *= 0.4; b.down = true; }
+      // a box that has landed lies down on the nearest side, not on a corner
+      if (b.down) for (const k of ['x', 'z']) { const q = Math.PI / 2; b.g.rotation[k] += (Math.round(b.g.rotation[k] / q) * q - b.g.rotation[k]) * Math.min(1, dt * 11); }
       b.g.scale.setScalar(Math.max(0.001, Math.min(1, (2.3 - this.t) * 2.2)));
       b.g.visible = this.t < 2.3;
     }

@@ -16,7 +16,8 @@
   may do that now (`test/rooms.mjs`).
 - **Tidier forest.** Trees sliced off straight, loose scraps in the sky and a
   tree standing on air are gone from the paintings behind World 3.
-- **Boxes stay on the ground.** Burst boxes used to drop down in front of the soil.
+- **Boxes stay on the ground.** Burst boxes used to drop down in front of the
+  soil or balance on a corner. They land flat now.
 - **4-3: nothing stops him while the dark is at his heels.** The roller in the
   middle of the chase is a stack of boxes now.
 - `js/ownroom.js`, `js/maker.js`; `test/maker.mjs`, `test/maker.cjs`.
