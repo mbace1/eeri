@@ -1261,6 +1261,7 @@ export function check(room) {
     // DESIGN gives instead of one, on purpose, for a gap this rule would
     // otherwise refuse outright.
     if (r.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1)) continue;
+    if (r.events.some((e) => e.crosses?.(o))) continue;   // …nor is one an event bridges
     const slack = o.kind === 'step'
       ? REACH.jumpUp - o.size
       : REACH.jumpAcross - o.size;
@@ -1310,6 +1311,8 @@ export function check(room) {
     // get to must be in this model, or the check refuses correct rooms.
     if (r.hoists.some((h) => col >= h.c0 - BOLT_SPREAD && col <= h.c1 + BOLT_SPREAD
       && cy >= h.cy0 - 0.5 && cy <= h.cy1 + BOLT_REACH)) return true;
+    // …and whatever an event can throw him at (js/world?-parts.js)
+    if (r.events.some((e) => e.reaches?.(cy, col))) return true;
     // …and A PLANK TIPS, so its own deck reaches from cy0 - PLANK_DROP (the
     // low end, under someone's own weight) to cy0 + PLANK_DROP (the high
     // end) — same debt, paid the same way.

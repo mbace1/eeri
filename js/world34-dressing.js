@@ -177,7 +177,7 @@ function forestSite(THREE, scene, site) {
     // Big early hollow establishes the forest immediately, then the level opens
     // into a cut clearing around the machine. Root pockets visually underline
     // the two tarp beats without sitting on top of their collision.
-    cutout(THREE, root, 'forestTunnel', 17, 6.6, 8.2, -0.97, 0.96);
+    cutout(THREE, root, 'forestTunnel', 8, 6.6, 8.2, -0.97, 0.96);
     rootPocket(THREE, root, 31, 5.2, false, 1.05);
     rootPocket(THREE, root, 61, 5.0, true, 0.95);
     cutout(THREE, root, 'forestClearing', 75, 5.9, 7.5, -0.90, 0.98);
@@ -195,7 +195,7 @@ function forestSite(THREE, scene, site) {
     logBeam(THREE, root, 75.5, 3.4, 9.4, -0.89);
     timberFrame(THREE, root, 87, 4.0, 6.0, 4.8, -0.88);
   } else { // 3-3 ROOT WORKS — denser clearing / world peak
-    cutout(THREE, root, 'forestTunnel', 12, 6.5, 8.4, -0.98, 0.94);
+    cutout(THREE, root, 'forestTunnel', 3, 6.5, 8.4, -0.98, 0.94);
     rootPocket(THREE, root, 27, 5.0, false, 1.15);
     timberFrame(THREE, root, 31, 4.1, 7.4, 5.6, -0.85);
     cutout(THREE, root, 'forestClearing', 49, 5.8, 7.5, -0.92, 0.95);
