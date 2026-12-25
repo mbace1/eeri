@@ -55,7 +55,7 @@ export const catapult = (x, to, top) => ({
     reaches: (cy, c) => c >= x && c <= to && cy >= GROUND && cy <= top + 3,
     check: (r, solidAt, note) => {
       for (let c = x - 3; c < x + 14; c++) if (!solidAt(c, GROUND - 1)) return note(`the board at x=${x} needs flat floor, and there is none at x=${c}`);
-      for (const c of [Math.floor(to) - 1, Math.floor(to), Math.floor(to) + 2]) if (!solidAt(c, top - 1)) return note(`the board at x=${x} throws him at a deck that is not there (x=${c}, cy=${top - 1})`);
+      for (const c of [-1, 0, 1].map((k) => Math.floor(to) + k)) if (!solidAt(c, top - 1)) return note(`the board at x=${x} throws him at a deck that is not there (x=${c}, cy=${top - 1})`);
       for (let c = x; c < x + 3; c++) for (let cy = GROUND; cy < top + 4; cy++) if (solidAt(c, cy)) return note(`the board at x=${x} throws him into a ceiling at cy=${cy}`);
     },
   },

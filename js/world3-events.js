@@ -53,6 +53,7 @@ export class Timber {
     const wide = def.c1 - def.c0 + 1;
     this.len = wide + 1.1;
     const g = this.group = tree(this.len, TR, 1.2 + wide * 0.13);
+    g.userData.top.position.y += 0.9;      // clear of the hole when it is down
     this.x0 = def.c0 - TR - 0.12; g.position.set(this.x0, 4, -0.95); scene.add(g);
     // the stump it leaves behind
     const s = this.stump = new THREE.Group(); s.position.set(this.x0, 4, -0.95); scene.add(s);
@@ -131,8 +132,11 @@ export class Topple {
           const tip = x + d.h, last = k === this.list.length - 1;
           w.audio.thunk(); w.shake(last ? 1.4 : 0.6); w.magic.nudge(tip, 4, 0.7);
           w.dust('dirt', tip - 1, 4.2, 0.9); w.paper(tip, 5, last ? 90 : 26, 0.9);
-          // whoever stopped to look gets a faceful of leaves and a push, once
-          if (!this.hit && !w.riding && w.x > x + 0.8 && w.x < tip + 0.9 && w.y < 5) this.hit = w.struck(w.x - 2);
+          // whoever stopped to look gets a hatful of leaves and jumps out of
+          // them. No push: there may be a hole in front of him
+          if (!this.hit && w.grounded && w.x > x + 0.8 && w.x < tip + 0.9 && w.y < 5) {
+            this.hit = true; w.player.vy = 7; w.player.cutJump = false; w.scare(); w.audio.jump(); w.paper(w.x, w.y + 1.4, 60, 0.9);
+          }
         }
         if (d.v > 1.4) d.v *= -0.2; else d.down = true;
       }

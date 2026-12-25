@@ -171,7 +171,7 @@ export const WORLD34_ROOMS = [
       // 1 · UP ── the red end of the board is the end to stand on
       catapult(13, 21.5, 10),
       boltsAt(6, [14]), boltsAt(8, [15]), boltsAt(10, [16]), boltsAt(11, [17]), boltsAt(12, [18, 19]),
-      ledge(19, 22, 9), ledge(26, 30, 9),
+      ledge(19, 23, 9), ledge(26, 30, 9),
       boltRun(11, 20, 28),
       robot(27, 30, 'skitter', 10),
       golden(12, [30]),
@@ -181,7 +181,7 @@ export const WORLD34_ROOMS = [
       // 2 · HIGHER ── the same again, to the top of the wood
       catapult(34, 42.5, 12),
       boltsAt(8, [35]), boltsAt(11, [36]), boltsAt(13, [37]), boltsAt(14, [38, 39]),
-      ledge(40, 43, 11), ledge(47, 50, 11),
+      ledge(40, 44, 11), ledge(47, 50, 11),
       boltRun(13, 41, 47),
       golden(14, [49]),
       boltRun(5, 41, 46),
@@ -190,7 +190,7 @@ export const WORLD34_ROOMS = [
       // 3 · THE CRANE ── one wall in the way of the last of it
       machine('crane', 56, [54, 66]),
       brickWall(67, 70, 4),
-      boltRun(5, 51, 57), boltRun(5, 67, 70),
+      boltRun(5, 51, 57), boltRun(6, 53, 56),
 
       // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
       topple(72, 4, 1.9, 3.6),
