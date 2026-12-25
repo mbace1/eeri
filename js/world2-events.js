@@ -241,10 +241,11 @@ export class Spout {
 }
 
 // ---- the wave ---------------------------------------------------------------------------
-const DECK = 0.98, LONG = 15, BACK = 2.5;
+const LONG = 15, BACK = 2.5;
 export class Wave {
   constructor(scene, level, def) {
     this.level = level; this.def = def; this.state = 'wait'; this.t = 0; this.f = def.x0; this.v = 0; this.k = 0; this.rides = 0; this.runs = 0; this.noise = 0;
+    this.big = def.tank ? 1.4 : 1; this.deck = 0.98 * this.big;          // the last one is the big one
     this.pipe = mouth(scene, def.x0, 5.05, -1.25, 0.85, -0.45);
     add(scene, 0.35, 1, 0.5, M(PAL.MACHINE_DK), def.x0 - 0.5, 4.4, -1.3);
     if (def.tank) this.tank(scene, def.x0 - 2.6);
@@ -261,7 +262,11 @@ export class Wave {
       s.quadraticCurveTo(0.75, 1.95 * k, 1.15 * k, 1.3 * k); s.quadraticCurveTo(1.25 * k, 0.95 * k, 0.86 * k, 0.92 * k); s.quadraticCurveTo(0.95 * k, 1.3 * k, 0.62 * k, 1.2 * k);
       s.quadraticCurveTo(0.4 * k, 0.7 * k, 1 * k, -0.04); s.closePath(); return cut(g, s, c, z);
     });
-    this.jet = add(scene, 1, 1, 0.5, wet(FOAM), def.x0 + 0.9, 4.6, -0.7); this.jet.visible = false;
+    // what is still coming out of the pipe: a bow of card, out of the mouth and down
+    this.jet = new THREE.Group(); this.jet.position.set(def.x0, 5.05, -0.95); this.jet.visible = false; scene.add(this.jet);
+    for (const [k, c, z] of [[1, FOAM, 0], [0.72, BLUE[0], 0.06], [0.36, BLUE[1], 0.12]]) {
+      const s = new THREE.Shape(), a = 0.78 * k; s.moveTo(0, a); s.quadraticCurveTo(2.2, a + 0.15, 3 + a, -1.05); s.lineTo(2.6 - a, -1.05); s.quadraticCurveTo(1.3, -a, 0, -a); s.closePath(); cut(this.jet, s, c, z);
+    }
     this.drops = new Drops(scene, 4, 46);
   }
 
@@ -317,12 +322,12 @@ export class Wave {
       if (this.k <= 0) { this.state = 'done'; this.sea.visible = false; const l = this.level.platforms; l.splice(l.indexOf(r), 1); }
     }
     const wasX = r.x; r.x = Math.min(end, Math.max(d.x0, this.f - BACK));
-    r.y = 4 + (this.state === 'out' ? 0.02 : 0) + DECK * this.k + (this.got && !w.reduced ? Math.sin(this.t * 6) * 0.05 : 0);
+    r.y = 4 + (this.state === 'out' ? 0.02 : 0) + this.deck * this.k + (this.got && !w.reduced ? Math.sin(this.t * 6) * 0.05 : 0);
     if (this.state === 'run' && foot) {
       const over = r.overlaps(p.x, 0.1);
       if (over && !this.got) {
         this.got = true; this.rides++;
-        if (p.y < r.y) { p.vy = 9 + Math.max(0, 4 - p.y) * 3; p.climbing = false; w.audio.jump(); p.kid.actor?.flung?.(); }
+        if (p.y < r.y) { p.vy = 7.6 + this.deck * 1.9 + Math.max(0, 4 - p.y) * 3; p.climbing = false; w.audio.jump(); p.kid.actor?.flung?.(); }
         if (!w.reduced) this.drops.throw(p.x, 4.8, 12, 3, 7);
       }
       r.carry(r.x - wasX, w, this.got);
@@ -331,14 +336,33 @@ export class Wave {
     if (this.state !== 'run') r.group.position.z += (-1.5 - r.group.position.z) * Math.min(1, dt * 2);
     r.group.rotation.z = this.got && !w.reduced ? 0.05 + Math.sin(this.t * 5) * 0.035 : 0;
     r.place(dt);
-    this.sea.position.set(this.f, 4, 0); this.sea.scale.y = Math.max(0.01, this.k * (w.reduced ? 1 : 1 + Math.sin(this.t * 9) * 0.04));
+    this.sea.position.set(this.f, 4, 0); this.sea.scale.y = Math.max(0.01, this.k * this.big * (w.reduced ? 1 : 1 + Math.sin(this.t * 9) * 0.04));
     this.tail.scale.x = Math.max(0.02, Math.min(1, (this.f - d.x0) / LONG));
     this.jet.visible = this.state === 'run' && this.f - d.x0 < LONG + 6;
-    if (this.jet.visible) { this.jet.position.set(d.x0 + 1, 4.55, -0.75); this.jet.scale.set(1.6, 1.1 + Math.sin(this.t * 30) * 0.15, 1); this.jet.rotation.z = -0.5; }
+    if (this.jet.visible) this.jet.scale.y = w.reduced ? 1 : 1 + Math.sin(this.t * 30) * 0.06;
   }
 
   get hush() { return this.state === 'run'; }
   debug() { return { type: 'wave', state: this.state, x: +this.f.toFixed(1), raft: +this.raft.x.toFixed(1), rides: this.rides, runs: this.runs, got: !!this.got }; }
 }
 
-export const WORLD2 = { fill: Fill, spout: Spout, wave: Wave };
+// ---- deep water, just lying there ----------------------------------------------------------
+export class Pond {
+  constructor(scene, level, def) {
+    this.def = def; this.t = 0; this.in = false; this.sheets = [];
+    for (const [c, z, y, step] of [[FOAM, 0.62, 3.62, 0.8], [BLUE[0], 0.7, 3.5, 0.8], [FOAM, 0.76, 2.95, 1], [BLUE[1], 0.8, 2.86, 1], [BLUE[2], 0.84, 1.9, 1.25]]) {
+      const m = cut(scene, sheet(def.c0, def.c1 + 1, -6 - y, step, 0.13, () => 0), c, z); m.position.y = y; this.sheets.push(m);
+    }
+    this.drops = new Drops(scene, 3.4, 16);
+  }
+
+  update(dt, w) {
+    this.t += dt; this.drops.update(dt);
+    if (!w.reduced) this.sheets.forEach((m, k) => { m.position.x = Math.sin(this.t * 1.3 + (k >> 1) * 2.1) * 0.05; });
+    const under = w.mode === 'foot' && w.x > this.def.c0 && w.x < this.def.c1 + 1 && w.y < 3.2;
+    if (under && !this.in) { rush(w, 1.4); w.audio.land(); this.drops.throw(w.x, 3.6, 14, 0, 8); }
+    this.in = under;
+  }
+}
+
+export const WORLD2 = { pond: Pond, fill: Fill, spout: Spout, wave: Wave };

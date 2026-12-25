@@ -34,7 +34,7 @@ import {
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
 } from './parts.js?v=71';
-import { fills, spout, wave } from './world2-parts.js?v=71';
+import { fills, spout, wave, pond } from './world2-parts.js?v=71';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -270,7 +270,7 @@ export const ROOMS = [
       hopper(29, 33),
       boltRun(5, 28, 33),
       boltRun(6, 28, 33),
-      deep(37, 38),
+      pond(37, 38),
       boltArc(5, 36, 39, 2),
       checkpoint(41),
 
@@ -341,7 +341,7 @@ export const ROOMS = [
 
       // ── 3 · THROUGH IT ── the pipe under the deep water, or the jump over
       pipe({ c: 46, cy: GROUND }, { c: 54, cy: GROUND }),
-      deep(49, 52),
+      pond(49, 52),
       boltRun(5, 43, 47),
       boltArc(5, 48, 53, 2),
       bucketBot(56),
@@ -384,7 +384,7 @@ export const ROOMS = [
 
       // ── 1 · OVER ── a pipe to a deck, or the jump underneath it
       pipe({ c: 14, cy: GROUND }, { c: 22, cy: 8 }),
-      deep(17, 20),
+      pond(17, 20),
       boltArc(5, 16, 21, 2),
       ledge(22, 26, 7),
       boltRun(9, 22, 26),
@@ -418,7 +418,7 @@ export const ROOMS = [
       boltRun(6, 66, 86),
       hopper(67, 70),
       crates(72.5, 4),
-      deep(75, 78),
+      pond(75, 78),
       boltRun(7, 70, 71),
       boltRun(7, 76, 77),
       golden(7, [81]),
