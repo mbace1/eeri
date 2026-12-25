@@ -9,48 +9,48 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=71';
-import { Input } from './input.js?v=71';
-import { Level, ROOMS, LAB } from './level.js?v=71';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=72';
+import { Input } from './input.js?v=72';
+import { Level, ROOMS, LAB } from './level.js?v=72';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=71';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=71';
-import { Camera } from './camera.js?v=71';
-import { buildKidModel, Kid, Player } from './kid.js?v=71';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=71';
-import { buildCraneModel, Crane } from './crane.js?v=71';
-import { Cue } from './cue.js?v=71';
-import { Stage } from './stage.js?v=71';
-import { Magic } from './magic.js?v=71';
-import { EVENTS } from './world-events.js?v=71';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=71';
-import { Nap } from './sleep.js?v=71';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=71';
-import { buildFlattenerModel } from './flattener.js?v=71';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=71';
-import { Hoist } from './hoist.js?v=71';
-import { Plank } from './plank.js?v=71';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=71';
-import { WreckingBall } from './hazards.js?v=71';
-import { AudioKit } from './audio.js?v=71';
-import { goldStar } from './gizmos.js?v=71';
-import { buildBoard } from './board.js?v=71';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=71';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=71';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=71';
-import { FXPool, attach as attachFX } from './fx.js?v=71';
-import { t as tr } from './lang.js?v=71';
-import { showIntro } from './intro.js?v=71';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=71';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=71';
-import { save } from './save.js?v=71';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=71';
-import { Doodles } from './doodles.js?v=71';
-import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=71';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=71';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=71';
+} from './pieces.js?v=72';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=72';
+import { Camera } from './camera.js?v=72';
+import { buildKidModel, Kid, Player } from './kid.js?v=72';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=72';
+import { buildCraneModel, Crane } from './crane.js?v=72';
+import { Cue } from './cue.js?v=72';
+import { Stage } from './stage.js?v=72';
+import { Magic } from './magic.js?v=72';
+import { EVENTS } from './world-events.js?v=72';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=72';
+import { Nap } from './sleep.js?v=72';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=72';
+import { buildFlattenerModel } from './flattener.js?v=72';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=72';
+import { Hoist } from './hoist.js?v=72';
+import { Plank } from './plank.js?v=72';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=72';
+import { WreckingBall } from './hazards.js?v=72';
+import { AudioKit } from './audio.js?v=72';
+import { goldStar } from './gizmos.js?v=72';
+import { buildBoard } from './board.js?v=72';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=72';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=72';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=72';
+import { FXPool, attach as attachFX } from './fx.js?v=72';
+import { t as tr } from './lang.js?v=72';
+import { showIntro } from './intro.js?v=72';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=72';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=72';
+import { save } from './save.js?v=72';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=72';
+import { Doodles } from './doodles.js?v=72';
+import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=72';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=72';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=72';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the

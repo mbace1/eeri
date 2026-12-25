@@ -24,8 +24,8 @@
 // instead, one joint up the chain and one known angle away.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=71';
-import { craftMat } from './craft.js?v=71';
+import { PAL, mix } from './palette.js?v=72';
+import { craftMat } from './craft.js?v=72';
 
 export function buildFlattenerModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);

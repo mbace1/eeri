@@ -107,6 +107,18 @@ module.exports = async ({ open, ok }) => {
       return { back, y: P.y, state: V().state };
     });
     ok('a fall after the wave has gone puts him on the near lip' + name, e.back < 75 && e.y > 3.9, J(e));
+    // a jump he let go of earlier must not cut this one short: he missed the raft every other time
+    const m = await p.evaluate(() => {
+      const V = () => S().more.find((q) => q.type === 'wave'), on = [];
+      for (let k = 0; k < 5; k++) {
+        __eeri.debug.setPos(60.5, 4.02); play([], 10); play(['jump'], 5); play([], 60, () => P.grounded);
+        play(['right'], 200, () => V().state === 'run'); play(['right'], k * 5);
+        let n = 0; play([], 700, () => { if (V().state !== 'run') return true; if (P.carrier) n++; return false; });
+        on.push(n); play([], 200, () => V().state === 'done');
+      }
+      return on;
+    });
+    ok('the big wave gets him on to the raft, jumped or not' + name, m.every((n) => n > 60), J(m));
     await p.context().close();
   }
 };

@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=71';
+import { GROUND, H } from './parts.js?v=72';
 
 const row = (g, cy, c0, c1, ch) => { for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 

@@ -5,7 +5,7 @@ import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {SCENERY,PROPS,withDefaults} from '../js/scenery.js?v=71';
+import {SCENERY,PROPS,withDefaults} from '../js/scenery.js?v=72';
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const temp=mkdtempSync(join(tmpdir(),'eeri-world-art-'));
 let passed=0;

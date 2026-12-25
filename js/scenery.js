@@ -1,5 +1,5 @@
-import { ART } from './artprops.js?v=71';
-import { KIT } from './setpieces.js?v=71';
+import { ART } from './artprops.js?v=72';
+import { KIT } from './setpieces.js?v=72';
 
 // EERI — SCENERY AS DATA, which is the thing standing between this game and
 // an editor.

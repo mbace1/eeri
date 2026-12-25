@@ -14,10 +14,10 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=71';
-import { craftMat, craftBox } from './craft.js?v=71';
-import { buildLamp } from './light.js?v=71';
-import { arrowCard } from './gizmos.js?v=71';
+import { PAL, mix } from './palette.js?v=72';
+import { craftMat, craftBox } from './craft.js?v=72';
+import { buildLamp } from './light.js?v=72';
+import { arrowCard } from './gizmos.js?v=72';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -219,7 +219,7 @@ export class Lights {
     him.x += (x - him.x) * (Math.abs(x - him.x) > 12 ? 1 : k); him.y += ((cab ? 5.6 : w.y + 1.1) - him.y) * Math.min(1, dt * 9); him.z += ((cab ? 9 : 5.4) - him.z) * k;
     const here = 1 - this.at(w.x);
     this.beam.visible = here > 0.02; this.beam.material.opacity = 0.55 * here; this.beam.position.set(him.x, him.y, -0.16); this.beam.scale.setScalar(him.z / 5);
-    this.torch.x = him.x - 1.2; this.torch.on = here > 0.02 ? 0.85 * here : 0;
+    this.torch.x = him.x - 1.2; this.torch.on = dark > 0.02 ? Math.max(0.85 * here, 0.7 * dark) : 0;      // on for as long as any lamp is out
     // no button hints while he is busy being in the dark, unless the machine is right there
     // (and none while the lamps are going, or while he is running)
     this.hush = !w.riding && (!!this.chase || this.queue.some((q) => !q.on) || (this.def.dark || here > 0.5) && !(w.exc && Math.abs(w.exc.x - w.x) < 11));

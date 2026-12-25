@@ -1,5 +1,31 @@
 # EERI — versions
 
+## v17.2 — The water, the trees and the lights
+
+Worlds 2 to 4 rebuilt the way World 1 was: each has one big surprise of its own,
+and it grows over its three levels.
+
+- **World 2: the water comes.** In 2-1 he drops into a dry trench, a plate blows
+  off a pipe, and the water lifts him out on a raft. The next one carries him
+  sixteen tiles, either way. In 2-2 rattling lids throw him up on a jet, to a
+  deck and then a higher one. In 2-3 a water tower lets go behind him and he
+  rides the wave over a pond and through the boxes to the flag.
+- **World 3: the trees come down.** A tree that will fall is yellow, with a red
+  ribbon and a saw cut. In 3-1 they fall across holes nobody can jump, and are
+  the bridge; the last one sticks half way until he steps up to it. In 3-2 rows
+  of them come down at his heels, and wait if he waits. In 3-3 one lands on the
+  far end of a board and throws him up into the treetops.
+- **World 4: the lights go out.** In 4-1, one lamp after another. A warm light
+  goes with him, tape shows every edge, and there are eyes in the dark (some are
+  only traffic cones). A big red button brings it back. In 4-2 he lights the
+  way himself, a bulb at a time. In 4-3 the dark runs after him.
+- Nothing hurts, nothing locks. Holding right with a jump now and then gets
+  through; stopping, falling in and going back have all been tried.
+- The lamps never change faster than twice a second near him.
+- The hoist and the plank left World 2. The deep holes there have water in them.
+- `js/world2-` to `world4-parts.js` and `-events.js`; `test/things.cjs 2|3|4`.
+- The iPad version does not have any of this yet.
+
 ## v17.1 — Nothing stays up
 
 The other two levels of World 1, rebuilt the way 1-1 was.

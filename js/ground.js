@@ -31,7 +31,7 @@
 // Every colour here is a `PAL` value mixed toward another `PAL` value. No new
 // constants — if the art lane wants real per-world earth rather than a tint,
 // these are the tables to replace, and both builds get it at once now.
-import { PAL, mix } from './palette.js?v=71';
+import { PAL, mix } from './palette.js?v=72';
 
 // ---- THE GROUND IS NOT THE SAME GROUND IN EVERY WORLD --------------------
 //

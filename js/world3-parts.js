@@ -5,7 +5,7 @@
 // `crosses(obstacle)` (true if it is the way over that one),
 // `reaches(cy, col)` (true if it throws him past there) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=71';
+import { GROUND, H } from './parts.js?v=72';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.

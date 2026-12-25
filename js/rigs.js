@@ -43,8 +43,8 @@
 // heads as the detail motif, an OPEN seat so the rider is never swallowed.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=71';
-import { craftMat } from './craft.js?v=71';
+import { PAL, mix } from './palette.js?v=72';
+import { craftMat } from './craft.js?v=72';
 
 // ---- the shared kit ------------------------------------------------------
 // Everything both machines are made of, so the two builders below read as

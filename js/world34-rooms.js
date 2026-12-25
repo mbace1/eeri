@@ -23,9 +23,9 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=71';
-import { timber, topple, catapult } from './world3-parts.js?v=71';
-import { lights, button, bulbs, sign } from './world4-parts.js?v=71';
+} from './parts.js?v=72';
+import { timber, topple, catapult } from './world3-parts.js?v=72';
+import { lights, button, bulbs, sign } from './world4-parts.js?v=72';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at

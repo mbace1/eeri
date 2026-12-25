@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=71';
-import { craftMat, craftBox } from './craft.js?v=71';
+import { PAL } from './palette.js?v=72';
+import { craftMat, craftBox } from './craft.js?v=72';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -348,7 +348,7 @@ export class Wave {
       const over = r.overlaps(p.x, 0.1);
       if (over && !this.got) {
         this.got = true; this.rides++;
-        if (p.y < r.y) { p.vy = 7.6 + this.deck * 1.9 + Math.max(0, 4 - p.y) * 3; p.climbing = false; w.audio.jump(); p.kid.actor?.flung?.(); }
+        if (p.y < r.y) { p.vy = 7.6 + this.deck * 1.9 + Math.max(0, 4 - p.y) * 3; p.climbing = p.cutJump = false; w.audio.jump(); p.kid.actor?.flung?.(); }
         if (!w.reduced) this.drops.throw(p.x, 4.8, 12, 3, 7);
       }
       r.carry(r.x - wasX, w, this.got);
