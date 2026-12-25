@@ -164,7 +164,7 @@ export class Lights {
     this.chase = null;
   }
 
-  run(w, x1) { this.chase = { x: Math.min(w.x - 18, 0), to: x1, t: 0 }; }
+  run(w, x1) { this.chase = { x: w.x - 22, to: x1, gap: BEAT * 3 }; }
 
   // one bulb's worth, on the ground under it
   spot(x, k = 0.8) { for (const d of [-1, 0, 1]) { const c = Math.floor(x / CELL) + d; if (c >= 0 && c < N) this.spots.set(c, Math.max(this.spots.get(c) || 0, d ? k * 0.75 : k)); } }
@@ -186,9 +186,9 @@ export class Lights {
     // THE DARK RUNS AFTER HIM: a lamp at a time, and never quite past him
     const c = this.chase;
     if (c) {
-      c.t += dt; c.x = Math.max(c.x, w.x - 16) + 4.9 * dt;
+      c.x = Math.max(c.x, w.x - 7) + 4.9 * dt;
       if (c.x > w.x - 2.5 && Math.abs(w.vx) > 1) c.x = w.x - 2.5;
-      if ((c.gap = (c.gap || 0) - dt) <= 0) { const k = this.on.findIndex((on, n) => on && lamp(n) + 2 < c.x); if (k >= 0) { this.flip(k, false, w); c.gap = Math.abs(lamp(k) - w.x) > 20 ? 0 : BEAT; } }
+      if ((c.gap -= dt) <= 0) { const k = this.on.findIndex((on, n) => on && lamp(n) + 1 < c.x); if (k >= 0) { this.flip(k, false, w); c.gap = Math.abs(lamp(k) - w.x) > 20 ? 0 : BEAT; } }
       if (c.x > c.to) this.chase = null;
     }
 
@@ -311,7 +311,7 @@ export class Bulbs {
   update(dt, w) {
     this.gap -= dt;
     const l = w.site.events.find((e) => e instanceof Lights), b = this.list[this.lit];
-    if (b && this.gap <= 0 && w.x > (this.def.sign ? this.def.at : b.x - 0.5)) {
+    if (b && this.gap <= 0 && (this.def.sign ? w.site.wall?.cleared || w.x > this.def.at : w.x > b.x - 0.5)) {
       b.on = true; b.pop = 1; this.gap = this.def.sign ? 0.07 : 0.09;
       if (!this.def.sign || this.lit % 3 === 0) w.audio.bolt(this.def.sign ? this.lit / 3 : this.lit);
       if (!this.def.sign) l?.spot(b.x, 0.85);

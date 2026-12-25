@@ -425,7 +425,7 @@ export const WORLD34_ROOMS = [
 
       // 2 · RUN ── up on the block is the one that starts it
       mound(44, 47, 2),
-      button(45, [0, 62], { cy: 6, chase: true }),
+      button(45, [40, 62], { cy: 6, chase: true }),
       checkpoint(49.5),
       boltCol(46, 8, 8),
       boltRun(5, 48, 51), boltRun(6, 48, 51),
@@ -442,7 +442,7 @@ export const WORLD34_ROOMS = [
       brickWall(80, 84, 4),
       boltRun(5, 85, 91), boltRun(6, 85, 91),   // only once the wall is down
       golden(7, [86]),
-      sign(83.5, 11.2, 2.6, 85.2),
+      sign(80, 11.2, 2.6, 85.2),
       flagAt(88, true),
       exitAt(92.5),
 
