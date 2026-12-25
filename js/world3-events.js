@@ -7,8 +7,8 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=73';
-import { craftMat, craftBox } from './craft.js?v=73';
+import { PAL, mix } from './palette.js?v=74';
+import { craftMat, craftBox } from './craft.js?v=74';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -240,4 +240,55 @@ export class Catapult {
   }
 }
 
-export const WORLD3 = { timber: Timber, topple: Topple, catapult: Catapult };
+// ---- the treetops ---------------------------------------------------------------
+// Green, so it stays up. He goes through it, in a basket or on his own two feet:
+// it shakes, it drops leaves, and the first time, a bird has had enough of this.
+export class Crown {
+  constructor(scene, level, def) {
+    this.def = def; this.in = 0; this.shake = 0; this.t = def.x; this.drip = 0; this.fly = -1;
+    const g = this.group = new THREE.Group(); g.position.set(def.x, def.y, -1.5); scene.add(g);
+    const floor = level.groundTop(def.x, def.y), h = def.y - floor;
+    this.trunk = new THREE.Group(); this.trunk.position.set(def.x, floor, -2); scene.add(this.trunk);
+    rod(this.trunk, 0.36, 0.26, h, M(PAL.EARTH[1]), 0, h / 2);
+    for (let y = 0.9, k = 0; y < h - def.r; y += 0.95, k++) rod(this.trunk, 0.37, 0.36, 0.08, M(PAL.EARTH[0]), 0, y + (k % 3) * 0.09);
+    const c = [PAL.GREEN_DK, mix(PAL.GREEN_DK, PAL.GREEN, 0.5), PAL.GREEN, mix(PAL.GREEN, PAL.MACHINE, 0.3)].map((q) => M(q, 'felt')), edge = M(mix(PAL.GREEN_DK, PAL.INK, 0.35), 'card');
+    this.leaves = [[0, 0, 1, 0, -0.42], [-0.66, -0.2, 0.62, 1, -0.3], [0.64, -0.14, 0.66, 1, -0.28], [0.05, 0.42, 0.66, 2, -0.16], [-0.34, 0.12, 0.4, 3, -0.04], [0.44, 0.22, 0.3, 3, -0.03]].map(([x, y, q, m, z]) => {
+      const one = new THREE.Group(); one.position.set(x * def.r, y * def.r, z); one.rotation.z = x * 2; g.add(one);
+      const r = def.r * q * 0.76, b = leaf(r + 0.08, 9 - m, edge); b.position.set(0.02, -0.05, -0.05);
+      one.add(leaf(r, 9 - m, c[m]), b); return { one, x: one.position.x, y: one.position.y, k: 1 + z };
+    });
+    const b = this.bird = new THREE.Group(); b.visible = false; scene.add(b);
+    const red = M(PAL.HAZARD, 'felt'), body = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10), red); body.scale.set(1.25, 0.95, 0.9); b.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), red); head.position.set(0.3, 0.2, 0); b.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 8), M(PAL.MACHINE)); beak.position.set(0.53, 0.18, 0); beak.rotation.z = -FLAT; b.add(beak);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), M(PAL.INK)); eye.position.set(0.38, 0.27, 0.14); b.add(eye);
+    this.wings = [1, -1].map((s) => { const w = new THREE.Group(); w.position.z = s * 0.16; b.add(w); const c2 = craftBox(0.34, 0.05, 0.5, M(mix(PAL.HAZARD, PAL.INK, 0.25), 'felt')); c2.position.z = s * 0.25; w.add(c2); return { w, s }; });
+  }
+
+  debug() { return { is: 'crown', x: this.def.x, met: this.fly >= 0 }; }
+
+  update(dt, w) {
+    const d = this.def; this.t += dt;
+    const inside = Math.hypot(w.x - d.x, w.y + 0.8 - d.y) < d.r + 0.5;
+    const speed = Math.hypot(w.x - (this.px ?? w.x), w.y - (this.py ?? w.y)) / Math.max(dt, 1e-4); this.px = w.x; this.py = w.y;
+    if (inside && speed < 40) {
+      this.shake = Math.max(this.shake, Math.min(1, speed / 3));
+      if (speed > 0.6 && (this.drip -= dt) < 0) { this.drip = 0.28; w.dust('leaf', w.x + (Math.random() - 0.5) * d.r, w.y + 1 + Math.random(), 1); w.audio.land(); }
+      if (this.fly < 0) { this.fly = 0; w.dust('leaf', d.x, d.y + 0.5, 1.6); w.audio.hoot ? w.audio.hoot() : w.audio.friend(); this.bird.visible = true; }
+    }
+    this.shake *= Math.exp(-2.6 * dt);
+    if (!w.reduced) for (const { one, x, y, k } of this.leaves) {
+      one.position.x = x + Math.sin(this.t * 1.1 + x) * 0.04 + Math.sin(this.t * 23 + y * 3) * 0.13 * this.shake * k;
+      one.position.y = y + Math.sin(this.t * 19 + x * 4) * 0.1 * this.shake * k;
+    }
+    if (this.fly >= 0 && this.bird.visible) {
+      const t = this.fly += dt, b = this.bird;
+      b.position.set(d.x + t * 3.4, d.y + 0.6 + t * 1.5 + Math.sin(t * 5) * 0.28, 0.9); b.rotation.z = 0.28;
+      b.scale.setScalar(Math.min(1.25, t * 6));
+      for (const { w: wing, s } of this.wings) wing.rotation.x = Math.sin(t * 26) * 0.95 * s;
+      if (t > 5) b.visible = false;
+    }
+  }
+}
+
+export const WORLD3 = { timber: Timber, topple: Topple, catapult: Catapult, crown: Crown };

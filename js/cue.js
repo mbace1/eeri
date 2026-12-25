@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=73';
+import { GLYPHS } from './glyphs.js?v=74';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -44,6 +44,9 @@ const PIC = {
   smash: () => svg(`<path d="M3 1 8.5 9" stroke="currentColor" stroke-width="1.8"/><circle cx="9.5" cy="12.5" r="4.6"/>
     <g opacity="0.55"><path d="M16 4h7v4h-7zM16 14h7v4h-7zM18 9h5v4h-5zM17 19h6v4h-6z"/></g>
     <path d="M14.5 7.5 16.5 6M15.2 12.5h2M14.5 17.5l2 1.5" stroke="currentColor" stroke-width="1.6"/>`),
+  // somebody in a basket, going up
+  rise: () => svg(`<path d="M12 11h11l-1.500 9h-8z"/><circle cx="17.500" cy="6" r="3"/><path d="M14.500 11q3-3.500 6 0z"/>
+    <path d="M6 22V4M2 8l4-5 4 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/>`),
   // water going up a pipe
   pump: () => svg(`<g opacity="0.55"><path d="M1 17q3-3 5.500 0t5.500 0 5.500 0 5.500 0v6H1z"/></g>
     <path d="M9 21V5h9" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -79,6 +82,8 @@ const SHOW = {
   sling:     { pic: ['lift'], call: ['tD'], hold: true },
   carry:     { pic: ['lift'], call: ['tR'] },
   seat:      { pic: ['lift'], call: ['tD'], hold: true },
+  rise:      { pic: ['rise'], call: ['tU'], hold: true },
+  basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },
   smash:     { pic: ['smash'], call: ['tD'], hold: true },
   hop:       { pic: ['run'], call: ['tA'] },
   out:       { pic: ['out'], call: ['tR'] },

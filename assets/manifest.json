@@ -1,5 +1,5 @@
 {
-  "v": 36,
+  "v": 37,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -197,8 +197,8 @@
       }
     },
     "cherrypicker": {
-      "file": "3d/cherrypicker_v1.glb",
-      "status": "placeholder",
+      "file": "3d/ride/cherrypicker.glb",
+      "status": "live",
       "_note": "`basket` must COUNTER-ROTATE against `boom` to stay level. That is a code rule, not a rest pose \u2014 a basket that tips with its arm is the one thing a child notices instantly, having watched a real one never do it.",
       "nodes": [
         "body",
@@ -208,14 +208,7 @@
         "step",
         "wheels",
         "beacon"
-      ],
-      "paint": {
-        "body": "MACHINE",
-        "boom": "MACHINE",
-        "basket": "ACCENT",
-        "wheels": "DARK",
-        "step": "MACHINE_DK"
-      }
+      ]
     },
     "pipelayer": {
       "file": "3d/pipelayer_v1.glb",

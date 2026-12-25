@@ -63,6 +63,33 @@ module.exports = async ({ open, ok }) => {
     ok('whoever stops to look is not hurt, and the rest of the row waits for him' + tag, c.wait < 4 && c.mercy <= 0 && c.y > 3.9 && c.down === 5 && c.end > 45, J(c));
     await p.context().close();
 
+    // ---- 3-2 and 3-3: the basket ----
+    await p.context().close(); p = await open('3-2', opt); await p.evaluate(`window.at = ${at}`);
+    const k = await p.evaluate(() => {
+      const out = {}, D = __eeri.debug, M = () => D.machine(), birds = () => S().more.filter((e) => e.is === 'crown').map((e) => e.met);
+      at(49); out.asleep = M().asleep; out.hurt0 = P.mercyT; play(['right'], 60, () => P.x > 52.5);
+      play(['action'], 3); play([], 60); out.mode = D.mode?.() ?? __eeri.mode(); out.low = P.y;
+      play(['right'], 200); out.stopped = P.x; out.stuck = __eeri.mode();       // down low, the cliff just stops it
+      play(['left'], 70); play(['up'], 260); out.high = P.y; out.birds = birds();
+      play(['right'], 300, () => __eeri.mode() === 'foot'); play([], 40); out.x = P.x; out.y = P.y;
+      play([], 400); out.down = M().up; return out;
+    });
+    ok('the cherry picker is asleep, and takes him up in its basket' + tag, k.asleep && k.mode === 'riding' && k.low < 5 && k.high > 11, J(k));
+    ok('…it stops at the cliff, and over the top it lets him out on it' + tag, k.stuck === 'riding' && k.stopped < 62 && k.x > 62 && k.x < 70 && Math.abs(k.y - 10) < 0.1, J(k));
+    ok('…somebody lived in that tree, and the basket comes back down' + tag, k.birds.some(Boolean) && k.down < 1, J(k));
+    const j2 = await p.evaluate(() => {      // whoever jumps out half way up, and whoever falls short of it, is back where he can climb in
+      const out = {}; at(52.5); play(['action'], 3); play([], 60); play(['up'], 90); play(['jump'], 3); play(['left'], 60); play([], 80); out.mode = __eeri.mode(); out.y = P.y;
+      play([], 200); at(54); play(['action'], 3); play([], 60); out.again = __eeri.mode(); play(['action'], 3); play([], 60); out.out = __eeri.mode(); return out;
+    });
+    ok('…he can jump out of it anywhere, and climb in again' + tag, j2.mode === 'foot' && j2.y < 4.1 && j2.again === 'riding' && j2.out === 'foot', J(j2));
+    await p.context().close(); p = await open('3-3', opt); await p.evaluate(`window.at = ${at}`);
+    const m = await p.evaluate(() => {
+      const out = {}; at(52.5); play(['action'], 3); play([], 60); play(['up'], 260); out.under = P.y;
+      play(['right'], 200, () => P.x > 61.8); play(['up'], 260); out.over = P.y; play(['right'], 300, () => __eeri.mode() === 'foot'); play([], 60); out.x = P.x; out.y = P.y; return out;
+    });
+    ok('the deck stops the basket, and past the end of it he goes all the way up' + tag, m.under < 7.5 && m.over > 11 && m.x > 66 && Math.abs(m.y - 11) < 0.1, J(m));
+    await p.context().close();
+
     // ---- 3-3: up with the trees ----
     p = await open('3-3', opt); await p.evaluate(`window.at = ${at}`);
     const d = await p.evaluate(() => {

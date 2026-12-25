@@ -5,7 +5,7 @@
 // `crosses(obstacle)` (true if it is the way over that one),
 // `reaches(cy, col)` (true if it throws him past there) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=73';
+import { GROUND, H } from './parts.js?v=74';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.
@@ -61,4 +61,20 @@ export const catapult = (x, to, top, tall = 6) => ({
       for (let c = x; c < x + 3; c++) for (let cy = GROUND; cy < top + 4; cy++) if (solidAt(c, cy)) return note(`the board at x=${x} throws him into a ceiling at cy=${cy}`);
     },
   },
+});
+
+// A cliff too tall for any jump, and too tall to dig. The cherry picker takes
+// him up and he steps out onto it. It is plain ground otherwise.
+export const cliff = (c0, c1, h) => ({
+  kind: 'cliff', c0, c1, h,
+  stamp: (g) => { for (let cy = GROUND; cy < GROUND + h; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = '#'; },
+  obstacle: { at: c0, kind: 'step', size: h, clears: 'rise' },
+  lift: { c0, c1, top: GROUND + h },
+});
+
+// A big green treetop to go up through. It rustles, leaves come down, and
+// somebody who lives in it leaves in a hurry.
+export const crown = (x, y, r = 1.9) => ({
+  kind: 'crown', x, y, r,
+  event: { type: 'crown', x, y, r, asks: [x], busy: { x, r: r + 1 } },
 });

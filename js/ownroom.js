@@ -13,10 +13,10 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes,
-} from './parts.js?v=73';
-import { fills, spout } from './world2-parts.js?v=73';
-import { timber, topple } from './world3-parts.js?v=73';
-import { lights, button, bulbs } from './world4-parts.js?v=73';
+} from './parts.js?v=74';
+import { fills, spout } from './world2-parts.js?v=74';
+import { timber, topple } from './world3-parts.js?v=74';
+import { lights, button, bulbs } from './world4-parts.js?v=74';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';

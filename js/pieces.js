@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=73';
-import { craftMat, craftBox } from './craft.js?v=73';
+import { PAL, mix } from './palette.js?v=74';
+import { craftMat, craftBox } from './craft.js?v=74';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();

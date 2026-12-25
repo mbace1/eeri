@@ -32,7 +32,7 @@ module.exports.BOT = `async (budgetMs) => {
   // "finished" is not enough — count what it COST. Losing the ride means
   // walking back and reading the machine again; more than a couple of those
   // in one level is a hostile arrangement even though it is passable.
-  let rideLosses = 0, wasRiding = false;
+  let rideLosses = 0, wasRiding = false, along = 0;
 
   const need = () => {
     // what, if anything, only the machine can clear — and where it is
@@ -51,6 +51,7 @@ module.exports.BOT = `async (budgetMs) => {
     if (d.flooded && E.debug.flooded && E.debug.flooded() && !E.debug.flooded().cleared) {
       return { at: d.flooded.c0, verb: 'down' };
     }
+    if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
     if (d.girder && E.debug.girder()) {
       const g = E.debug.girder();
       if (g.state === 0) return { at: d.girder.stackX, verb: 'down' };
@@ -80,6 +81,17 @@ module.exports.BOT = `async (budgetMs) => {
     if (mode === 'riding') {
       const job = need();
       const m = E.debug.excPos();
+      // the cherry picker: up until the basket is over the edge, along while
+      // there is something over his head, and on until it lets him out
+      const lift = E.level.def.lift;
+      if (lift) {
+        const q = E.debug.machine(), up = m.y + q.up < lift.top + 0.1;
+        if (q.bumped) along = Date.now() + 700;
+        const go = Date.now() < along;
+        E.debug[up && !go ? 'press' : 'release']('up');
+        E.debug[go || !up ? 'press' : 'release']('right');
+        continue;
+      }
       // job done — GET OUT. The flag only finishes on foot, and a bot that
       // stays in the cab drives happily past the end of the level forever.
       if (!job) {
@@ -100,6 +112,7 @@ module.exports.BOT = `async (budgetMs) => {
       continue;
     }
 
+    if (E.level.def.lift) E.debug.release('up');
     if (mode !== 'foot') continue;                            // mid mount/dismount
 
     // on foot: always rightward

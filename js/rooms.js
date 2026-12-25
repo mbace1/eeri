@@ -33,8 +33,8 @@ import {
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=73';
-import { fills, spout, wave, pond, seep } from './world2-parts.js?v=73';
+} from './parts.js?v=74';
+import { fills, spout, wave, pond, seep } from './world2-parts.js?v=74';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────

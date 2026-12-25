@@ -21,8 +21,8 @@
 // Each one takes `update(dt, w)` where `w` is this frame: who is where, and the
 // three ways of making a noise. None of them knows about main.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=73';
-import { craftMat, craftBox } from './craft.js?v=73';
+import { PAL, mix } from './palette.js?v=74';
+import { craftMat, craftBox } from './craft.js?v=74';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

@@ -23,9 +23,9 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=73';
-import { timber, topple, catapult } from './world3-parts.js?v=73';
-import { lights, button, bulbs, sign } from './world4-parts.js?v=73';
+} from './parts.js?v=74';
+import { timber, topple, catapult, cliff, crown } from './world3-parts.js?v=74';
+import { lights, button, bulbs, sign } from './world4-parts.js?v=74';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -130,7 +130,7 @@ export const WORLD34_ROOMS = [
 
       // 2 · A SHORT ROW ── run, and over the hole at the end of it
       topple(25, 5, 2.2),
-      boltRun(5, 25, 38), boltRun(6, 27, 36),
+      boltRun(5, 25, 38), boltRun(6, 29, 34),
       pit(41, 43),
       boltArc(5, 40, 44, 2),
       golden(7, [42]),
@@ -138,16 +138,18 @@ export const WORLD34_ROOMS = [
       hopper(48, 51),
       boltRun(6, 47, 51), boltRun(5, 45, 46),
 
-      // 3 · A LOG ACROSS ── the skidder carries this one itself
-      machine('skidder', 56, [52, 60]),
-      girderStack(58),
-      boltRun(5, 53, 57),
-      chasm(62, 69),
-      boltRun(5, 62, 69),
+      // 3 · UP THROUGH THE TREES ── he stands in the basket, and it goes up
+      machine('cherrypicker', 53.5, [51, 60]),
+      crown(56.5, 9, 2),
+      boltCol(56, 7, 11), boltCol(57, 8, 10),
+      crown(60, 12, 2),
+      boltCol(59, 11, 13), boltCol(60, 11, 13),
+      cliff(62, 69, 6),
+      boltRun(11, 63, 69),
 
       // 4 · THE LONG ROW ── eight of them, all the way to the flag
       topple(72, 8, 2.1),
-      boltRun(5, 72, 90), boltRun(6, 72, 84),
+      boltRun(5, 72, 90), boltRun(6, 76, 84),
       golden(7, [87]),
       flagAt(94),
 
@@ -160,7 +162,7 @@ export const WORLD34_ROOMS = [
 
   // ── LEVEL 9 / WORLD 3-3 — ROOT WORKS ─────────────────────────────────
   // THE BIG ONE. A tree lands on the other end of his board and he goes up to
-  // the treetops; twice, because once is not enough. Then the crane, and then
+  // the treetops; twice, because once is not enough. Then up in a basket, and then
   // everything at once: the row behind him, a hole in front that nobody can
   // jump, and the giant beside it.
   {
@@ -189,10 +191,14 @@ export const WORLD34_ROOMS = [
       boltRun(5, 41, 46),
       checkpoint(50),
 
-      // 3 · THE CRANE ── one wall in the way of the last of it
-      machine('crane', 56, [54, 66]),
-      brickWall(67, 70, 4),
-      boltRun(5, 51, 57), boltRun(6, 53, 56),
+      // 3 · MIND YOUR HEAD ── a deck over him, so along first and then up. And
+      // whoever drives back again up there finds what is lying on top of it
+      machine('cherrypicker', 53.5, [51, 64]),
+      ledge(55, 59, 9),
+      boltRun(11, 55, 58),
+      crown(62.5, 10.5, 2),
+      boltCol(62, 8, 11), boltCol(63, 9, 11),
+      cliff(66, 70, 7),
 
       // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
       topple(72, 4, 1.9, 3.6),
