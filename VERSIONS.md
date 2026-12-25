@@ -1,5 +1,24 @@
 # EERI — versions
 
+## v17.1 — Nothing stays up
+
+The other two levels of World 1, rebuilt the way 1-1 was.
+
+- **1-2: the decks drop.** Every board falls just behind whoever runs along it.
+  A runner makes the far end and the golden bolt off it; anybody who stops goes
+  down with the boards, unhurt, and they are hauled back up on strings for the
+  next try. Two of them, the second twice as long and over a crowd.
+- **1-2: one push.** Behind the sheet stand eleven big boards on their ends. The
+  flattener noses the first one, or he runs through it, and the row goes.
+- **1-3: the one that gets away.** A cable drum sits chocked on the end of the
+  first deck, in plain sight. Walk past and it comes after him, through the
+  boxes, to a hole he can jump and it cannot.
+- **The top of a ladder is a floor.** Stop to look, then step off, and he used
+  to slide all the way back down. In every level.
+- A painted lamp-and-flag post in World 1's backdrop looked like a checkpoint
+  that was already lit. Gone. And no sign is held up while he is being chased.
+- `test/events.cjs` plays all of it.
+
 ## v17.0 — Things happen
 
 Playtest: "We played the world 1 and it was quite boring. Jump run, use machine,

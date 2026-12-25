@@ -31,9 +31,9 @@ import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
-  bucketBot, hoist, plank, crates, tunnel, lid, tower,
+  bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=70';
+} from './parts.js?v=71';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -111,71 +111,61 @@ export const ROOMS = [
   // there, underneath, as the thing you already know.
   {
     name: 'LEVEL 2 — THE SCAFFOLD',
-    idea: 'the climb',
+    idea: 'nothing stays up',
     parts: [
       ground(),
       startAt(4.5),
       boltRun(5, 7, 10),
 
-      // ── 1 · INTRODUCE ── one ladder, one deck, nothing under it. The
-      // bolts run UP the rungs, so the first climb is a thing you do for a
-      // reward rather than a thing you are told about.
-      ...scaffold(12, 18, 7),
+      // ── 1 · THE DECK GOES ── one ladder, and the boards at the top of it
+      // drop one by one behind his feet. Run, and there is a golden bolt off
+      // the end. Stop, and he lands in the boxes that are stacked under it.
+      ladder(12, 4, 7),
+      ledge(13, 13, 7),
+      loose(14, 19, 7),
+      crates(16.6, 3),
       boltCol(12, 5, 8),
-      boltRun(5, 13, 18),
       boltRun(9, 13, 18),
+      golden(9, [20]),
+      hazard(23, 'steam'),
 
-      // ── 2 · VARY ── a hole under the next one, and a taller climb. The
-      // deck is the way over the hole; the hole is three tiles, so the jump
-      // is also the way over the hole. Both are right.
-      pit(20, 22),
-      boltArc(5, 19, 23, 2),
-      boltArc(6, 19, 23, 2),
-      ...scaffold(26, 32, 9),
+      // ── 2 · THE LONG ONE ── higher and twice as far, with the small stuff
+      // going about its business underneath. Falling is only going back down.
+      ladder(26, 4, 9),
+      ledge(27, 27, 9),
+      loose(28, 38, 9),
       boltCol(26, 5, 10),
-      boltRun(5, 27, 32),
-      boltRun(11, 27, 32),
-      golden(12, [30]),
-
-      // ── 3 · COMBINE ── what is already known, underneath what is new: a
-      // roller trundles the floor you would have walked, and the deck you
-      // just learned to climb passes over the top of it.
-      hazard(24, 'steam'),
+      boltRun(11, 28, 38),
+      golden(12, [39]),
       hopper(30, 33),
       roller(35, 41),
-      boltRun(5, 34, 38),
-      boltRun(6, 34, 37),
-      ...scaffold(43, 48, 6),
-      boltRun(5, 43, 48),
-      boltRun(8, 44, 48),
-      boltRun(5, 50, 55),
-      checkpoint(46),
+      boltRun(5, 28, 38),
+      boltRun(6, 28, 38),
 
-      // ── 4 · THE RIDE ── World 1's second machine (DESIGN §8.4): mangled
-      // sheet metal, too buckled to jump, driven flat by the flattener
-      // rather than dug or spanned — no aiming, no hold, the same gesture
-      // as everything else in this level's back half except the verb.
-      // (53, clear of the scaffold: at 50 it stood behind the deck's leg and
-      // the checkpoint flag, and a machine you cannot pick out is not asleep,
-      // it is missing)
+      // ── 3 · A BREATHER WITH BOXES ── run through them
+      checkpoint(44),
+      crates(47.5, 4),
+      boltRun(5, 43, 50),
+      boltRun(6, 45, 50),
+
+      // ── 4 · ONE PUSH ── the flattener (DESIGN §8.4), and what is stood up
+      // on the far side of the sheet: a dozen big boards on their ends. Drive
+      // through, touch the first one, and watch it go all the way.
       machine('flattener', 53, [44, 69]),
       sheet(58, 63, 3),
-      boltRun(5, 64, 69),                 // only once the sheet is flat
-      golden(7, [66]),
+      dominoes(67, 11),
+      boltRun(5, 64, 76),                 // only once the sheet is flat
+      boltRun(6, 66, 76),
+      golden(7, [79]),
+      hopper(84, 89),
+      boltArc(5, 83, 88, 2),
+      boltRun(5, 90, 92),
+      flagAt(94),
 
-      // …and down again, on the far side
-      ...scaffold(70, 75, 6),
-      boltCol(70, 5, 7),
-      boltRun(8, 71, 75),
-      golden(9, [73]),
-      hopper(78, 84),
-      boltArc(5, 78, 83, 2),
-      boltRun(5, 86, 91),
-      flagAt(93),
-
-      shot(16, 26, { z: 37.5, y: 3.0 }),
-      shot(42, 72, { z: 44, y: 3.8, lead: 2.2 }),
+      shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
+      shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
       shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 16 }),
+      shot(66, 86, { z: 42, y: 3.6, lead: 5.5, minW: 16 }),
     ],
   },
 
@@ -192,58 +182,57 @@ export const ROOMS = [
       startAt(4.5),
       boltRun(5, 7, 12),
 
-      // ── 1 · INTRODUCE (the pairing, not a verb) ── a hopper on a deck:
-      // the climb takes you to it and the stomp takes it off.
-      ...scaffold(15, 21, 6),
+      // ── 1 · THE PAIRING ── a hopper on a deck: the climb takes you to it
+      // and the stomp takes it off. On the end of the deck, in plain sight,
+      // something large is being held by something small.
+      ...scaffold(15, 22, 6),
       boltCol(15, 5, 7),
-      robot(17, 20, 'hopper', 7),
+      robot(16, 18, 'hopper', 7),
       boltRun(5, 16, 21),
-      boltRun(8, 16, 21),
-      golden(9, [19]),
+      boltRun(8, 16, 19),
+      golden(9, [18]),
 
-      // ── 2 · VARY ── the hole, with the roller on the far side of it.
-      boltRun(5, 23, 26),
-      pit(28, 30),
-      boltArc(5, 27, 31, 2),
-      roller(33, 40),
-      boltRun(5, 33, 39),
-      boltRun(6, 33, 39),
+      // ── 2 · RUN ── and here it comes. Through the boxes, over the hole,
+      // and the hole is what stops it.
+      runaway(21.4, 6, 36),
+      crates(29, 3),
+      boltRun(5, 24, 34),
+      boltRun(6, 24, 34),
+      pit(36, 38),
+      boltArc(5, 35, 39, 2),
+      roller(41, 46),
+      boltRun(5, 41, 46),
 
-      // ── 3 · COMBINE ── a deck over a hopper, a hopper on the deck, and
-      // the ladder is the only way between them.
-      ...scaffold(42, 48, 6),
-      boltRun(5, 43, 48),
-      boltRun(8, 43, 48),
-      boltRun(9, 44, 47),
-      golden(10, [45]),
-      hopper(43, 47),
-      checkpoint(50),
-      boltRun(5, 50, 51),
-      boltRun(6, 50, 51),
-      mound(52, 58, 2),
-      boltRun(7, 52, 57),
-      boltRun(5, 62, 63),
-      hazard(60, 'steam'),
+      // ── 3 · THE DECK GOES, AGAIN ── with somebody waiting under it
+      ladder(48, 4, 6),
+      ledge(49, 49, 6),
+      loose(50, 56, 6),
+      hopper(50, 55),
+      boltRun(5, 50, 55),
+      boltRun(8, 49, 56),
+      golden(9, [57]),
+      checkpoint(59),
+      hazard(63, 'steam'),
 
       // ── 4 · THE RIDE ── the crane, and the wall. The ball that swings at
       // you unmanned is the ball you swing at the wall once the cab is
       // yours: the room's one new object is a whole verb.
       // (73, not 66: near enough that the wall is in the picture too)
-      machine('crane', 73, [34, 92]),
-      // …and the same fix on this level: 70…76 sat inside the crane's run from
-      // 66 to the wall at 80.
-      roller(85, 91),
-      boltRun(5, 68, 75),
-      boltRun(6, 68, 75),
+      machine('crane', 73, [40, 92]),
+      crates(68.5, 3),
+      boltRun(5, 64, 75),
+      boltRun(6, 66, 75),
       golden(6, [78]),
 
       brickWall(80, 84, 4),               // four tiles of brick
+      roller(85, 91),
       boltRun(5, 86, 91),
       boltRun(6, 86, 91),
       flagAt(88, true),                   // the big flag — the world's peak
       exitAt(92.5),                       // …and the gate past it: clocking out
 
-      shot(24, 36, { z: 38, y: 3.0 }),
+      shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
+      shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
       shot(66, 86, { z: 43, y: 3.6, lead: 4.6, minW: 16 }),
     ],

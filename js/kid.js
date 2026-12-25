@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=70';
+import { PAL } from './palette.js?v=71';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=70';
-import { Actor } from './acting.js?v=70';
+import { outlineShell, rimLight } from './craft.js?v=71';
+import { Actor } from './acting.js?v=71';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -448,6 +448,11 @@ export class Player {
         // you can only leave by jumping — a trap with rungs.
         if (up === 0 && ax !== 0) {
           this.climbing = false;
+          // …and near enough to the top IS the top: he used to slide back
+          // down the ladder he had just climbed, for want of half a rung
+          const deck = this.level.climbTop(this.x, this.y);
+          if (deck !== null && deck > this.y && deck - this.y < 0.7
+            && this.level.solidCell(Math.floor(this.x) + Math.sign(ax), deck - 1)) this.y = deck;
         } else {
           // drain the up EDGE while it is being held as a climb, or the
           // stale press is read as a jump the moment he steps off the top —
@@ -536,6 +541,14 @@ export class Player {
       }
     }
     this.grounded = my.grounded || this.level.grounded(this.box());
+
+    // THE TOP RUNG IS A FLOOR. There was nothing under him between the ladder
+    // and its deck, so whoever stopped to look and then pressed right went all
+    // the way back down. Down still lets him onto the rungs again.
+    if (!this.grounded && this.vy <= 0 && !input.down.down) {
+      const rung = this.level.climbTop(this.x, wasAt);
+      if (rung !== null && wasAt >= rung - 0.02 && this.y <= rung) { this.y = rung; this.vy = 0; this.grounded = true; }
+    }
 
     // ---- THE PLATFORM PASS -------------------------------------------
     // The one place in this game where the floor is not a tile. It runs

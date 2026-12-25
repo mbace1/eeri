@@ -11,12 +11,18 @@
 //           it catches him it shoves him along and bursts.
 //   Tower   a scaffold leaning on the bank. Dig the bank and it comes down,
 //           across the gap nobody can jump. The way out is what you knocked over.
+//   Loose   a deck of boards that drop one by one behind whoever runs along it.
+//           Stop and you go with them, down to where you came from; and they
+//           come back up on their strings, because this is a puppet theatre.
+//   Dominoes  a row of big boards. The first one is all it takes.
+//   Runaway the cable drum again, parked in plain sight on the end of a deck.
+//           Walk past it and it comes after you, as far as the next hole.
 //
 // Each one takes `update(dt, w)` where `w` is this frame: who is where, and the
 // three ways of making a noise. None of them knows about main.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=70';
-import { craftMat, craftBox } from './craft.js?v=70';
+import { PAL, mix } from './palette.js?v=71';
+import { craftMat, craftBox } from './craft.js?v=71';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -215,5 +221,137 @@ export class Tower {
       }
     }
     this.group.rotation.z = -this.a;
+  }
+}
+
+// ---- the deck that will not stay up ------------------------------------------
+const HOLD = 0.42, AWAY = 3;
+export class Loose {
+  constructor(scene, level, def) {
+    this.level = level; this.def = def; this.dropped = 0;
+    const wood = [PAL.EARTH[2], PAL.EARTH[3], mix(PAL.EARTH[3], PAL.CLOUD, 0.25)].map((c) => M(c)), cord = M(PAL.CLOUD), tag = M(PAL.MACHINE);
+    this.boards = [];
+    for (let c = def.c0; c <= def.c1; c++) {
+      const n = c - def.c0, g = new THREE.Group();
+      add(g, 0.93, 0.3, 1.6, wood[n % 3], 0, -0.15);
+      add(g, 0.93, 0.31, 0.1, tag, 0, -0.15, 0.78);                       // the yellow edge: these are not the steel ones
+      const strings = new THREE.Group(); g.add(strings);                   // only while it is being hauled back
+      for (const x of [-0.38, 0.38]) add(strings, 0.035, 14, 0.035, cord, x, 7, 0);
+      strings.visible = false;
+      const r = (n % 2 ? 1 : -1) * 0.03;
+      g.position.set(c + 0.5, def.cy + 1, 0); g.rotation.z = r; scene.add(g);
+      this.boards.push({ g, strings, c, r, state: 'up', t: 0, vy: 0, sz: 0 });
+    }
+  }
+
+  update(dt, w) {
+    const top = this.def.cy + 1, on = !w.riding && w.grounded && Math.abs(w.y - top) < 0.15;
+    for (const b of this.boards) {
+      const p = b.g.position;
+      if (b.state === 'up') {
+        if (on && Math.abs(w.x - p.x) < 0.62) { b.state = 'shake'; b.t = 0; w.audio.boom(); }
+        continue;
+      }
+      b.t += dt;
+      if (b.state === 'shake') {
+        p.y = top - 0.05 - Math.abs(Math.sin(b.t * 42)) * 0.05; b.g.rotation.z = b.r + Math.sin(b.t * 55) * 0.06;
+        if (b.t < HOLD) continue;
+        b.state = 'fall'; b.t = 0; b.vy = 1.2; b.sz = rnd(-5, 5); this.dropped++;
+        this.level.clearRow(b.c, b.c, this.def.cy); w.audio.stomp(); w.dust('dirt', p.x, top - 0.3, 0.4);
+      } else if (b.state === 'fall') {
+        b.vy -= 24 * dt; p.y += b.vy * dt; p.z = Math.min(1.1, p.z + dt * 1.6); b.g.rotation.z += b.sz * dt;
+        const floor = Math.max(0, this.level.groundTop(p.x, 9)) + 0.2;
+        if (p.y < floor && b.vy < 0) { if (b.vy < -6) w.dust('dirt', p.x, floor, 0.5); p.y = floor; b.vy *= -0.35; b.sz *= 0.3; }
+        const k = Math.max(0.001, Math.min(1, (1.5 - b.t) * 3)); b.g.scale.setScalar(k); b.g.visible = b.t < 1.5;
+        // never through somebody who is standing in the way of it
+        if (b.t > AWAY && !(Math.abs(w.x - p.x) < 1.1 && w.y < top + 0.1 && w.y + 1.6 > top - 1)) { b.state = 'back'; b.t = 0; b.g.visible = b.strings.visible = true; b.g.scale.setScalar(1); b.g.rotation.z = b.r; p.z = 0; }
+      } else if (b.state === 'back') {
+        const k = Math.min(1, b.t / 0.7); p.y = top + 9 * (1 - k) ** 3 + Math.sin(k * 9) * 0.1 * (1 - k);
+        if (k < 1) continue;
+        if (Math.abs(w.x - p.x) < 0.9 && w.y < top - 0.02 && w.y + 1.6 > top - 1) continue;
+        b.state = 'up'; b.strings.visible = false; p.y = top; this.level.fillRow(b.c, b.c, this.def.cy, 'L');
+      }
+    }
+  }
+}
+
+// ---- one push ------------------------------------------------------------------
+const DH = 2.5, DT = 0.26;
+export class Dominoes {
+  constructor(scene, def) {
+    this.def = def; this.gone = false; this.done = false; this.list = [];
+    const face = [PAL.HAZARD, PAL.MACHINE, PAL.CLOUD, PAL.STEEL[1]].map((c) => M(c, 'card')), pip = M(PAL.INK), light = M(PAL.CLOUD);
+    for (let k = 0; k < def.n; k++) {
+      const g = new THREE.Group(), m = face[k % 4];
+      add(g, DT, DH, 1.15, m, -DT / 2, DH / 2);
+      add(g, DT + 0.03, 0.08, 1.17, pip, -DT / 2, DH / 2);
+      // the spots go on the side that ends up on top, and on the edge he sees
+      for (let q = 0; q <= k % 3; q++) for (const y of [0.3, 0.8]) add(g, 0.05, 0.2, 0.2, k % 4 === 2 ? pip : light, -DT - 0.01, DH * y, (q - (k % 3) / 2) * 0.36);
+      add(g, 0.12, 0.12, 0.03, k % 4 === 2 ? pip : light, -DT / 2, DH * 0.8, 0.58); add(g, 0.12, 0.12, 0.03, k % 4 === 2 ? pip : light, -DT / 2, DH * 0.3, 0.58);
+      g.position.set(def.x + k * def.gap + DT / 2, 4, -0.78); scene.add(g);
+      this.list.push({ g, a: 0, v: 0, go: false, hit: false });
+    }
+    // where each one stops: leaning on the back of the next, the last one flat
+    this.rest = Math.PI / 2 - Math.asin(Math.min(1, DT / def.gap)) - 0.02;
+    this.touch = Math.asin(Math.min(1, (def.gap - DT) / DH));
+  }
+
+  update(dt, w) {
+    if (this.done) return;
+    if (!this.gone) {
+      const by = w.movers.find((m) => Math.abs(m.x - this.def.x) < m.hw + 0.35 && m.y < 5 && m.vx > 0.6);
+      if (!by) return;
+      this.gone = true; this.list[0].go = true; this.list[0].v = 2.8; w.audio.clank();
+    }
+    let still = true;
+    this.list.forEach((d, k) => {
+      if (!d.go) { still = false; return; }
+      const next = this.list[k + 1], end = next ? this.rest : Math.PI / 2;
+      if (d.a >= end) return;
+      still = false;
+      d.v += Math.sin(Math.max(0.12, d.a)) * 34 * dt; d.a = Math.min(end, d.a + d.v * dt);
+      d.g.rotation.z = -d.a;
+      if (next && !next.go && d.a >= this.touch) { next.go = true; next.v = 3; w.audio.stomp(); w.shake(0.25); }
+      if (d.a >= end) {
+        w.dust('dirt', d.g.position.x + DH * 0.7, 4.2, 0.6); w.magic.nudge(d.g.position.x + 2, 3, 0.5);
+        if (!next) { w.audio.splat(); w.audio.thunk(); w.shake(1.4); w.paper(d.g.position.x + 2, 5.5, 120, 1.2); }
+      }
+    });
+    if (still) this.done = true;
+  }
+}
+
+// ---- the one that gets away -------------------------------------------------------
+export class Runaway extends Drum {
+  constructor(scene, def) {
+    super(scene, def, null);
+    const p = this.group.position; p.set(def.x, def.cy + 1 + R, -0.95); this.group.visible = true;
+    // the chock that was holding it, and is not any more
+    this.chock = add(scene, 0.5, 0.34, 0.7, M(PAL.HAZARD), def.x + R + 0.1, def.cy + 1.17, -0.95);
+  }
+
+  update(dt, w) {
+    if (this.state === 'gone') return;
+    const p = this.group.position, d = this.def;
+    if (this.state === 'wait') {
+      if (w.riding || w.x < d.x + 2.3 || w.x > d.pit || w.y > 5.6) return;
+      this.state = 'drop'; this.t = 0; this.vx = 3.4; this.vy = 2.5; this.chock.visible = false;
+      w.audio.warn(); w.audio.clank(); w.scare();
+    }
+    this.vy -= 26 * dt; p.y += this.vy * dt; p.z += (0 - p.z) * Math.min(1, dt * 5);
+    const hole = p.x > d.pit - 0.1, floor = hole ? 0.6 : 4;
+    if (p.y < floor + R && this.vy <= 0) {
+      if (hole) return this.burst(w);
+      p.y = floor + R;
+      if (this.vy < -6) { w.audio.thunk(); w.shake(1); w.dust('dirt', p.x, floor, 1.2); this.vy *= -0.3; } else this.vy = 0;
+      this.state = 'roll';
+    }
+    const want = w.x - p.x > 3.4 ? 8.6 : ROLL;
+    this.vx += ((this.state === 'roll' ? want : 3.4) - this.vx) * Math.min(1, dt * 3);
+    p.x += this.vx * dt; this.group.rotation.z -= this.vx * dt / R;
+    if (this.state === 'roll' && !hole && Math.random() < dt * 9) w.dust('dirt', p.x - 0.5, floor, 0.35);
+    if (!w.riding && Math.abs(p.x - w.x) < R + w.hw - 0.12 && w.y < p.y + R - 0.3 && w.y + 1.5 > p.y - R) {
+      if (w.struck(p.x - Math.sign(this.vx || 1) * 2)) this.burst(w);
+    }
   }
 }

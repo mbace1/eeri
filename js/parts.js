@@ -292,6 +292,19 @@ export const lid = (c0, c1, drum = false) => ({
   stamp: (g) => { rows(g, rowOf(3), rowOf(3), c0, c1, 'L'); rows(g, rowOf(2), rowOf(1), c0, c1, ' '); },
   lid: { c0, c1, drum },
 });
+// A deck that drops, board by board, behind whoever is on it, and is hauled
+// back up when they have gone. There must be floor under all of it.
+export const loose = (c0, c1, cy) => ({
+  kind: 'loose', c0, c1, cy,
+  stamp: (g) => rows(g, rowOf(cy), rowOf(cy), c0, c1, 'L'),
+  loose: { c0, c1, cy },
+});
+// A row of big boards behind the walking line. Whatever comes through first,
+// boy or machine, sets them off. Nobody is ever stopped by one.
+export const dominoes = (x, n, gap = 1.6) => ({ kind: 'dominoes', x, n, gap, dominoes: { x, n, gap } });
+// A cable drum parked on the end of a deck. Walk past under it and it follows
+// you along the floor to the hole at `pit`, and goes down it.
+export const runaway = (x, cy, pit) => ({ kind: 'runaway', x, cy, runaway: { x, cy, pit } });
 // A gap too wide to jump, with a tower on the near lip that is only held up by
 // the bank in front of it. Dig the bank and the tower is the bridge.
 export const tower = (c0, c1) => ({
@@ -605,7 +618,7 @@ export function compile(room) {
     parts: room.parts.flat(),
     bolts: [], golden: [], blueprint: null, pits: [], shots: [], machines: [], robots: [], hazards: [],
     pieces: [], obstacles: [], ladders: [], belts: [], tarps: [], water: [], pipes: [], hoists: [], planks: [],
-    crates: [], tunnels: [], lids: [], tower: null,
+    crates: [], tunnels: [], lids: [], loose: [], dominoes: [], runaways: [], tower: null,
     ball: null, checkpoint: null, flag: null,
     spawn: { kid: { x: 4.5, y: GROUND }, machines: {} },
     exit: { x: W - 4, y: GROUND },
@@ -631,6 +644,9 @@ export function compile(room) {
     if (p.crates) out.crates.push(p.crates);
     if (p.tunnel) out.tunnels.push(p.tunnel);
     if (p.lid) out.lids.push(p.lid);
+    if (p.loose) out.loose.push(p.loose);
+    if (p.dominoes) out.dominoes.push(p.dominoes);
+    if (p.runaway) out.runaways.push(p.runaway);
     if (p.tower) out.tower = p.tower;
     if (p.drained) (out.drained ||= []).push(p.drained);
     if (p.checkpoint) out.checkpoint = p.checkpoint;
@@ -761,6 +777,11 @@ export function deadAir(room) {
   if (r.ball) at.push(r.ball.px);
   // a floor that goes is one ask, and what comes after you down the hole another
   for (const l of r.lids) { at.push(l.c0); if (l.drum) at.push(l.c1 + 2); }
+  // …so is a deck that will not hold, the first push, and being chased
+  for (const c of r.crates) at.push(c.x);
+  for (const l of r.loose) at.push(l.c0, l.c1);
+  for (const d of r.dominoes) for (const k of [0, 0.5, 1]) at.push(d.x + k * (d.n - 1) * d.gap);
+  for (const q of r.runaways) at.push(q.x + 2.3, q.pit);
   at.sort((a, b) => a - b);
 
   // THE DRIVE IS NOT DEAD AIR, and getting this wrong put an enemy somewhere
@@ -1112,6 +1133,13 @@ export function check(room) {
     else for (let c = l.c0; c <= out.c1; c++) {
       if (solidAt(c, 1) || solidAt(c, 2)) { note(`${r.name}: the tunnel from the lid at ${l.c0} is blocked at x=${c}`); break; }
     }
+  }
+  for (const l of r.loose) for (let c = l.c0; c <= l.c1; c++) {
+    if (!solidAt(c, GROUND - 1)) { note(`${r.name}: the loose deck at ${l.c0}…${l.c1} drops him where there is no floor, at x=${c}`); break; }
+  }
+  for (const q of r.runaways) {
+    if (!r.pits.some((p) => p.c0 === q.pit)) note(`${r.name}: the drum at x=${q.x} has no hole at ${q.pit} to end up in`);
+    for (let c = Math.floor(q.x) + 1; c < q.pit; c++) if (solidAt(c, GROUND) || !solidAt(c, GROUND - 1)) { note(`${r.name}: the drum at x=${q.x} cannot roll past x=${c}`); break; }
   }
   // …and the tower stands on the lip, right behind the bank that holds it up
   if (r.tower && !(r.bank && r.tower.c0 - r.bank.c1 >= 2 && r.tower.c0 - r.bank.c1 <= 4)) {

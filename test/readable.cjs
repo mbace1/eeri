@@ -186,6 +186,7 @@ srv.listen(0, '127.0.0.1', async () => {
         l.platforms = []; l.def = {};
         for (const k of ['climbable', 'tarpAt', 'beltAt', 'waterAt']) l[k] = () => false;
         l.fallRespawn = () => ({ x: -99, y: 4 });
+        l.climbTop = () => null;
         return l;
       };
       const go = (l, at, hold) => {

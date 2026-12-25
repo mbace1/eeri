@@ -19,8 +19,8 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=70';
-import { lampTexture } from './light.js?v=70';
+import { PAL } from './palette.js?v=71';
+import { lampTexture } from './light.js?v=71';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },

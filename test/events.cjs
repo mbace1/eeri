@@ -1,4 +1,4 @@
-// EERI: do the things that happen, happen? (js/events.js, level 1-1)
+// EERI: do the things that happen, happen? (js/events.js, World 1)
 //
 // Played on a clock this file owns: sixty steps a second and nothing drawn, so
 // a whole level goes by in a couple of seconds and is the same one every time.
@@ -91,6 +91,48 @@ srv.listen(0, async () => {
   });
   ok('caught standing still, he is shoved along and the drum is the one that breaks', slow.hit && slow.frames < 400 && slow.y < 3, JSON.stringify(slow));
   ok('…and he still gets out', slow.end > 46, JSON.stringify(slow));
+
+  // ---- 1-2: nothing stays up ----
+  const go = (n) => p.evaluate(async (k) => {
+    __eeri.debug.goSite(k);
+    for (let i = 0; i < 900 && (__eeri.site() !== k || __eeri.debug.transitioning()); i++) { window.play([], 1); await new Promise((r) => setTimeout(r, 4)); }
+    window.play([], 30); return __eeri.site();
+  }, n);
+  ok('on to the second level', await go(1) === 1);
+  const deck = await p.evaluate(() => {
+    const out = {}, D = __eeri.debug;
+    // up the ladder, stop to look, and then step off to the right
+    D.setPos(26.5, 4.02); window.play(['up'], 200, () => P.y > 9.95); window.play([], 45); out.waits = P.y;
+    window.play(['right'], 14); out.steps = P.y;
+    let low = 99; window.play(['right'], 260, () => { if (P.x < 38.8) low = Math.min(low, P.y); return P.x > 39.2; });
+    out.ran = P.x; out.low = low; window.play([], 60); out.dropped = S().loose[1];
+    window.play([], 420); out.back = S().down[1];
+    // …and the one who stops half way
+    D.setPos(16.5, 8.02); window.play([], 90); out.fell = P.y; out.mercy = P.mercyT > 0; out.boxes = S().crates[0];
+    window.play([], 420); out.up = S().down[0];
+    D.setPos(65, 4.02); window.play(['right'], 60, () => S().dominoes > 0); out.pushed = S().dominoes; const x = P.x;
+    out.frames = window.play(['right'], 600, () => S().dominoes === 11); out.x = P.x; window.play([], 120); out.fallen = S().fallen;
+    return out;
+  });
+  ok('he can stop at the top of a ladder and then step off it', deck.waits > 9.9 && deck.steps > 9.9, JSON.stringify(deck));
+  ok('a runner gets to the end of the deck that drops', deck.ran > 39 && deck.low > 9.8 && deck.dropped > 8, JSON.stringify(deck));
+  ok('…and it is hauled back up behind him', deck.back === 0 && deck.up === 0, JSON.stringify(deck));
+  ok('whoever stops goes down with it, and is not hurt', deck.fell < 4.1 && !deck.mercy, JSON.stringify(deck));
+  ok('one push, and the whole row goes, faster than he can run', deck.pushed >= 1 && deck.fallen && deck.x < 81, JSON.stringify(deck));
+
+  // ---- 1-3: the one that gets away ----
+  ok('on to the third level', await go(2) === 2);
+  const chase = await p.evaluate(() => {
+    const out = {}, D = __eeri.debug;
+    D.setPos(20, 4.02); window.play([], 60); out.parked = S().run;
+    let near = 99; const see = () => { if (S().run === 'roll') near = Math.min(near, P.x - S().runX); };
+    window.play(['right'], 400, () => { see(); return P.x > 34.8; }); out.near = +near.toFixed(2); out.hurt = P.mercyT > 0;
+    window.play(['right', 'jump'], 40); window.play(['right'], 20); out.over = P.x; window.play([], 120); out.end = S().run;
+    return out;
+  });
+  ok('the drum stays put until he walks past it', chase.parked === 'wait', chase.parked);
+  ok(`it chases, and does not catch a runner (${chase.near})`, chase.near > 1.3 && chase.near < 7 && !chase.hurt, JSON.stringify(chase));
+  ok('he jumps the hole and it does not', chase.over > 38.8 && chase.end === 'gone', JSON.stringify(chase));
 
   ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await b.close(); srv.close();
