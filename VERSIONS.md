@@ -16,6 +16,10 @@ in the game does, and the jobs they replace were World 1's over again.
   toward it by itself.
 - **Everything that flies has its colours back.** Confetti, dust, chips and
   leaves had been drawn black, in every level, for a long time.
+- **You can see why.** On an upright phone the cliffs of World 3 are off the
+  screen, so their picture hangs beside the machine, as in World 2. In 1-3 the
+  wall is back in the same picture as the crane.
+- Three flat green circles behind 3-3 are gone.
 - `js/picker.js`, `js/floodtruck.js`, `js/world3-*.js`, `js/world4-*.js`;
   `test/things3.cjs`, `test/things4.cjs`.
 - The iPad version does not have any of this yet.

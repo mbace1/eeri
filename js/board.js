@@ -13,19 +13,20 @@ import { PAL } from './palette.js?v=74';
 import { craftBox, craftMat } from './craft.js?v=74';
 
 // which picture in the strip, by the level's place in the run
-const PHOTO = { 3: 0, 5: 1, 6: 2, 8: 3, 9: 4, 11: 5 };
-const STRIP = new URL('../assets/2d/job_photos_v1.webp', import.meta.url).href;
+const PHOTO = { 3: 0, 5: 1, 6: 2, 7: 5, 8: 3, 9: 4 };
+const STRIP = new URL('../assets/2d/job_photos_v2.webp', import.meta.url).href;
 let strip = null;
 const H = 6.9;       // how high the picture hangs, in tiles over the floor
 
-export function buildBoard(group, i, machineX, jobX) {
+// `side`: how far along from the machine it stands, toward the job
+export function buildBoard(group, i, machineX, jobX, side = 1.5) {
   if (!(i in PHOTO)) return null;
   const g = new THREE.Group();
   g.name = 'job-board';
   const dir = Math.sign(jobX - machineX) || 1;
   // over the machine and ABOVE its prompt, so neither hides the other and all
   // of it is on an upright phone while he stands at the cab
-  g.position.set(machineX + dir * 1.5, 4, -0.62);
+  g.position.set(machineX + dir * side, 4, -0.62);
 
   for (const x of [-0.95, 0.95]) {
     const post = craftBox(0.2, H, 0.14, craftMat(PAL.MACHINE_DK, 'balsa'));

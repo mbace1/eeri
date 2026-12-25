@@ -235,7 +235,7 @@ export const ROOMS = [
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
-      shot(66, 86, { z: 43, y: 3.6, lead: 4.6, minW: 13 }),
+      shot(66, 86, { z: 43, y: 3.6, lead: 5.8, minW: 13 }),
     ],
   },
 

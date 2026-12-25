@@ -163,8 +163,6 @@ function logBeam(THREE, root, x, y, w, z = -0.70) {
 
 function rootPocket(THREE, root, x, y, flip = false, scale = 1) {
   cutout(THREE, root, 'root', x, y, 2.7 * scale, -0.74, 0.92, flip);
-  disc(THREE, root, x + (flip ? -1 : 1) * 0.8 * scale, y + 0.9 * scale,
-    0.65 * scale, 0x355b47, -0.79, 0.95);
 }
 
 function forestSite(THREE, scene, site) {

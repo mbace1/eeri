@@ -156,15 +156,17 @@ srv.listen(0, '127.0.0.1', async () => {
         }
         return { hits, said: [...said] };
       };
-      const cab = await stay(-2.2, 4);
+      const naps = D.machine().asleep, cab = await stay(-2.2, 4);
       const m = D.machine(), j = D.job(), far = Math.abs(D.onScreen(j.x, j.y).x) > 1;
       const b = m.board && [D.onScreen(m.board.x - 1.4, m.board.y).x, D.onScreen(m.board.x + 2.1, m.board.y + 1.1)];
       const arm = await stay(2, 13, true);
       const waits = D.machine().waits, again = await stay(2, 5);
-      return { cab, arm, again, waits, far, board: b && { l: b[0], r: b[1].x, top: b[1].y } };
+      return { naps, cab, arm, again, waits, far, board: b && { l: b[0], r: b[1].x, top: b[1].y } };
     });
     ok(`${slug}: the cab side is safe, and says so`, r.cab.hits === 0 && r.cab.said.includes('KYYTIIN!'), JSON.stringify(r.cab));
-    ok(`${slug}: under the arm it says wait, never climb in`, !r.arm.said.includes('KYYTIIN!'), JSON.stringify(r.arm));
+    // the two that sleep until he wakes them have nothing that swings
+    if (r.naps) ok(`${slug}: it is asleep, so nowhere beside it is a wait or a bump`, r.arm.hits === 0 && r.arm.said.join() === 'KYYTIIN!', JSON.stringify(r.arm));
+    else ok(`${slug}: under the arm it says wait, never climb in`, !r.arm.said.includes('KYYTIIN!'), JSON.stringify(r.arm));
     ok(`${slug}: it bumps him once at most, then holds still`, r.arm.hits <= 1 && r.again.hits === 0 && (r.waits || !r.arm.hits), JSON.stringify(r));
     ok(`${slug}: ${r.far ? 'the far job hangs over the machine, whole' : 'the job is in the same picture'}`,
       r.far ? !!r.board && r.board.l > -1 && r.board.r < 1 && r.board.top < 1 : true, JSON.stringify(r.board));
