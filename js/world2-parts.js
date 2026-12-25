@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H, W, deep } from './parts.js?v=71';
+import { GROUND, H, W, chasm, deep } from './parts.js?v=71';
 
 const cut = (g, cy0, cy1, c0, c1, ch) => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 const mid = (a, b, r) => ({ x: (a + b + 1) / 2, r: (b - a) / 2 + r });
@@ -65,3 +65,5 @@ export const wave = (x0, at, x1, tank = false) => ({
 // Deep water you can see. `deep` is the hole and the rule; this puts the blue in
 // it, and a splash for whoever goes in.
 export const pond = (c0, c1) => ({ ...deep(c0, c1), event: { type: 'pond', c0, c1 } });
+// …and a hole with some of it lying in the bottom.
+export const seep = (c0, c1) => ({ ...chasm(c0, c1), event: { type: 'pond', c0, c1, y: 1.7 } });
