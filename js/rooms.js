@@ -354,7 +354,7 @@ export const ROOMS = [
       girderStack(65),
       boltRun(5, 62, 65),
       chasm(71, 77),
-      wave(80.5, 83, 91),
+      wave(79.5, 81.5, 91),
       boltRun(5, 79, 83),
       boltRun(6, 84, 91),
       golden(7, [88]),

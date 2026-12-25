@@ -137,7 +137,7 @@ export const SCENERY = {
     // MIDPOINT — pump hardware sells the treatment plant while the
     // checkpoint stays unobscured in front of it.
     { prop: 'pumpPlatform', x: 42.0, y: 0 },
-    { prop: 'buriedPipe', x: 51.5, y: 2.2, s: 0.9, rot: 0.12 },
+    { prop: 'buriedPipe', x: 28.0, y: 2.2, s: 0.9, rot: 0.12 },
 
     // BACK HALF — elevated infrastructure frames the pipe/hoist sequences.
     { prop: 'walkway', x: 57.0, y: 9.6, w: 8.2 },

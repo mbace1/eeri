@@ -152,14 +152,15 @@ export class Fill {
     }
     // where the raft wants to be: under him, or taking him across, or waiting on his side
     const aboard = p.carrier === r, sunk = inside && !aboard && p.y < this.s + 0.1;
-    const to = aboard ? this.b : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 8 : aboard ? 5.6 : 4;
-    const want = Math.max(-top, Math.min(top, (Math.max(this.a, Math.min(this.b, to)) - r.x) * 5));
+    const to = aboard ? this.b : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 11 : aboard ? 4.4 : 4;
+    const want = Math.max(-top, Math.min(top, (Math.max(this.a, Math.min(this.b, to)) - r.x) * 7));
     r.vx += (want - r.vx) * Math.min(1, dt * 6);
     const wasX = r.x; r.x = Math.max(this.a, Math.min(this.b, r.x + r.vx * dt));
     const home = Math.abs(r.x - this.b) < 0.25 && !rising;
     r.y = Math.max(BED + 0.67, this.s + 0.14) + (home || w.reduced ? 0 : Math.sin(this.t * 4) * 0.04);
     if (foot) { if (aboard && !this.was) this.rides++; r.carry(r.x - wasX, w, aboard && !home); }
     // water lifts: he bobs up like a cork, and the raft is there when he does
+    if (sunk && this.s > BED + 0.5) p.vx = Math.max(-3.2, Math.min(3.2, p.vx));       // wading, up to his neck
     if (sunk && p.y < this.s - 0.3) { p.vy = Math.min(6.4, p.vy + 75 * dt); if (!w.reduced && Math.random() < dt * 8) this.drops.throw(p.x, this.s, 2, 0, 4); }
     r.group.rotation.z = w.reduced || home ? 0 : Math.sin(this.t * 3.1) * 0.02;
     r.place(dt); this.was = aboard;
@@ -283,7 +284,7 @@ export class Wave {
   }
 
   start(w) {
-    this.state = 'run'; this.t = 0; this.f = this.def.x0; this.v = 5; this.k = 0; this.runs++; this.got = false;
+    this.state = 'run'; this.t = 0; this.f = this.def.x0; this.v = 8; this.k = 0; this.runs++; this.got = false;
     this.raft.group.visible = this.sea.visible = true; this.raft.group.position.z = 0;
     if (!this.level.platforms.includes(this.raft)) this.level.platforms.push(this.raft);
     w.audio.warn(); w.audio.splat(); w.audio.thunk(); w.scare(); w.shake(this.def.tank ? 1.8 : 1.2); w.magic.nudge(this.def.x0, 8, 1.1);
@@ -312,7 +313,7 @@ export class Wave {
     const end = d.x1, left = end - r.x;
     if (this.state === 'run') {
       this.k = Math.min(1, this.k + dt * 2.5);
-      const want = Math.max(2.6, Math.min(this.got ? 9 : 11, left * 2.6 + 1));
+      const want = Math.max(2.6, Math.min(this.got ? 9 : 15, left * 2.6 + 1));
       this.v += (want - this.v) * Math.min(1, dt * 5); this.f += this.v * dt;
       if ((this.noise -= dt) < 0) { this.noise = 0.28; rush(w, 1.2); if (!w.reduced) this.drops.throw(this.f + 0.6, 5.2, 4, this.v * 0.7, 5); }
       this.sweep(w);
