@@ -23,9 +23,9 @@
 //   1 — THE STOMP. Small things you land on. Nothing else is new.
 //   2 — THE CLIMB. Ladders and decks; the room stops being a corridor.
 //   3 — BOTH, and the crane. The big one, and the world's own ending.
-//   4 / WORLD 2-1 — THE WADE. Water can be floor, slowdown, or a soft reset.
-//   5 / WORLD 2-2 — THE PIPE. A route can go through the scenery, not over it.
-//   6 / WORLD 2-3 — THE PAIRING. Water + pipes + hoist, then the world ending.
+//   4 / WORLD 2-1 — THE WATER COMES UP. The hole you fall in is the way out.
+//   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
+//   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
@@ -34,6 +34,7 @@ import {
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
 } from './parts.js?v=71';
+import { fills, spout, wave } from './world2-parts.js?v=71';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -239,234 +240,197 @@ export const ROOMS = [
   },
 
   // ── LEVEL 4 / WORLD 2-1 — THE WET TRENCH ────────────────────────────
-  // WATER is the one new idea. Shallow water first slows the run with no
-  // threat; deep water then asks for the same jump the player already owns
-  // and returns Eeri to the near lip rather than hurting him. THE PLANK, in
-  // beat 3, is the one water crossing too wide to jump — DESIGN's own
-  // gizmo for this world, not a second idea: it is still water as the
-  // floor, just the floor that gives.
-  //
-  // THE PROXY IS GONE (v15.69). This level used to end on an excavator and
-  // a silt bank — a GREYBOX standing in for the planned pump/flooded-trench
-  // ride, kept deliberately so the level could be played and tuned while
-  // art/engineering "swap the proxy for the pump later without changing the
-  // water lesson". This is that swap. The lesson is unchanged and now the
-  // peak asks for the world's OWN verb rather than World 1's: the trench is
-  // water you cannot cross, the pump is at the lip facing it, and what you
-  // drain is the floor you then walk over to the flag.
+  // THE WATER COMES UP. A dry hole too wide to jump is where you have to go,
+  // and going down there is what fills it (js/world2-events.js). Once short,
+  // once long enough to be a boat trip, and then the world's own machine: a
+  // trench that is full already, which the pump empties.
   {
     name: 'LEVEL 4 — THE WET TRENCH',
-    idea: 'water as a floor',
+    idea: 'the water comes up',
+    parts: [
+      ground(),
+      startAt(4.5),
+      boltRun(5, 6, 10),
+      boltRun(6, 8, 9),
+      shallow(11, 14),
+      boltRun(5, 11, 14),
+
+      // ── 1 · IT FILLS ── the bolts go down the hole, so he does. The pipe
+      // in the wall bursts, and up he comes on a raft.
+      fills(18, 25),
+      boltRun(5, 16, 18),
+      boltRun(3, 19, 21),
+      boltCol(24, 4, 7),                  // he comes up through these
+      boltCol(25, 4, 7),
+      golden(7, [22]),
+
+      // ── 2 · IT IS THERE ALREADY ── wading, with a hopper in it, and one
+      // short jump over the deep blue
+      shallow(28, 33),
+      hopper(29, 33),
+      boltRun(5, 28, 33),
+      boltRun(6, 28, 33),
+      deep(37, 38),
+      boltArc(5, 36, 39, 2),
+      checkpoint(41),
+
+      // ── 3 · THE BOAT TRIP ── the same hole, twice as long: the raft comes
+      // for him and takes him down it. The bolts overhead are the jumps.
+      fills(44, 59),
+      boltRun(5, 42, 44),
+      boltRun(3, 45, 47),
+      boltRun(6, 48, 59),
+      boltRun(7, 50, 51),
+      boltRun(7, 55, 56),
+      golden(7, [53]),
+
+      // ── 4 · THE PUMP ── and this one is full: too wide, and no raft. The
+      // pump's range stops at the near lip, since its job is the water.
+      machine('pump', 67, [62, 79]),
+      crates(74, 4),
+      boltRun(5, 62, 76),
+      boltRun(6, 66, 73),
+      flooded(81, 85),
+      boltRun(5, 81, 90),
+      boltRun(6, 86, 89),
+      golden(7, [89]),
+      flagAt(92),
+
+      shot(8, 28, { z: 34, y: 2.6, lead: 2.4 }),
+      shot(28, 42, { z: 37, y: 3.0 }),
+      shot(42, 62, { z: 38, y: 2.6, lead: 3.2 }),
+      shot(62, 96, { z: 42, y: 3.5, lead: 2.0 }),
+    ],
+  },
+
+  // ── LEVEL 5 / WORLD 2-2 — THE PIPE RUN ──────────────────────────────
+  // THE PIPES BURST. A lid that will not stay on throws you up a storey; the
+  // next one, up there, throws you two; and a pipe is the way back down. The
+  // far end of the level is the first time the water comes along the floor.
+  {
+    name: 'LEVEL 5 — THE PIPE RUN',
+    idea: 'the pipes burst',
     parts: [
       ground(),
       startAt(4.5),
       boltRun(5, 6, 13),
       boltRun(6, 6, 13),
 
-      // ── 1 · INTRODUCE ── a single broad shallow puddle on flat ground.
-      // Nothing attacks, jumps or moves here: walking slower IS the lesson.
-      shallow(15, 22),
-      boltRun(5, 15, 22),
-      boltRun(6, 15, 22),
-      golden(7, [20]),
-
-      // ── 2 · VARY ── first bring a known hopper into the slow floor, then
-      // put a short DEEP cut beyond a dry takeoff and draw the jump in bolts.
-      shallow(25, 31),
-      hopper(27, 31),
-      boltRun(5, 25, 31),
-      boltRun(6, 25, 31),
-      deep(35, 36),
-      boltArc(5, 34, 37, 2),
-      golden(7, [35]),
-      boltRun(5, 38, 41),
-      boltRun(6, 38, 41),
-      checkpoint(42),
-
-      // ── 3 · COMBINE ── wade, regain dry footing, then THE PLANK: a
-      // trench too wide to jump dry (7 tiles against a 4.85-tile running
-      // jump) — DESIGN's own gizmo for this world. No held verb, no
-      // cycle: standing anywhere but centre sinks that side, so crossing
-      // is one committed walk through the tip. A roller waits on the far
-      // bank, so arriving still moving is the whole point.
-      shallow(44, 46),
-      boltRun(5, 44, 46),
-      boltRun(6, 44, 46),
-      boltRun(5, 47, 48),
-      boltRun(6, 47, 48),
-      deep(49, 55),
-      plank(49, 55, GROUND),
-      boltRun(5, 49, 55),
-      boltRun(7, 51, 55),
-      roller(58, 63),
-      boltRun(5, 58, 63),
-      boltRun(6, 58, 63),
-
-      // ── 4 · TEST / RIDE ── the world's own tool, on its own job. The
-      // pump's range STOPS at the near lip (79) rather than spanning the
-      // trench: `flooded()` sets `blocksMachine`, so there is no track
-      // across it, and a machine is never asked to stand where its own job
-      // is. It works from the lip, which is what a site pump does.
-      machine('pump', 67, [59, 79]),
-      boltRun(5, 66, 69),
-      flooded(81, 85),
-      boltRun(5, 87, 90),
-      golden(7, [89]),
-      flagAt(92),
-
-      shot(12, 32, { z: 38, y: 3.0 }),
-      shot(32, 60, { z: 40.5, y: 3.3, lead: 1.8 }),
-      shot(58, 96, { z: 42, y: 3.5, lead: 2.0 }),
-    ],
-  },
-
-  // ── LEVEL 5 / WORLD 2-2 — THE PIPE RUN ──────────────────────────────
-  // THE PIPE is the only new idea. First both mouths fit in one view, then
-  // the tube changes height, then it crosses water. The back-half span uses
-  // the existing excavator as a greybox stand-in for the pipe-layer: same
-  // physical job, no second lesson smuggled into the level.
-  {
-    name: 'LEVEL 5 — THE PIPE RUN',
-    idea: 'the pipe',
-    parts: [
-      ground(),
-      startAt(4.5),
-      boltRun(5, 6, 11),
-      boltRun(6, 6, 11),
-
-      // ── 1 · INTRODUCE ── both mouths visible, flat floor, no hazard.
-      // The player sees the destination before choosing to disappear into it.
-      pipe({ c: 12, cy: GROUND }, { c: 20, cy: GROUND }),
-      boltRun(5, 12, 20),
-      boltRun(6, 12, 20),
-
-      // ── 2 · VARY ── the same object now changes elevation. The upper
-      // mouth lands on a deck with a ladder down, so the pipe never traps.
-      boltRun(5, 23, 30),
-      boltRun(6, 23, 30),
-      // A HOPPER between the first two pipes: fifteen tiles of flat floor sat
-      // between them. It was a step first, and the prover caught that a step
-      // here buries the bolt trail running over it at head height — the floor
-      // rises into the row. A hopper asks the same beat and moves nothing.
+      // ── 1 · ONE LID ── and a deck to be thrown on to
+      spout(15.5, 8),
+      boltCol(15, 5, 10),
+      ledge(17, 23, 7),
+      boltRun(9, 17, 22),
+      boltRun(10, 18, 21),
       hopper(18, 22),
-      pipe({ c: 27, cy: GROUND }, { c: 34, cy: 8 }),
-      ledge(32, 38, 7),
-      ...scaffold(38, 42, 7),
-      boltRun(9, 32, 42),
-      boltRun(10, 34, 38),
-      golden(10, [35]),
-      blueprint(10, 37),                  // world 2's, up on the pipe shelf
-      checkpoint(44),
+      golden(11, [20]),
 
-      // ── 3 · COMBINE ── use the tube as an obvious alternate crossing of
-      // deep water, then arrive beside the sleeping bucket. The ordinary
-      // jump remains legal: the pipe is an invitation, never a forced trick.
-      boltRun(5, 43, 47),
-      boltRun(6, 43, 47),
-      pipe({ c: 47, cy: GROUND }, { c: 54, cy: GROUND }),
+      // ── 2 · AND AGAIN, HIGHER ── the second one is up on the deck
+      ledge(24, 27, 7),
+      spout(25.5, 12, 8),
+      boltCol(25, 9, 14),
+      ledge(27, 35, 11),
+      loose(36, 39, 11),
+      boltRun(13, 27, 39),
+      golden(15, [31]),
+      blueprint(14, 34),                  // world 2's, up where only water goes
+      roller(29, 36),
+      boltRun(5, 29, 35),
+      crates(38, 3),
+      checkpoint(43),
+
+      // ── 3 · THROUGH IT ── the pipe under the deep water, or the jump over
+      pipe({ c: 46, cy: GROUND }, { c: 54, cy: GROUND }),
       deep(49, 52),
+      boltRun(5, 43, 47),
       boltArc(5, 48, 53, 2),
-      golden(7, [50]),
-      bucketBot(55),
+      bucketBot(56),
       boltRun(5, 54, 60),
       boltRun(6, 54, 60),
 
-      // ── 4 · TEST / RIDE ── the pipe-layer's intended job is mechanically
-      // the known span verb, so the excavator is an honest greybox proxy.
-      machine('excavator', 64, [58, 70]),
-      girderStack(66),
+      // ── 4 · THE LAST LENGTH ── lay the girder, walk over, and what was in
+      // the big pipe comes too
+      machine('excavator', 63, [59, 70]),
+      girderStack(65),
       boltRun(5, 62, 65),
-      chasm(71, 78),
-      boltRun(5, 81, 84),
-      golden(7, [84]),
-      // THE LAST PIPE. Past the chasm this level asked nothing for 22 tiles —
-      // the longest hole in the game — and a run home with nothing in it is
-      // where a six-year-old puts the controller down. It is the level's own
-      // verb rather than a new one: the pipe that carries you to the flag.
-      pipe({ c: 82, cy: GROUND }, { c: 90, cy: GROUND }),
+      chasm(71, 77),
+      wave(80.5, 83, 91),
+      boltRun(5, 79, 83),
+      boltRun(6, 84, 91),
+      golden(7, [88]),
       flagAt(93),
 
-      shot(10, 30, { z: 38, y: 3.0 }),
-      shot(28, 58, { z: 42, y: 3.8, lead: 1.8 }),
-      shot(56, 96, { z: 43, y: 3.5, lead: 2.1 }),
+      shot(10, 26, { z: 38, y: 4.0, lead: 2.2 }),
+      shot(26, 44, { z: 43, y: 5.4, lead: 2.2 }),
+      shot(44, 58, { z: 40, y: 3.4, lead: 1.8 }),
+      shot(56, 78, { z: 43, y: 3.5, lead: 2.1 }),
+      shot(78, 96, { z: 38, y: 3.2, lead: 2.6 }),
     ],
   },
 
   // ── LEVEL 6 / WORLD 2-3 — THE PUMPHOUSE ─────────────────────────────
-  // No new verb. This is the world's exam: water, pipes and the hoist share
-  // the same spaces. The hoist is optional for the main line but owns a
-  // golden-bolt route, so a child can finish without waiting for a cycle and
-  // a confident player has a reason to master it.
-  //
-  // The crane/wall at the end is another greybox ride proxy: a familiar,
-  // readable heavy-machine climax against the pumphouse shell while the
-  // final World-2 ride art remains a separate lane.
+  // THE BIG ONE. A pipe up, a trench, a lid: everything the water has done so
+  // far. Then the crane knocks the pumphouse wall down, and behind the wall is
+  // the tower with all of it in: the wave takes him home, thirty tiles, through
+  // everything somebody had stood in the way.
   {
     name: 'LEVEL 6 — THE PUMPHOUSE',
-    idea: 'water, pipes, and the hoist together',
+    idea: 'the whole river',
     parts: [
       ground(),
       startAt(4.5),
-      boltRun(5, 6, 12),
-      boltRun(6, 6, 12),
+      boltRun(5, 6, 13),
+      boltRun(6, 6, 13),
 
-      // ── 1 · PAIR ── a pipe carries you to a deck over deep water. You can
-      // still make the jump underneath; the pipe shows the safer authored way.
+      // ── 1 · OVER ── a pipe to a deck, or the jump underneath it
       pipe({ c: 14, cy: GROUND }, { c: 22, cy: 8 }),
       deep(17, 20),
-      boltRun(5, 14, 21),
-      boltRun(6, 14, 21),
-      golden(7, [18]),
-      ledge(22, 28, 7),
-      ...scaffold(29, 33, 7),
-      boltRun(9, 22, 28),
-      boltRun(9, 30, 33),
-      boltRun(10, 23, 27),
+      boltArc(5, 16, 21, 2),
+      ledge(22, 26, 7),
+      boltRun(9, 22, 26),
+      boltRun(10, 22, 24),
+      golden(10, [25]),
 
-      // ── 2 · READ ── the settling pond: similar-looking shallow and deep
-      // bands alternate. The last two-tile channel deliberately starts from
-      // shallow water but stays inside the reduced wading jump budget.
-      shallow(34, 36),
-      boltRun(5, 34, 38),
-      boltRun(6, 34, 38),
-      deep(40, 41),
-      boltArc(5, 39, 42, 2),
-      shallow(43, 44),
-      boltRun(5, 43, 43),
-      boltRun(6, 43, 44),
-      deep(45, 46),
-      boltArc(5, 44, 47, 2),
-      checkpoint(48),
+      // ── 2 · UP ── out of the trench on the raft, straight on to the lid
+      fills(31, 38),
+      boltRun(3, 32, 34),
+      boltCol(37, 4, 6),
+      boltCol(38, 4, 5),
+      spout(41.5, 9),
+      boltCol(41, 5, 7),
+      boltCol(41, 9, 11),
+      ledge(43, 47, 8),
+      boltRun(10, 43, 47),
+      golden(12, [45]),
+      hopper(43, 46),
+      boltRun(5, 43, 46),
+      checkpoint(48.5),
 
-      // ── 3 · COMBINE ── shallow approach into the hoist, an upper deck,
-      // then a pipe back down beyond another deep channel. The floor route
-      // still works; the high route is faster and carries the hidden reward.
-      shallow(49, 51),
-      boltRun(5, 49, 54),
-      boltRun(6, 49, 54),
-      hoist(52, 53, GROUND, 10, 4),
-      ledge(54, 60, 10),
-      pipe({ c: 58, cy: 11 }, { c: 65, cy: GROUND }),
-      boltRun(12, 54, 58),
-      golden(13, [58]),
-      deep(61, 63),
-      boltArc(5, 60, 64, 2),
-      boltRun(5, 65, 67),
+      // ── 3 · THE WALL ── the crane, and what the wall was holding back
+      machine('crane', 52, [49, 61]),
+      boltRun(5, 47, 54),
+      boltRun(6, 47, 54),
+      brickWall(56, 59, 4),
 
-      // ── 4 · WORLD PEAK ── a known crane smash closes the pumphouse, then
-      // the big flag and clock-out gate close World 2 rather than just a room.
-      machine('crane', 68, [66, 79]),
-      boltRun(5, 68, 71),
-      brickWall(80, 84, 4),
-      boltRun(5, 86, 89),
-      golden(7, [88]),
+      // ── 4 · THE RIVER ── hold on
+      wave(62, 64.5, 86, true),
+      boltRun(5, 61, 65),
+      boltRun(6, 66, 86),
+      hopper(67, 70),
+      crates(72.5, 4),
+      deep(75, 78),
+      boltRun(7, 70, 71),
+      boltRun(7, 76, 77),
+      golden(7, [81]),
+      crates(82.5, 4),
+      boltRun(5, 87, 87),
       flagAt(88, true),
       exitAt(92.5),
 
-      shot(10, 32, { z: 39, y: 3.2 }),
-      shot(30, 54, { z: 40.5, y: 3.3, lead: 1.7 }),
-      shot(50, 72, { z: 45, y: 4.1, lead: 1.8 }),
-      shot(66, 96, { z: 43, y: 3.6, lead: 2.0 }),
+      shot(10, 28, { z: 39, y: 3.4 }),
+      shot(28, 46, { z: 39, y: 4.0, lead: 2.2 }),
+      shot(46, 62, { z: 43, y: 3.8, lead: 3.4 }),
+      shot(62, 96, { z: 40, y: 3.4, lead: 3.4 }),
     ],
   },
 ];

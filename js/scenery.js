@@ -132,8 +132,6 @@ export const SCENERY = {
 
     // TRENCH / SERVICE WALL — one built connector and one valve, then
     // negative space around the actual water reads.
-    { prop: 'serviceWall', x: 21.0, y: 0, w: 6.8, h: 2.5 },
-    { prop: 'pipeMouth', x: 24.4, y: 5.0, r: 0.82 },
     { prop: 'standpipe', x: 29.6, y: 0, h: 2.15 },
 
     // MIDPOINT — pump hardware sells the treatment plant while the
