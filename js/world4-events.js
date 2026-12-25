@@ -23,7 +23,7 @@ const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 const flat = (color, more = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, ...more });
 
-const CELL = 2, N = 48, LAMP = 8, BEAT = 0.55;      // cells of light, lamps, and the gap between two of them changing
+const CELL = 2, N = 48, LAMP = 8, BEAT = 0.55, HEEL = 4;      // cells of light, lamps, and the gap between two of them changing
 const WARM = '#ffd592';
 const lamp = (k) => k * LAMP + LAMP / 2;             // where lamp k hangs
 
@@ -104,12 +104,12 @@ export class Lights {
     };
     this.pair = pair;
     this.cones = (def.eyes || []).map((x) => {
-      const g = new THREE.Group(), o = M(PAL.HAZARD), w = M(PAL.CLOUD, 'card');
+      const g = new THREE.Group(), o = M(PAL.HAZARD).clone(), w = M(PAL.CLOUD, 'card').clone(), paint = [o, w];
       add(g, 0.95, 0.12, 0.7, o, 0, 0.06);
       for (const [r0, r1, h, y, m] of [[0.36, 0.27, 0.42, 0.33, o], [0.27, 0.2, 0.3, 0.69, w], [0.2, 0.09, 0.42, 1.05, o]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 16), m); c.position.y = y; g.add(c); }
       const e = pair(0.95); scene.remove(e); e.position.set(0, 0.74, 0.42); g.add(e);
       g.position.set(x, 4, -0.1); g.scale.setScalar(1.15); scene.add(g);
-      return { g, e, x, hop: -1, seen: false };
+      return { g, e, x, hop: -1, seen: false, paint, hue: paint.map((m) => m.color.clone()), k: 1 };
     });
     scene.addEventListener('removed', () => this.restore());
   }
@@ -160,11 +160,17 @@ export class Lights {
   back(w, [x0, x1] = [0, 96]) {
     const mid = Math.floor(w.x / LAMP);
     this.queue = this.queue.filter((q) => lamp(q.k) < x0 || lamp(q.k) > x1);
-    this.on.forEach((was, k) => { if (!was && lamp(k) >= x0 && lamp(k) <= x1) this.queue.push({ k, on: true, t: Math.abs(k - mid) * BEAT }); });
+    const c = this.chase;                              // the one the dark is halfway past turns round at once
+    this.on.forEach((was, k) => { if (!was && lamp(k) >= x0 && lamp(k) <= x1) this.queue.push({ k, on: true, t: c && c.out[k] && c.x < lamp(k) + LAMP / 2 ? 0 : Math.abs(k - mid) * BEAT }); });
     this.chase = null;
   }
 
-  run(w, x1) { this.chase = { x: w.x - 22, to: x1, gap: BEAT * 3 }; }
+  // it starts just off the picture; what is further back is out already, unseen
+  run(w, x1) {
+    const x = w.x - 14, gone = this.on.map((on, k) => lamp(k) + LAMP / 2 < x + 2);
+    gone.forEach((g, k) => { if (g) { this.on[k] = false; this.queue = this.queue.filter((q) => q.k !== k); } });
+    this.chase = { x, to: x1, gone, out: [], gap: 0 };
+  }
 
   // one bulb's worth, on the ground under it
   spot(x, k = 0.8) { for (const d of [-1, 0, 1]) { const c = Math.floor(x / CELL) + d; if (c >= 0 && c < N) this.spots.set(c, Math.max(this.spots.get(c) || 0, d ? k * 0.75 : k)); } }
@@ -186,9 +192,9 @@ export class Lights {
     // THE DARK RUNS AFTER HIM: a lamp at a time, and never quite past him
     const c = this.chase;
     if (c) {
-      c.x = Math.max(c.x, w.x - 7) + 4.9 * dt;
-      if (c.x > w.x - 2.5 && Math.abs(w.vx) > 1) c.x = w.x - 2.5;
-      if ((c.gap -= dt) <= 0) { const k = this.on.findIndex((on, n) => on && lamp(n) + 1 < c.x); if (k >= 0) { this.flip(k, false, w); c.gap = Math.abs(lamp(k) - w.x) > 20 ? 0 : BEAT; } }
+      c.x += (w.x - c.x > 5.5 ? 12.5 : 4.9) * dt;
+      if (c.x > w.x - HEEL && Math.abs(w.vx) > 1) c.x = Math.max(c.x - 4.9 * dt, w.x - HEEL);
+      if ((c.gap -= dt) <= 0) { const k = this.on.findIndex((on, n) => on && lamp(n) + 1 < c.x); if (k >= 0) { this.flip(k, false, w); c.out[k] = true; c.gap = BEAT; } }
       if (c.x > c.to) this.chase = null;
     }
 
@@ -196,7 +202,9 @@ export class Lights {
     const pace = Math.min(1, dt * (w.reduced ? 1.6 : 6));
     let dark = 0;
     for (let i = 0; i < N; i++) {
-      const want = Math.max(this.on[Math.floor(i * CELL / LAMP)] ? 1 : 0, this.spots.get(i) || 0);
+      const k = Math.floor(i * CELL / LAMP), edge = this.chase;
+      // in the chase the dark is an edge that rolls along, not a lamp's worth at a time
+      const want = edge && !edge.gone[k] ? Math.max(0, Math.min(1, (i * CELL + 1 - edge.x) / 2.5)) * (this.on[k] || edge.out[k] ? 1 : 0) : Math.max(this.on[k] ? 1 : 0, this.spots.get(i) || 0);
       this.now[i] += (want - this.now[i]) * pace; if (Math.abs(want - this.now[i]) < 0.004) this.now[i] = want;
       dark = Math.max(dark, 1 - this.now[i]);
     }
@@ -213,7 +221,8 @@ export class Lights {
     this.beam.visible = here > 0.02; this.beam.material.opacity = 0.55 * here; this.beam.position.set(him.x, him.y, -0.16); this.beam.scale.setScalar(him.z / 5);
     this.torch.x = him.x - 1.2; this.torch.on = here > 0.02 ? 0.85 * here : 0;
     // no button hints while he is busy being in the dark, unless the machine is right there
-    this.hush = here > 0.5 && !w.riding && !(w.exc && Math.abs(w.exc.x - w.x) < 11);
+    // (and none while the lamps are going, or while he is running)
+    this.hush = !w.riding && (!!this.chase || this.queue.some((q) => !q.on) || (this.def.dark || here > 0.5) && !(w.exc && Math.abs(w.exc.x - w.x) < 11));
 
     // eyes: they open in the dark, they follow him, and they blink
     const look = (e, ex, ey, open, near) => {
@@ -225,9 +234,11 @@ export class Lights {
     };
     for (const { r, e } of this.robots) { const d = Math.abs(r.x - w.x); e.position.set(r.x, r.y + r.h * 0.62, 0.94); look(e, r.x, r.y + 0.5, r.dead ? 0 : (1 - this.at(r.x)) * Math.max(0, Math.min(1, (d - 2.6) / 1.4))); }
     for (const n of this.cones) {
-      const near = Math.abs(n.x - w.x) < 2.6;
-      look(n.e, n.x, 4.8, 1, near);
-      if (near && !n.seen) { n.seen = true; n.hop = 0; w.audio.jump(); }           // it was only a cone, and it jumped too
+      // in the light it is a cone. In the dark it is a pair of eyes, until he is next to it
+      const near = Math.abs(n.x - w.x) < 2.6, d = 1 - this.at(n.x);
+      look(n.e, n.x, 4.8, d, near);
+      n.k += ((near ? 1 : 1 - 0.72 * d) - n.k) * Math.min(1, dt * 7); n.paint.forEach((m, i) => m.color.copy(n.hue[i]).multiplyScalar(n.k));
+      if (near && d > 0.5 && !n.seen) { n.seen = true; n.hop = 0; w.audio.jump(); }           // it was only a cone, and it jumped too
       if (n.hop >= 0) { n.hop += dt; const u = Math.min(1, n.hop / 0.5); n.g.position.y = 4 + Math.sin(u * Math.PI) * (w.reduced ? 0.15 : 0.7); n.g.rotation.z = Math.sin(u * Math.PI * 2) * 0.12; if (u >= 1) n.hop = -1; }
     }
   }
@@ -311,7 +322,7 @@ export class Bulbs {
   update(dt, w) {
     this.gap -= dt;
     const l = w.site.events.find((e) => e instanceof Lights), b = this.list[this.lit];
-    if (b && this.gap <= 0 && (this.def.sign ? w.site.wall?.cleared || w.x > this.def.at : w.x > b.x - 0.5)) {
+    if (b && this.gap <= 0 && (this.def.sign ? w.site.wall?.cleared || w.x > this.def.at : w.x > b.x - 0.5 && w.y > (this.def.up || 0))) {
       b.on = true; b.pop = 1; this.gap = this.def.sign ? 0.07 : 0.09;
       if (!this.def.sign || this.lit % 3 === 0) w.audio.bolt(this.def.sign ? this.lit / 3 : this.lit);
       if (!this.def.sign) l?.spot(b.x, 0.85);

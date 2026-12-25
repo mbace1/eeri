@@ -30,10 +30,10 @@ export const button = (c, to = [0, 96], { cy = GROUND, chase = false } = {}) => 
 });
 
 // A string of bulbs that come on as he goes by. When the last one is lit the
-// lamps over `to` come on too.
-export const bulbs = (c0, c1, y, to = null) => ({
+// lamps over `to` come on too. `up`: only for somebody who is at least that high.
+export const bulbs = (c0, c1, y, to = null, up = 0) => ({
   kind: 'bulbs', c0, c1,
-  event: { type: 'Bulbs', c0, c1, y, to, asks: [c0, c1] },
+  event: { type: 'Bulbs', c0, c1, y, to, up, asks: [c0, c1] },
 });
 
 // The last ones: the gold bolt off the counter, big as a house, in bulbs.

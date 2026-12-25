@@ -230,7 +230,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 23, 27), boltRun(6, 23, 27),
 
       // 2 · CLUNK ── the belt that would have pushed back is standing still
-      lights({ cut: 23.5, eyes: [27.6, 39.5] }),
+      lights({ cut: 25.7, eyes: [39.5, 49] }),
       belt(29, 34, GROUND - 1, -1),
       boltRun(5, 29, 34), boltRun(6, 29, 34),
       hopper(33, 37),
@@ -273,7 +273,7 @@ export const WORLD34_ROOMS = [
     idea: 'he paints the way with lamps',
     parts: [
       ground(), startAt(4.5),
-      lights({ dark: true, eyes: [18.6, 86] }),
+      lights({ dark: true, eyes: [34.6, 86] }),
 
       // 1 · THE FIRST STRING
       bulbs(7, 16.6, 7.8),
@@ -281,11 +281,12 @@ export const WORLD34_ROOMS = [
       hopper(11, 15),
 
       // 2 · UP ── a string over boards that drop behind him
-      ladder(20, GROUND, 7),
-      boltCol(20, 5, 8),
+      // the block is in the way, and the only way off it is up
+      mound(17, 20, 2),
+      boltCol(20, 7, 10),
       ledge(21, 21, 7),
       loose(22, 30, 7),
-      bulbs(21.5, 31.1, 10.9),
+      bulbs(21.5, 31.1, 10.9, null, 7),
       boltRun(9, 21, 30), boltRun(10, 22, 30),
       golden(9, [32]),
       crates(26, 3),
@@ -345,7 +346,7 @@ export const WORLD34_ROOMS = [
       golden(8, [17]),
 
       // 1 · THE BIG CLUNK
-      lights({ cut: 15.6, eyes: [21.5, 26.4] }),
+      lights({ cut: 15.6, eyes: [27.3] }),
       boltRun(5, 19, 28), boltRun(6, 19, 22),
       hopper(23, 26),
       button(29, [0, 40]),
@@ -364,7 +365,7 @@ export const WORLD34_ROOMS = [
       golden(7, [54]),
       roller(57, 60),
       boltRun(5, 57, 61), boltRun(6, 57, 61),
-      button(63),
+      button(65),
 
       // 3 · THE CRANE ── and behind the wall, the last lamp of all
       machine('crane', 69, [67, 79]),
