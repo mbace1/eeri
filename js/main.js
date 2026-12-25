@@ -24,6 +24,7 @@ import { buildCraneModel, Crane } from './crane.js?v=71';
 import { Cue } from './cue.js?v=71';
 import { Stage } from './stage.js?v=71';
 import { Magic } from './magic.js?v=71';
+import { EVENTS } from './world-events.js?v=71';
 import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=71';
 import { Nap } from './sleep.js?v=71';
 import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=71';
@@ -447,7 +448,8 @@ async function boot() {
     }).filter(Boolean);
     const towers = def.tower ? [new Tower(group, level, def.tower)] : [];
     const events = [...def.crates.map((c) => new Crates(group, c)), ...lids, ...drums, ...towers,
-      ...def.loose.map((l) => new Loose(group, level, l)), ...def.dominoes.map((d) => new Dominoes(group, d)), ...def.runaways.map((q) => new Runaway(group, q))];
+      ...def.loose.map((l) => new Loose(group, level, l)), ...def.dominoes.map((d) => new Dominoes(group, d)), ...def.runaways.map((q) => new Runaway(group, q)),
+      ...def.events.map((e) => new EVENTS[e.type](group, level, e))];
     const vents = def.hazards.filter((h) => h.type === 'steam')
       .map((h) => new SteamVent(group, level, h.x));
 
@@ -671,7 +673,7 @@ async function boot() {
       d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, d.checkpoint && { x: d.checkpoint.x, r: 3 },
       ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
       ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
-      ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
+      ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
       ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
     friends.setLevel(siteIndex, site.level, was.friends, busy);
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
@@ -1105,7 +1107,8 @@ async function boot() {
       events: () => {
         const of = (C) => site.events.filter((e) => e instanceof C), d = of(Drum).find((e) => !(e instanceof Runaway)), [q] = of(Runaway);
         return { crates: of(Crates).map((c) => c.hit), lid: of(Lid)[0]?.state, drum: d?.state, drumX: d?.group.position.x, tower: of(Tower)[0]?.state,
-          loose: of(Loose).map((l) => l.dropped), down: of(Loose).map((l) => l.boards.filter((o) => o.state !== 'up').length), dominoes: of(Dominoes)[0]?.list.filter((o) => o.go).length, fallen: of(Dominoes)[0]?.done, run: q?.state, runX: q?.group.position.x };
+          loose: of(Loose).map((l) => l.dropped), down: of(Loose).map((l) => l.boards.filter((o) => o.state !== 'up').length), dominoes: of(Dominoes)[0]?.list.filter((o) => o.go).length, fallen: of(Dominoes)[0]?.done, run: q?.state, runX: q?.group.position.x,
+          more: site.events.filter((e) => e.debug).map((e) => e.debug()) };
       },
       hazard: () => site.ball ? { state: site.ball.state, ...site.ball.ballPos() } : { state: 'none' },
       mercy: () => player.mercyT,
@@ -1485,7 +1488,7 @@ async function boot() {
       const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
       if (cleared) cue.set(null);
       // something is coming after him: not the moment to read a sign
-      else if (site.events.some((e) => e instanceof Drum && (e.state === 'roll' || e.state === 'drop'))) cue.set(null);
+      else if (site.events.some((e) => e.hush || (e instanceof Drum && (e.state === 'roll' || e.state === 'drop')))) cue.set(null);
       // under the arm of one that is working: the picture must not say "climb
       // in" about the very spot where it is about to land
       else if (near && !exc.tamed && !exc.asleep && !exc.waits && (player.x - exc.x) * exc.face > 0.7) cue.set('wary', overExc());
@@ -1878,7 +1881,7 @@ async function boot() {
     }
     if (site.events.length) {
       const on = mode === 'riding';
-      const w = { ...say, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
+      const w = { ...say, player, exc, stage, site, mode, reduced: REDUCED, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
         riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
         movers: [...(mode === 'foot' ? [player] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
       for (const e of site.events) e.update(dt, w);
