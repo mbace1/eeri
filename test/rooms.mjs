@@ -110,7 +110,7 @@ for (const room of ROOMS) {
       ? (o.size <= REACH.step || ladderFor(o.at, o.size))
       : o.size <= REACH.gap;
     const plankHere = c.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1);
-    return !passable && !o.clears && !plankHere;
+    return !passable && !o.clears && !plankHere && !c.events.some((e) => e.crosses?.(o));
   });
   ok(`${room.name}: nothing blocks the way with no answer`, orphan.length === 0,
     orphan.map((o) => `${o.kind} ${o.size} at x=${o.at}`).join(', '));

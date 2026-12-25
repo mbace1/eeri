@@ -177,33 +177,28 @@ function forestSite(THREE, scene, site) {
     // Big early hollow establishes the forest immediately, then the level opens
     // into a cut clearing around the machine. Root pockets visually underline
     // the two tarp beats without sitting on top of their collision.
-    cutout(THREE, root, 'forestTunnel', 17, 6.6, 8.2, -0.97, 0.96);
+    cutout(THREE, root, 'forestTunnel', 8, 6.6, 8.2, -0.97, 0.96);
     rootPocket(THREE, root, 31, 5.2, false, 1.05);
     rootPocket(THREE, root, 61, 5.0, true, 0.95);
     cutout(THREE, root, 'forestClearing', 75, 5.9, 7.5, -0.90, 0.98);
-    logBeam(THREE, root, 37, 8.1, 7.0, -0.88);
   } else if (site === 7) { // 3-2 THE TIMBER LIFT — hoists own the composition
     cutout(THREE, root, 'forestClearing', 8, 5.7, 6.3, -0.94, 0.94);
-    // Timber work frames sit BEHIND both real hoists so the moving platforms
+    // Timber work frames sit BEHIND the real hoist so the moving platforms
     // read like purposeful forestry machinery rather than generic elevators.
     timberFrame(THREE, root, 15, 4.1, 6.0, 5.2, -0.84);
-    timberFrame(THREE, root, 31, 4.1, 7.3, 5.4, -0.84);
-    logBeam(THREE, root, 35, 10.1, 8.0, -0.80);
-    rootPocket(THREE, root, 51, 4.8, true, 0.85);
-    cutout(THREE, root, 'forestTunnel', 61, 6.5, 8.2, -0.96, 0.91, true);
+    rootPocket(THREE, root, 57, 4.8, true, 0.85);
+    cutout(THREE, root, 'forestTunnel', 51, 6.5, 8.2, -0.96, 0.91, true);
     // Final chasm gets a felled-log visual promise before the machine solves it.
-    logBeam(THREE, root, 75.5, 3.4, 9.4, -0.89);
-    timberFrame(THREE, root, 87, 4.0, 6.0, 4.8, -0.88);
+    logBeam(THREE, root, 65.5, 3.4, 9.4, -0.89);
   } else { // 3-3 ROOT WORKS — denser clearing / world peak
-    cutout(THREE, root, 'forestTunnel', 12, 6.5, 8.4, -0.98, 0.94);
+    cutout(THREE, root, 'forestTunnel', 3, 6.5, 8.4, -0.98, 0.94);
     rootPocket(THREE, root, 27, 5.0, false, 1.15);
-    timberFrame(THREE, root, 31, 4.1, 7.4, 5.6, -0.85);
     cutout(THREE, root, 'forestClearing', 49, 5.8, 7.5, -0.92, 0.95);
     rootPocket(THREE, root, 61, 4.9, true, 1.10);
     // The machine/wall end now sits in an obvious ROOT-CLEARING zone so the
     // familiar crane mechanic no longer reads as a random return to World 1.
-    for (const x of [72, 77, 83]) rootPocket(THREE, root, x, 5.0, x % 2 === 0, 1.0);
-    cutout(THREE, root, 'forestClearing', 89, 5.4, 6.1, -0.93, 0.88, true);
+    for (const x of [53, 57]) rootPocket(THREE, root, x, 5.0, x % 2 === 0, 1.0);
+    cutout(THREE, root, 'forestClearing', 65, 5.4, 6.1, -0.93, 0.88, true);
   }
   return root;
 }
