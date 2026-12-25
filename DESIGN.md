@@ -1005,13 +1005,14 @@ Everything else in §6 stands.
 
 ### 8.7 The next five versions (proposed 2026-12-25, after v17.3)
 
-Proposed, not agreed. One simple goal each, in this order. Children play between
+Proposed 2026-12-25; the owner said "Start" the same day. 18.0 was built before
+17.4, because 17.4 waits for a play session. One simple goal each. Children play between
 every one of them, and what they show goes first.
 
 | version | goal | what is in it | done when |
 |---|---|---|---|
 | **17.4 Watch and fix** | nobody gets stuck | what the first play of Worlds 2 to 4 and of the building table shows; the first five minutes again | a child reaches the end of a world without help |
-| **18.0 New machines** | Worlds 3 and 4 get a ride of their own | World 3: a cherry picker that lifts him through the treetops. World 4: a floodlight truck, and whatever he shines on wakes up. They replace jobs that repeat World 1 (section 7, item 3) | each does something no other machine does |
+| **18.0 New machines** (built 2026-12-25; no child has played it) | Worlds 3 and 4 get a ride of their own | World 3: a cherry picker that lifts him through the treetops. World 4: a floodlight truck, and whatever he shines on wakes up. They replace jobs that repeat World 1 (section 7, item 3) | each does something no other machine does |
 | **18.1 Big finishes** | every world ends with something huge | one giant, friendly thing gone wrong in 1-3, 2-3, 3-3 and 4-3, stopped with what that world taught. Nothing is hurt, nothing hurries him | a child tells somebody about it afterwards |
 | **18.2 His own world** | he makes a world, not a level | three of his sites in a row with a name, a flag and a building at the end; the two new machines as cards; the whole world sent as one link | two children play each other's worlds |
 | **19.0 Ready to ship** | the whole game on the iPad | the current game on the iPad, working with no network; a small tune per world if the owner lifts "no music yet"; title, icon, trailer | played start to finish on a real iPad with a controller |

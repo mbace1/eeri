@@ -87,6 +87,7 @@ module.exports.BOT = `async (budgetMs) => {
       // there is something over his head, and on until it lets him out
       const lift = E.level.def.lift;
       if (lift) {
+        E.debug.release('left');                              // it may have walked back to get here
         const q = E.debug.machine(), up = m.y + q.up < lift.top + 0.1;
         if (q.bumped) along = Date.now() + 700;
         const go = Date.now() < along;
