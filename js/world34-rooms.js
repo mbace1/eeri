@@ -23,9 +23,9 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=72';
-import { timber, topple, catapult } from './world3-parts.js?v=72';
-import { lights, button, bulbs, sign } from './world4-parts.js?v=72';
+} from './parts.js?v=73';
+import { timber, topple, catapult } from './world3-parts.js?v=73';
+import { lights, button, bulbs, sign } from './world4-parts.js?v=73';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -102,9 +102,9 @@ export const WORLD34_ROOMS = [
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
       shot(21, 34, { z: 38, y: 3.4 }),
-      shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 21 }),
+      shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 13 }),
       shot(52, 74, { z: 40, y: 3.6, lead: 3 }),
-      shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 21 }),
+      shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 14 }),
     ],
   },
 
@@ -152,9 +152,9 @@ export const WORLD34_ROOMS = [
       flagAt(94),
 
       shot(10, 24, { z: 40, y: 3.5 }),
-      shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 16 }),
+      shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 12 }),
       shot(46, 70, { z: 42, y: 3.7, lead: 2 }),
-      shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 16 }),
+      shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 12 }),
     ],
   },
 
@@ -203,10 +203,10 @@ export const WORLD34_ROOMS = [
       flagAt(91, true),
       exitAt(94),
 
-      shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 20 }),
-      shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 20 }),
+      shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 13 }),
+      shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
       shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
-      shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 16 }),
+      shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 13 }),
     ],
   },
 
@@ -363,7 +363,7 @@ export const WORLD34_ROOMS = [
       pit(53, 55),
       boltArc(5, 52, 56, 2),
       golden(7, [54]),
-      roller(57, 60),
+      crates(58.6, 3),                          // a roller stood here and stopped him, with the dark at his heels
       boltRun(5, 57, 61), boltRun(6, 57, 61),
       button(65),
 

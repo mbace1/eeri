@@ -21,8 +21,8 @@
 // Each one takes `update(dt, w)` where `w` is this frame: who is where, and the
 // three ways of making a noise. None of them knows about main.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=72';
-import { craftMat, craftBox } from './craft.js?v=72';
+import { PAL, mix } from './palette.js?v=73';
+import { craftMat, craftBox } from './craft.js?v=73';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -70,9 +70,9 @@ export class Crates {
     for (const b of this.boxes) {
       const p = b.g.position;
       b.vy -= 24 * dt;
-      p.x += b.vx * dt; p.y += b.vy * dt; p.z = Math.max(-0.5, Math.min(3, p.z + b.vz * dt));
+      p.x += b.vx * dt; p.y += b.vy * dt; p.z = Math.max(-0.5, Math.min(0.9, p.z + b.vz * dt));   // on the table: past its edge they fell down the front of the soil
       b.g.rotation.x += b.sx * dt; b.g.rotation.z += b.sz * dt;
-      const floor = (p.z > 1 ? 0 : Math.max(0, w.level.groundTop(p.x, 9))) + S / 2;
+      const floor = Math.max(0, w.level.groundTop(p.x, 9)) + S / 2;
       if (p.y < floor && b.vy < 0 && p.y > floor - 1) { p.y = floor; b.vy *= -0.42; b.vx *= 0.6; b.vz *= 0.5; b.sx *= 0.4; b.sz *= 0.4; }
       b.g.scale.setScalar(Math.max(0.001, Math.min(1, (2.3 - this.t) * 2.2)));
       b.g.visible = this.t < 2.3;

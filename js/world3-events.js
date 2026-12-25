@@ -7,8 +7,8 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=72';
-import { craftMat, craftBox } from './craft.js?v=72';
+import { PAL, mix } from './palette.js?v=73';
+import { craftMat, craftBox } from './craft.js?v=73';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

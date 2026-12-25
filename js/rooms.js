@@ -33,8 +33,8 @@ import {
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=72';
-import { fills, spout, wave, pond, seep } from './world2-parts.js?v=72';
+} from './parts.js?v=73';
+import { fills, spout, wave, pond, seep } from './world2-parts.js?v=73';
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -100,8 +100,8 @@ export const ROOMS = [
 
       shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
       shot(47, 62, { z: 34, y: 2.8 }),
-      shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 16 }),
-      shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 16 }),
+      shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 13 }),
+      shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 13 }),
     ],
   },
 
@@ -165,8 +165,8 @@ export const ROOMS = [
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
       shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
-      shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 16 }),
-      shot(66, 86, { z: 42, y: 3.6, lead: 5.5, minW: 16 }),
+      shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 13 }),
+      shot(66, 86, { z: 42, y: 3.6, lead: 5.5, minW: 13 }),
     ],
   },
 
@@ -235,7 +235,7 @@ export const ROOMS = [
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
-      shot(66, 86, { z: 43, y: 3.6, lead: 4.6, minW: 16 }),
+      shot(66, 86, { z: 43, y: 3.6, lead: 4.6, minW: 13 }),
     ],
   },
 

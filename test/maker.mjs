@@ -2,8 +2,8 @@
 // of neighbours in both orders, and two thousand whole levels at random, each
 // walked by the same check() the campaign is held to.
 // Run: node test/maker.mjs
-import { check, compile } from '../js/parts.js?v=72';
-import { ORDER, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=72';
+import { check, compile } from '../js/parts.js?v=73';
+import { ORDER, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=73';
 
 // the campaign's rules about COMPOSITION are not his: a level of his may have
 // eleven bolts, or open on a ride

@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=72';
-import { ROOMS, LAB } from '../js/rooms.js?v=72';
+import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=73';
+import { ROOMS, LAB } from '../js/rooms.js?v=73';
 import {
   check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, W, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=72';
+} from '../js/parts.js?v=73';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -76,6 +76,12 @@ for (const room of ROOMS) {
   ok(`${room.name}: can be finished`, r.ok, r.problems.join('\n         → '));
 
   const c = r.compiled;
+
+  // AN UPRIGHT PHONE SHOWS `minW` TILES ACROSS, so a wide shot makes him small.
+  // World 3 asked for 21 and he was a third of his size there for half the
+  // world, which nobody saw on a wide screen. Fourteen holds any machine.
+  const small = c.shots.filter((q) => (q.minW || 10) > 14);
+  ok(`${room.name}: he is big enough on an upright phone`, !small.length, small.map((q) => `${q.x0}-${q.x1} shows ${q.minW}`).join(', '));
 
   // the room has a way in and a way out, and they are not the same place
   ok(`${room.name}: has a start and an exit, in that order`,
