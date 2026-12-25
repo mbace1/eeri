@@ -19,6 +19,7 @@ module.exports = async ({ open, ok }) => {
   };
 
   for (const [name, opt] of [['', {}], [' (reduced motion)', { reducedMotion: 'reduce' }]]) {
+    if (process.argv[3] && (process.argv[3] === 'still') !== !!name) continue;     // node test/things.cjs 4 moving|still
     // ---- 4-1
     let p = await open('4-1', opt); await p.evaluate(helpers);
     const a = await p.evaluate(() => {
