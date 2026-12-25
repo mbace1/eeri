@@ -102,7 +102,7 @@ export class Stage {
     this.sun.target.position.set(cx, 5, 0);
     this.sun.position.copy(SUN).add(this.sun.target.position);
     if (this.spots[0].visible) {
-      const near = [...this.floods].sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+      const near = this.floods.filter((f) => f.on !== 0).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
       this.spots.forEach((s, i) => {
         const f = near[i];
         // the lamp is drawn behind the lane and lights from just in front of

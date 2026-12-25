@@ -54,9 +54,9 @@ export class Lights {
       scene.add(m); return m;
     };
     this.sheets = [
-      sheet(-0.24, -0.2, 'gl_FragColor = vec4( 0.018, 0.03, 0.085, 0.80 * ( 1.0 - open ) );'),
+      sheet(-0.24, -0.2, 'gl_FragColor = vec4( 0.018, 0.03, 0.085, 0.74 * ( 1.0 - open ) );'),
       // the ground goes darker than what is standing on it
-      sheet(0.9, 2.5, 'gl_FragColor = vec4( 0.018, 0.03, 0.085, mix( 0.62, 0.2, smoothstep( 3.7, 4.15, vAt.y ) ) * ( 1.0 - open ) );'),
+      sheet(0.9, 2.5, 'gl_FragColor = vec4( 0.018, 0.03, 0.085, mix( 0.58, 0.12, smoothstep( 3.7, 4.15, vAt.y ) ) * ( 1.0 - open ) );'),
     ];
 
     // THE TAPE on every edge he can stand on, and red at the lip of a hole
@@ -123,6 +123,8 @@ export class Lights {
       const f = o.userData.flood;
       if (f) o.traverse((m) => { const a = m.material; if (a && (a.blending === THREE.AdditiveBlending || a.emissiveIntensity === 1)) this.set.push({ a, x: f.x, i: a.blending === THREE.AdditiveBlending ? a.opacity : 1, f }); });
     }
+    // and a real light on him, borrowed from the floodlights
+    this.torch = { x: w.x, dir: 0.4, on: 0 }; this.stands = w.stage.floods; this.stands.push(this.torch);
     // belts and hoists run off the same wire
     const belt = this.level.beltAt.bind(this.level);
     this.level.beltAt = (x, y) => belt(x, y) * this.power(x);
@@ -134,6 +136,7 @@ export class Lights {
   restore() {
     for (const s of this.set || []) this.dim(s, 1);
     this.set = [];
+    const k = this.stands ? this.stands.indexOf(this.torch) : -1; if (k >= 0) this.stands.splice(k, 1);
   }
 
   dim(s, k) {
@@ -208,6 +211,9 @@ export class Lights {
     him.x += (x - him.x) * (Math.abs(x - him.x) > 12 ? 1 : k); him.y += ((cab ? 5.6 : w.y + 1.1) - him.y) * Math.min(1, dt * 9); him.z += ((cab ? 9 : 5.4) - him.z) * k;
     const here = 1 - this.at(w.x);
     this.beam.visible = here > 0.02; this.beam.material.opacity = 0.55 * here; this.beam.position.set(him.x, him.y, -0.16); this.beam.scale.setScalar(him.z / 5);
+    this.torch.x = him.x - 1.2; this.torch.on = here > 0.02 ? 0.85 * here : 0;
+    // no button hints while he is busy being in the dark, unless the machine is right there
+    this.hush = here > 0.5 && !w.riding && !(w.exc && Math.abs(w.exc.x - w.x) < 11);
 
     // eyes: they open in the dark, they follow him, and they blink
     const look = (e, ex, ey, open, near) => {

@@ -343,7 +343,7 @@ export const WORLD34_ROOMS = [
     idea: 'he paints the way with lamps',
     parts: [
       ground(), startAt(4.5),
-      lights({ dark: true, eyes: [18.6, 80.6] }),
+      lights({ dark: true, eyes: [18.6, 86] }),
 
       // 1 · THE FIRST STRING
       bulbs(7, 16.6, 7.8),
