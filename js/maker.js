@@ -11,8 +11,8 @@
 import { t } from './lang.js?v=73';
 import { BAYS, ORDER, PIECES, pieceIn, worldIn, WORLD_KEYS } from './ownroom.js?v=73';
 
-const CARDS = new URL('../assets/2d/maker_cards_v1.webp', import.meta.url).href;
-const COLS = 5, ROWS = 3;
+const CARDS = new URL('../assets/2d/maker_cards_v2.webp', import.meta.url).href;
+const COLS = 6, ROWS = 4;
 const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448' };
 
 const CSS = `
@@ -25,7 +25,8 @@ const CSS = `
 #maker button:active { transform: translateY(2px); }
 #maker button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 #maker .head, #maker .foot { display: flex; gap: 7px; align-items: center; }
-#maker .head button { height: 44px; min-width: 44px; }
+#maker .head { gap: 3px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+#maker .head button { height: 44px; flex: 0 0 44px; }
 #maker .head .gap { flex: 1; }
 #maker .own[aria-pressed="true"] { background-color: #ffb01f; }
 #maker .sky { border-radius: 50%; }
@@ -35,10 +36,12 @@ const CSS = `
 #maker .bays button { flex: 0 0 52px; height: 48px; }
 #maker .bays button[aria-current="true"] { border-color: #ffb01f; box-shadow: 0 0 0 2px #ffb01f; }
 #maker .pic { background-image: url("${CARDS}"); background-size: ${COLS * 100}% ${ROWS * 100}%; }
-#maker .tray { display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 6px; }
-#maker .tray button { aspect-ratio: 1.1; overflow: hidden; }
+#maker .tray { display: grid; grid-template-columns: repeat(${COLS}, minmax(0, 1fr)); gap: 5px; container-type: inline-size; }
+#maker .tray button { min-height: 44px; aspect-ratio: 1.1; overflow: hidden; }
+/* the picture keeps its shape when a low screen makes the card flatter */
+#maker .tray i { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1.1; }
 #maker .tray button[aria-pressed="true"] { border-color: #ffb01f; box-shadow: 0 0 0 2px #ffb01f; }
-#maker .tray span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 4px; background: #fff6e0; font: 900 10px/1 system-ui, sans-serif; letter-spacing: 0; }
+#maker .tray span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 0 4px; background: #fff6e0; font: 900 10px/1 system-ui, sans-serif; font-size: min(10px, 2.55cqw); letter-spacing: 0; }
 #maker .foot button { height: 54px; min-width: 60px; }
 #maker .foot svg, #maker .head svg { width: 26px; height: 26px; display: block; margin: auto; }
 #maker .foot .play { flex: 1; background-color: #ffb01f; font-size: 22px; letter-spacing: 0.08em; }
@@ -58,6 +61,13 @@ html.making #hud, html.making #hint, html.making #touch, html.making #pad, html.
 @media (orientation: landscape) {
   #maker { left: auto; top: 0; height: auto; width: var(--maker-w); border-top: 0; border-left: 4px solid #14100c; gap: 5px; padding: 8px max(8px, env(safe-area-inset-right)) 8px 8px; }
   #maker .foot button { height: 48px; } #maker .bays button { height: 44px; }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  #maker .tray { grid-template-columns: repeat(8, minmax(0, 1fr)); } #maker .tray span { font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  #maker { gap: 4px; padding-top: 6px; padding-bottom: 6px; } #maker .foot button { height: 44px; }
+  #maker .bays { padding: 2px; } #maker .tray { gap: 4px; } #maker .tray button { aspect-ratio: auto; height: 44px; }
 }
 `;
 const ICON = {
@@ -96,7 +106,7 @@ export function openMakerPanel(api) {
   head.appendChild(Object.assign(document.createElement('span'), { className: 'gap' }));
   WORLD_KEYS.forEach((w, k) => { button(head, 'sky', `${t('mLevels')} ${k + 1}`, '', () => api.setWorld(k), { k }).style.cssText = `background: ${SKY[w]} url("${api.art(k)}") 42% 70% / auto 190%`; });
   for (let k = 0; k < BAYS; k++) button(bays, 'pic', String(k + 1), '', () => api.setBay(k), { k });
-  for (const ch of ORDER) button(tray, 'pic', t('p_' + PIECES[ch].id), `<span>${t('p_' + PIECES[ch].id)}</span>`, () => api.put(ch), { ch }).style.backgroundPosition = at(ch);
+  for (const ch of ORDER) button(tray, 'card', t('p_' + PIECES[ch].id), `<i class="pic"></i><span>${t('p_' + PIECES[ch].id)}</span>`, () => api.put(ch), { ch }).firstChild.style.backgroundPosition = at(ch);
   const undo = button(foot, 'undo', t('undo'), ICON.undo, api.undo);
   button(foot, 'play', t('play'), `▶ ${t('play')}`, api.play);
   button(foot, 'send', t('send'), ICON.send, api.send);

@@ -41,8 +41,16 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('every control is big enough for a thumb', !small.length, small.join());
     const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
     ok('and none of it is off the glass', off === 0, String(off));
-    ok('fifteen cards, each with a word', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].filter((e) => e.textContent && !/^p_/.test(e.textContent)).length) === 15);
+    ok('a card for every piece, each with a word', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].filter((e) => e.textContent && !/^p_/.test(e.textContent)).length) === 24);
     ok('no card word is cut off', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].every((e) => e.scrollWidth <= e.clientWidth + 1)));
+    // …and on an upright iPad, a small phone, and a low one held sideways
+    for (const [width, height] of [[768, 1024], [375, 667], [667, 375], [740, 360]]) {
+      await p.setViewportSize({ width, height }); await p.waitForTimeout(400);
+      const bad = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .tray button, #maker .foot button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < -1; }).length
+        + [...document.querySelectorAll('#maker .tray span')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+      ok(`the table fits ${width}×${height}`, bad === 0, `${bad} things do not`);
+    }
+    await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
     const was = await code(p);
     await p.tap('#makerSwipe .r'); await p.tap('#maker .tray [data-ch="c"]');
     ok('a hole lands in the second bay', await ready(p) && (await code(p))[2] === 'c');
@@ -92,7 +100,9 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('…as the one that was sent', await won === `3 ${c}`, await won);
     await p.context().browser().close();
   };
-  const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride') };
+  const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride'),
+    // every surprise, next to every kind of neighbour, by day and by night
+    surprises: play('1pqsotvulxr', 'the example, which is nearly all surprises'), dark: play('4wsxtpluvqr', 'the dark, and a ride in it'), forest: play('3uuqqsstwvc', 'the same surprise twice running'), water: play('2ttppsswmqu', 'the crane behind the dark') };
   const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));
   // three at a time, and each level shuts its browser behind it: a finished one
   // left open goes on drawing

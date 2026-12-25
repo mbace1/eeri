@@ -154,7 +154,7 @@ async function boot() {
     // HIS OWN SITE ON THE TABLE: the cards take the foot of an upright phone and
     // the side of anything wider, and the set gets everything they leave
     if (document.documentElement.classList.contains('making')) {
-      const tall = innerHeight > innerWidth, mw = tall ? 0 : Math.round(Math.min(460, vw * 0.45)), mh = tall ? Math.min(436, Math.round(innerHeight * 0.56)) : 0;
+      const tall = innerHeight > innerWidth, mw = tall ? 0 : Math.round(Math.min(460, Math.max(350, vw * 0.45))), mh = tall ? innerWidth >= 600 ? 170 + Math.round(innerWidth * 0.41) : Math.min(436, Math.max(396, Math.round(innerHeight * 0.56))) : 0;
       document.documentElement.style.setProperty('--maker-w', mw + 'px'); document.documentElement.style.setProperty('--maker-h', mh + 'px');
       return setStage(vw - mw, innerHeight - mh, 0, 0);
     }

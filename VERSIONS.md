@@ -1,5 +1,27 @@
 # EERI — versions
 
+## v17.3 — His own surprises
+
+- **The surprises are on his building table.** Nine new cards: boxes, a floor
+  that goes, boards that fall in a row, a lid that throws him up on water, the
+  raft, the big tree, a row of trees, the dark with its red button, and lamps
+  that light as he passes. Any piece works in any world, next to any other, and
+  every level he can make can be finished. The surprises come first on the
+  table, and the example level is nearly all surprises.
+- **The table fits.** On an iPad held upright the last cards used to be off the
+  glass, and on small phones words were cut. Links and levels already made are
+  unchanged.
+- **He is as big in every world.** On a phone held upright World 3 and the
+  machines of World 1 were framed so wide that he shrank to two thirds. No level
+  may do that now (`test/rooms.mjs`).
+- **Tidier forest.** Trees sliced off straight, loose scraps in the sky and a
+  tree standing on air are gone from the paintings behind World 3.
+- **Boxes stay on the ground.** Burst boxes used to drop down in front of the soil.
+- **4-3: nothing stops him while the dark is at his heels.** The roller in the
+  middle of the chase is a stack of boxes now.
+- `js/ownroom.js`, `js/maker.js`; `test/maker.mjs`, `test/maker.cjs`.
+- The iPad version does not have any of this yet.
+
 ## v17.2 — The water, the trees and the lights
 
 Worlds 2 to 4 rebuilt the way World 1 was: each has one big surprise of its own,

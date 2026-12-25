@@ -184,6 +184,7 @@ export class Spout {
     for (const s of [-1, 1]) add(scene, 0.2, 0.34, 1.5, steel, def.x + s * 1.2, def.cy + 0.1, -0.1);
     const g = this.group = new THREE.Group(), lid = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 0.16, 28), M(PAL.HAZARD)); lid.position.y = -0.08; lid.scale.z = 0.8; g.add(lid);
     add(g, 1.5, 0.05, 0.22, M(PAL.CLOUD), 0, 0.01, 0); add(g, 0.22, 0.05, 1.1, M(PAL.CLOUD), 0, 0.01, 0);
+    g.position.set(this.x, this.y, 0);        // it lies there on his building table too, where nothing is running
     scene.add(g);
     // the water: a tall card with waves down both sides, sliding up as it goes
     const c = this.col = new THREE.Group(); c.visible = false; c.position.set(def.x, def.cy, 0); scene.add(c);

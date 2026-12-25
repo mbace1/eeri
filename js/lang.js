@@ -30,6 +30,7 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'MY SITE', build: 'BUILD', play: 'PLAY', undo: 'take it back', send: 'send it to somebody', sent: 'LINK COPIED', ownDone: 'YOU BUILT THAT!',
     p_bolts: 'BOLTS', p_steps: 'STEPS', p_hole: 'HOLE', p_ladder: 'LADDER', p_tarp: 'BOUNCE', p_water: 'WATER', p_belt: 'BELT', p_hopper: 'HOPPER', p_roller: 'ROLLER', p_steam: 'STEAM', p_ball: 'BALL', p_digger: 'DIGGER', p_crane: 'CRANE', p_pump: 'PUMP', p_floor: 'FLOOR',
+    p_boxes: 'BOXES', p_trap: 'OOPS!', p_boards: 'BOARDS', p_geyser: 'WHOOSH', p_raft: 'RAFT', p_timber: 'TIMBER', p_trees: 'TREES', p_dark: 'DARK', p_bulbs: 'LAMPS',
     cont: 'CARRY ON',
     hWhistle: 'Ⓑ  WHISTLE!',
     friend: 'A NEW FRIEND!',
@@ -105,6 +106,7 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'OMA TYÖMAA', build: 'RAKENNA', play: 'PELAA', undo: 'peru', send: 'lähetä kaverille', sent: 'LINKKI KOPIOITU', ownDone: 'SINÄ TEIT TÄMÄN!',
     p_bolts: 'MUTTERIT', p_steps: 'PORTAAT', p_hole: 'KUOPPA', p_ladder: 'TIKKAAT', p_tarp: 'POMPPU', p_water: 'VESI', p_belt: 'HIHNA', p_hopper: 'HYPPIJÄ', p_roller: 'RULLA', p_steam: 'HÖYRY', p_ball: 'PALLO', p_digger: 'KAIVURI', p_crane: 'NOSTURI', p_pump: 'PUMPPU', p_floor: 'LATTIA',
+    p_boxes: 'LAATIKOT', p_trap: 'HUPS!', p_boards: 'LAUDAT', p_geyser: 'SUIHKU', p_raft: 'LAUTTA', p_timber: 'PUU', p_trees: 'METSÄ', p_dark: 'PIMEÄ', p_bulbs: 'LAMPUT',
     cont: 'JATKA',
     hWhistle: 'Ⓑ  VIHELLÄ!',
     friend: 'UUSI KAVERI!',
@@ -173,6 +175,7 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'じぶんの現場', build: 'つくる', play: 'あそぶ', undo: 'もどす', send: 'だれかに おくる', sent: 'リンクを コピーしたよ', ownDone: 'きみが つくった！',
     p_bolts: 'ナット', p_steps: 'かいだん', p_hole: 'あな', p_ladder: 'はしご', p_tarp: 'トランポリン', p_water: 'みず', p_belt: 'ベルト', p_hopper: 'ぴょん', p_roller: 'ローラー', p_steam: 'ゆげ', p_ball: 'てっきゅう', p_digger: 'ショベル', p_crane: 'クレーン', p_pump: 'ポンプ', p_floor: 'ゆか',
+    p_boxes: 'はこ', p_trap: 'おっと', p_boards: 'いた', p_geyser: 'ふんすい', p_raft: 'いかだ', p_timber: 'まるた', p_trees: 'もり', p_dark: 'まっくら', p_bulbs: 'でんき',
     cont: 'つづける',
     hWhistle: 'Ⓑ  ふえを ふこう！',
     friend: 'あたらしい ともだち！',
