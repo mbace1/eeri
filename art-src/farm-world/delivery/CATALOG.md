@@ -197,3 +197,19 @@ Owner authorized self-QA and batched commits to this unmerged PR. These matching
 - `people/farmgirl-parts.png` — yellow coat, brown plaits, red boots and floral straw hat.
 
 Art only; not yet rigged or integrated.
+
+Machine reference pack F02/R — artist self-QA, pending final owner review (27 December 2026):
+
+16 additional PNGs, completing the requested rideable machine reference set. Plain light-grey opaque RGB, 1024×1024 front-left three-quarter views, 1536×1024 right-facing side views. Reviewed each pair for wheel/axle placement, silhouettes, connections, palette, articulation and requested features; corrected wrong-facing profile, chain link count, and visible facial features in side images. Concept references, not calibrated engineering projections; use the existing machine rig topology and align pivots when modeling. Small differences in track roller count/pose are not changes to runtime topology.
+
+- `machines/logloader-front.png`, `machines/logloader-side.png` — orange tracked loader, thick articulated arm, hanging two-jaw gray grapple swivel.
+- `machines/tukkirekka-front.png`, `machines/tukkirekka-side.png` — green and cream Finnish log truck, three stake pairs on truck, four on trailer, five axles, coupled trailer and loading crane.
+- `machines/wreckingcrane-front.png`, `machines/wreckingcrane-side.png` — yellow lattice crane, gray tracks, ball on six large alternating links plus terminal connector.
+- `machines/pumptruck-front.png`, `machines/pumptruck-side.png` — teal tank, clear round water window, orange valve and attached suction hose.
+- `machines/loader-front.png`, `machines/loader-side.png` — orange wheel loader, paired lift arms and wide gray scoop.
+- `machines/cherrypicker-front.png`, `machines/cherrypicker-side.png` — yellow truck, turntable, two articulated yellow arms and level red basket.
+- `machines/floodlight-front.png`, `machines/floodlight-side.png` — golden truck, short pivoting mast and single large round lamp in black bracket.
+- `machines/excavator-side.png` — side reference matching existing approved `art-src/machines/excavator.png`, including hydraulic cylinders and bucket.
+- `machines/roller-side.png` — side reference matching existing approved `art-src/machines/roller.png`, centered drum axle/guard and cream cab with green roof.
+
+No new geometry, rigs, gameplay integration, or changes to original machine pictures. Owner authorized self-QA commits for final review; PR remains unmerged.
