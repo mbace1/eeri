@@ -165,3 +165,14 @@ Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA. All are 2D
 - `cast/forklift-parts.png` — awake and sleeping bodies, mast, fork, wheel, box; ≥83 px group gutters. Duplicate wheels, align mast and fork guides.
 
 Art only; not yet rigged or implemented.
+
+Approved farm machines B01 (27 December 2026):
+
+3D model reference pictures, not runtime 2D assets. Front views 1024×1024 RGB on grey, left-facing three-quarter; side views 1536×1024 RGB, right-facing orthographic.
+
+- `machines/tractor-front.png` — red toy tractor, one large rear wheel and smaller front wheel each side, cream hubs, open cab and tow loop.
+- `machines/tractor-side.png` — corresponding profile, hinged exhaust cap, circular wheels.
+- `machines/combine-front.png` — green and yellow combine, broad red reel, grain tank, unload pipe and cream face panel.
+- `machines/combine-side.png` — approved corrected profile: yellow support bolt centered on reel axle, lower reel partly hidden behind tall green side guard. Retain the green guard lower hinge detail from the three-quarter reference when modelling.
+
+Both are concept/reference art for the existing 3D machine pipeline; no models, rigs or gameplay changes included.
