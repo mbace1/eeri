@@ -2,9 +2,11 @@
 
 > **27 December: the five test pictures are approved.** They are exactly right. Go on with the rest, no need to stop and ask. There is also a [second list](PROMPTS-2.md) with 111 more pictures, farm first.
 >
+> **Later the same day:** the piglet, stable, henhouse, pigsty, fence, hills and sky are just right too. There is a [third list](PROMPTS-3.md) with 39 pictures that we need **next**: building kits (so that the barn and all other houses look as good as your stable), a farmhouse with people in it, and a pressure washer truck.
+>
 > ![Approved](examples/11-approved-farm.jpg)
 
-**What this is.** Two shopping lists, 226 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
+**What this is.** Three shopping lists, 265 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
 
 **Who it is for.** Whoever makes the pictures (a person or an image model). You do not need to know the code. Please do not change any code.
 
@@ -13,7 +15,7 @@
 1. Look at the pictures in [`examples/`](examples/). They are the real target.
 2. The five test pictures are done and approved. Copy their look.
 3. Make the rest pack by pack, in the order in part 7. Upload after every pack, so that we can start using it.
-4. Every picture has a ready prompt, in [`PROMPTS.md`](PROMPTS.md) (packs A to H) or [`PROMPTS-2.md`](PROMPTS-2.md) (packs I to T).
+4. Every picture has a ready prompt, in [`PROMPTS.md`](PROMPTS.md) (packs A to H), [`PROMPTS-2.md`](PROMPTS-2.md) (packs I to T) or [`PROMPTS-3.md`](PROMPTS-3.md) (packs U to W).
 5. Put the files in `art-src/farm-world/delivery/`, under the names given with each prompt.
 
 ---
@@ -254,7 +256,17 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 
 ![A room is three pictures](examples/13-a-room-is-three-pictures.jpg)
 
+**From the third list, needed next** ([`PROMPTS-3.md`](PROMPTS-3.md)):
+
+| Pack | What is in it | Why the game wants it |
+| --- | --- | --- |
+| **U. Building kits** | for barn, farmhouse, sawmill, card house, pumping station and night depot: a wall material, a roof material, and a sheet of doors, windows and chimneys | The game wraps them round a real 3D house. One kit makes a house of any size. |
+| **V. The farmhouse, where people live** | the house, living room, bedrooms, the yard, grandma, grandpa and a girl | Somebody has to live there. |
+| **W. The pressure washer** | the truck, the hose, water, mud, things that are muddy and then clean, a washing place | He drives, aims, and the mud slides off. |
+
 ### Order
+
+First **U, W, V** from the third list. Then:
 
 1. **A. Animals** and **E. Train** (the rest of them)
 2. **B. Farm machines**, **C. Scenery**, **D. Ground**
@@ -271,7 +283,8 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 | I to O, more farm | 54 |
 | P, rooms (10 farm, 12 other worlds) | 22 |
 | Q to T | 35 |
-| **All** | **226** |
+| U to W, third list | 39 |
+| **All** | **265** |
 
 ## 8. Handing it back
 
@@ -286,6 +299,7 @@ art-src/farm-world/delivery/
   map/          map-table.png  map-farm.png ...
   giant-tree/   tree-outside.png ...
   farm/ robots/ life/ hang/ sky/ inside/ prizes/ covers/   the second list
+  kits/ people/   the third list
 ```
 
 Add `delivery/CATALOG.md` with one line per file: name, what it is, and anything you had to change. Only add files inside `art-src/farm-world/delivery/`. Do not touch `assets/`, `js/` or `assets/manifest.json`; the pieces are fitted into the game afterwards.
