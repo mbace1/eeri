@@ -33,7 +33,10 @@ export class Hoist {
   constructor(scene, level, def) {
     this.level = level;
     this.c0 = def.c0; this.c1 = def.c1;
-    this.cy0 = def.cy0; this.cy1 = def.cy1;
+    // `cy1` is the ROW of the deck he steps on to, so the floor of the lift has to
+    // come up to the TOP of that row. It stopped one short, everywhere, and every
+    // lift in the game ended in a jump.
+    this.cy0 = def.cy0; this.cy1 = def.cy1 + 1;
     this.period = def.period || 4;
 
     // the platform's own frame: x is its centre, y is the TOP surface —
@@ -54,7 +57,7 @@ export class Hoist {
     // look right"): two posts, a beam across the top with a wheel on it, ropes, and a
     // wooden cage that rides between them. The wheel turns when it moves, and a
     // stone goes down the back as he comes up.
-    const top = def.cy1 - def.cy0 + 3.5, wood = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.35)), dark = M(PAL.EARTH[1]), yel = M(PAL.MACHINE), red = M(PAL.HAZARD);
+    const top = this.cy1 - def.cy0 + 3.3, wood = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.35)), dark = M(PAL.EARTH[1]), yel = M(PAL.MACHINE), red = M(PAL.HAZARD);
     const box = (g, a, b, c, m, x, y, z = 0, r = 0) => { const o = craftBox(a, b, c, m); o.position.set(x, y, z); o.rotation.z = r; g.add(o); return o; };
     const rod = (g, r, len, m, x, y, z, ax = 'z') => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), m); o.position.set(x, y, z); if (ax === 'z') o.rotation.x = Math.PI / 2; g.add(o); return o; };
     const shaft = this.shaft = new THREE.Group(); shaft.position.set(this.x, def.cy0, 0); scene.add(shaft);

@@ -22,10 +22,12 @@ From playing it at the kitchen table:
 - **The tree-felling machine is a real harvester**: six fat wheels, and a yellow head
   with jaws, rollers and a saw.
 - **The lift in the trees looks like a lift**: posts, a wheel that turns, ropes, a
-  stone that goes down as he goes up.
+  stone that goes down as he goes up. And every lift in the game now stops LEVEL with
+  the deck. They all stopped one step short.
 - **The trees are one family now**, and the giant one is made of the same torn card,
   moss and toadstools as everything round it.
-- **New things standing in front**: hills of felt with real props on them, for each world.
+- **New things standing in front**: big, close, a little out of focus and cut by the edge
+  of the picture, a set for each world.
 - **Machines stop at the foot of a hill** and do not drive into it.
 - **The ducks are easier to wash**: the cannon helps him aim, and what is clean stays clean.
 - The magic that hops under his feet (stars, moon) works on every surface.

@@ -135,7 +135,9 @@ export class Washer extends Truck {
     if (!this.want && this.mud.length) { const m = this.mud[0], u = Math.max(1, m.x - l.x); this.want = { x: m.x, y: m.y + HOSE.fall * u * u }; }
     this.aimV += (tip * HOSE.speed - this.aimV) * Math.min(1, 10 * dt);
     this.aim += this.aimV * dt;
-    if (this.want && this.manned && !tip) { const d = Math.atan2(this.want.y - l.y, this.want.x - l.x) - this.aim; if (Math.abs(d) < 0.45) this.aim += d * Math.min(1, (Math.abs(d) < 0.11 ? 5 : 2.6) * dt); }
+    // it helps him the last of the way, once he has shown it which way: a nudge and it goes
+    this.asked = tip ? 1.1 : Math.max(0, (this.asked || 0) - dt);
+    if (this.want && this.manned && !tip) { const d = Math.atan2(this.want.y - l.y, this.want.x - l.x) - this.aim; if (Math.abs(d) < (this.asked ? 0.45 : 0.11)) this.aim += d * Math.min(1, (Math.abs(d) < 0.11 ? 5 : 2.6) * dt); }
     this.aim = Math.max(HOSE.down, Math.min(HOSE.up, this.aim));
     this.on += ((this.manned ? 1 : 0) - this.on) * Math.min(1, 7 * dt);
     this.n.mast.rotation.z = this.aim + (this.manned ? Math.sin(this.t * 47) * 0.008 : 0);
