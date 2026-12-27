@@ -349,6 +349,13 @@ a mouse.**
   44 px minimum, `pointerdown`/`touchend` — never `click`.
 - The catalogue entry becomes `pad: 'native'` — Eeri reads a pad itself
   rather than having `hub/padkeys.js` synthesise key events at it.
+- **A prompt is a picture on the thing it is about** (owner, 2026-12-23: the
+  player *"can almost read"*). The button as the pad draws it, a picture of
+  the act, then ONE short word, in a paper bubble hung on the object; if the
+  object is off-screen the bubble waits at that edge and points. The pad's own
+  button lights up with it. One at a time, never a sentence. `js/cue.js`.
+- **In a cab Ⓑ gets out and Ⓐ toots the horn.** Ⓐ used to get out too, and Ⓐ
+  is the button a kid presses about everything.
 - **Every prompt uses glyphs, never key names.** `▶ RUN · Ⓐ JUMP ·
   Ⓑ CLIMB`, never `A D — RUN · SPACE — JUMP`. Current hint strings are all
   keyboard and all wrong; they are a rewrite, not a patch.
@@ -995,3 +1002,36 @@ is blocked on these, in order:
 | 6 | world 1's **second ride machine** | §4.2 says two per world; world 1 has one |
 
 Everything else in §6 stands.
+
+### 8.7 The next five versions (proposed 2026-12-25, after v17.3)
+
+Proposed 2026-12-25; the owner said "Start" the same day. 18.0 was built before
+17.4, because 17.4 waits for a play session. One simple goal each. Children play between
+every one of them, and what they show goes first.
+
+| version | goal | what is in it | done when |
+|---|---|---|---|
+| **17.4 Watch and fix** | nobody gets stuck | what the first play of Worlds 2 to 4 and of the building table shows; the first five minutes again | a child reaches the end of a world without help |
+| **18.0 New machines** (built 2026-12-25; no child has played it) | Worlds 3 and 4 get a ride of their own | World 3: a cherry picker that lifts him through the treetops. World 4: a floodlight truck, and whatever he shines on wakes up. They replace jobs that repeat World 1 (section 7, item 3) | each does something no other machine does |
+| **18.1 Big finishes** | every world ends with something huge | one giant, friendly thing gone wrong in 1-3, 2-3, 3-3 and 4-3, stopped with what that world taught. Nothing is hurt, nothing hurries him | a child tells somebody about it afterwards |
+| **18.2 His own world** | he makes a world, not a level | three of his sites in a row with a name, a flag and a building at the end; the two new machines as cards; the whole world sent as one link | two children play each other's worlds |
+| **19.0 Ready to ship** | the whole game on the iPad | the current game on the iPad, working with no network; a small tune per world if the owner lifts "no music yet"; title, icon, trailer | played start to finish on a real iPad with a controller |
+
+**Changed 2026-12-27, after the owner played 18.0 with the child.** He finished the
+whole game quickly, so what he asked for moved up and the big finishes moved back.
+
+| version | goal | what is in it |
+|---|---|---|
+| **18.1 The ball** (built) | everything he does is something he can see | the ball instead of the whistle, one-press digging with finds, friends that follow, better machines, 36 cards, rules, dice, eight extra sites, the controller card |
+| **18.2 Up and down** (built) | levels that are longer and go somewhere | hills, climbs, drops, rooms inside; World 3 gets a machine that fells trees, a giant tree to go into and a sawmill |
+| **18.3 A proper log truck** (built) | no machine looks simpler than the others | the painted truck, a real trailer, bark on the logs |
+| **18.4 Real houses** (built) | the houses look as good as the painted world | planks, beams, brass pins, roofs (`js/carpenter.js`) |
+| **18.5 Bath time** (built) | a pressure washer with a real hose | 2-2: mud comes off two giant ducks lump by lump, and they are the bridge (`js/washer.js`) |
+| **18.6 Sounds** | everything sounds like what it is | new sounds for the machines, the ground he runs on and every surprise |
+| **18.7 The train** | the worlds are one place | a train carries him and his cargo from world to world, over a map of what he has built |
+| **19.0 The farm** | a fifth world | the art is ordered in a pull request of its own (`art-src/farm-world`) |
+
+**Two owner calls inside it.** The iPad: this version of the game can be put on
+the home screen and work offline, or the Godot build can be brought level with
+v16 to v18.2. The first is much less work and gives one game instead of two. It
+would change section 8.6. And music: section 4.2 says sound effects only, for now.

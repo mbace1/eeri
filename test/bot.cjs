@@ -32,7 +32,7 @@ module.exports.BOT = `async (budgetMs) => {
   // "finished" is not enough — count what it COST. Losing the ride means
   // walking back and reading the machine again; more than a couple of those
   // in one level is a hostile arrangement even though it is passable.
-  let rideLosses = 0, wasRiding = false;
+  let rideLosses = 0, wasRiding = false, along = 0;
 
   const need = () => {
     // what, if anything, only the machine can clear — and where it is
@@ -51,6 +51,12 @@ module.exports.BOT = `async (budgetMs) => {
     if (d.flooded && E.debug.flooded && E.debug.flooded() && !E.debug.flooded().cleared) {
       return { at: d.flooded.c0, verb: 'down' };
     }
+    const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
+    if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
+    // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
+    const wood = E.debug.fell && E.debug.fell();
+    if (wood) return { at: wood.x - 1.4, verb: 'down' };
+    if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
     if (d.girder && E.debug.girder()) {
       const g = E.debug.girder();
       if (g.state === 0) return { at: d.girder.stackX, verb: 'down' };
@@ -80,6 +86,27 @@ module.exports.BOT = `async (budgetMs) => {
     if (mode === 'riding') {
       const job = need();
       const m = E.debug.excPos();
+      // the cherry picker: up until the basket is over the edge, along while
+      // there is something over his head, and on until it lets him out
+      const lift = E.level.def.lift;
+      if (lift) {
+        E.debug.release('left');                              // it may have walked back to get here
+        const q = E.debug.machine(), up = m.y + q.up < lift.top + 0.1;
+        if (q.bumped) along = Date.now() + 700;
+        const go = Date.now() < along;
+        E.debug[up && !go ? 'press' : 'release']('up');
+        E.debug[go || !up ? 'press' : 'release']('right');
+        continue;
+      }
+      // the floodlight: stand still and tip the lamp until it is on whoever is asleep
+      const f = E.debug.machine();
+      if (f && f.lamp && f.want) {
+        const d = Math.atan2(f.want.y - f.lamp.y, f.want.x - f.lamp.x) - f.aim;
+        E.debug[d > 0.08 ? 'press' : 'release']('up'); E.debug[d < -0.08 ? 'press' : 'release']('down');
+        E.debug.release('right'); E.debug.release('left');
+        continue;
+      }
+      if (f && f.lamp) E.debug.release('up');
       // job done — GET OUT. The flag only finishes on foot, and a bot that
       // stays in the cab drives happily past the end of the level forever.
       if (!job) {
@@ -100,6 +127,7 @@ module.exports.BOT = `async (budgetMs) => {
       continue;
     }
 
+    if (E.level.def.lift) E.debug.release('up');
     if (mode !== 'foot') continue;                            // mid mount/dismount
 
     // on foot: always rightward
@@ -116,6 +144,34 @@ module.exports.BOT = `async (budgetMs) => {
       const q = q0(E);
       if (q && Date.now() - act > 400) {
         E.debug.press('action'); E.debug.release('action'); act = Date.now();
+      }
+    }
+
+    // INSIDE A HOUSE the door out is upstairs, and "go right" ends at a wall. So
+    // look back for the nearest way up that starts on this floor (a ladder, a
+    // trampoline, a lift, something that blows) and take it.
+    if (stuck > 70 && (!need() || need().at > q.x + 12) && q.grounded) {
+      const d = E.level.def, y0 = q.y;
+      const ways = [
+        ...(d.ladders || []).map((l) => ({ x: l.c + 0.5, from: l.cy0, top: l.cy1 + 1, climb: true })),
+        ...(d.tarps || []).map((s) => ({ x: (s.c0 + s.c1 + 1) / 2, from: s.cy + 1, top: s.cy + 5 })),
+        ...(d.hoists || []).map((h) => ({ x: (h.c0 + h.c1 + 1) / 2, from: Math.min(h.cy0, h.cy1), top: Math.max(h.cy0, h.cy1), lift: true })),
+        ...(d.events || []).filter((e) => e.type === 'spout').map((e) => ({ x: e.x, from: e.cy ?? 4, top: e.to })),
+      ].filter((v) => v.x < q.x + 2 && v.x > q.x - 20 && Math.abs(v.from - y0) < 1.3 && v.top > y0 + 1.5).sort((a, b) => b.x - a.x);
+      const up = ways[0];
+      if (up) {
+        log.push('up@' + Math.round(up.x));
+        E.debug.release('jump'); jumping = false;
+        const T = q.t;
+        while (q.t - T < 14 && q.y < up.top - 0.25 && Date.now() - t0 < budgetMs) {
+          const dx = up.x - q.x;
+          if (!up.climb && !up.lift && q.y > up.from + 2.4) break;       // it has him: now steer
+          E.debug[dx > 0.3 ? 'press' : 'release']('right'); E.debug[dx < -0.3 ? 'press' : 'release']('left');
+          E.debug[up.climb && Math.abs(dx) < 0.6 ? 'press' : 'release']('up');
+          await sleep(16);
+        }
+        E.debug.release('up'); E.debug.release('left');
+        best = q.x; stuck = 0; continue;
       }
     }
 

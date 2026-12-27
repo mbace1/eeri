@@ -50,6 +50,11 @@ export const FX_SPEC = {
     n: 18, life: 0.62, size: 0.16, spread: 3.4, up: 4.2, gravity: -18,
     colour: 'EARTH1', fade: 'out', spin: 3,
   },
+  // a treetop somebody has gone up through: slow, and it flutters
+  leaf: {
+    n: 9, life: 1.7, size: 0.19, spread: 2.6, up: 1.5, gravity: -3.2,
+    colour: 'GREEN', fade: 'out', spin: 7,
+  },
   // brick: sharper and faster than dirt, and it keeps its edges
   brick: {
     n: 16, life: 0.7, size: 0.14, spread: 4.8, up: 5.0, gravity: -20,
@@ -224,9 +229,10 @@ export function detect(prev, now) {
  */
 export function attach(pool, THREE, scene, palette = {}) {
   const geo = new THREE.PlaneGeometry(1, 1);
-  const mat = new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, depthWrite: false,
-  });
+  // NOT `vertexColors`. That asks the plane for a colour per corner, it has none,
+  // and a missing one reads as BLACK: every puff, chip and spark in the game was
+  // drawn in soot until v18.0. The colour per particle needs no flag.
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
   const mesh = new THREE.InstancedMesh(geo, mat, pool.cap);
   mesh.frustumCulled = false;
   mesh.count = 0;

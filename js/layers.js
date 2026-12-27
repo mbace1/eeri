@@ -23,14 +23,19 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=65';
-import { getLayerTexture } from './assets.js?v=65';
-import { buildGroundworksDressing } from './world1-dressing.js?v=65';
-import { buildPipeworksDressing } from './world2-dressing.js?v=65';
-import { craftMat, craftBox } from './craft.js?v=65';
-import { placeScenery } from './scenery.js?v=65';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=65';
-import { applyMood, buildLamp, flicker } from './light.js?v=65';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=78';
+import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
+import { paperLane, dropCatcher } from './stage.js?v=78';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=78';
+import { getLayerTexture } from './assets.js?v=78';
+import { buildGroundworksDressing } from './world1-dressing.js?v=78';
+import { buildPipeworksDressing } from './world2-dressing.js?v=78';
+import { craftMat, craftBox } from './craft.js?v=78';
+import { placeScenery } from './scenery.js?v=78';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=78';
+import { applyMood, buildLamp, flicker } from './light.js?v=78';
+import { hangings } from './paper.js?v=78';
+import { stepBack } from './quiet.js?v=78';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -91,7 +96,12 @@ export const LAYER_RECTS = {
   near:    { z: LAYER_Z.NEAR,    x0: -8,  x1: 104, y0: 0, y1: 8 },
   // the occluder lane: tall enough to be CROPPED by the frame, top and
   // bottom, which is the whole point of a foreground
-  fore:    { z: LAYER_Z.FORE,    x0: -8,  x1: 104, y0: -2, y1: 14 },
+  // BEHIND HIM, for all its name (playtest: "unclear things and obstacles").
+  // Everything in this strip stands on the ground: a column, a valve as tall as
+  // three of him, a post with rungs on it that is not a ladder. In front of the
+  // running line each was a wall you could walk through. Only what HANGS is
+  // still in front (foregroundOccluders), and it hangs clear of his head.
+  fore:    { z: -1.15,    x0: -8,  x1: 104, y0: -2, y1: 14 },
 };
 
 // Where the ground line falls on each plane. Nearer ground sits lower in
@@ -131,7 +141,7 @@ function mountLayer(scene, rect, tex, label = 'layer') {
   return texs.map((t, i) => {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(cw, h),
-      new THREE.MeshBasicMaterial({ map: t, transparent: true }),
+      new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
     );
     // NAME IT. Every one of these was an anonymous `Mesh` sitting directly in
     // the scene, which is fine for the renderer and useless to a person: the
@@ -142,6 +152,10 @@ function mountLayer(scene, rect, tex, label = 'layer') {
     // them can have the seam in it.
     mesh.name = texs.length > 1 ? `${label}:${i + 1}/${texs.length}` : label;
     mesh.position.set(rect.x0 + cw * (i + 0.5), rect.y0 + h / 2, rect.z);
+    // THE ORDER IS THE DEPTH, said out loud. Left to sort by distance, the
+    // sheets only stacked correctly while the lens faced them square; a few
+    // degrees round, the empty half of a front sheet hid the ground.
+    mesh.renderOrder = rect.z;
     scene.add(mesh);
     return mesh;
   });
@@ -708,206 +722,18 @@ function backgroundEvents(scene, world) {
   };
 }
 
-// ---- THE FOREGROUND OCCLUDERS -------------------------------------------
-//
-// ART_TARGET rung 1c: "two or three foreground occluders that CROSS THE
-// CAMERA — a girder, a swinging hook, a passing bucket. Cropped hard, dark,
-// low detail. The cheapest depth cue in the medium." Rung 4 asks for the
-// same thing again, which is how far behind it was: the `fore` lane has
-// shipped a painted strip since v3, and in four worlds' captured frames
-// there was nothing in front of the player at all. A painted strip along
-// the bottom is a floor; a shape the player passes BEHIND is depth.
-//
-// These are 3D objects rather than more paint, and that is the whole
-// distinction rung 1c draws: "if it does not move in depth, rotate,
-// articulate or cross the camera, it is 2D". Each world gets a static pair
-// that crops the frame's edges and ONE that moves.
-//
-// THREE RULES, each paid for by something already in this file:
-//
-//  1. DARK AND FLAT. `LAYER_TINT.FORE` is 0 — the haze that pushes distance
-//     toward SKY_PALE does not touch this lane, because a foreground is
-//     nearer than you are. So these go the other way, mixed toward INK, and
-//     they carry no detail: at this size detail reads as noise and competes
-//     with the playfield, which is the one thing a foreground may not do.
-//  2. THEY GET OUT OF THE WAY. They join `foreMeshes`, so the same fade that
-//     already answers "a foreground asset is covering the ladder" (owner,
-//     2026-08-21) covers these too. A new occluder that could hide a climb
-//     and did not know about that fade would re-open a closed bug.
-//  3. THEY NEVER STAND ON THE PATH. `FORE_GROUND` is 3.4 against the
-//     playfield's 4 — the offset that stops a foreground piece reading as a
-//     thing you could land on. Every piece here HANGS from above the frame,
-//     so nothing has a foot on the ground to be mistaken for a platform.
-//
-// THE HEIGHTS ARE MEASURED, NOT GUESSED, and the first cut got this wrong in
-// a way no error could report. The camera sits at y≈6.2 with a 24° vertical
-// lens 31 units back, so at `LAYER_Z.FORE` the frame spans roughly y −0.3 to
-// 12.3 — and the first pieces were authored at y 12.4, one tenth of a unit
-// ABOVE the top edge. They loaded, they rendered, they cost draw calls, and
-// four worlds' screenshots showed a couple of stray dark slivers. A
-// foreground you cannot see is the same bug as no foreground, and only a
-// picture catches it. Anchors now sit at 10.5–11.5 and the hanging pieces
-// reach down to 6–7, which is play height: that is the point, since a shape
-// the player passes BEHIND is the whole cue.
-// A HAIR IN FRONT OF THE PAINTED LANE, and this is the bug the first cut
-// shipped. The `fore` PNG mounts at exactly `LAYER_Z.FORE`, so occluders
-// authored at that same z Z-FIGHT with it: the pieces rendered as a pale
-// hatched interference pattern rather than as dark shapes, which reads as a
-// texture artefact on the backdrop and not as a foreground at all. They sit
-// 0.7 nearer, which is far enough to win outright and near enough that the
-// lane still reads as one plane.
+// ---- the foreground ------------------------------------------------------
+// Paper things on strings, cropped by the top of the frame (js/paper.js). A hair in
+// front of the lane's own depth. The beams, pipes and boughs that used to be built
+// here were grey boxes three metres from the lens, and looked it.
 const FORE_OCC_Z = LAYER_Z.FORE + 0.7;
-
-function foregroundOccluders(scene, world) {
-  const g = new THREE.Group();
-  // Craft materials, not flat fills. The first cut used bare
-  // `MeshBasicMaterial` at 62% toward ink and the result was a black
-  // rectangle hanging in the sky — a UI block, not an object, and the exact
-  // failure ART_TARGET §2b names ("reads as coloured, not as material").
-  // These are the same painted balsa and card the machines and the play lane
-  // are made of, darkened rather than replaced, and lit by the same rig.
-  // …and only LIGHTLY darkened. The second cut mixed 40–50% toward ink and
-  // the pieces came back as black silhouettes — which is what a foreground
-  // does in a photograph and the opposite of what it does in a hand-built
-  // set, where the nearest thing is the best lit. These are lit by the same
-  // rig as the machines, so the darkening only has to bias them; the light
-  // does the rest.
-  const D = (c, t = 0.16, m = 'balsa') => craftMat(mix(c, PAL.INK, t), m);
-  // Every anchor runs from play height to y=17, which is well above the
-  // frame's top edge (~12.3) — so a foreground piece is always CROPPED by
-  // the frame and never floats with sky above it. That is what "cropped
-  // hard" means and it is why these read as near rather than as distant.
-  //
-  // …AND HIGHER STILL ON A PHONE HELD UPRIGHT. The portrait floor on the
-  // dolly (camera.js, MIN_W) pulls the camera back to show ten units
-  // across, and a taller frame comes with it: the top edge sits near y 16.4
-  // in portrait against 12.3 in landscape. Anchored at 17 the whole crane
-  // was in frame on the phone — a big yellow L over the middle of the
-  // picture, which is the opposite of "cropped hard". The anchor moves up
-  // with the frame, so only the hanging pieces reach in either way.
-  const PORTRAIT = typeof innerWidth === 'number' && innerHeight > innerWidth;
-  const TOP = PORTRAIT ? 21.5 : 17;
-  const slab = (w, h, m, x, y) => {
-    const q = craftBox(w, h, 1.2, m);
-    q.position.set(x, y, FORE_OCC_Z);
-    g.add(q);
-    return q;
-  };
-  const hang = (x, len, m, blockW, blockH, blockM) => {
-    const grp = new THREE.Group();
-    const cord = craftBox(0.22, len, 0.6, m);
-    cord.position.set(0, -len / 2, 0);
-    grp.add(cord);
-    const blk = craftBox(blockW, blockH, 1.0, blockM || m);
-    blk.position.set(0, -len - blockH / 2, 0);
-    grp.add(blk);
-    grp.position.set(x, TOP, FORE_OCC_Z);
-    g.add(grp);
-    return grp;
-  };
-  let mover = null;
-
-  if (world === 'groundworks') {
-    // the site's own crane, three metres from your face rather than on the
-    // skyline: a mast cropped by the top-left corner, and a hook block on a
-    // cable that swings slowly across the middle of the room
-    // PAINTED YELLOW, not steel. Every steel tone in the palette is a dark
-    // slate, and a dark slate this close to a bright sky reads as a black
-    // cut-out however lightly it is mixed — measured over three passes. The
-    // site's own machines are Tonka-yellow (ART_BRIEF §3.6), so the crane
-    // three metres from your face is too, and it ties the foreground to the
-    // cast's family colour instead of to the backdrop's.
-    const steel = D(PAL.MACHINE_DK, 0.06);
-    slab(1.1, 9, steel, 5.4, TOP - 4.5);
-    slab(3.8, 0.55, steel, 7.2, TOP - 8.5);
-    const brace = slab(3.4, 0.4, steel, 7.1, TOP - 6.6);
-    brace.rotation.z = -0.62;
-    mover = { kind: 'swing', obj: hang(64, 8.6, steel, 1.3, 1.0, D(PAL.MACHINE, 0.1)), t: 0 };
-  } else if (world === 'pipeworks') {
-    // a pipe run overhead, cropped by the top of the frame, with its flange
-    // collars — World 2's own vocabulary seen from underneath — and a valve
-    // wheel hanging off a riser
-    // WORLD 2'S OCCLUDER WAS THE WEAKEST OF THE FOUR — a nine-unit grey slab
-    // with a flange at each end, which at this size is a grey bar. A pipe is
-    // a CYLINDER and the thing that says so is the highlight along its top
-    // and the shadow along its underside; a flat quad has neither. So: three
-    // bands instead of one (lit crown, body, shaded belly), the flanges are
-    // rings that stand proud of the bore, and a bracket straps it to the leg.
-    const steel = D(PAL.STEEL[2], 0.12);
-    const steelLt = D(PAL.STEEL[3], 0.04);
-    const steelDk = D(PAL.STEEL[1], 0.3);
-    slab(1.3, 9.5, steel, 4.6, TOP - 4.75);
-    slab(9, 0.78, steel, 10, TOP - 6.4);
-    slab(9, 0.22, steelLt, 10, TOP - 6.05);
-    slab(9, 0.2, steelDk, 10, TOP - 6.86);
-    for (const fx2 of [7, 13.4]) {
-      slab(0.55, 1.5, steelDk, fx2, TOP - 6.4);
-      slab(0.32, 1.24, steelLt, fx2, TOP - 6.4);
-    }
-    const strap = slab(1.9, 0.34, steelDk, 5.2, TOP - 6.4);
-    strap.rotation.z = 0.34;
-    const riser = new THREE.Group();
-    const stem = craftBox(0.7, 6.2, 0.9, steel);
-    stem.position.set(0, -3.1, 0);
-    riser.add(stem);
-    const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.2, 8, 20), D(PAL.HAZARD, 0.08));
-    wheel.position.set(0, -6.4, 0);
-    riser.add(wheel);
-    riser.position.set(70, TOP, FORE_OCC_Z);
-    g.add(riser);
-    mover = { kind: 'spin', obj: wheel, t: 0 };
-  } else if (world === 'grove') {
-    // a canopy branch reaching in from the top-left with its leaf masses,
-    // and one leaf that crosses the whole frame and starts again — the only
-    // piece in the game that literally does rung 1c's "crosses the camera"
-    const bark = D(PAL.EARTH[0], 0.18);
-    const leaf = D(PAL.GREEN_DK, 0.12, 'felt');
-    // SMALLER THAN THE FIRST CUT, because World 3's painted treeline is the
-    // best backdrop in the game and a fat foreground bough was covering it
-    // with the same flat lobes the dressing had just stopped drawing. A
-    // branch and a few leaves at the corner; the art behind does the rest.
-    slab(0.8, 8, bark, 2.2, TOP - 4);
-    const bough = slab(6, 0.5, bark, 5.6, TOP - 6.2);
-    bough.rotation.z = -0.12;
-    for (const [lx, ly, r] of [[3.6, TOP - 7.0, 0.5], [5.8, TOP - 7.3, -0.4], [7.8, TOP - 6.9, 0.3]]) {
-      const q = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), leaf);
-      q.position.set(lx, ly, FORE_OCC_Z); q.rotation.z = r; q.scale.set(1, 0.62, 0.5);
-      g.add(q);
-    }
-    const fall = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), leaf);
-    fall.scale.set(1, 0.5, 0.4);
-    fall.position.set(30, 11, FORE_OCC_Z);
-    g.add(fall);
-    mover = { kind: 'fall', obj: fall, t: 0, x0: 18, x1: 82 };
-  } else if (world === 'nightshift') {
-    // a gantry leg and its beam over the depot, and a work lamp swinging on
-    // a cable under it. The lamp is the one bright thing this close, which
-    // is what a night shift looks like from inside it.
-    // A FOREGROUND AT NIGHT IS NEARLY A SILHOUETTE, and this went the wrong
-    // way twice before it went the right one. The daylight occluders were
-    // lightened in v15.55 because near-black slabs read as UI blocks against
-    // a bright sky — correct there, and copied here without thinking. At
-    // night the sky is the darkest thing in the frame, so a pale beam over a
-    // dark depot is the same mistake upside down: it read as a grey L pasted
-    // on the picture. The rule is not "light" or "dark", it is that the
-    // nearest thing is the FURTHEST from its own backdrop in tone.
-    const steel = D(PAL.STEEL[2], 0.66);
-    slab(1.2, 9, steel, 6.2, TOP - 4.5);
-    slab(9, 0.9, steel, 11, TOP - 7.2);
-    const knee = slab(2.6, 0.4, steel, 7.6, TOP - 6.3);
-    knee.rotation.z = -0.7;
-    mover = { kind: 'swing', obj: hang(58, 7.8, steel, 1.4, 0.9, D(PAL.MACHINE, 0.02)), t: 0 };
-  }
-
-  if (!g.children.length) return null;
-  scene.add(g);
-  return { group: g, mover };
-}
 
 // world = the level's theme; each named layer asks the asset seam for a
 // live PNG first and paints its placeholder if there is none.
 export async function buildLayers(scene, world = 'groundworks', reduced = false) {
   const mounted = [];
+  const glass = [];        // the shadow-catching sheets (js/stage.js)
+  const walls = [];               // the two painted sheets that rise out of the table (js/magic.js)
   let lampT = 0;
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
@@ -916,7 +742,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   mounted.push(...mountLayer(scene, LAYER_RECTS.sky,
     liveSky || paintCanvas({ ...LAYER_RECTS.sky, tint: 0, draw: drawSky }),
     `${world}/sky${liveSky ? '' : ' (painted)'}`));
-  for (const name of ['skyline', 'far', 'mid', 'near', 'fore']) {
+  // (There was a sixth, `fore`: four posts to a world, standing in front of everything
+  // and fading to a ghost as he came near. The playtest called it a glitch.)
+  for (const name of ['skyline', 'far', 'mid', 'near']) {
     const rect = LAYER_RECTS[name];
     const live = await getLayerTexture(world, name);
     // a world paints ITSELF when it has its own set; everything without one
@@ -925,12 +753,20 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     const planes = mountLayer(scene, rect, live || paintCanvas({ ...rect, ...set[name] }),
       `${world}/${name}${live ? '' : ' (painted)'}`);
     mounted.push(...planes);
-    if (name === 'fore') foreMeshes.push(...planes);
+    const clear = paperLane(scene, name, planes, rect, world);
+    glass.push(...clear);
+    // THE SET GOES ON. The levels are half as long again as the sheets were painted
+    // for (v18.2), so each one is hung a second time, turned over, edge to edge with
+    // itself: a mirrored join is a join nobody sees.
+    const again = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.scale.x *= -1; q.position.x = 2 * rect.x1 - m.position.x; m.parent.add(q); return q; };
+    const more = planes.map(again), moreClear = clear.map(again);
+    mounted.push(...more); glass.push(...moreClear);
+    if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear, ...more, ...moreClear] });
   }
   const events = backgroundEvents(scene, world);
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
-  const fore = foregroundOccluders(scene, world);
+  const fore = hangings(scene, world, FORE_OCC_Z);
   if (fore) {
     fore.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
   }
@@ -947,6 +783,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   applyMood(world, mounted);
   const lamps = [];
   const artMade = [];
+  const setMade = [];
+  const standing = [];            // every piece that can fold flat (js/magic.js)
   // ART ROWS, FOR EVERY WORLD (v15.57). The keyed cutouts used to be
   // hard-coded calls inside `world34-dressing.js`, which is why only worlds
   // 3 and 4 had any and why the editor could not offer them: a tool can only
@@ -961,7 +799,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // sits a little behind the playfield, where a dressing cutout belongs —
   // in front of the near lane, behind anything the player can touch.
   const zFor = (lane) => (lane === 'play' ? -0.85 : LAYER_Z[String(lane).toUpperCase()] ?? -0.85);
-  const artBuilders = buildArtBuilders(THREE, scene, zFor, import.meta.url);
+  const artBuilders = {
+    ...buildArtBuilders(THREE, scene, zFor, import.meta.url, (m) => stepBack(m, world)),
+    ...buildSetBuilders(THREE, GLTFLoader, scene, import.meta.url, (m) => stepBack(m, world)),
+  };
   placeScenery(world, {
     lamp: (p) => {
       const m = buildLamp(THREE, p);
@@ -975,11 +816,17 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     if (!made) return;
     made.userData.sceneryRow = row;
     if (made.name?.startsWith('art:')) artMade.push(made);
+    if (made.name?.startsWith('set:')) setMade.push(made);
+    if (row.prop !== 'lamp' && made.isObject3D && Math.abs(made.position.x - row.x) < 0.01) standing.push(made);
   });
+
+  for (const o of scene.children) if (/dressing|artpass/.test(o.name)) stepBack(o, world);
 
   return {
     world,
     lamps,
+    standing, walls,
+    floods: setMade.map((g) => g.userData.flood).filter(Boolean),
     // The art lane's own placeable vocabulary for this world, if it has
     // one — world2-dressing's builders, keyed the same way scenery.js
     // names its rows. Read by the dev-page editor for live placement;
@@ -1010,23 +857,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     update: (dt) => {
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
-      // the one foreground piece that moves. Small, slow and never on the
-      // player's timing — a foreground that demands attention is a
-      // foreground competing with the game.
-      const m = fore?.mover;
-      if (m) {
-        m.t += dt;
-        if (m.kind === 'swing') m.obj.rotation.z = Math.sin(m.t * 0.5) * 0.1;
-        else if (m.kind === 'spin') m.obj.rotation.z = m.t * 0.35;
-        else if (m.kind === 'fall') {
-          // a leaf crossing the frame and starting again — the only piece in
-          // the game that literally does rung 1c's "crosses the camera"
-          const span = m.x1 - m.x0;
-          m.obj.position.x = m.x0 + ((m.t * 1.6) % span);
-          m.obj.position.y = 11.5 - ((m.t * 1.6) % span) * 0.075;
-          m.obj.rotation.z = m.t * 1.1;
-        }
-      }
+      fore?.update(dt);
       lampT += dt;
       for (const m of lamps) if (m.userData.flicker) flicker(m, lampT, m.userData.flicker);
     },
@@ -1060,6 +891,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       lamps.length = 0;
       dressing?.dispose?.();
       events.dispose?.();
+      disposeSet(scene, setMade);
+      setMade.length = 0; standing.length = 0;
+      for (const q of glass) { scene.remove(q); dropCatcher(q); q.geometry.dispose(); q.material.dispose(); }
+      glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
       if (fore) {

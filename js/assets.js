@@ -10,8 +10,9 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=65';
+import { PAL } from './palette.js?v=78';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
+import { suit } from './suits.js?v=78';
 
 const BASE = new URL('../assets/', import.meta.url);
 
@@ -114,7 +115,7 @@ export async function loadManifest() {
   // this line asked for `?v=32`. So the exact failure the paragraph above
   // describes was live and silent. `test/smoke.cjs` now really does assert
   // it, in its static section beside the other token checks.
-  const res = await fetch(new URL('manifest.json?v=33', BASE));
+  const res = await fetch(new URL('manifest.json?v=39', BASE));
   manifest = await res.json();
   return manifest;
 }
@@ -151,13 +152,43 @@ function paintedToy(root) {
 }
 
 
-export async function getModel(name, buildPlaceholder, kind = 'models') {
+// THE SHELF. Everything here is parsed afresh for each room, which nobody
+// notices behind a fade and everybody notices at the builder's table, where the
+// room is rebuilt on every tap. So while the table is open there is one spare of
+// each thing ready, and taking it starts the next. Each is its own copy: the room
+// that got it may throw it away.
+let shelf = null;
+export function stock(list) {
+  if (!list) { shelf = null; return; }
+  shelf ||= new Map();
+  for (const [name, build, kind = 'models'] of list) if (!shelf.has(kind + name)) shelf.set(kind + name, loadModel(name, build, kind));
+}
+/** A model as it was made, before anybody wears it: for things that borrow a
+ *  machine's parts without being one (the log lorry). Null if it is not there. */
+export async function bareModel(name) {
+  const entry = manifest?.models?.[name];
+  if (entry?.status !== 'live') return null;
+  try {
+    const { scene } = await new GLTFLoader().loadAsync(new URL(entry.file + '?v=' + manifest.v, BASE).href);
+    paintedToy(scene); return scene;
+  } catch (e) { console.warn(`[eeri] ${name}: ${e.message}`); return null; }
+}
+export function getModel(name, buildPlaceholder, kind = 'models') {
+  if (!shelf || manifest?.[kind]?.[name]?.status !== 'live') return loadModel(name, buildPlaceholder, kind);
+  const ready = shelf.get(kind + name);
+  shelf.set(kind + name, loadModel(name, buildPlaceholder, kind));
+  return ready || loadModel(name, buildPlaceholder, kind);
+}
+
+async function loadModel(name, buildPlaceholder, kind) {
   const entry = manifest?.[kind]?.[name];
   if (!entry || entry.status !== 'live') return buildPlaceholder();
   try {
     const gltf = await new GLTFLoader().loadAsync(new URL(entry.file + '?v=' + manifest.v, BASE).href);
     const root = gltf.scene;
     paintedToy(root);
+    // a model worn over the machine the game already knows (js/suits.js)
+    if (entry.rig === 'suit') return suit(name, buildPlaceholder(), root);
 
     // HEIGHT IN TILES, AND IT APPLIES TO EVERY RIG KIND. Meshy rigs to
     // real-world metres, so Eeri arrived 0.95 units tall in a world where he
@@ -277,7 +308,9 @@ export async function getLayerTexture(world, layer) {
     const texs = await Promise.all(files.map(async (f) => {
       const tex = await new THREE.TextureLoader().loadAsync(new URL(f + '?v=' + manifest.v, BASE).href);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.minFilter = THREE.LinearFilter;
+      // mips, since v15.73: the lanes are read blurred on purpose (js/stage.js)
+      // and a 4096 painting shown on a phone shimmered without them
+      tex.minFilter = THREE.LinearMipmapNearestFilter;
       return tex;
     }));
     return texs;

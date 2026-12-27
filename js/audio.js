@@ -70,6 +70,17 @@ export class AudioKit {
   mount()   { this._blip(180, 0.2, 'sawtooth', 0.2, 2.2); this._noise(0.18, 0.12, 700); }
   // the stomp: a flat metal thock, then the bounce going up after it
   stomp()   { this._noise(0.08, 0.24, 320, 2); this._blip(240, 0.14, 'square', 0.18, 2.4); }
+  // the machine says hello: two friendly toots. Waking up, and Ⓐ in the cab
+  horn()    { this._blip(392, 0.13, 'triangle', 0.3); setTimeout(() => this._blip(523, 0.24, 'triangle', 0.3), 150); }
+  // something silly comes out of the dirt: a slide up, higher every time
+  found(n = 1) { this._blip(260 + n * 90, 0.2, 'triangle', 0.3, 2.2); setTimeout(() => this._blip(620 + n * 140, 0.16, 'square', 0.12), 130); }
+  // somebody climbs out of a box: five little steps up, one per syllable
+  friend()  { [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => this._blip(f, 0.16, 'triangle', 0.24, 1.06), i * 85)); }
+  gong()    { this._blip(196, 1.1, 'sine', 0.3, 0.99); this._blip(587, 0.8, 'triangle', 0.16, 0.99); this._noise(0.05, 0.2, 2200, 3); }
+  toss()    { this._blip(260, 0.18, 'sine', 0.22, 2.6); this._noise(0.12, 0.08, 900); }
+  // a bath duck: pressed, and let go again
+  squeak(k = 1) { this._blip(620 * (2 - k), 0.09, 'triangle', 0.2 * k, 1.5); setTimeout(() => this._blip(900 * (2 - k), 0.13, 'triangle', 0.16 * k, 0.72), 95); }
+  boing()   { this._blip(170, 0.11, 'sine', 0.16, 1.7); }
   dismount(){ this._blip(300, 0.16, 'square', 0.15, 0.6); }
   boom()    { this._noise(0.14, 0.09, 260, 3); }          // hydraulics working
   clank()   { this._noise(0.12, 0.2, 1500, 4); this._blip(210, 0.12, 'square', 0.12, 0.8); }  // chains take the load

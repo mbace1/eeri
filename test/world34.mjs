@@ -1,8 +1,8 @@
 // Structural gate for the experimental World 3/4 pack.
 // Run: node test/world34.mjs
 
-import { WORLD34_ROOMS } from '../js/world34-rooms.js?v=65';
-import { check, estimate, LEVEL, W } from '../js/parts.js?v=65';
+import { WORLD34_ROOMS } from '../js/world34-rooms.js?v=78';
+import { check, estimate, LEVEL } from '../js/parts.js?v=78';
 
 let fail = 0;
 const ok = (name, pass, detail = '') => {
@@ -27,7 +27,7 @@ for (const room of WORLD34_ROOMS) {
   ok(`${room.name}: has ${LEVEL.golden} golden bolts`, c.golden.length === LEVEL.golden,
     `${c.golden.length}`);
   ok(`${room.name}: checkpoint is in the middle 30–70%`, !!c.checkpoint
-    && c.checkpoint.x > W * 0.3 && c.checkpoint.x < W * 0.7,
+    && c.checkpoint.x > c.w * 0.3 && c.checkpoint.x < c.w * 0.7,
     c.checkpoint ? `x=${c.checkpoint.x}` : 'none');
   ok(`${room.name}: learned run is level-sized`, e.total > 20 && e.total < 120,
     `${e.total.toFixed(1)}s`);

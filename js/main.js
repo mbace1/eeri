@@ -9,35 +9,55 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=65';
-import { Input } from './input.js?v=65';
-import { Level, ROOMS, LAB } from './level.js?v=65';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=78';
+import { Input } from './input.js?v=78';
+import { Level, ROOMS, LAB } from './level.js?v=78';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=65';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=65';
-import { Camera } from './camera.js?v=65';
-import { buildKidModel, Kid, Player } from './kid.js?v=65';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=65';
-import { buildCraneModel, Crane } from './crane.js?v=65';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=65';
-import { buildFlattenerModel } from './flattener.js?v=65';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=65';
-import { Hoist } from './hoist.js?v=65';
-import { Plank } from './plank.js?v=65';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=65';
-import { WreckingBall } from './hazards.js?v=65';
-import { AudioKit } from './audio.js?v=65';
-import { loadManifest, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=65';
-import { craftMat, craftBox, setRim } from './craft.js?v=65';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=65';
-import { FXPool, attach as attachFX } from './fx.js?v=65';
-import { t as tr } from './lang.js?v=65';
-import { showIntro } from './intro.js?v=65';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=65';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=65';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=65';
+} from './pieces.js?v=78';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=78';
+import { Camera } from './camera.js?v=78';
+import { buildKidModel, Kid, Player } from './kid.js?v=78';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=78';
+import { buildCraneModel, Crane } from './crane.js?v=78';
+import { Cue } from './cue.js?v=78';
+import { Stage } from './stage.js?v=78';
+import { Magic } from './magic.js?v=78';
+import { Magical } from './rules.js?v=78';
+import { Ball } from './ball.js?v=78';
+import { Buried } from './buried.js?v=78';
+import { EVENTS } from './world-events.js?v=78';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=78';
+import { Nap } from './sleep.js?v=78';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=78';
+import { buildPickerModel, Picker } from './picker.js?v=78';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=78';
+import { buildWasherModel, Washer } from './washer.js?v=78';
+import { buildFlattenerModel } from './flattener.js?v=78';
+import { Robot, SawBench, SteamVent, loadRobotAsset } from './robots.js?v=78';
+import { Hoist } from './hoist.js?v=78';
+import { Plank } from './plank.js?v=78';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=78';
+import { WreckingBall } from './hazards.js?v=78';
+import { AudioKit } from './audio.js?v=78';
+import { goldStar } from './gizmos.js?v=78';
+import { buildBoard } from './board.js?v=78';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=78';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=78';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=78';
+import { FXPool, attach as attachFX } from './fx.js?v=78';
+import { t as tr } from './lang.js?v=78';
+import { showIntro } from './intro.js?v=78';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=78';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=78';
+import { save } from './save.js?v=78';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=78';
+import { Doodles } from './doodles.js?v=78';
+import { padCard, padCardOpen } from './padcard.js?v=78';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=78';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=78';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=78';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -56,6 +76,9 @@ window.__tokoTable = {
   },
 };
 
+// A NEAR MISS IS A MISS. What can hurt him is his middle, not the brim of his hat
+// or a trailing boot; what he can stand on and pick up with is all of him.
+const HURT = { hw: 0.2, h: 1.2 };
 const FOV = 24;   // the dolly distance is the camera director's (js/camera.js)
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -80,7 +103,7 @@ async function boot() {
   // is lost by knowing what the assets are before drawing the first screen.
   const skipIntro = new URLSearchParams(location.search).has('skip');
   if (!skipIntro) await loadManifest();
-  const introDone = skipIntro ? Promise.resolve() : showIntro();
+  const introDone = skipIntro ? Promise.resolve() : showIntro(save.started());
 
   // renderer: clean edges, and still no post stack (ART_BRIEF §3.4).
   //
@@ -135,14 +158,24 @@ async function boot() {
     // preserve there, and letterboxing a portrait phone twice over (bars
     // beside a picture that already has the pad below it) wastes the only
     // dimension that room has.
+    // HIS OWN SITE ON THE TABLE: the cards take the foot of an upright phone and
+    // the side of anything wider, and the set gets everything they leave
+    if (document.documentElement.classList.contains('making')) {
+      const tall = innerHeight > innerWidth, mw = tall ? 0 : Math.round(Math.min(460, Math.max(350, vw * 0.45))), mh = tall ? innerWidth >= 600 ? 170 + Math.round(innerWidth * 0.41) : Math.min(436, Math.max(396, Math.round(innerHeight * 0.56))) : 0;
+      document.documentElement.style.setProperty('--maker-w', mw + 'px'); document.documentElement.style.setProperty('--maker-h', mh + 'px');
+      return setStage(vw - mw, innerHeight - mh, 0, 0);
+    }
     let w = vw, h = Math.round(vw / STAGE);
-    if (innerHeight > innerWidth) { w = vw; h = vh; }        // portrait: fill it
+    if (innerHeight > innerWidth || document.documentElement.classList.contains('titled')) { w = vw; h = vh; }   // portrait, or the title: fill it
     else if (h > vh) { h = vh; w = Math.round(vh * STAGE); }
+    return setStage(w, h, Math.round((vw - w) / 2), Math.round((vh - h) / 2));
+  }
+  function setStage(w, h, left, top) {
     const el = renderer.domElement;
     el.style.width = w + 'px';
     el.style.height = h + 'px';
-    el.style.left = Math.round((vw - w) / 2) + 'px';
-    el.style.top = Math.round((vh - h) / 2) + 'px';
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
     renderer.setSize(w, h, false);
     document.documentElement.style.setProperty('--stage-h', h + 'px');
     document.documentElement.style.setProperty('--stage-w', w + 'px');
@@ -157,21 +190,26 @@ async function boot() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.SKY);
 
-  // one soft rig: hemisphere fill + one directional key from the upper-left
-  scene.add(new THREE.HemisphereLight(0xd8ecf8, 0x9a7c5a, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 1.35);
-  key.position.set(-14, 22, 18);
-  scene.add(key);
+  // the sun, its shadows, and the light each world stands in (js/stage.js)
+  const stage = new Stage(renderer, scene);
+  const magic = new Magic(scene, REDUCED);
+  const friends = new Friends(scene, REDUCED);     // who is hiding in this level
+  const toy = new Ball(scene);                     // the ball in his pocket (js/ball.js)
+  const magical = new Magical(scene, REDUCED);     // moon, snow, tiny (js/rules.js)
+  const doodles = new Doodles(scene);              // drawings on the walls, finds in the earth
 
+  // Nothing in the set is within four units of the lens, and starting to measure
+  // depth at a hand's width was spending nearly all of it on empty air.
   // the camera's aspect is the STAGE's, not the window's — that is the
   // whole point of fixing it
-  const camera = new THREE.PerspectiveCamera(FOV, STAGE, 0.1, 220);
+  const camera = new THREE.PerspectiveCamera(FOV, STAGE, 4, 220);
   camera.aspect = stage0.w / stage0.h;
-  addEventListener('resize', () => {
+  const refit = () => {
     const { w, h } = fitStage();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-  });
+  };
+  addEventListener('resize', refit);
 
   const input = new Input();
   input.bindButtons({ tL: 'left', tR: 'right', tU: 'up', tD: 'down', tJ: 'jump', tA: 'action',
@@ -218,7 +256,16 @@ async function boot() {
   // this is arithmetic rather than a table — until a world wants a name
   // that is not its backdrop's, at which point it becomes one.
   const WORLDS = ['groundworks', 'pipeworks', 'grove', 'nightshift'];
-  const worldOf = (i) => WORLDS[Math.floor(i / 3)] || 'groundworks';
+  const worldOf = (i) => (i === OWN ? WORLDS[worldIn(own.code)] : WORLDS[Math.floor(i / 3)]) || 'groundworks';
+
+  // HIS OWN SITE (js/ownroom.js, js/maker.js) is one more room past the lab. It
+  // is rebuilt from its code every time, and it is never counted in the save's
+  // campaign: `real()` below says no to it.
+  const OWN = ROOMS.length + 1;
+  const sent = parseOwn(location.hash);
+  const star = EXTRAS.indexOf(sent);            // …unless it is one of the eight that come with the game
+  if (sent && star < 0) save.keep(3, sent);     // somebody sent him one: it gets the envelope
+  const own = { slot: star >= 0 ? EXTRA_AT + star : sent ? 3 : 0, code: sent || save.own(0), undo: [] };
 
   // WHAT IS FINISHED IS WHAT THE MANIFEST HAS PAINTED. Worlds 3 and 4 are
   // built and structurally proved (`test/world34.mjs`) but UNDRESSED — no
@@ -229,7 +276,8 @@ async function boot() {
   // second list to keep in step: the seam already knows.
   const dressed = (w) => {
     const set = manifestData()?.layers?.[w];
-    return !!set && Object.values(set).every((e) => e.status === 'live');
+    // `fore` is retired: paper things on strings hang there now (js/paper.js)
+    return !!set && Object.entries(set).every(([k, e]) => k === 'fore' || e.status === 'live');
   };
   const SHOWN = (() => {
     let n = 0;
@@ -276,7 +324,8 @@ async function boot() {
   // and the two must never be set from different places.
   const applyCastLight = (world) => {
     const r = CAST_RIM[world] || CAST_RIM.groundworks;
-    setRim(kid.group, r.color, r.strength);
+    setRim(kid.group, r.color, r.strength, r.lift);
+    setEdge(kid.group, r.edge || PAL.INK, r.wide);
     const l = CAST_LAMP[world] || { i: 0 };
     castLamp.visible = l.i > 0;
     castLamp.material.opacity = l.i;
@@ -285,15 +334,37 @@ async function boot() {
     castLampY = l.y ?? 0.9;
   };
   applyCastLight(worldOf(0));
+  stage.setWorld(worldOf(0));
+  magic.setWorld(diorama.world, diorama.standing, diorama.walls);
 
   // the background works (§3.5): the same machine, repainted by depth,
   // digging on the FAR layer's ground line — scenery, shared by every site
-  const bg = new Excavator(new Level(ROOMS[0]), 58, 3.7,
+  const bg = new Excavator(new Level(ROOMS[0]), 24, 3.7,
     await getModel('excavator', () => buildExcavatorModel(LAYER_TINT.FAR)));
   bg.group.position.z = LAYER_Z.FAR + 0.4;
   bg.shadow.visible = false;
   bg.face = -1;
   scene.add(bg.group, ...bg.puffs);
+  // …and it has to LOOK like scenery. The live model ignores the depth tint,
+  // so this one stood behind the 1-1 mount in full machine yellow, swinging a
+  // bucket over the player's head: a digger that looks rideable, looks
+  // dangerous and is neither. Mixed most of the way into the sky, and moved
+  // off the ride (it used to work at x=58).
+  bg.group.traverse((o) => {
+    if (!o.isMesh || !o.material?.color) return;
+    o.material = o.material.clone();
+    o.material.userData.base = o.material.color.clone();
+  });
+  const paleWorker = (world) => {
+    const k = world === 'groundworks' ? 0.62 : 0;
+    bg.group.traverse((o) => {
+      const m = o.isMesh && o.material;
+      if (!m?.userData.base) return;
+      m.color.copy(m.userData.base).multiplyScalar(1 - k);
+      m.emissive?.set(PAL.SKY_PALE).multiplyScalar(k);
+    });
+  };
+  paleWorker(worldOf(0));
 
   // ---- sites: one room at a time, built and torn down whole ---------------
   // The count is PER LEVEL and it is the level's completion figure (DESIGN
@@ -301,16 +372,22 @@ async function boot() {
   // running total across the whole game is a number nobody can finish.
   let collected = 0;          // this level's bolts
   let goldenGot = 0;          // this level's golden bolts
-  let runBolts = 0, runGolden = 0;   // …and the job, for the last screen
-  let blueprints = 0;                // one per world, kept for the whole run
+  let runBolts = 0;           // …and today's, for the clock-out card
+  let blueprints = save.plans();     // one per world, kept for good
   let momentSeen = false;            // this room's authored camera moment
-  // THE WORLD'S OWN GOLDEN COUNT (DESIGN §4.3). The run total is the whole
+  // THE WORLD'S OWN GOLDEN COUNT (DESIGN §4.3). The save's total is the whole
   // day; this is the nine that build THIS world's building, so it banks a
   // level's find when the level ends and resets when the world does. Kept
-  // separate from `runGolden` because a building cannot be nine-ninths built
+  // separate from that because a building cannot be nine-ninths built
   // by bolts found in another world.
-  let worldGolden = 0, worldOfGolden = null;
-  const bankGolden = () => { worldGolden += goldenGot; };
+  //
+  // …and it is READ FROM THE SAVE (js/save.js), as the set of bolts found in
+  // this world, so going back for the one he missed finishes the building and
+  // finding the same one twice does not. `seeded` is the dev hook's, for
+  // looking at all nine states; nothing in play sets it.
+  let seeded = null;
+  const worldGolden = () => seeded ?? save.worldGold(Math.floor(siteIndex / 3));
+  const real = (i) => i < ROOMS.length;      // the lab is not in the save
 
   function dispose(root) {
     root.traverse((o) => {
@@ -323,15 +400,16 @@ async function boot() {
   const boltGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.12, 6);
   const hubGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.14, 6);
 
-  const SITES = [...ROOMS, LAB];
+  const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
   const LAST_LEVEL = SHOWN - 1;   // the last DRESSED room — see SHOWN above
 
   async function buildSite(i) {
     // the world is the campaign's fact, not the room's — handed in so level.js
     // can tint its earth and its grass lip from it
-    const level = new Level(SITES[i], worldOf(i));
+    const level = new Level(i === OWN ? ownRoom(own.code) : SITES[i], worldOf(i));
     const def = level.def;
     const group = new THREE.Group();
+    group.name = 'site';
     level.buildMeshes(group);
 
     // the lock piece this room carries, through the asset seam
@@ -339,6 +417,7 @@ async function boot() {
       ? new Bank(group, level, def.bank,
           await getPiece('bank', () => buildBankModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1)))
       : null;
+    const buried = def.bank ? new Buried(group, def.bank, i === OWN ? own.code.charCodeAt(1) : i) : null;
     const girder = def.girder
       ? new Girder(group, level, def.girder,
           await getPiece('girder', () => buildGirderModel(def.girder.spanLen)))
@@ -357,7 +436,7 @@ async function boot() {
     // standing in, so its size comes from the room and not from an asset.
     const flooded = def.flooded ? new Flood(group, level, def.flooded) : null;
     const ball = def.ball
-      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, def.ball.zoneW)
+      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, level.groundTop(def.ball.px, def.ball.py - def.ball.len))
       : null;
 
     // the small stuff: robots patrol a span the kit guaranteed is floor,
@@ -375,8 +454,18 @@ async function boot() {
     const hoists = (def.hoists || []).map((h) => new Hoist(group, level, h));
     const planks = (def.planks || []).map((p) => new Plank(group, level, p));
     level.platforms = [...hoists, ...planks];
-    const vents = def.hazards.filter((h) => h.type === 'steam')
-      .map((h) => new SteamVent(group, level, h.x));
+    // the things that happen on their own (js/events.js)
+    const lids = def.lids.map((l) => new Lid(group, level, l));
+    const drums = def.lids.map((l, k) => {
+      const t = l.drum && def.tarps.find((q) => q.cy === 0 && q.c0 > l.c1);
+      return t && new Drum(group, { c0: l.c0, tarp: t, end: t.c1 + 1 }, lids[k]);
+    }).filter(Boolean);
+    const towers = def.tower ? [new Tower(group, level, def.tower)] : [];
+    const events = [...def.crates.map((c) => new Crates(group, c)), ...lids, ...drums, ...towers,
+      ...def.loose.map((l) => new Loose(group, level, l)), ...def.dominoes.map((d) => new Dominoes(group, d)), ...def.runaways.map((q) => new Runaway(group, q)),
+      ...def.events.map((e) => new EVENTS[e.type](group, level, e))];
+    await Promise.all(events.map((e) => e.ready));      // the ones that are waiting for a model
+    const vents = def.hazards.map((h) => (h.type === 'saw' ? new SawBench(group, level, h.x) : new SteamVent(group, level, h.x)));
 
     // THE MACHINE. One per room, and it is the room's own — a crane where a
     // crane is the answer. It starts UNMANNED either way: beacon turning,
@@ -395,6 +484,9 @@ async function boot() {
       loader: { key: 'loader', build: buildLoaderModel },
       flattener: { key: 'flattener', build: buildFlattenerModel },
       pump: { key: 'pump', build: buildPumpModel },
+      cherrypicker: { key: 'cherrypicker', build: buildPickerModel },
+      floodlight: { key: 'floodlight', build: buildFloodlightModel },
+      washer: { key: 'washer', build: buildWasherModel },
     };
     const md = def.machines[0];
     let machine = null;
@@ -406,6 +498,9 @@ async function boot() {
       const y = def.spawn[md.type]?.y ?? def.spawn.kid.y;
       machine = (md.verbs || []).includes('smash')
         ? new Crane(level, md.x, y, asset, false)
+        : md.type === 'cherrypicker' ? new Picker(level, md.x, y, asset)
+        : md.type === 'washer' ? new Washer(level, md.x, y, asset)
+        : md.type === 'floodlight' ? new FloodTruck(level, md.x, y, asset)
         : new Excavator(level, md.x, y, asset, false);
     }
     if (machine) {
@@ -418,7 +513,22 @@ async function boot() {
       // per-kind rest pose it otherwise has no reason to know about.
       if (machine.kind === 'flattener') { machine.boomTarget = 0; machine.stickTarget = 0; }
       group.add(machine.group, machine.shadow, ...machine.puffs);
+      if (machine.beam) group.add(machine.beam);
     }
+    // WORLD 1's MACHINES ARE ASLEEP (owner, 2026-12-23: "make the digger
+    // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
+    // first machine a player ever meets is something you wake, not dodge.
+    let nap = null;
+    if (machine && (i < 3 || i === OWN || machine.perch)) {   // nothing on that one swings
+      machine.asleep = true;
+      nap = new Nap(machine, REDUCED);
+      group.add(nap.group);
+    }
+
+    // a machine whose job is on another screen has a board with its picture on
+    const wood = def.events.find((e) => e.type === 'stand');
+    const far = def.wall || def.flooded || def.bank || def.lift || (wood && { c0: wood.xs[0], c1: wood.xs[wood.xs.length - 1] });
+    const board = machine && far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2, def.lift ? -0.9 : 1.5) : null;      // behind the basket, which goes up where it would hang
 
     // the midway gate, and the level's own ending
     const checkpoint = def.checkpoint
@@ -464,6 +574,12 @@ async function boot() {
         if (!o.isMesh) return;
         o.material = o.material.clone();      // per-bolt, or one pop fades all
         o.material.transparent = true;
+        // A PICKUP GLOWS A LITTLE. The bolt's own map is dark brass with a
+        // black waist, and a hundred of them in full sun still read as brown
+        // beads. It gives back some of its own colour, so it is never in shade.
+        const lamb = new THREE.MeshLambertMaterial({ map: o.material.map ?? null, color: '#ffe2a0',
+          emissive: PAL.MACHINE, emissiveIntensity: 0.42, transparent: true });
+        if (o.material.map) o.material = lamb;
       });
       g.position.set(cell.x, cell.y, 0);
       g.baseY = cell.y; g.phase = bi * 0.7; g.state = 'up'; g.popT = 0;
@@ -474,20 +590,9 @@ async function boot() {
     // …and the three that are hidden. A golden bolt has to be UNMISTAKABLY
     // not a bolt at 32 px (DESIGN §6.3), so it is a different SILHOUETTE
     // rather than a bigger one: a ring around a star, not a fatter nut.
-    // Through the seam, exactly like `bolt` above and for the same reason: the
-    // model existed, was cut, was catalogued — and nothing ever asked for it,
-    // so it could not load under any circumstances. The placeholder builder
-    // returns `{root}` because that is the contract, and getting it wrong is
-    // what crashed the bolt path on whichever branch was not exercised.
-    const goldModel = (await getModel('token_bolt', () => {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0),
-        craftMat(PAL.MACHINE, 'balsa', { transparent: true }));
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 16),
-        craftMat(PAL.MACHINE_DK, 'balsa', { transparent: true }));
-      g.add(core, ring);
-      return { root: g };
-    })).root;
+    // It is the counter's own ✦ now (gizmos.js). The model that stood here was
+    // a bolt in a brown box with its flaps up, and in a picture it was a bat.
+    const goldModel = goldStar();
     // THE BLUEPRINT — one per world, a pickup for now (owner, 2026-08-21:
     // "blueprints can just be collectables for now, we can add a secret art
     // and gallery later"). A rolled sheet, so it is unmistakably not a bolt
@@ -519,6 +624,7 @@ async function boot() {
       blueprint.baseY = blueprint.position.y; blueprint.state = 'up'; blueprint.popT = 0;
       group.add(blueprint);
     }
+    for (const e of events) e.stock?.(bolts);     // what hangs in a net until he hits the lid
 
     const golden = def.golden.map(([row, col], gi) => {
       const g = goldModel.clone(true);
@@ -537,8 +643,8 @@ async function boot() {
 
     scene.add(group);
     return {
-      def, level, group, bank, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, checkpoint, flag, hoists, planks,
+      def, level, group, bank, buried, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
+      robots, vents, machine, nap, board, checkpoint, flag, hoists, planks, events,
     };
   }
 
@@ -552,6 +658,7 @@ async function boot() {
   // grows three levels at a time, so the address space is the whole twelve
   // from the start and the rooms arrive later.
   const fromHash = () => {
+    if (sent) return OWN;
     const p = parseSlug(location.hash);
     if (!p) return 0;
     if (p.lab) return ROOMS.length;              // SITES[ROOMS.length] is LAB
@@ -561,11 +668,13 @@ async function boot() {
   // back at the handler that just moved the level, and the game reloads the
   // room it is already standing in. Same trap gameoflife documents.
   const setHash = (i) => {
-    const want = '#' + slugOf(i, ROOMS.length);
+    const want = '#' + (i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
     if (location.hash !== want) history.replaceState(null, '', want);
   };
 
-  let siteIndex = fromHash();
+  // An address wins, because somebody was sent it. With none, he carries on from
+  // the level he was in when the phone was put down.
+  let siteIndex = sent || parseSlug(location.hash) ? fromHash() : Math.min(save.at(), LAST_LEVEL);
   // THE BACKDROP HAS TO MATCH THE ROOM YOU BOOT INTO, not room 1. The
   // diorama is built above, before the address is read — which is right,
   // because it is the persistent layer — but a deep link (or the menu's
@@ -574,10 +683,32 @@ async function boot() {
   if (worldOf(siteIndex) !== diorama.world) {
     diorama.dispose();
     diorama = await buildLayers(scene, worldOf(siteIndex), REDUCED);
-    applyCastLight(diorama.world);
+    applyCastLight(diorama.world); paleWorker(diorama.world); stage.setWorld(diorama.world); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
+  // who is home, what is pinned up, and what he already found last time
+  const furnish = () => {
+    const d = site.def, was = real(siteIndex) ? save.level(siteIndex) : { gold: [], friends: [] };
+    const mid = (p, r = 5) => p && { x: (p.c0 + p.c1 + 1) / 2, r: (p.c1 - p.c0) / 2 + r };
+    const busy = [site.machine && { x: site.machine.x, r: 7 }, mid(d.bank), mid(d.wall), mid(d.sheet), mid(d.flooded),
+      d.girder && { x: d.girder.stackX, r: 6 }, d.girder && { x: (d.girder.seat.x0 + d.girder.seat.x1) / 2, r: 6 },
+      d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, d.checkpoint && { x: d.checkpoint.x, r: 3 },
+      ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
+      ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
+      ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
+      ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
+    friends.setLevel(siteIndex, site.level, was.friends, busy);
+    doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
+    // the set belongs to the world and the holes belong to the level: nothing
+    // that stands on the ground stands over one
+    const homes = (site.def.events || []).filter((e) => e.type === 'Indoors');      // …nor inside a house somebody is about to walk into
+    scene.traverse((o) => { const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
+    goldenGot = was.gold.length;
+    // one he already has is still there to touch, as a ghost of itself
+    site.golden.forEach((g, i) => { g.had = was.gold.includes(i); if (g.had) g.traverse((o) => { if (o.isMesh) o.material.opacity = 0.35; }); });
+  };
+  furnish();
 
   const player = new Player(site.level, site.def.spawn.kid, kid);
   // `exc` is whatever machine this room parked here — an excavator, or a
@@ -585,28 +716,42 @@ async function boot() {
   // never asks which it got.
   let exc = site.machine;
 
+  // THE MAGIC (js/rules.js). His own site carries its rule in its code. Anywhere
+  // else it is whatever he picked in the menu, until he picks something else or
+  // puts the phone down: a toy, and no harm if it also gets him past a hard bit.
+  let chosen = '';
+  const rule = () => (siteIndex === OWN ? ruleIn(own.code) : chosen);
+  const applyRule = () => { const r = rule(); player.setRule(r); magical.set(r, site.level); if (cam) cam.near = r === 't' ? 0.68 : 1; };
+
   // ---- HUD ----------------------------------------------------------------
   const hintEl = document.getElementById('hint');
   const boltsEl = document.getElementById('bolts');
   const goldEl = document.getElementById('gold');
   const siteEl = document.getElementById('site');
+  const palsEl = document.createElement('span');
+  palsEl.id = 'pals';
+  goldEl.after(palsEl);
+  const face = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V3" stroke="${on ? '#ffd64a' : '#fff'}" stroke-width="2.500" stroke-linecap="round"/><rect x="3" y="6" width="18" height="14" rx="4" fill="${on ? '#ffd64a' : 'rgba(26,20,16,0.35)'}" stroke="${on ? '#2a2018' : '#fff'}" stroke-width="2"/><g fill="${on ? '#2a2018' : '#fff'}"><circle cx="9" cy="12" r="1.800"/><circle cx="15" cy="12" r="1.800"/></g>${on ? '<path d="M9 16q3 2.500 6 0" fill="none" stroke="#2a2018" stroke-width="1.800" stroke-linecap="round"/>' : ''}</svg>`;
   const setCounts = () => {
+    palsEl.innerHTML = friends.all.map((o) => face(o.state === 'out')).join('');
     boltsEl.textContent = `⬡ ${collected}/${site.def.bolts.length}`;
     // BLUEPRINTS ONLY APPEAR ONCE YOU HAVE ONE. A 0/4 on the HUD from the
     // first second is a chore printed on the screen; a count that shows up
     // the moment you find the first one is a discovery that stayed.
-    goldEl.textContent = `✦ ${goldenGot}/${site.def.golden.length}`
+    goldEl.textContent = (site.def.golden.length ? `✦ ${goldenGot}/${site.def.golden.length}` : '')
       + (blueprints ? `  ▤ ${blueprints}/4` : '');
   };
   // the address beside the name, so what is on screen is what you can paste
   // to somebody: "1-2 · LEVEL 2 — THE SCAFFOLD"
   const setSiteName = () => {
-    const tag = labelOf(siteIndex, ROOMS.length);
-    siteEl.textContent = `${tag} · ${site.def.name}`;
-    document.title = `EERI ${tag} — ${site.def.name}`;
+    const tag = siteIndex === OWN ? '✎' : labelOf(siteIndex, ROOMS.length);
+    siteEl.textContent = `${tag} · ${nameOf(siteIndex)}`;
+    document.title = `EERI ${tag} — ${nameOf(siteIndex)}`;
   };
+  // `def.name` is the workshop's name for a room and stays English; what he
+  // sees is the level's name in his own language
+  const nameOf = (i) => (i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
   setSiteName();
-  const setHint = (s) => { if (hintEl.textContent !== s) hintEl.textContent = s; };
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
   // buttons are labelled with these same glyphs, so what you read is what
@@ -619,33 +764,37 @@ async function boot() {
   // The WORDS now come from `lang.js`. The player is a Finnish six-year-old
   // and read them in English for fourteen versions. The glyphs do not
   // translate — they are the same in all three.
-  const HINT = {
-    foot: tr('hFoot'),
-    ladder: tr('hLadder'),
-    flag: tr('hFlag'),
-    // pointed, not vague: a six-year-old needs the DIRECTION as well as the
-    // fact. ◀ or ▶ depending on which side the machine is parked.
-    fetchBack: tr('hFetchBack'),
-    fetchOn: tr('hFetchOn'),
-    wary: tr('hWary'),
-    near: tr('hNear'),
-    ride: tr('hRide'),
-    dig: tr('hDig'),
-    flatten: tr('hFlatten'),
-    drain: tr('hDrain'),
-    sling: tr('hSling'),
-    carry: tr('hCarry'),
-    seat: tr('hSeat'),
-    smash: tr('hSmash'),
-    out: tr('hOut'),
-    pipe: tr('hPipe'),
+  // Looked up when they are SHOWN, never stored: the game is built behind the
+  // title screen, which is where the language gets chosen.
+  const HINT = new Proxy({}, { get: (_, id) => tr('h' + String(id)[0].toUpperCase() + String(id).slice(1)) });
+  const cue = new Cue(hintEl, HINT);
+  const over = (x, y) => ({ x, y });
+  // the top of whatever this room's machine is for, or null once it is done
+  const jobAt = () => {
+    const d = site.def, G = 4;
+    if (site.bank && !site.bank.cleared) return over((d.bank.c0 + d.bank.c1 + 1) / 2, d.bank.cy0 + site.bank.remaining + 0.5);
+    if (site.sheet && !site.sheet.cleared) return over((d.sheet.c0 + d.sheet.c1 + 1) / 2, d.sheet.cy0 + site.sheet.remaining + 0.5);
+    if (site.wall && !site.wall.cleared) return over((d.wall.c0 + d.wall.c1 + 1) / 2, d.wall.cy0 + d.wall.rows + 0.5);
+    if (site.flooded && !site.flooded.cleared) return over((d.flooded.c0 + d.flooded.c1 + 1) / 2, G + 1.6);
+    if (d.lift && (mode === 'riding' || player.x < d.lift.c0)) return over(d.lift.c0 + 0.6, d.lift.top + 0.6);
+    // over the truck, not over the flower: it is the flower he has to see
+    if (exc?.lights && exc.want) return over(exc.lamp().x + 0.6, exc.lamp().y + 2);
+    const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
+    if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
+    if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
+    return null;
   };
+  // RUN AND JUMP ARE A LESSON, NOT A CAPTION. Once he has done both, the cue
+  // goes, and it comes back only if he has been standing still for a while.
+  let wasNapping = null, hadJob = '';
+  const learned = { run: 0, jump: false, still: 0 };
 
   // ---- the mode machine ---------------------------------------------------
   let mode = 'foot';          // foot | mounting | riding | dismounting
   // `digT` went with the dig timer — the stroke owns that beat now
-  let moveT = 0, slingT = 0, flattenT = 0, drainT = 0, cleared = false, transitioning = false;
-  let stomps = 0;
+  let moveT = 0, slingT = 0, flattenT = 0, drainT = 0, hydroT = 0, cleared = false, transitioning = false;
+  let stomps = 0, workT = 0;
+  let leverNow = 0;
   const from = new THREE.Vector3(), mid = new THREE.Vector3(), to = new THREE.Vector3();
   const v3 = new THREE.Vector3();
 
@@ -670,14 +819,17 @@ async function boot() {
     return null;
   };
 
+  // …AND IN THE AIR. It asked for both feet on the ground, so a kid hopping up
+  // and down beside a digger pressed B and got something else, and the sign over the
+  // cab blinked off with every hop. Beside it is beside it.
   const nearExc = () => !!exc
-    && Math.abs(player.x - exc.x) < 2.6 && player.y > exc.y - 1 && player.y < exc.y + 2.4 && player.grounded;
+    && player.x > exc.x - 2.6 && player.x < exc.x + (exc.basketX ? 3.7 : 2.6) && player.y > exc.y - 1 && player.y < exc.y + 3.2;
 
   // the danger of an unmanned machine is its bucket, and only while it is
   // down in the sweep — that is the cycle you have to read to get aboard
   const buck = new THREE.Vector3();
   function unmannedStrike() {
-    if (!exc || exc.tamed) return false;
+    if (!exc || exc.tamed || exc.asleep || exc.waits) return false;
     if (exc.kind === 'crane') {
       if (!exc.striking) return false;
       exc.ballWorld(buck);
@@ -688,17 +840,93 @@ async function boot() {
     return Math.abs(buck.x - player.x) < 1.2 && buck.y < player.y + player.h + 0.3;
   }
 
+  // THE BALL. Ⓑ on foot with nothing to climb into. It used to be a whistle, and
+  // a noise with something happening after it was the wrong way round.
+  const hand = () => ({ x: player.x + 0.35 * kid.face * (player.size || 1), y: player.y + 1.05 * (player.size || 1) });
+  // what is worth throwing at, the nearest first; ahead of him before behind
+  let pointed = null;
+  function mark(far = 9) {
+    const list = [];
+    for (const e of site.events) if (e.aim) list.push({ x: e.aim.x, y: e.aim.y, r: 11, what: 'lid' });
+    const shy = friends.near(player.x, player.y, far); if (shy) list.push({ x: shy.x, y: 4.6, z: -0.7, r: far, what: 'friend' });
+    if (hears()) list.push({ x: exc.x, y: exc.y + 1.2, r: 14, what: 'machine' });
+    for (const r of site.robots) if (!r.dead) list.push({ x: r.x, y: r.y + 0.35, r: 8, what: 'robot' });
+    return list.map((o) => ({ ...o, d: Math.abs(o.x - player.x) + ((o.x - player.x) * kid.face < 0 ? 5 : 0) }))
+      .filter((o) => Math.abs(o.x - player.x) < o.r && Math.abs(o.y - player.y) < 6)
+      // what the sign is hanging on comes first: a picture that says THROW! at one
+      // thing and sends the ball to another is a lie
+      .sort((a, b) => (b.what === pointed) - (a.what === pointed) || a.d - b.d)[0] || null;
+  }
+  function throwBall() {
+    if (toy.out) return;
+    const at = mark(), h = hand();
+    if (at && Math.abs(at.x - player.x) > 0.3) kid.setFace(Math.sign(at.x - player.x));
+    toy.fling(h.x, h.y, kid.face, at, player.size < 1 ? 0.7 : 1);
+    audio.toss(); kid.act('toss'); learned.threw = true;
+  }
+  function rouse() { if (exc.asleep) audio.horn(); exc.tame(); exc.coming = true; exc.squashV = 1; }
+  function playBall(dt) {
+    const ev = toy.update(dt, site.level, hand());
+    if (ev === 'bounce') { audio.boing(); magic.nudge(toy.x, 1.5, 0.4); }
+    if (ev === 'home') audio.bolt(0);
+    if (!toy.flying) return;
+    for (const o of friends.call(toy.x, toy.y, 0.95)) {
+      if (real(siteIndex)) save.friend(siteIndex, o.k);
+      toy.knock(); audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
+      banner(tr('friend'), 2000); setCounts();
+    }
+    if (toy.flying && hears() && Math.abs(toy.x - exc.x) < exc.hw && toy.y < exc.y + exc.h) { toy.knock(); audio.thunk(); rouse(); magic.toot(exc.x, exc.y + 2, 12, 1.1); }
+    for (const r of site.robots) if (!r.dead && Math.abs(r.x - toy.x) < r.hw + 0.42 && toy.y < r.y + r.h + 0.25 && toy.y + 0.6 > r.y) {
+      r.kill(true); toy.knock(); audio.stomp(); cam.punch(0.4); magic.burst(r.x, r.y + 0.6, 24, 0.7); stomps++; break;
+    }
+  }
+  // …AND THE DIGGER IS A DOG. One he has woken, or could wake, comes when it
+  // is hit with the ball: over to him, as far as its own track goes, and stops.
+  const hears = () => exc && (exc.asleep || exc.tamed) && jobAt() && !nearExc()
+    && Math.abs(player.x - exc.x) < (exc.tamed ? 30 : 14) && Math.abs(player.y - exc.y) < 3;
+  function heel(dt) {
+    const d = player.x - exc.x, [a, b] = exc.track || [exc.x, exc.x];
+    if (exc.coming && (Math.abs(d) < 2.3 || (d < 0 ? exc.x <= a + 0.1 : exc.x >= b - 0.1))) {
+      exc.coming = false; exc.squashV = 1.2;
+    }
+    exc.update(dt, exc.coming ? { drive: Math.sign(d) } : null);
+  }
+
+  // how a thing that happens makes itself felt
+  let fright = 0;
+  const say = {
+    struck: (x) => player.struck(x),
+    scare: () => { fright = 0.9; },
+    shake: (k) => { if (!REDUCED) cam.punch(k); },
+    dust: (kind, x, y, k) => { if (!REDUCED) fx.burst(kind, x, y, k); },
+    paper: (x, y, n, k) => magic.burst(x, y, n, k),
+  };
+
   function startMount() {
-    mode = 'mounting'; moveT = 0;
+    mode = 'mounting'; moveT = 0; toy.pocket();
     from.set(player.x, player.y, 0);
     exc.stepWorld(mid); mid.y += 0.9; mid.z = 0;
-    exc.tame();                       // the threat becomes the tool
+    if (exc.perch) mid.set((player.x + exc.perch.x) / 2, exc.perch.y + 2.6, 0);
+    if (exc.asleep) audio.horn();     // …or the sleeper wakes up and says hello
+    exc.tame(); exc.coming = false;   // the threat becomes the tool
     input.take('action'); input.take('jump');
   }
 
   // thrown = struck out of the cab. The Yoshi rule: a hazard takes the
   // RIDE, not the run — so it is the same move, thrown further and higher.
+  // OUT OF THE BASKET. Wherever it is, he jumps, and from there it is an
+  // ordinary jump: he steers it, and he lands on whatever he lands on.
+  function leap(v = 9) {
+    mode = 'foot'; scene.add(kid.group);
+    player.x = exc.perch.x; player.y = exc.perch.y + 0.15;
+    player.vx = input.axis() * 4.5; player.vy = v;
+    player.cutJump = false; player.jumpBufT = 0; player.groundedT = 0; player.grounded = false; player.climbing = false;
+    kid.setFace(input.axis() || 1); kid.shadow.visible = true;
+    kid.actor?.jumped(false); audio.jump();
+    input.take('action'); input.take('jump'); input.take('up');
+  }
   function startDismount(thrown = false) {
+    if (exc.perch) { leap(); if (thrown) player.mercyT = 1.3; return; }
     mode = 'dismounting'; moveT = 0;
     exc.seatWorld(from); from.z = 0;
     const gx = exc.x - exc.face * (thrown ? 4.2 : 2.6);
@@ -707,6 +935,7 @@ async function boot() {
     if (thrown) player.mercyT = 1.3;
     kid.setFace(-exc.face);
     scene.add(kid.group); // back to world space
+    if (thrown) kid.actor?.hurt(); else { kid.actor?.jumped(false); kid.actor?.roll(1, 0.44); }   // out he goes, over the top
     exc.seatWorld(v3); kid.group.position.set(v3.x, v3.y, 0);
     input.take('action'); input.take('jump');
   }
@@ -721,12 +950,23 @@ async function boot() {
   }
 
   // ---- moving between sites ----------------------------------------------
-  function banner(text) {
+  let bannerT = 0, curtain = 0, ending = null;
+  // the card between two levels: which one, and what he found there, as things
+  // to look at rather than a line to read
+  function tally() {
+    banner(' ');
+    document.getElementById('banner').innerHTML = `<div class="slate"><b>${nameOf(siteIndex)}</b>`
+      + `<span class="bits">${Array.from({ length: site.def.golden.length }, (_, i) => `<i class="${i < goldenGot ? 'on' : ''}">✦</i>`).join('')}</span>`
+      + `<span>⬡ ${collected}/${site.def.bolts.length}</span></div>`;
+  }
+  function banner(text, ms = 0) {
+    clearTimeout(bannerT);
     document.getElementById('banner')?.remove();
     const el = document.createElement('div');
     el.id = 'banner';
     el.textContent = text;
     document.body.appendChild(el);
+    if (ms) bannerT = setTimeout(() => el.remove(), ms);
   }
 
   // ---- THE VEIL --------------------------------------------------------
@@ -753,9 +993,100 @@ async function boot() {
     return new Promise((res) => setTimeout(res, ms));
   }
 
+  // ---- HIS OWN SITE ------------------------------------------------------
+  // The level IS the drawing board. Making is a mode of the loop, like the
+  // title: the set stands there, nothing in it can touch him, and every card he
+  // taps rebuilds the room under the camera.
+  let making = false, makeNext = false, bay = 0, stale = false, building = false, builtAt = 0;
+  const frame = new THREE.Group();
+  {
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffd64a' });
+    for (const x of [-1, 1]) for (const [w, h, dx, dy] of [[0.16, 1.5, 0, 0.7], [1.2, 0.16, -x * 0.52, 0], [0.16, 1.5, 0, 6.1], [1.2, 0.16, -x * 0.52, 6.8]]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), mat);
+      m.position.set(x * (BAY / 2) + dx, 4.1 + dy, 1); frame.add(m);
+    }
+    frame.visible = false; scene.add(frame);
+  }
+  function setMaking(on) {
+    making = on; frame.visible = on;
+    if (!on) stock(null);
+    document.documentElement.classList.toggle('making', on);
+    const hammer = document.getElementById('ownBtn');
+    if (on) { ending?.(); openMakerPanel(makerApi); player.x = bayX(bay); }
+    else closeMakerPanel();
+    if (hammer) hammer.hidden = on || siteIndex !== OWN;
+    refit();
+    cam.setSite(on ? { shots: [{ x0: -99, x1: 999, z: 31, y: 2.4, minW: 13 }] } : site.def);
+  }
+  const openMaker = (slot = own.slot) => {
+    if (transitioning) return;
+    if (slot !== own.slot) { own.slot = slot; own.code = save.own(slot); own.undo = []; bay = 0; }
+    // on the shelf before the room is, so the very first card he taps is quick too
+    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel], ['washer', buildWasherModel]]);
+    makeNext = true; goSite(OWN);
+  };
+  /** Build what the code says NOW. Taps can outrun it, so it goes round again. */
+  async function rebuild() {
+    stale = true;
+    if (building) return;
+    building = true; makerWaits(true);
+    while (stale) {
+      stale = false;
+      const next = await buildSite(OWN), old = site;
+      if (!making) { dispose(next.group); break; }
+      site = next; exc = site.machine; player.level = site.level;
+      scene.remove(old.group); dispose(old.group);
+      collected = 0; furnish(); applyRule();
+    }
+    building = false; makerWaits(false);
+  }
+  function write(code, undo = true) {
+    if (code === own.code) return;
+    if (undo) { own.undo.push([own.code, bay]); if (own.undo.length > 60) own.undo.shift(); }
+    const world = worldIn(code) !== worldIn(own.code);
+    own.code = code; save.keep(own.slot, code); setHash(OWN);
+    if (world) { makeNext = true; goSite(OWN); } else rebuild();
+  }
+  const makerApi = {
+    code: () => own.code, bay: () => bay, slot: () => own.slot, slots: () => (save.own(3) ? 4 : 3), canUndo: () => own.undo.length > 0,
+    art: (w) => new URL('../assets/' + (manifestData()?.layers?.[WORLDS[w]]?.skyline?.file || ''), import.meta.url).href,
+    setBay(k) { const n = Math.max(0, Math.min(BAYS - 1, k)); if (n !== bay) { bay = n; audio.bolt(bay); } },
+    put(ch) {
+      if (transitioning || pieceIn(own.code, bay) === ch) return;
+      write(putPiece(own.code, bay, ch));
+      audio.thunk(); cam.punch(0.5); magic.burst(bayMid(bay), 6, 40, 0.7); magic.nudge(bayMid(bay), 9, 0.5, 0.04); builtAt = t;
+    },
+    setWorld(w) { if (!transitioning) write(setOwnWorld(own.code, w)); },
+    setRule(r) { if (!transitioning) { write(setRule(own.code, ruleIn(own.code) === r ? '' : r)); audio.gong?.(); } },
+    dice() {
+      if (transitioning) return;
+      let c; do c = dice(worldIn(own.code)); while (c === own.code);
+      write(c); audio.thunk(); cam.punch(0.7); builtAt = t;
+      for (let k = -1; k < 2; k++) magic.burst(bayMid(bay) + k * 5, 7, 40, 0.8);
+    },
+    setSlot(k) { if (k !== own.slot) openMaker(k); },
+    undo() { const last = !transitioning && own.undo.pop(); if (last) { bay = last[1]; write(last[0], false); audio.dismount(); } },
+    play() { if (!transitioning) { makeNext = false; goSite(OWN); } },
+    async send() {
+      const url = location.origin + location.pathname + '#' + ownSlug(own.code);
+      try { if (navigator.share) await navigator.share({ title: 'EERI', url }); else { await navigator.clipboard.writeText(url); banner(tr('sent'), 1600); } } catch { /* he changed his mind */ }
+    },
+    // one of the eight that come with the game: straight to playing it
+    extra(k) { if (transitioning) return; own.slot = EXTRA_AT + k; own.code = save.own(own.slot); own.undo = []; bay = 0; makeNext = false; goSite(OWN); },
+    exit() { if (!transitioning) { makeNext = false; goSite(Math.min(save.at(), LAST_LEVEL)); } },
+  };
+  {
+    const b = document.createElement('button');
+    b.id = 'ownBtn'; b.type = 'button'; b.hidden = siteIndex !== OWN; b.innerHTML = HAMMER; b.setAttribute('aria-label', tr('build'));
+    b.addEventListener('click', () => openMaker());
+    document.body.appendChild(b);
+  }
+
   async function goSite(i) {
     transitioning = true;
-    banner(`${site.def.name}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
+    clearTimeout(curtain);
+    // one thing at a time: a world's end has its own card, still up
+    if (i !== OWN && siteIndex !== OWN && !document.getElementById('clear')) tally();
     audio.mount();
     // the lights go down BEFORE the old room is torn out, so the tear-out
     // and every model still in flight happen where nobody can see them
@@ -776,13 +1107,13 @@ async function boot() {
     // deep link or a level jump into the middle of world 3 does not arrive
     // carrying world 2's nine.
     const world = worldOf(i);
-    if (world !== worldOfGolden) { worldGolden = 0; worldOfGolden = world; }
+    if (world !== diorama.world) seeded = null;
 
     const want = worldOf(i);
     if (want !== diorama.world) {
       diorama.dispose();
       diorama = await buildLayers(scene, want, REDUCED);
-      applyCastLight(want);
+      applyCastLight(want); stage.setWorld(want); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
     }
 
     // the cast walks on: same kid, but each room's machine is the room's
@@ -794,22 +1125,31 @@ async function boot() {
     player.x = s.kid.x; player.y = s.kid.y; player.vx = 0; player.vy = 0; player.mercyT = 0;
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
-    mode = 'foot'; slingT = 0; flattenT = 0;
+    mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
     player.climbing = false;
     input.take('action'); input.take('jump');
     setSiteName();
-    collected = 0; goldenGot = 0;      // the counts belong to the LEVEL
+    collected = 0;                     // the counts belong to the LEVEL
+    furnish();                         // …and what he found here before is still found
+    cleared = false; ending = null;
+    document.getElementById('clear')?.remove();
+    if (real(i)) save.visit(i);
+    applyRule();
+    setMaking(makeNext); makeNext = false;
     momentSeen = false;                // …and so does the world's one camera beat
     setCounts();
 
     // the camera CUTS — a slow pan across a rebuilt world is a lie about geography
-    cam.setSite(site.def);
-    cam.cut(player.x, player.y + 3);
+    if (!making) cam.setSite(site.def);
+    cam.cut(making ? bayMid(bay) : player.x, player.y + 3);
+    magic.fold();
     // …and the lights come up on the room already built and already framed.
     // `transitioning` is only cleared after that, because it is what the
     // flag, the pause menu and the gate all read to mean "the room change
     // is finished" — clearing it early would let a press land in the dark.
     await veil(false);
+    // whatever was still held when he ran through the flag is not a card he chose
+    if (making) for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k);
     // THE CARD IS TIMED FROM THE LIGHTS, not from the swap. Scheduling its
     // removal before the fade spent 420 ms of the card's 1.4 s behind a
     // rising veil — so on a slow machine the level you just finished could
@@ -851,8 +1191,15 @@ async function boot() {
     debug: {
       press: (n) => input.press(n),
       release: (n) => input.release(n),
-      setPos: (x, y) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; },
+      setPos: (x, y, cut) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
+      // what has happened so far, of the things that happen (js/events.js)
+      events: () => {
+        const of = (C) => site.events.filter((e) => e instanceof C), d = of(Drum).find((e) => !(e instanceof Runaway)), [q] = of(Runaway);
+        return { crates: of(Crates).map((c) => c.hit), lid: of(Lid)[0]?.state, drum: d?.state, drumX: d?.group.position.x, tower: of(Tower)[0]?.state,
+          loose: of(Loose).map((l) => l.dropped), down: of(Loose).map((l) => l.boards.filter((o) => o.state !== 'up').length), dominoes: of(Dominoes)[0]?.list.filter((o) => o.go).length, fallen: of(Dominoes)[0]?.done, run: q?.state, runX: q?.group.position.x,
+          more: site.events.filter((e) => e.debug).map((e) => e.debug()) };
+      },
       hazard: () => site.ball ? { state: site.ball.state, ...site.ball.ballPos() } : { state: 'none' },
       mercy: () => player.mercyT,
       // ---- the five the DEV PACK asked for (dev/README.md) --------------
@@ -861,6 +1208,8 @@ async function boot() {
       // never learns the pack exists.
       tame: () => { exc?.tame(); return !!exc?.tamed; },
       dig: () => (site.bank ? site.bank.dig() : false),
+      // the tree the feller is wanted at, if there is one left standing
+      fell: () => site.events.find((e) => e.fell)?.fell || null,
       // INVINCIBILITY is a mercy timer that never runs out rather than a
       // second code path through damage — a real branch here would be a
       // debugging aid that changes the thing being debugged.
@@ -880,12 +1229,18 @@ async function boot() {
       tamed: () => !!exc?.tamed,
       bank: () => site.bank ? { remaining: site.bank.remaining, cleared: site.bank.cleared } : null,
       girder: () => site.girder ? { state: site.girder.state, carrying: !!exc?.carrying } : null,
-      wall: () => site.wall ? { hits: site.wall.hits, cracked: site.wall.cracked, cleared: site.wall.cleared } : null,
+      wall: () => site.wall ? { hits: site.wall.hits, cracked: site.wall.cracked, cleared: site.wall.cleared, shown: [0, 1, 2].filter((k) => site.wall.n[`state${k}`]?.visible) } : null,
       sheet: () => site.sheet ? { remaining: site.sheet.remaining, cleared: site.sheet.cleared } : null,
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
       flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
-      machine: () => exc ? { kind: exc.kind, x: exc.x, track: exc.track, tamed: exc.tamed } : null,
+      machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, bumped: !!exc.bumped, aim: exc.aim, lamp: exc.lamp?.() ?? null, want: exc.want ?? null, on: exc.on, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
+      // is this world point in the picture? −1…1 on both axes means yes
+      onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
+      job: () => jobAt(),
+      fold: () => magic.fold(),            // lay the scenery flat and let it open again
+      // what one frame costs to draw, shadows included
+      cost: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, high: stage.high }),
       robots: () => site.robots.map((r) => ({
         x: +r.x.toFixed(2), y: +r.y.toFixed(2), h: r.h, kind: r.kind,
         state: r.state, dead: r.dead, stompable: r.stompable,
@@ -957,8 +1312,18 @@ async function boot() {
       // `setGolden` is a DEV hook and nothing in play calls it — a building
       // has nine readings and a bot that collects nothing can only ever show
       // the first, so this is how the other eight get looked at.
-      worldGolden: () => worldGolden,
-      setGolden: (n) => { worldGolden = Math.max(0, Math.min(BUILD_PARTS, n | 0)); },
+      worldGolden: () => worldGolden(),
+      setGolden: (n) => { seeded = Math.max(0, Math.min(BUILD_PARTS, n | 0)); },
+      friends: () => friends.all.map((o) => ({ k: o.k, x: o.x, state: o.state })),
+      throwBall: () => throwBall(),
+      ball: () => ({ state: toy.state, x: toy.x, y: toy.y }),
+      buried: () => site.buried?.list.map((o) => o.state) ?? [],
+      rule: () => rule(),
+      jigging: () => magic.pops.filter((p) => p.jig).length,
+      ending: () => !!ending,
+      titled: () => titled,
+      saved: () => save.level(siteIndex),
+      maker: { open: (k) => openMaker(k), api: makerApi, on: () => making, busy: () => building || stale || transitioning, code: () => own.code, OWN },
       buildParts: () => BUILD_PARTS,
       checkpoint: () => site.checkpoint
         ? { x: site.checkpoint.x, lit: site.checkpoint.lit, respawn: site.level.respawn }
@@ -971,6 +1336,7 @@ async function boot() {
       cleared: () => cleared,
       dig: () => site.bank?.dig(),
       flatten: () => site.sheet?.flatten(),
+      asleep: () => site.events.find((e) => e.next)?.next() ?? null,
       drain: () => site.flooded?.drain(),
       goSite: (i) => goSite(i),
       tris: () => renderer.info.render.triangles,
@@ -984,26 +1350,94 @@ async function boot() {
         ...r, ...layerPx(k),
       }])),
       // where the camera actually is, so "it reframes" is testable
-      camera: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z }),
+      camera: () => ({ x: cam?.aimX ?? camera.position.x, y: camera.position.y, z: camera.position.z }),
       // …and what the background is doing, so "it works" is too
       bg: () => diorama.positions(),
     },
   };
 
   setCounts();
+  let cam = null;
   document.getElementById('boot').remove();
 
-  // …and only now wait for START. By this point the scene is built, so the
-  // first frame after the title fades is the real game, not a blue screen.
-  await introDone;
+  // THE TITLE IS THE SET (v16). The level is standing by now, so the title
+  // screen stops being a blue page and becomes a window on it: he is there,
+  // whoever he has met is there with him, and the camera wanders. The loop
+  // runs from here on and START only takes the sign down.
+  let titled = !skipIntro;
+  const stand = player.x + (innerWidth > innerHeight ? 5 : 0);   // clear of the sign
+  if (titled) {
+    document.documentElement.classList.add('titled');
+    document.getElementById('intro')?.classList.add('live');
+    friends.party(stand + 3.2, player.y, save.total('friends') || 1);
+    refit();
+    introDone.then((how) => {
+      titled = false;
+      if (how === 'make') setTimeout(() => openMaker(own.slot), 0);
+      document.documentElement.classList.remove('titled');
+      refit(); friends.dismiss(); setSiteName();
+      for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k);
+      cam.setSite(site.def); cam.cut(player.x, player.y + 3); magic.fold();
+      if (real(siteIndex)) save.visit(siteIndex);
+    });
+  } else if (real(siteIndex)) save.visit(siteIndex);
+
+  const menuApi = {
+    get levels() {
+      return ROOMS.slice(0, SHOWN).map((r, i) => ({ i, label: labelOf(i), name: tr(`n${i}`), world: worldOf(i),
+        art: manifestData()?.layers?.[worldOf(i)]?.skyline?.file, of: PALS, ...save.level(i) }));
+    },
+    current: () => siteIndex,
+    goSite: (i) => { if (!transitioning) goSite(i); },
+    restart: () => { if (!transitioning) goSite(siteIndex); },
+    home: () => { location.href = '../'; },
+    own: { get list() { return [0, 1, 2, 3].map((k) => ({ k, code: save.own(k), here: siteIndex === OWN && own.slot === k })).filter((o) => o.code); }, open: (k) => openMaker(k) },
+    extras: { get list() { return EXTRAS.map((_, k) => ({ k, world: WORLDS[worldIn(save.own(EXTRA_AT + k))], done: save.extra(k), here: siteIndex === OWN && own.slot === EXTRA_AT + k })); }, open: (k) => makerApi.extra(k) },
+    padHelp: () => padCard(input.padKind),
+    relabel: () => { if (!titled) setSiteName(); },
+  };
+
+  // THE END. The last gate used to put up the world's card and then leave it
+  // there for ever: twelve levels, and the game simply stopped answering. Now
+  // the building he made gets its party. Everybody he found turns up and
+  // dances round it, paper falls, and a button opens the map, because the best
+  // thing to do after finishing is to go back for the ones he missed.
+  let partyT = 0, partyFor = 0;
+  function finale(card) {
+    card.remove(); partyT = partyFor = 0;
+    friends.party(site.def.gate.x + 1.4, site.def.gate.y, Math.max(3, save.total('friends')));
+    save.finish();
+    const el = document.createElement('div');
+    el.id = 'finale';
+    el.setAttribute('role', 'dialog');
+    el.innerHTML = '<h2></h2><p></p><div class="sum"></div><button type="button" id="finaleMore"></button>';
+    el.querySelector('h2').textContent = tr('theEnd');
+    el.querySelector('p').textContent = tr('endLine');
+    el.querySelector('.sum').innerHTML = `<b>✦ ${save.total('gold')}/${(LAST_LEVEL + 1) * 3}</b><b>${face(true)} ${save.total('friends')}/${(LAST_LEVEL + 1) * PALS}</b>`;
+    const more = el.querySelector('button');
+    more.textContent = tr('endMore');
+    ending = () => { ending = null; el.remove(); };
+    const go = (e) => { e?.preventDefault(); if (!ending) return; ending(); input.take('jump'); input.take('action'); input.take('menu'); toggleMenu(menuApi); };
+    more.addEventListener('click', go);
+    more.addEventListener('touchend', go);
+    ending.go = go;
+    document.body.appendChild(el);
+    more.focus({ preventScroll: true });
+    audio.friend();
+  }
 
   // ---- the loop ------------------------------------------------------------
-  let t = 0;
+  let t = 0, titleWave = 1.2;
   let god = false;          // dev: an unexpiring mercy timer, see debug.invincible
+  let padTold = false;      // the picture of the controller, once, on the front page
   let padded = false;       // a real controller is in hand — see the loop
-  const cam = new Camera(camera, site.def);
+  cam = new Camera(camera, site.def);
+  // what kicks the camera is felt in the hands too, when there is a pad in them
+  { const kick = cam.punch.bind(cam); cam.punch = (k = 1) => { kick(k); if (!REDUCED && !titled) input.rumble(0.25 + k * 0.45, 60 + k * 90); }; }
+  const shape = innerWidth / innerHeight;
+  cam.tablet = shape > 1 && shape < 1.6 && matchMedia('(pointer: coarse)').matches;
   cam.reduced = REDUCED;   // the drift is decoration, like everything else
-  cam.cut(player.x, player.y + 3);
+  cam.cut(player.x, player.y + 3); applyRule();
   const clock = new THREE.Clock();
 
   // Held while Toko is at the table (see __tokoTable at the top of this file).
@@ -1024,6 +1458,8 @@ async function boot() {
     // panel is a third of the screen. So the first pad input strips it and
     // the stage takes the space back — and the first TOUCH puts it back,
     // because a pad going idle is not the same as a pad going away.
+    cue.setPad(input.padSeen ? input.padKind : '');
+    if (input.padSeen && !padTold) { padTold = true; if (titled) padCard(input.padKind); }
     if (input.padSeen !== padded) {
       padded = input.padSeen;
       document.documentElement.classList.toggle('padded', padded);
@@ -1034,66 +1470,157 @@ async function boot() {
       });
     }
 
+    if (titled) {
+      if ((input.take('jump') || input.take('action') || input.take('menu')) && !padCardOpen()) document.getElementById('intro')?.__padStart?.();
+      t += dt;
+      const wide = camera.aspect > 1;
+      const look = { x: stand + (wide ? -1.2 : 1.4) + (REDUCED ? 0 : Math.sin(t * 0.16) * (wide ? 1.2 : 2.2)), y: player.y + (wide ? 0 : 1.2) };
+      kid.group.position.set(stand, player.y, 0); kid.setFace(1); kid.at = null; kid.pose('idle', t);
+      kid.shadow.visible = false;
+      if (t > titleWave) { titleWave = t + 5.5; kid.act('wave'); if (!REDUCED) magic.nudge(stand + 4, 14, 0.5, 0.06); }
+      cam.update(dt, look, 1, 'foot', site.level.w, camera.aspect, FOV);
+      camera.updateMatrixWorld();
+      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x);
+      site.nap?.update(dt, player.x);
+      if (!REDUCED) bg.auto(dt);
+      magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high);
+      renderer.render(scene, camera);
+      return;
+    }
+
+    if (making && !transitioning) {
+      t += dt;
+      // a pad builds too: along the bays, through the pieces, Ⓐ or START plays it
+      if (input.take('left')) { makerApi.setBay(bay - 1); paintMaker(); }
+      if (input.take('right')) { makerApi.setBay(bay + 1); paintMaker(); }
+      const step = input.take('down') ? 1 : input.take('up') ? -1 : 0;
+      if (step) { makerApi.put(ORDER[(ORDER.indexOf(pieceIn(own.code, bay)) + step + ORDER.length) % ORDER.length]); paintMaker(); }
+      if (input.take('action')) { makerApi.undo(); paintMaker(); }
+      if (input.take('jump') || input.take('menu')) { makerApi.play(); }
+      // he walks over to have a look at whatever is being built
+      const to = bayX(bay) - 0.2, d = to - player.x, far = Math.abs(d) > 0.08;
+      player.x += Math.sign(d) * Math.min(Math.abs(d), dt * Math.max(7, Math.abs(d) * 3));
+      kid.group.position.set(player.x, 4, 0.5); kid.setFace(far ? Math.sign(d) : 1); kid.at = { x: player.x, y: 4, ax: far ? Math.sign(d) : 0, vx: far ? 5.8 * Math.sign(d) : 0 }; kid.pose(far ? 'run' : 'idle', t, far ? 5.8 : 0);
+      kid.shadow.visible = false;
+      frame.position.x += (bayMid(bay) - frame.position.x) * Math.min(1, dt * 12);
+      frame.scale.y = 1 + (REDUCED ? 0 : 0.05 * Math.max(0, 1 - (t - builtAt) * 3));
+      cam.update(dt, { x: bayMid(bay) - 1.6, y: 4 }, 1, 'foot', site.level.w, camera.aspect, FOV);
+      camera.updateMatrixWorld();
+      for (const b of site.bolts) b.rotation.y += dt * 1.8;
+      for (const g of site.golden) g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
+      // it all moves, but nobody notices him
+      if (exc) exc.work(dt);
+      for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
+      for (const v of site.vents) v.update(dt, REDUCED);
+      diorama.fore?.(0);      // nothing stands between him and what he is making
+      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x); site.nap?.update(dt, player.x);
+      if (!REDUCED) bg.auto(dt);
+      magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
+      renderer.render(scene, camera);
+      return;
+    }
+
     // THE MENU, and the pause is REAL. It gates the update half below —
     // not merely input — because a menu that leaves the world running is
     // how you come back to find a robot standing where you were. The clock
     // `t` does not advance either, so nothing on a timer (the hopper's
     // rhythm, the ball's wind-up, mercy frames) creeps while you read.
+    if (padCardOpen()) { for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k); renderer.render(scene, camera); return; }
     if (input.take('menu')) {
-      toggleMenu({
-        levels: ROOMS.slice(0, SHOWN).map((r, i) => ({ i, label: labelOf(i) })),
-        current: () => siteIndex,
-        goSite: (i) => goSite(i),
-        restart: () => goSite(siteIndex),
-        home: () => { location.href = '../'; },
-      });
+      ending?.();
+      toggleMenu(menuApi);
     }
     if (menuOpen()) {
       // …and the menu takes the pad too. A controller that can OPEN a menu
       // and not move inside it is worse than one that cannot open it.
-      if (input.take('down')) menuMove(1);
-      if (input.take('up')) menuMove(-1);
-      if (input.take('right')) menuMove(1);
-      if (input.take('left')) menuMove(-1);
+      if (input.take('down')) menuMove(0, 1);
+      if (input.take('up')) menuMove(0, -1);
+      if (input.take('right')) menuMove(1, 0);
+      if (input.take('left')) menuMove(-1, 0);
       if (input.take('jump') || input.take('action')) menuPick();
       renderer.render(scene, camera);
       return;
     }
 
     t += dt;
+    workT = Math.max(0, workT - dt);
+    if (ending) {
+      partyT -= dt;
+      if (partyT <= 0) { partyT = 1.3; magic.burst(site.def.gate.x + 1.4 + (Math.random() - 0.5) * 7, site.def.gate.y + 6, 60, 1.1); }
+      if ((input.take('jump') || input.take('action')) && partyFor > 1.5) { ending.go(); return; }
+      partyFor += dt;
+    }
 
     if (!transitioning) {
     if (mode === 'foot') {
       pipeCool = Math.max(0, pipeCool - dt);
       player.update(dt, input);
-      if (exc) { if (exc.tamed) exc.update(dt, null); else exc.work(dt); }
+      if (exc) { if (exc.tamed) heel(dt); else exc.work(dt); }
       if (player.justJumped) audio.jump();
       if (player.justLanded) {
         audio.land();
+        if (player.landVy > 9) magic.nudge(player.x, 4, 0.4, 0.03);
         // scaled by the fall, so a hop kicks a wisp and a drop kicks a cloud
         // — a constant puff is the tell of an effect that was not watched
         if (!REDUCED) fx.burst('dirt', player.x, player.y - player.h / 2, Math.min(1.3, 0.35 + player.landVy / 14));
       }
 
       // heavy and blind: stand under the working bucket and it puts you down
-      if (exc && unmannedStrike() && player.struck(exc.x)) { audio.splat(); cam.punch(1.1); }
+      if (exc && unmannedStrike() && player.struck(exc.x)) {
+        audio.splat(); cam.punch(1.1);
+        exc.waits = true;                 // once is a lesson. From here on it holds its arm up for him
+      }
 
+      // the set feels him go by: whatever he runs past sways
+      if (Math.abs(player.vx) > 4) magic.nudge(player.x, 0.8, 0.28);
+      const shy = friends.near(player.x, player.y);
       const near = nearExc();
+      // what has his attention, and whether it is coming for him
+      const gold = site.golden.find((g) => g.state === 'up' && Math.abs(g.position.x - player.x) < 5 && Math.abs(g.position.y - player.y) < 7);
+      player.look = shy ? over(shy.x, 5) : gold ? gold.position : exc && Math.abs(exc.x - player.x) < 7 ? over(exc.x, exc.y + 2.4) : null;
+      player.scare = site.robots.some((r) => !r.dead && Math.abs(r.x - player.x) < 2.2 && Math.abs(r.y - player.y) < 2)
+        || (site.ball && Math.abs(site.ball.ballPos().x - player.x) < 2.4 && player.y < 6);
+      if ((fright -= dt) > 0) player.scare = true;
+      player.party = !!ending;
       const pipeHere = atPipe();
-      setHint(cleared ? HINT.out
-        : near ? HINT.near
-        : pipeHere ? HINT.pipe
-        : player.climbing ? HINT.ladder
-        : (site.flag && site.flag.phase >= 2 && !site.flag.raised
-            && Math.abs(player.x - site.flag.x) < 12) ? HINT.flag
-        : (exc && !exc.tamed && Math.abs(player.x - exc.x) < 6) ? HINT.wary
-        : HINT.foot);
+      learned.run += Math.abs(player.vx) * dt;
+      if (player.justJumped) learned.jump = true;
+      learned.still = Math.abs(player.vx) > 0.4 || !player.grounded ? 0 : learned.still + dt;
+      const lidHere = !toy.out && site.events.map((e) => e.aim).find((a) => a && a.x > player.x - 1 && a.x - player.x < 8);
+      const job = jobAt();
+      // stood at the job with the machine left behind: this is where a kid
+      // gives up, so the cue points back at the one thing that can do it
+      const stuckAt = exc && job && Math.abs(player.x - exc.x) > 4
+        && Math.abs(player.x - job.x) < 6 && player.x > exc.x;
+      const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
+      const point = (what, at) => { pointed = what; cue.set('toss', at); };
+      pointed = null;
+      if (cleared) cue.set(null);
+      // something is coming after him: not the moment to read a sign
+      else if (site.events.some((e) => e.hush || (e instanceof Drum && (e.state === 'roll' || e.state === 'drop')))) cue.set(null);
+      // under the arm of one that is working: the picture must not say "climb
+      // in" about the very spot where it is about to land
+      else if (near && !exc.tamed && !exc.asleep && !exc.waits && (player.x - exc.x) * exc.face > 0.7) cue.set('wary', overExc());
+      else if (near && (job || !exc.tamed)) cue.set('near', overExc());
+      else if (pipeHere) cue.set('pipe', over(player.x, player.y + 2.1));
+      else if (player.climbing) cue.set('ladder', over(player.x, player.y + 2.1));
+      else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
+          && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
+      else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
+      else if (shy && player.y > 3) point('friend', over(shy.x, 6.1));
+      else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) point('machine', overExc());
+      else if (stuckAt && hears()) point('machine', over(player.x, player.y + 2.4));
+      else if (stuckAt) cue.set('fetchBack', overExc());
+      else if (lidHere) point('lid', over(lidHere.x, lidHere.y + 1.2));
+      else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
+      else cue.set(null);
       if (near && input.take('action')) { startMount(); audio.mount(); }
       else if (!near && pipeHere && input.take('action')) {
         piping = pipeHere; pipeT = 0; mode = 'piping';
         audio.mount();
         input.take('jump');
-      }
+      } else if (input.take('action')) throwBall();
+      playBall(dt);
     } else if (mode === 'piping') {
       // THE TRIP. He ducks out of sight and reappears at the far mouth —
       // long enough to read as travel, short enough not to take the controls
@@ -1118,14 +1645,15 @@ async function boot() {
         audio.dismount();
         input.take('action'); input.take('jump');
       }
-      setHint(HINT.pipe);
+      cue.set(null);
     } else if (mode === 'mounting') {
       moveT += dt / 0.55;
+      cue.set(null);
       exc.update(dt, null);
       exc.seatWorld(to); to.z = 0;
       bezier(Math.min(moveT, 1), v3);
       kid.group.position.copy(v3);
-      kid.pose('climb', t);
+      kid.pose('mount', t);
       if (moveT >= 1) {
         exc.n.seat.add(kid.group);
         // SAT IN IT, not sunk into it. The seat node is where his FEET land,
@@ -1134,7 +1662,7 @@ async function boot() {
         // never to allow. A little up and a little toward the camera puts his
         // head and shoulders clear of the machine, which is the whole read:
         // a kid too small for the seat, driving anyway.
-        kid.group.position.set(0.04, 0.2, 0.16);
+        if (exc.perch) kid.group.position.set(0, 0, 0); else kid.group.position.set(0.04, 0.2, 0.16);
         kid.group.rotation.y = 0; kid.turn = 0;
         // drain the way IN or the same press is read again as the way OUT —
         // a player who mashes E would climb in and fall straight back out
@@ -1147,22 +1675,54 @@ async function boot() {
       // purpose (DESIGN §8.4: no aiming, no hold), so its own carrier chain
       // never leaves the rest pose main.js pinned it to on mount
       const hasBoom = exc.kind !== 'flattener';
+      // Ⓐ DOES THE JOB (owner, 2026-12-27: "up and down digging is still boring
+      // and not as clear"). It was ▼, held, which is neither a button nor a dig.
+      // Now ◀ ▶ drives and Ⓐ works: one press is one whole bite, one swing, one
+      // pull of the pump. Holding it, or ▼ as before, just keeps on going.
+      const WORK = { dig: 0.47, fell: 0.47, smash: 0.1, drain: 0.84, sling: 1.15, seat: 0.56 }[cue.id];
+      if (WORK && input.take('jump')) workT = Math.min(workT + WORK, WORK * 2);
+      const works = input.down.down || (!!WORK && input.down.jump) || workT > 0;
       exc.update(dt, {
         drive: input.axis(),
         boomUp: hasBoom && input.down.up,
-        boomDown: hasBoom && input.down.down,
-        swing: input.down.down,       // the crane reads DOWN as "heave"
+        boomDown: hasBoom && works,
+        swing: works,
       });
-      player.x = exc.x; player.y = exc.y + 1; player.vx = 0; player.vy = 0;
+      player.x = exc.perch?.x ?? exc.x; player.y = exc.perch?.y ?? exc.y + 1; player.vx = 0; player.vy = 0;
       player.mercyT = Math.max(0, player.mercyT - dt);
       if (god) player.mercyT = 9;   // dev: invincible, see debug.invincible
-      kid.pose('ride', t);
+      // his hands are on the levers, and the levers are what it is really doing
+      const did = exc.n.boom.rotation.z - boomWas;
+      leverNow += (Math.max(-1, Math.min(1, did * 45)) - leverNow) * Math.min(1, dt * 10);
+      Object.assign(kid.at, { lever: leverNow, drive: input.axis() * exc.face, look: null });
+      if (exc.perch) { if (input.axis()) kid.setFace(input.axis()); kid.pose('idle', t); } else kid.pose('ride', t);   // he stands, in a basket or on a roof
       kid.shadow.visible = false;
       kid.group.visible = true;
       audio.idleLoad(Math.min(1, Math.abs(exc.vx) / 3.4));
       if (Math.abs(exc.n.boom.rotation.z - boomWas) > 0.012) audio.boom();
 
-      let rideHint = HINT.ride;
+      let rideHint = 'ride';
+
+      // UP. Below the edge of the cliff the picture says up, above it, it says
+      // go on, and going on until the truck can go no further steps him out.
+      if (exc.basketX) {
+        const d = site.def.lift, near = d && d.c0 - exc.basketX < 3.4, high = d && exc.floor > d.top - 0.02;
+        if (input.axis()) exc.drove = (exc.drove || 0) + dt; if (exc.up > 2.5) exc.went = true;
+        rideHint = !d || (high && near) ? 'ride' : near ? 'rise' : exc.went && exc.drove > 0.8 ? null : 'basket';
+        if (exc.bumped && !exc.knocked) { audio.thunk(); cam.punch(0.3); }
+        exc.knocked = exc.bumped; exc.knockT = exc.bumped ? 1.5 : (exc.knockT || 0) - dt;
+        if (exc.knockT > 0) rideHint = 'ride';                    // something over him: along, then
+        if (Math.abs(exc.rising) > 1 && (hydroT -= dt) < 0) { hydroT = 0.26; audio.boom(); }
+        exc.pushT = high && near && exc.blocked > 0 && input.axis() > 0 ? exc.pushT + dt : 0;
+        
+      }
+
+      // SHINE. The picture sits on whoever is asleep and says which way to tip it
+      if (exc.lights) {
+        const l = exc.lamp(), b = exc.want, d = b ? Math.atan2(b.y - l.y, b.x - l.x) - exc.aim : 0;
+        rideHint = !b || b.x - l.x > (exc.reach || 14) ? 'ride' : exc.lights(b.x, b.y) > 0.2 ? null : `${exc.wet ? 'hose' : 'aim'}${d > 0 ? 'Up' : 'Down'}`;
+        if (Math.abs(exc.aimV) > 0.5 && (hydroT -= dt) < 0) { hydroT = 0.3; audio.boom(); }
+      }
 
       // THE SMASH: the ball that swung at you unmanned is the ball you swing
       // at the wall. It lands when the arc comes through the bottom and the
@@ -1180,7 +1740,11 @@ async function boot() {
               cam.punch(site.wall.cleared ? 1.6 : 1.0);
             }
           }
-          rideHint = Math.abs(exc.x - wd.c0) < 10 ? HINT.smash : HINT.ride;
+          // SAY "SMASH" ONLY WHERE A SWING LANDS, and "drive" until then. The
+          // same for every held job below: a cue that comes up six tiles early
+          // is a kid holding the right button and nothing happening.
+          const hang = exc.x + exc.face * 4.3;      // where the ball hangs
+          rideHint = hang > wd.c0 - 1 && hang < wd.c1 + 2.2 ? 'smash' : 'ride';
         }
       }
 
@@ -1194,7 +1758,8 @@ async function boot() {
         // six-year-old for was to solve a control. Park next to the bank and
         // hold the verb; the machine lowers its own arm (excavator.js).
         const near = Math.abs(exc.x - (bk.c0 + bk.c1) / 2) < (bk.c1 - bk.c0) / 2 + 3.2;
-        exc.digging = input.down.down && near;
+        exc.digging = works && near;
+        exc.mark = { x: exc.face > 0 ? Math.max(bk.c0 + 0.5, exc.x + 2.1) : Math.min(bk.c1 + 0.5, exc.x - 2.1), y: bk.cy0 + site.bank.remaining };
         // THE BANK SAYS IT IS DIGGABLE before you press anything: within
         // reach it lifts and pulses, which is the indicator the owner found
         // missing. A thing you can act on has to look different from a thing
@@ -1202,11 +1767,24 @@ async function boot() {
         site.bank.arm(near, t);
         if (exc.digging && exc.bit) {
           site.bank.dig();
-          audio.splat();
+          const found = site.buried?.out(site.bank.remaining, -Math.sign(exc.face));
+          audio.splat(); if (found) { audio.found(site.bank.dug); magic.burst(found.x, found.y, 26, 0.7); }
           cam.punch(site.bank.cleared ? 1.5 : 0.85);
         }
-        if (near || Math.abs(exc.x - bk.c0) < 6) rideHint = HINT.dig;
+        if (near) rideHint = 'dig';
       }
+
+      // THE FELLING. The same press as the dig, at the foot of a tree: the grab takes
+      // hold of it, the saw goes through, and down it comes (js/world3-events.js).
+      const wood = site.events.find((e) => e.fell);
+      if (wood) {
+        const f = wood.fell, off = (f.x - exc.x) * exc.face, near = off > 0.5 && off < 4.4;
+        exc.digging = works && near; exc.sawing = exc.digging;
+        exc.mark = { x: f.x - exc.face * 0.35, y: f.y };
+        if (exc.digging && (hydroT -= dt) < 0) { hydroT = 0.12; audio._noise(0.12, 0.07, 2600, 3); magic.toot(f.x, 4.7, 3, 0.5); }
+        if (exc.digging && exc.bit) { wood.cut = true; audio.splat(); cam.punch(f.big ? 1.2 : 0.8); }
+        rideHint = near ? 'fell' : 'ride';
+      } else if (!site.bank || site.bank.cleared) { if (exc.sawing) exc.digging = exc.sawing = false; }
 
       // THE DRAIN (DESIGN §6.6, §8.4): World 2's own verb. Same GESTURE as
       // the dig — park at it and hold ▼ — and deliberately so: §8.4's whole
@@ -1220,22 +1798,22 @@ async function boot() {
       // sets `blocksMachine`), so the pump can never be parked on top of its
       // own job the way the roller sits on the sheet.
       if (site.flooded && !site.flooded.cleared) {
-        const fl = site.def.flooded;
+        const fl = site.def.flooded; exc.full = site.flooded.done / site.flooded.passes;
         const tip = exc.bucketWorld(buck).x;
         const near = exc.kind === 'pump' && tip > fl.c0 - 2.2 && tip < fl.c1 + 2.2;
-        exc.digging = input.down.down && near;
+        exc.digging = works && near;
         if (exc.digging) {
           drainT += dt;
           if (drainT >= 0.8) {
             drainT = 0;
-            site.flooded.drain();
+            site.flooded.drain(); exc.full = site.flooded.done / site.flooded.passes;
             audio.splat();
             cam.punch(site.flooded.cleared ? 1.5 : 0.7);
           }
         } else {
           drainT = 0;
         }
-        if (near || Math.abs(exc.x - fl.c0) < 6) rideHint = HINT.drain;
+        if (near) rideHint = 'drain';
       }
 
       // THE GIRDER: the same gesture, the other way round — the bucket
@@ -1243,7 +1821,7 @@ async function boot() {
       if (site.girder) {
         const g = site.girder, gd = site.def.girder;
         if (g.state === 0) {
-          const canSling = input.down.down
+          const canSling = works
             && exc.n.boom.rotation.z < 0.3
             && Math.abs(exc.bucketWorld(buck).x - gd.stackX) < 2.6;
           if (canSling) {
@@ -1252,17 +1830,17 @@ async function boot() {
           } else {
             slingT = 0;
           }
-          if (canSling || Math.abs(exc.x - gd.stackX) < 6) rideHint = HINT.sling;
+          if (canSling || Math.abs(exc.bucketWorld(buck).x - gd.stackX) < 2.4) rideHint = 'sling';
         } else if (g.state === 1) {
           const inWin = exc.x > gd.seat.x0 && exc.x < gd.seat.x1;
-          if (inWin && input.down.down) {
+          if (inWin && works) {
             slingT += dt;
             // the heaviest thing that happens in the game
             if (slingT >= 0.5) { slingT = 0; g.seat(); exc.carrying = false; audio.thunk(); cam.punch(1.5); }
           } else {
             slingT = 0;
           }
-          rideHint = inWin ? HINT.seat : HINT.carry;
+          rideHint = inWin ? 'seat' : 'carry';
         }
       }
 
@@ -1281,17 +1859,32 @@ async function boot() {
         } else {
           flattenT = 0;
         }
-        if (canFlatten || Math.abs(exc.x - sh.c0) < 6) rideHint = HINT.flatten;
+        if (canFlatten || Math.abs(exc.x - sh.c0) < 6) rideHint = 'flatten';
       }
 
-      setHint(rideHint);
-      if (input.take('action') || input.take('jump')) { startDismount(); audio.dismount(); }
+      // the job is done: say how to get out, over the cab, and only then
+      const jobNow = jobAt();
+      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights)) {
+        // …unless there is still a row of boards in front of him to push over
+        const row = site.events.find((e) => e instanceof Dominoes && !e.gone && e.def.x > exc.x);
+        cue.set(row ? 'ride' : 'hop', over(exc.x, exc.y + exc.h + 0.9));
+      } else if (jobNow) cue.set(rideHint, exc.basketX ? over(exc.basketX, exc.floor + 2.3) : jobNow);
+      else cue.set('ride');
+      // Ⓑ IS THE WAY OUT, AND Ⓐ IS THE HORN. Both used to throw him out of the
+      // cab, and Ⓐ is the button a kid presses about anything: he would climb
+      // in, press it, and be standing on the ground again.
+      if (exc.pushT > 0.12) { exc.pushT = 0; leap(6.5); player.vx = 4.5; cue.set(null); }
+      else if (exc.basketX && exc.up > 1.8 && input.take('jump')) { leap(11); cue.set(null); }   // up there, a jump is a jump
+      if (mode === 'riding' && input.take('jump')) { audio.horn(); kid.act('horn'); exc.squashV = 0.9; magic.toot(exc.x, exc.y + 2, 12, 1.1); }
+      if (mode === 'riding' && input.take('action')) { startDismount(); audio.dismount(); }
     } else if (mode === 'dismounting') {
       moveT += dt / 0.5;
+      cue.set(null);
       exc.update(dt, null);
       bezier(Math.min(moveT, 1), v3);
       kid.group.position.copy(v3);
-      kid.pose('air', t);
+      kid.at.vy = (0.5 - moveT) * 20;
+      kid.pose('dismount', t);
       if (moveT >= 1) {
         player.x = to.x; player.y = to.y; player.vx = 0; player.vy = 0;
         input.take('action'); input.take('jump');   // and the same at this edge
@@ -1305,8 +1898,7 @@ async function boot() {
     // being run past. Neither ever stops the player moving.
     if (site.checkpoint && site.checkpoint.update(dt, player.x, player.y)) {
       site.level.respawn = { x: site.checkpoint.x, y: site.checkpoint.y };
-      audio.bolt(8); banner('CHECKPOINT');
-      setTimeout(() => document.getElementById('banner')?.remove(), 1000);
+      audio.bolt(8); banner(tr('checkpoint'), 1000); kid.act('fist');
     }
     // THE FOREGROUND STANDS ASIDE FOR A CLIMB — AND FOR THE APPROACH TO ONE.
     // Fading only once `player.climbing` was already true meant the fore
@@ -1321,11 +1913,23 @@ async function boot() {
         nearLadder = true; break;
       }
     }
-    diorama.fore?.(player.climbing || nearLadder ? 0.24 : 1);
+    // …and for a MACHINE, all the way: from the walk up to it until its job
+    // is done. A post across the thing you are being asked to climb into is
+    // the first thing a kid cannot read past.
+    const jobOn = exc && jobAt() && Math.abs(player.x - exc.x) < 16;
+    diorama.fore?.(jobOn ? 0 : player.climbing || nearLadder ? 0.24 : 1);
 
     if (site.flag) {
       const ev = site.flag.update(dt, mode === 'riding' && exc ? exc.x : player.x);
       if (ev === 'phase') audio.clank();
+      if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
+      // he finished one he made himself: a cheer, and back to the table with it
+      if (ev === 'raised' && siteIndex === OWN) {
+        const k = own.slot - EXTRA_AT; if (k >= 0) save.won(k);
+        audio.friend(); banner(k >= 0 ? '★' : tr('ownDone'), 2400);
+        for (let k = 0; k < 4; k++) setTimeout(() => magic.burst(site.def.flag.x - 4 + k * 2, 9, 70, 1.1), k * 260);
+        curtain = setTimeout(() => { if (siteIndex !== OWN) return; if (k < 0) openMaker(); else if (k + 1 < EXTRAS.length) makerApi.extra(k + 1); else toggleMenu(menuApi); }, 2600);
+      }
       // A LEVEL WITH A GATE DOES NOT AUTO-ADVANCE. The flag ends a level and
       // the gate ends a WORLD (DESIGN §4.2), and while three levels existed
       // those were the same moment so nothing distinguished them. With World
@@ -1334,8 +1938,7 @@ async function boot() {
       // level the flag raises and you walk out yourself.
       if (ev === 'raised' && !transitioning && siteIndex < LAST_LEVEL && !site.def.gate) {
         audio.mount();
-        runBolts += collected; runGolden += goldenGot;
-        bankGolden();                       // …and into this world's building
+        runBolts += collected;
         goSite(siteIndex + 1);
       }
     }
@@ -1347,7 +1950,7 @@ async function boot() {
         && (!site.flag || site.flag.raised) && !cleared) {
       cleared = true;
       audio.mount();
-      bankGolden();
+      if (real(siteIndex)) save.done(siteIndex);
 
       // THE BUILDING (DESIGN §4.3). Twelve levels used to go past with
       // nothing on the site ever getting finished, and the golden bolts were
@@ -1361,13 +1964,14 @@ async function boot() {
       // because a building described in text is a score and a building you
       // walk up to is a building. It is added to `site.group`, so the ordinary
       // room teardown in goSite() disposes it with everything else.
-      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden);
+      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden());
       // INSIDE THE ROOM, not past its end. The camera clamps to the level
       // width, so a building at gate + 7.5 sat in a place the camera is not
       // allowed to look at and rendered half out of frame at the right edge.
       // Three and a half tiles past the gate is where Eeri is standing when
       // he clocks out, and the camera can centre on it.
-      put.root.position.set(site.def.gate.x + 1.7, site.def.gate.y, -2.4);
+      put.root.position.set(site.def.gate.x + 1.7, site.def.gate.y, -1.1);   // in FRONT of the painted wall (NEAR is −2), which had been hiding it
+      put.root.traverse((o) => { if (o.material?.emissive) o.material.emissive.copy(o.material.color).multiplyScalar(worldOf(siteIndex) === 'nightshift' ? 0.45 : 0.12); });
       site.group.add(put.root);
       cam.cut(site.def.gate.x + 1.4, site.def.gate.y + 3.4);
 
@@ -1376,22 +1980,19 @@ async function boot() {
       // No scolding at a low count, ever: the card says what you built and
       // how much of it, and the design's rule is that the reward for finding
       // them is seeing more of the thing — never being told off for missing.
-      done.innerHTML = tr('clockOut')
-        + `<span>${tr('built')} ${put.name} — ${put.got}/${put.parts}`
-        + (put.got === put.parts ? ` · ${tr('builtDone')}` : '') + '</span>'
-        + `<span>⬡ ${runBolts + collected} · ✦ ${runGolden + goldenGot}</span>`;
+      clearTimeout(bannerT); document.getElementById('banner')?.remove();
+      done.innerHTML = `<div class="slate"><b>${tr('clockOut')}</b>`
+        + `<span class="bits" aria-hidden="true">${Array.from({ length: put.parts }, (_, i) => `<i class="${i < put.got ? 'on' : ''}">✦</i>`).join('')}</span>`
+        + `<span>${tr('built')} ${tr(`b${Math.floor(siteIndex / 3)}`)} — ${put.got}/${put.parts}</span>`
+        + (put.got === put.parts ? `<span>${tr('builtDone')}</span>` : '') + '</div>';
       document.body.appendChild(done);
       // …and if there is another world behind this one, the curtain is a
       // BEAT rather than an ending: it holds, then the next site loads. Four
       // seconds rather than 2.6 — there is something to look at now.
       if (siteIndex < LAST_LEVEL) {
-        runBolts += collected; runGolden += goldenGot;
-        setTimeout(() => {
-          done.remove();
-          cleared = false;
-          goSite(siteIndex + 1);
-        }, 4000);
-      }
+        runBolts += collected;
+        curtain = setTimeout(() => goSite(siteIndex + 1), 4000);
+      } else curtain = setTimeout(() => finale(done), 4000);
     }
 
     // the hazard: wakes on whoever is near, and takes the ride, not the run
@@ -1402,7 +2003,7 @@ async function boot() {
           startDismount(true); audio.splat(); cam.punch(1.4);
         }
       } else if (mode === 'foot') {
-        if (site.ball.hits(player.x, player.y, player.hw, player.h) && player.struck(site.ball.ballPos().x)) {
+        if (site.ball.hits(player.x, player.y + 0.1, HURT.hw, HURT.h) && player.struck(site.ball.ballPos().x)) {
           audio.splat(); cam.punch(1.2);
         }
       }
@@ -1430,10 +2031,17 @@ async function boot() {
           // the roller is too flat to stand on: it shoves you off instead of
           // dying, and it does not also get to hit you for it
           player.bounce(); r.shrug(); audio.land();
-        } else if (r.hits(player.x, player.y, player.hw, player.h)) {
+        } else if (r.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
           if (player.struck(r.x)) { audio.splat(); cam.punch(0.9); }
         }
       }
+    }
+    if (site.events.length) {
+      const on = mode === 'riding';
+      const w = { ...say, player, exc, stage, site, mode, reduced: REDUCED, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
+        riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
+        toy, movers: [...(mode === 'foot' ? [player] : []), ...(toy.flying ? [toy] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
+      for (const e of site.events) e.update(dt, w);
     }
     for (const v of site.vents) {
       v.update(dt, REDUCED);
@@ -1441,24 +2049,28 @@ async function boot() {
         if (player.mercyT <= 0 && v.hits(exc.x, exc.y, exc.hw, exc.h)) {
           startDismount(true); audio.splat(); cam.punch(1.2);
         }
-      } else if (mode === 'foot' && v.hits(player.x, player.y, player.hw, player.h)) {
+      } else if (mode === 'foot' && v.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
         if (player.struck(v.x)) { audio.splat(); cam.punch(0.9); }
       }
     }
 
     // bolts: spin, bob, collect, pop
-    const cx = mode === 'riding' && exc ? exc.x : player.x;
-    const cy = mode === 'riding' && exc ? exc.y + 1 : player.y + 0.7;
-    const cr = mode === 'riding' ? 2.0 : 0.95;
+    const cab = mode === 'riding' && exc && !exc.basketX;     // in a basket he reaches for himself
+    const cx = cab ? exc.x : player.x;
+    const cy = cab ? exc.y + 1 : player.y + (mode === 'riding' ? 0.8 : 0.7);
+    const cr = cab ? 2.0 : mode === 'riding' ? 1.25 : 0.95;
+    const byBall = (o, r) => toy.flying && Math.hypot(o.position.x - toy.x, o.position.y - toy.y - 0.3) < r;   // it picks things up on its way
     for (const b of site.bolts) {
-      if (b.state === 'gone') continue;
+      if (b.state === 'gone' || b.netted) continue;
       if (b.state === 'up') {
         b.rotation.y += dt * 2.2;
-        b.position.y = b.baseY + Math.sin(t * 2 + b.phase) * 0.09;
-        if (Math.abs(b.position.x - cx) < cr && Math.abs(b.position.y - cy) < cr) {
+        if (b.hop > 0) { b.hop -= dt; b.rotation.y += dt * 12; }
+        b.position.y = b.baseY + Math.sin(t * 2 + b.phase) * 0.09 + (b.hop > 0 && b.hop < 0.5 ? Math.sin(b.hop * 6.283) * 0.55 : 0);
+        if ((Math.abs(b.position.x - cx) < cr && Math.abs(b.position.y - cy) < cr) || byBall(b, 0.6)) {
           b.state = 'pop'; b.popT = 0;
-          collected++;
+          collected++; if (real(siteIndex)) { save.touch(); save.bolts(siteIndex, collected); }
           audio.bolt(collected);
+          magic.burst(player.x, player.y + 1.4, 3, 0.45);
           setCounts();
         }
       } else { // pop
@@ -1481,10 +2093,9 @@ async function boot() {
         bp.position.y = bp.baseY + Math.sin(t * 1.4) * 0.16;
         if (Math.abs(bp.position.x - cx) < cr + 0.3 && Math.abs(bp.position.y - cy) < cr + 0.3) {
           bp.state = 'pop'; bp.popT = 0;
-          blueprints++;
-          audio.thunk(); cam.punch(0.9);
-          banner(tr('blueprint'));
-          setTimeout(() => document.getElementById('banner')?.remove(), 1400);
+          save.plan(worldOf(siteIndex)); blueprints = save.plans();
+          audio.thunk(); cam.punch(0.9); kid.act('treasure');
+          banner(tr('blueprint'), 1400);
           setCounts();
         }
       } else {
@@ -1502,15 +2113,15 @@ async function boot() {
     for (const g of site.golden) {
       if (g.state === 'gone') continue;
       if (g.state === 'up') {
-        g.rotation.y += dt * 1.4;
+        g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
-        if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
+        if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2 || byBall(g, 0.8)) {
           g.state = 'pop'; g.popT = 0;
-          goldenGot++;
-          audio.thunk(); cam.punch(0.7);
+          if (!g.had) { goldenGot++; if (real(siteIndex)) save.gold(siteIndex, site.golden.indexOf(g)); }
+          magic.burst(player.x, player.y + 1.6, 90, 1.1);
+          audio.thunk(); cam.punch(0.7); kid.act('treasure');
           setCounts();
-          banner(`GOLDEN BOLT  ✦ ${goldenGot}/${site.def.golden.length}`);
-          setTimeout(() => document.getElementById('banner')?.remove(), 1200);
+          banner(`${tr('goldBolt')}  ✦ ${goldenGot}/${site.def.golden.length}`, 1200);
         }
       } else {
         g.popT += dt / 0.4;
@@ -1528,6 +2139,7 @@ async function boot() {
     }
     }
 
+    const focusAt = mode === 'riding' && exc ? exc.x : player.x;
     // the cast's lamp rides with him — set from his GROUP, not from
     // `player`, so it follows him into the cab as well as along the floor
     if (castLamp.visible) {
@@ -1558,22 +2170,38 @@ async function boot() {
     // silently settle to a different tilt than the one you left it at
     // while you were off riding something else.
     for (const p of site.planks) p.update(dt, player.x, player.hw, REDUCED);
-    site.bank?.update(dt);
+    friends.update(dt, focusAt, cleared || mode === 'piping' ? null : mode === 'foot' ? { x: player.x, y: player.y } : exc ? { x: exc.x, y: exc.y, big: true } : null);
+    site.nap?.update(dt, player.x);
+    site.bank?.update(dt); site.buried?.update(dt, !!site.bank?.armed && mode === 'riding', REDUCED);
     site.wall?.update(dt);
     site.sheet?.update(dt);
     if (exc) site.girder?.update(dt, exc);
 
     // camera: the director picks the room's framing, the mode leans it, and
     // heavy events kick the dolly (js/camera.js)
-    const focus = (mode === 'riding' || mode === 'mounting') && exc ? exc : player;
+    const focus = cleared && site.def.gate ? { x: site.def.gate.x + 1.6, y: site.def.gate.y + 1 } : (mode === 'riding' || mode === 'mounting') && exc && !exc.basketX ? exc : player;
     const face = mode === 'riding' && exc ? exc.face : kid.face;
-    cam.update(dt, focus, face, mode, site.level.w, camera.aspect, FOV);
+    cam.update(dt, focus, face, mode, site.level.w + (cleared ? (camera.aspect > 1 ? 7 : 2) : 0), camera.aspect, FOV);
+    camera.updateMatrixWorld();
+    stage.update(dt, cam.aimX);
+    // paper in the air for the two things worth cheering: it woke, and the
+    // job is done. Watched from here, so no machine and no job has to know.
+    const naps = !!exc?.asleep, jobs = site.def.name + (jobAt() ? 1 : 0);
+    if (wasNapping === exc && exc && !naps) { magic.burst(exc.x + 0.5, exc.y + 3, 70, 0.8); }
+    if (hadJob === site.def.name + 1 && jobs === site.def.name + 0) { magic.burst((exc?.x ?? player.x) + 3.5, 6, 120, 1.2); kid.act('fist'); }
+    wasNapping = naps ? exc : null; hadJob = jobs;
+    site.board?.done(!jobAt());
+    if (!REDUCED) site.flooded?.update(performance.now() / 1000);
+    if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
+    magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high);
+    doodles.update(magic.lift || 0);
+    cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 
     renderer.render(scene, camera);
   });
 }
 
 boot().catch((e) => {
-  document.getElementById('boot').textContent = 'EERI — failed to start: ' + e.message;
   console.error(e);
+  const at = document.getElementById('boot'); if (at) at.textContent = 'EERI — failed to start: ' + e.message;
 });

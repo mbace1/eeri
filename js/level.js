@@ -10,12 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=65';
-import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=65';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=65';
+import { PAL, mix } from './palette.js?v=78';
+import { EARTH_FOR } from './ground.js?v=78';
+import { grass, grassTop } from './paper.js?v=78';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=78';
 
-import { ROOMS, LAB } from './rooms.js?v=65';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=65';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=78';
+import { ROOMS, LAB } from './rooms.js?v=78';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=78';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -48,7 +50,7 @@ export class Level {
     this.room = room;
     this.world = EARTH_FOR[world] ? world : 'groundworks';
     this.def = compile(room);        // fresh grid every time — see above
-    this.w = W; this.h = H;
+    this.w = this.def.w; this.h = H;
     this.map = this.def.grid;
     this.boltCells = this.def.bolts.map(([r, c]) => ({ x: c + 0.5, y: (H - 1 - r) + 0.5 }));
     // THE NON-TILE FLOORS. Empty in every room that has none, which is all
@@ -56,10 +58,16 @@ export class Level {
     // platform pass walks it every frame and a room without the field would
     // throw on its first step. main.js fills it once the hoists are built.
     this.platforms = [];
+    this.hills = [];         // floors with a slope to them (js/land-events.js)
+  }
+
+  /** Make room in the earth for something bigger (js/doodles.js). */
+  clearFinds(x, y, w, h) {
+    for (const { q, r } of this.finds || []) if (Math.abs(q.position.x - x) < w / 2 + r && Math.abs(q.position.y - y) < h / 2 + r) q.visible = false;
   }
 
   solidCell(c, cy) {
-    if (c < 0 || c >= W) return true;          // the world has ends
+    if (c < 0 || c >= this.w) return true;          // the world has ends
     if (cy < 0) return true;
     if (cy >= H) return false;
     return SOLID_CHARS.includes(this.map[H - 1 - cy][c]);
@@ -82,7 +90,7 @@ export class Level {
   // chest, so standing at the foot of one is enough to start.
   climbable(x, y) {
     const c = Math.floor(x);
-    if (c < 0 || c >= W) return false;
+    if (c < 0 || c >= this.w) return false;
     for (const sy of [y + 0.1, y + 0.8]) {
       const cy = Math.floor(sy);
       if (cy >= 0 && cy < H && this.map[H - 1 - cy][c] === CLIMB_CHAR) return true;
@@ -95,7 +103,7 @@ export class Level {
   // a tile and he looked like he was holding air beside the rungs.
   ladderAt(x, y) {
     const c = Math.floor(x);
-    if (c < 0 || c >= W) return null;
+    if (c < 0 || c >= this.w) return null;
     for (const sy of [y + 0.1, y + 0.8]) {
       const cy = Math.floor(sy);
       if (cy >= 0 && cy < H && this.map[H - 1 - cy][c] === CLIMB_CHAR) return { c };
@@ -110,7 +118,7 @@ export class Level {
   // needs an entity — only the character under the boot.
   underfoot(x, y) {
     const c = Math.floor(x), cy = Math.floor(y - 0.05);
-    if (c < 0 || c >= W || cy < 0 || cy >= H) return ' ';
+    if (c < 0 || c >= this.w || cy < 0 || cy >= H) return ' ';
     return this.map[H - 1 - cy][c];
   }
 
@@ -121,6 +129,9 @@ export class Level {
   }
 
   tarpAt(x, y) { return this.underfoot(x, y) === TARP_CHAR; }
+  // …and the one on a tunnel's floor is the way out of a chase, so it does not
+  // wait to be jumped on: run onto it and up you go
+  springs(x) { return this.def.tarps.some((t) => t.cy === 0 && x > t.c0 + 0.5 && x < t.c1 + 1); }
 
   // Standing in shallow water. Same one-character read as the belt and the
   // tarp — the gizmos are all "what is under your boot", which is why they
@@ -142,7 +153,7 @@ export class Level {
   // cost this game promised it would never charge (DESIGN §4)
   fallRespawn(x) {
     for (const p of this.def.pits) {
-      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5 };
+      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5, to: p.c1 + 1 };
     }
     if (this.respawn) return { x: this.respawn.x, y: this.respawn.y + 1 };
     const s = this.def.spawn.kid;
@@ -151,6 +162,15 @@ export class Level {
 
   // Axis-separated AABB sweep. box = {x (centre), y (feet), hw, h}.
   // Speeds here stay well under a tile per step, so single-cell checks hold.
+  // WHERE HE STANDS: both feet. The sweep steps nine tenths of a tile from the
+  // left edge, and he is six tenths wide, so for sixteen versions only his LEFT
+  // foot was ever asked. He dropped off a ledge with half of him still on it
+  // going one way, and slid down blocks he had plainly landed on going the other.
+  *feet(box) {
+    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) yield Math.floor(Math.min(sx, box.x + box.hw - 0.02));
+    if (box.hw < 0.45) yield Math.floor(box.x + box.hw - 0.02);
+  }
+
   moveX(box, dx) {
     if (dx === 0) return { x: box.x, hit: false };
     const s = Math.sign(dx);
@@ -171,16 +191,16 @@ export class Level {
     let ny = box.y + dy;
     if (dy < 0) {
       const row = Math.floor(ny);
-      for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-        if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) {
+      for (const c of this.feet(box)) {
+        if (this.solidCell(c, row)) {
           return { y: row + 1, hit: true, grounded: true };
         }
       }
       return { y: ny, hit: false, grounded: false };
     }
     const row = Math.floor(ny + box.h);
-    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-      if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) {
+    for (const c of this.feet(box)) {
+      if (this.solidCell(c, row)) {
         return { y: row - box.h - EPS, hit: true, grounded: false };
       }
     }
@@ -189,8 +209,8 @@ export class Level {
 
   grounded(box) {
     const row = Math.floor(box.y - 0.05);
-    for (let sx = box.x - box.hw + 0.02; sx < box.x + box.hw; sx += 0.9) {
-      if (this.solidCell(Math.floor(Math.min(sx, box.x + box.hw - 0.02)), row)) return true;
+    for (const c of this.feet(box)) {
+      if (this.solidCell(c, row)) return true;
     }
     return false;
   }
@@ -199,10 +219,12 @@ export class Level {
   // ground, and the mount/dismount landing check.
   groundTop(x, yFrom) {
     const c = Math.floor(x);
+    let top = -4;
+    for (const h of this.hills) if (h.overlaps(x, 0)) { const y = h.top(x); if (y <= yFrom + 0.7) top = Math.max(top, y); }
     for (let cy = Math.floor(yFrom - EPS); cy >= 0; cy--) {
-      if (this.solidCell(c, cy)) return cy + 1;
+      if (this.solidCell(c, cy)) return Math.max(top, cy + 1);
     }
-    return -4; // over a pit: below the world
+    return top; // over a pit: below the world
   }
 
   // ---- dressing: shallow 3D slabs wearing the flat-colour read -----------
@@ -249,7 +271,7 @@ export class Level {
     // rows, which were invisible between two identical bands, now show.
     const tone = (cy) => (cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
-      lip:   new THREE.MeshLambertMaterial({ color: LIP_FOR[this.world](PAL.GREEN) }),
+      lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
       back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.5) }),
       // a FRESH cut is lighter than the weathered face it is cut through,
@@ -266,6 +288,7 @@ export class Level {
       // the light soft — both are painted in, and between them they are
       // what makes a rectangle read as a block standing on a floor.
       cutR:   new THREE.MeshLambertMaterial({ color: mix(mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.3), PAL.INK, 0.3) }),
+      tape: new THREE.MeshLambertMaterial({ color: mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.5) }),
       shadow: new THREE.MeshBasicMaterial({ color: PAL.INK, transparent: true, opacity: 0.3, depthWrite: false }),
       // pressed steel in three tones: the painted body, the lit top plate,
       // and the raw edge where the paint stops — one value cannot say
@@ -276,6 +299,8 @@ export class Level {
       steelEdge: new THREE.MeshLambertMaterial({ color: PAL.STEEL[0] }),
       girder:new THREE.MeshLambertMaterial({ color: PAL.STEEL[1] }),
       bolt:  new THREE.MeshLambertMaterial({ color: PAL.DARK }),
+      ladder: new THREE.MeshLambertMaterial({ color: LADDER, emissive: LADDER, emissiveIntensity: 0.18 }),
+      rung:   new THREE.MeshLambertMaterial({ color: LADDER_RUNG, emissive: LADDER_RUNG, emissiveIntensity: 0.12 }),
     };
     // Every EARTH surface takes the crafted card grain; steel and bolts stay
     // clean, because one material language does not mean one material.
@@ -306,6 +331,10 @@ export class Level {
       return mesh;
     };
 
+    // something with a life of its own: main.js runs `live` every frame
+    this.live = [];
+    const put = ({ g, live }, x, y, z) => { g.position.set(x, y, z); group.add(g); this.live.push(live); };
+
     // the deep earth below the playable band — banded, so the eye has
     // somewhere to go, and darkening downward the way a real cut does
     // …and they start from the WORLD's deepest stratum. They used to start
@@ -320,11 +349,27 @@ export class Level {
     ];
     const DEEP_MAT = ['packed', 'packed', 'gritty'];
     DEEP.forEach((b, i) => {
-      box(136, b.y1 - b.y0, 1.6, dirtMat(b.c, DEEP_MAT[i]), 48, (b.y0 + b.y1) / 2, 0);
+      box(this.w + 40, b.y1 - b.y0, 1.6, dirtMat(b.c, DEEP_MAT[i]), this.w / 2, (b.y0 + b.y1) / 2, 0);
     });
     // …and a back wall behind the ground band, darker than any face, so a
     // pit reads as a hole receding rather than a notch cut in a wall
-    box(136, 3.98, 0.1, mat.back, 48, 2, -0.9);
+    box(this.w + 40, 5.98, 0.1, mat.back, this.w / 2, 1, -0.9);   // …down past the pit's floor, or the sky shows under it
+
+    // THE TABLETOP (js/stage.js). The ground used to stop dead a hand behind
+    // the grass, so the painted lanes stood on nothing and there was nowhere
+    // for a shadow to fall. It runs back to the `mid` sheet now: a sandy card
+    // top that the standees and the set pieces stand on. It is a floor for
+    // the EYE only; the map has no idea it is there, and it lies behind the
+    // back wall so a pit is still a dark hole.
+    const DEPTH = 5.4;
+    const deck = new THREE.Mesh(new THREE.PlaneGeometry(this.w + 40, DEPTH),
+      craftMat(mix(mix(STRATA[3], PAL.EARTH[3], 0.7), PAL.CLOUD, 0.22), 'card'));
+    const duv = deck.geometry.attributes.uv;
+    for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * (this.w + 40) / 5, duv.getY(i) * DEPTH / 5);
+    deck.rotation.x = -Math.PI / 2;
+    deck.position.set(this.w / 2, 3.985, -0.84 - DEPTH / 2);
+    deck.name = 'tabletop';
+    group.add(deck);
 
     // deterministic, so a screenshot of the same frame is the same picture
     // twice
@@ -384,7 +429,11 @@ export class Level {
     // and a stretched tear is still a tear), the count is a different PRIME-
     // ish number per boundary, and each strip starts at its own offset — so
     // no two boundaries line up with each other anywhere along the room.
-    const EDGE_H = 1.0;
+    // v15.73: a hair TALLER than its band. At exactly one unit, set high, each
+    // sheet left a fifth of a tile of near-black section showing under it, and
+    // five dark bars across a third of the screen read as floorboards. Now the
+    // sheets overlap and what is left is the shadow under a torn lip.
+    const EDGE_H = 1.16;
     const REPS = [11, 13, 9, 14, 12, 10];
     const OFFS = [0, 3.4, 6.1, 1.7, 8.3, 4.9];
     // …AND IN THE BAND'S OWN COLOUR. The first cut drew the strip in the
@@ -395,30 +444,48 @@ export class Level {
     // and multiplies the colour of the band BELOW the tear, which is the
     // card the tear belongs to.
     let edgeN = 0;
-    const edgeAt = (y, colour) => {
-      const w = 136;
+    const edgeAt = (y, colour, tall = EDGE_H) => {
+      const w = this.w + 40;
       const i = edgeN++;
       // lifted a little toward the sky tone: the strip multiplies, so at
       // the band's own colour it could only darken, and the night shift's
       // earth went to black. A tear catches the light; it is not a shadow.
-      const q = cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: mix(colour, PAL.SKY_PALE, 0.22) });
-      q.position.set(48 + OFFS[i % OFFS.length], y + EDGE_H * 0.28, 0.86);
-      group.add(q);
+      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length] * w / 136, mirror: true, color: this.world === 'nightshift'
+        ? mix(colour, PAL.SKY_PALE, 0.22) : mix(colour, PAL.CLOUD, 0.3) });
+      const mid = this.w / 2 + OFFS[i % OFFS.length];
+      // …AND NEVER ACROSS A HOLE. One strip used to run the whole room, so
+      // every pit had four sheets of card drawn over it and only the top
+      // sliver looked open: a gap that kills you, painted as solid ground.
+      // Each run of real earth gets its own piece, cut from the same strip.
+      const runs = [];
+      if (y < 0) runs.push([mid - w / 2, mid + w / 2]);
+      else {
+        for (let c = 0; c < this.w; c++) {
+          if (!this.solidCell(c, y)) continue;
+          let e = c;
+          while (e + 1 < this.w && this.solidCell(e + 1, y)) e++;
+          // held back from a cut end, so its fluted edge shows
+          runs.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? this.w + 20 : e + 0.64]);
+          c = e;
+        }
+      }
+      for (const [x0, x1] of runs) {
+        const q = strip();                     // same cached material each time
+        q.geometry.dispose();
+        q.geometry = new THREE.PlaneGeometry(x1 - x0, tall);
+        const uv = q.geometry.attributes.uv;
+        for (let k = 0; k < uv.count; k++) {
+          uv.setX(k, (x0 + uv.getX(k) * (x1 - x0) - (mid - w / 2)) / w);
+        }
+        q.position.set((x0 + x1) / 2, y - 0.2 + tall / 2, 0.86 + i * 0.004);
+        group.add(q);
+      }
     };
-    for (const b of DEEP) edgeAt(b.y1, b.c);
+    // the deep sheets are as tall as the band they cover. An upright phone
+    // shows all of them, and there they were a third of the picture.
+    DEEP.forEach((b, i) => edgeAt(b.y1, b.c, (i ? DEEP[i - 1].y1 : 1) - b.y1 + 0.16));
+    edgeAt(-10, DEEP[2].c, 5.96);
     for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
-
-    // LADDERS. Two stiles and a rung every tile — drawn from the map, so a
-    // ladder is where the collision says it is and nowhere else.
-    for (const L of this.def.ladders || []) {
-      const x = L.c + 0.5;
-      for (const dx of [-0.26, 0.26]) {
-        box(0.1, L.cy1 - L.cy0 + 1, 0.1, mat.steel, x + dx, (L.cy0 + L.cy1 + 1) / 2, 0.35);
-      }
-      for (let cy = L.cy0; cy <= L.cy1; cy++) {
-        box(0.62, 0.08, 0.1, mat.girder, x, cy + 0.5, 0.35);
-      }
-    }
 
     // FEATURES embedded in the cut face. This replaces the v4 "cobbles" —
     // ninety grey dodecahedrons at 0.12–0.38 units, mixed toward INK, on a
@@ -449,7 +516,7 @@ export class Level {
     let placed = 0;
     for (let i = 0; i < 90 && placed < 40; i++) {
       const f = bag[(rnd() * bag.length) | 0];
-      const x = rnd() * 140 - 21;
+      const x = rnd() * (this.w + 44) - 21;
       // IN THE VISIBLE BAND. The first cut ran y from −0.5 down to −8, which
       // is almost entirely below the bottom of the frame — forty-six cutouts
       // loaded, lit and rendered where nobody would ever see one. Biased
@@ -458,33 +525,45 @@ export class Level {
       const y = 2.9 - rnd() * rnd() * 5.2;
       // …and never over a hole. A buried pipe floating in a dug pit is worse
       // than no pipe, and pits are exactly where the player is looking.
-      if (y > 0 && !this.solidCell(Math.floor(x), Math.floor(y))) continue;
-      const s = 0.8 + rnd() * 0.5;
+      const s = 0.8 + rnd() * 0.5, half = f.w * s / 2, up = f.h * s / 2;
+      if ([-half, 0, half].some((dx) => [-up, up].some((dy) => y + dy > 0 && !this.solidCell(Math.floor(x + dx), Math.floor(y + dy))))) continue;
+      // and never on top of another one: two in one place is neither
+      if ((this.finds || []).some((o) => Math.hypot(o.q.position.x - x, o.q.position.y - y) < o.r + Math.max(f.w, f.h) * s / 2)) continue;
       // knocked back into the earth. At full value a keyed cutout reads as
       // pasted onto the face rather than buried in it — it is the only thing
       // in the section that was not lit by the same light.
       const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
-      q.position.set(x, y, 0.84);
+      q.position.set(x, y, 0.9 + placed * 0.0006);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
-      group.add(q);
+      group.add(q); (this.finds = this.finds || []).push({ q, r: Math.max(f.w, f.h) * s / 2 });
       placed++;
     }
 
     // merge horizontal runs per row so the slab count stays sane
     for (let r = 0; r < H; r++) {
       let c = 0;
-      while (c < W) {
+      while (c < this.w) {
         const ch = this.map[r][c];
         // a bank, a wall and a sheet are PIECES — they carry their own
         // states and are built by pieces.js, so the tile painter leaves
         // their cells alone
-        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F') { c++; continue; }
+        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F' || ch === 'L' || ch === 'W') { c++; continue; }
         let e = c;
-        while (e + 1 < W && this.map[r][e + 1] === ch) e++;
+        // a tunnel's floor has air over it and the earth beside it has not
+        const open = (k) => r > 0 && this.map[r - 1][k] === ' ';
+        const cut = this.def.tunnels.length && ch === '#';
+        while (e + 1 < this.w && this.map[r][e + 1] === ch && (!cut || open(e + 1) === open(c))) e++;
         const cy = H - 1 - r;
         const cx = (c + e + 1) / 2, w = e - c + 1;
         if (ch === '#') {
-          box(w, 1, 1.6, dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          // A MOUND ON A WORKSITE IS A CARTON (v15.73). Everything above the
+          // table used the topsoil section squeezed into one tile, which came
+          // out as a stack of dark ribs. In a set made of card, the thing you
+          // step up onto is a cardboard box, with its tape on.
+          const carton = cy >= STRATA.length && this.world !== 'grove';
+          box(w, 1, 1.6, carton ? dirtMat(mix(tone(cy), PAL.CLOUD, this.world === 'nightshift' ? 0.06 : 0.2), 'card')
+            : dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          if (carton && w >= 3) box(0.52, 1, 1.612, mat.tape, cx, cy + 0.5, 0);
           // …and the boundary with the stratum below wanders, per run, so a
           // dug hole is never bridged
           // …and the same for the play rows' own boundaries — the torn edge
@@ -493,7 +572,9 @@ export class Level {
           // grass lip on tops with air above — the ACCENT GREEN "safe edge"
           // role — and a hard shadow under it. The lip is where the game is
           // played; without the shadow it was a 0.14 hairline on a flat wall.
-          if (r === 0 || this.map[r - 1][c] === ' ') {
+          // nothing grows at the bottom of a tunnel
+          if (cut && cy === 0 && open(c)) box(w, 0.12, 1.68, mat.top, cx, cy + 0.95, 0);
+          else if (r === 0 || this.map[r - 1][c] === ' ') {
             box(w, 0.14, 1.66, mat.lip, cx, cy + 0.94, 0);
             // THE TOP OF THE GROUND, TESTED AS THE OWNER ASKED (v15.59, the
             // red arrow): under the grass there used to be a 0.22 band of
@@ -510,23 +591,8 @@ export class Level {
             // …and the felt's own cut edge. A flat green bar with a hard
             // straight top is the last machine-perfect thing in the lane, and
             // it is the line the player's feet are on.
-            // tiled at the strip's OWN aspect. Stretching it to a round
-            // number of repeats per run is what compressed the tufts into a
-            // regular scalloped chain — a fringe reads as grass only while
-            // its tufts are the size grass tufts are.
-            // …and no two runs of it the same (v15.59, owner: "grass is always
-            // the same art multiplied"). Alternate runs are MIRRORED, which
-            // is a different picture for free, and each run's repeat count
-            // wanders by one either way so its tufts never line up with the
-            // run before it. The seeded rnd keeps a frame the same twice.
-            const FH = 0.42;
-            const reps = Math.max(1, Math.round(w / (FH * 5.6)) + (rnd() < 0.5 ? -1 : 1));
-            // the world's own light, per FRINGE_FOR above — the lip bar under
-            // it has been doing this since v15.5x and the felt never was
-            const fr = cutQuad(w, FH, 'fringe', { repeatX: reps, color: FRINGE_FOR[this.world] ?? FRINGE_FOR.groundworks });
-            fr.position.set(cx, cy + 1.12, 0.85);
-            if (((c + cy) & 1) === 1) fr.scale.x = -1;
-            group.add(fr);
+            // (it was a photo of felt, and its join showed every two tiles)
+            group.add(grass(this.world, c, e + 1, cy + 1, 0.852));
           }
           // THE CUT EDGE IS THE MATERIAL. Where a run of earth meets air on
           // its side, what you see is a section through card, and a section
@@ -555,9 +621,9 @@ export class Level {
             box(0.38, 1, 1.64, inward > 0 ? mat.cut : mat.cutR, x, cy + 0.5, 0);
             box(0.06, 1, 1.66, mat.cutDk, x + inward * 0.19, cy + 0.5, 0);
           };
-          if (c > 0 && this.map[r][c - 1] === ' ' && cy >= 1) cutEdge(c + 0.19, 1);
-          if (e < W - 1 && this.map[r][e + 1] === ' ' && cy >= 1) {
-            cutEdge(e + 0.81, -1);
+          if (c > 0 && this.map[r][c - 1] === ' ' && cy >= 1) cutEdge(c + 0.172, 1);
+          if (e < this.w - 1 && this.map[r][e + 1] === ' ' && cy >= 1) {
+            cutEdge(e + 0.828, -1);
             // the painted shadow at the foot of the right-hand face, on the
             // floor it stands on — only where there IS a floor there
             if (this.solidCell(e + 1, cy - 1)) {
@@ -658,17 +724,8 @@ export class Level {
             group.add(b);
           }
         } else if (ch === 'C' || ch === 'c') {
-          // a belt: a plate with rollers under it, and CHEVRONS on top
-          // pointing the way it runs — the direction has to be readable
-          // standing still, not inferred once it has already moved you
-          box(w, 0.3, 1.4, mat.steel, cx, cy + 0.82, 0);
-          box(w, 0.16, 1.2, mat.girder, cx, cy + 0.6, 0);
-          for (let i = c; i <= e; i++) {
-            const chev = craftBox(0.34, 0.1, 0.34, craftMat(PAL.MACHINE, 'balsa'));
-            chev.position.set(i + 0.5, cy + 0.99, 0);
-            chev.rotation.y = ch === 'C' ? 0.78 : -0.78;
-            group.add(chev);
-          }
+          // a real conveyor, and what is painted on it moves (gizmos.js)
+          put(conveyor(w, ch === 'C' ? 1 : -1), cx, cy + 1, 0);
         } else if (ch === '~') {
           // SHALLOW WATER. It replaces the ground's top row, so the bed has
           // to be drawn back in underneath or the run reads as a hole with
@@ -679,35 +736,21 @@ export class Level {
           const sheet = craftBox(w, 0.2, 1.5, craftMat(PAL.WATER, 'felt'));
           sheet.position.set(cx, cy + 0.94, 0);
           group.add(sheet);
-          // the hand-cut edge at each end, so a puddle has a rim rather
-          // than fading out — the seam IS the material
-          for (const ex of [c - 0.02, e + 1.02]) {
-            const rim = craftBox(0.12, 0.26, 1.52, craftMat(PAL.WATER_DK, 'felt'));
-            rim.position.set(ex, cy + 0.94, 0); group.add(rim);
-          }
+          put(shallow(w), cx, cy + 0.98, 0);
         } else if (ch === 'T') {
-          // a tarp: sheet stretched over a frame, and it SAGS in the middle,
-          // because a flat one is a plank and reads as somewhere to stand
-          for (let i = c; i <= e; i++) {
-            const t = w === 1 ? 0 : (i - c) / (e - c) * 2 - 1;
-            const sag = (1 - t * t) * 0.22;
-            const sheet = craftBox(1, 0.14, 1.4, craftMat(PAL.CLOUD, 'felt'));
-            sheet.position.set(i + 0.5, cy + 0.86 - sag, 0);
-            group.add(sheet);
-          }
-          for (const bx of [c + 0.08, e + 0.92]) {
-            box(0.16, 0.9, 0.5, mat.girder, bx, cy + 0.45, 0);
-          }
+          // it SAGS in the middle, because a flat one is a plank and reads as
+          // somewhere to stand; the rest of what it says is gizmos.js's
+          put(bouncer(w), cx, cy + 1, 0);
         } else if (ch === 'H') {
           // a ladder: two stiles and a rung per tile, set forward of the
           // play plane so the rungs read against the earth behind them. It
           // goes through box() like everything else, so it is painted balsa
           // rather than the flat paint craft.js exists to stop.
           for (const sx of [cx - 0.3, cx + 0.3]) {
-            box(0.12, 1, 0.12, mat.steel, sx, cy + 0.5, 0.45);
+            box(0.13, 1, 0.12, mat.ladder, sx, cy + 0.5, 0.45);
           }
           for (const ry of [0.2, 0.7]) {
-            box(0.66, 0.1, 0.1, mat.girder, cx, cy + ry, 0.45);
+            box(0.66, 0.1, 0.1, mat.rung, cx, cy + ry, 0.45);
           }
         } else if (ch === 'G') {
           box(w, 0.3, 1.2, mat.girder, cx, cy + 0.85, 0);      // top chord
@@ -728,14 +771,16 @@ export class Level {
     for (const q of this.def.pipes || []) {
       for (const m of [q.a, q.b]) {
         const x = m.c + 0.5, y = m.cy + 0.5;
+        // BEHIND him. They stood in front, and at 2-3's crane that hid all of
+        // him but his hat in the one spot he has to climb in from.
         // the collar, painted balsa like every other made thing here
         const collar = craftBox(1.15, 1.15, 0.5, craftMat(PAL.STEEL[2], 'balsa'));
-        collar.position.set(x, y, 0.5); group.add(collar);
+        collar.position.set(x, y, -0.55); group.add(collar);
         const rim = craftBox(1.35, 1.35, 0.22, craftMat(PAL.MACHINE, 'balsa'));
-        rim.position.set(x, y, 0.42); group.add(rim);
+        rim.position.set(x, y, -0.63); group.add(rim);
         // …and the hole, which is the whole message
         const bore = craftBox(0.78, 0.78, 0.3, craftMat(PAL.INK, 'card'));
-        bore.position.set(x, y, 0.66); group.add(bore);
+        bore.position.set(x, y, -0.39); group.add(bore);
       }
     }
 

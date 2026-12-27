@@ -52,6 +52,11 @@ export const SFX_SPEC = {
   dirt: {
     type: 'noise', f: 420, q: 0.9, dur: 0.22, gain: 0.16, attack: 0.003,
   },
+  // leaf: soft and airy, a rustle and not a hiss, and very quiet: a treetop
+  // keeps on doing it for as long as he is in there
+  leaf: {
+    type: 'noise', f: 2100, q: 0.7, dur: 0.16, gain: 0.07, attack: 0.02,
+  },
   // brick: the same idea harder and brighter, because a wall is not soil
   brick: {
     type: 'noise', f: 1500, q: 1.6, dur: 0.18, gain: 0.2, attack: 0.001,

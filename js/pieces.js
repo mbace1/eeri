@@ -12,15 +12,15 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=65';
-import { craftMat, craftBox } from './craft.js?v=65';
+import { PAL, mix } from './palette.js?v=78';
+import { craftMat, craftBox, snugBox } from './craft.js?v=78';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
 
@@ -70,7 +70,7 @@ export function buildBankModel(rows = 3, width = 5) {
         // a flat chevron, built from two bars — no text, no glyph font, and
         // it reads at 32px because it is a shape rather than a character
         for (const dir of [-1, 1]) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.08), M(PAL.MACHINE));
+          const bar = new THREE.Mesh(snugBox(0.42, 0.13, 0.08), M(PAL.MACHINE));
           bar.position.set(dir * 0.14, 0, 0);
           bar.rotation.z = dir * (up ? -0.7 : 0.7);
           a.add(bar);
@@ -87,13 +87,13 @@ export function buildBankModel(rows = 3, width = 5) {
 
       // the sign itself: a small construction board bolted to the face
       const sign = new THREE.Group();
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.1), M(PAL.MACHINE));
+      const board = new THREE.Mesh(snugBox(1.5, 0.5, 0.1), M(PAL.MACHINE));
       sign.add(board);
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.09, 0.11), M(PAL.INK));
+      const edge = new THREE.Mesh(snugBox(1.56, 0.09, 0.11), M(PAL.INK));
       edge.position.y = -0.29; sign.add(edge);
       // hazard chevrons along the board, the site's own danger language
       for (let i = 0; i < 5; i++) {
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.12), M(PAL.INK));
+        const st = new THREE.Mesh(snugBox(0.1, 0.34, 0.12), M(PAL.INK));
         st.position.set(-0.56 + i * 0.28, 0.02, 0.01);
         st.rotation.z = 0.42;
         sign.add(st);
@@ -128,7 +128,7 @@ export function buildSheetModel(rows = 3, width = 5) {
     for (let r = 0; r < h; r++) {
       const t = h === 1 ? 1 : r / (h - 1);
       const panelC = mix(PAL.STEEL[0], PAL.STEEL[2], 0.2 + t * 0.5);
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(width, 1, 1.5), M(panelC));
+      const plate = new THREE.Mesh(snugBox(width, 1, 1.5), M(panelC));
       plate.position.set(width / 2, r + 0.5, 0);
       // the buckle: every panel kinks at a slightly different angle, which
       // is what reads as MANGLED rather than as a tidy stacked slab
@@ -138,23 +138,23 @@ export function buildSheetModel(rows = 3, width = 5) {
     if (s === 0) {
       // untouched: the sheet still carries its own rivet line and a hazard
       // stripe, the site's own danger language
-      const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.1, 1.56), M(PAL.STEEL[3]));
+      const top = new THREE.Mesh(snugBox(width, 0.1, 1.56), M(PAL.STEEL[3]));
       top.position.set(width / 2, h - 0.02, 0); g.add(top);
       for (let i = 0; i < Math.ceil(width / 0.7); i++) {
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
+        const st = new THREE.Mesh(snugBox(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
         st.position.set(0.35 + i * 0.7, h + 0.02, 0);
         g.add(st);
       }
     } else {
       // flattened: a duller, drum-pressed top — no stripe left to warn with
-      const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, 1.5), M(PAL.STEEL[1]));
+      const top = new THREE.Mesh(snugBox(width, 0.08, 1.5), M(PAL.STEEL[1]));
       top.position.set(width / 2, h - 0.01, 0); g.add(top);
     }
     // torn scrap curling off the leading edge — the tell that this is metal
     // being bent, not earth being dug
     for (let i = 0; i < 3 + s; i++) {
       const a = (i * 2.39) % 1, b = (i * 0.77) % 1;
-      const curl = new THREE.Mesh(new THREE.BoxGeometry(0.4 + b * 0.3, 0.05, 0.22),
+      const curl = new THREE.Mesh(snugBox(0.4 + b * 0.3, 0.05, 0.22),
         M(mix(PAL.STEEL[0], PAL.STEEL[2], b)));
       curl.position.set(a * width, h + 0.05 + b * 0.15, (b - 0.5) * 1.5);
       curl.rotation.set(a * 3, b * 4, 0.6 + a * 0.8);
@@ -176,7 +176,7 @@ export function buildGirderModel(len = 9.8) {
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
 
@@ -210,7 +210,7 @@ export function buildGirderModel(len = 9.8) {
   {
     const chevron = new THREE.Group();
     for (const dir of [-1, 1]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.08), M(PAL.MACHINE));
+      const bar = new THREE.Mesh(snugBox(0.42, 0.13, 0.08), M(PAL.MACHINE));
       bar.position.set(dir * 0.14, 0, 0);
       bar.rotation.z = dir * 0.7;             // both point down
       chevron.add(bar);
@@ -279,7 +279,7 @@ export class Girder {
     const markY = def.gap.cy + 2.3;
     for (const [ox, oz] of [[-0.3, 0], [0.3, 0]]) {
       for (const dir of [-1, 1]) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.07), markM);
+        const bar = new THREE.Mesh(snugBox(0.34, 0.1, 0.07), markM);
         bar.position.set(ox + dir * 0.1, 0, oz);
         bar.rotation.z = dir * 0.7 + Math.PI;   // both pairs point down
         this.mark.add(bar);
@@ -379,7 +379,7 @@ export function buildWallModel(rows = 4, width = 5) {
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const BRICK = mix(PAL.EARTH[1], PAL.HAZARD, 0.32);
@@ -449,7 +449,7 @@ export class Wall {
 
     this.shake = 0;
     this.spray = [];
-    const geo = new THREE.BoxGeometry(0.3, 0.18, 0.34);
+    const geo = snugBox(0.3, 0.18, 0.34);
     for (let i = 0; i < 22; i++) {
       const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
         color: mix(PAL.EARTH[1], PAL.HAZARD, 0.32),
@@ -480,6 +480,10 @@ export class Wall {
         this.level.clearRow(this.rect.c0, this.rect.c1, this.rect.cy0 + r);
       }
     }
+    // …and the PICTURE says so too. Nothing asked for this until v17: the
+    // wall was gone from the map and still standing on the screen, and he
+    // walked through solid brick.
+    this.show();
     this.shake = 1;
     let n = 0;
     for (const p of this.spray) {
@@ -608,7 +612,7 @@ export class Sheet {
 
     // sparks off the drum, not dirt off a bucket
     this.spray = [];
-    const geo = new THREE.BoxGeometry(0.1, 0.05, 0.1);
+    const geo = snugBox(0.1, 0.05, 0.1);
     for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(geo, craftMat(mix(PAL.MACHINE, PAL.STEEL[3], 0.4), 'balsa'));
       m.visible = false; m.life = 1;
@@ -696,24 +700,31 @@ export class Flood {
     wall.position.set(cx, rect.cy - 0.6, 0);
     this.group.add(wall);
 
-    // the surface: one cut sheet of felt, the same material and the same
-    // rule as the shallow water in level.js — flat, matte, never a
-    // transparency and never a shader (ART_BRIEF §3.2).
-    //
-    // DEEP, so `WATER_DK` and not `WATER`. palette.js calls that pair
-    // load-bearing in as many words — telling SHALLOW from DEEP is "the
-    // level's real difficulty, so they must read apart at a glance and at
-    // 32 px" — and this trench is a hole in the collision map. Painting it
-    // the shallow colour would be telling a six-year-old to wade in.
-    this.top = craftBox(w, 0.22, 1.5, craftMat(PAL.WATER_DK, 'felt'));
-    this.group.add(this.top);
-    // the hand-cut rim at each end, so the water has an edge rather than
-    // fading out — same reason level.js gives for its own puddles
-    this.rims = [];
-    for (const ex of [rect.c0 - 0.02, rect.c1 + 1.02]) {
-      const rim = craftBox(0.12, 0.28, 1.52, craftMat(mix(PAL.WATER_DK, PAL.INK, 0.3), 'felt'));
-      this.rims.push(rim); this.group.add(rim);
-    }
+    // THE WATER ITSELF: three sheets of blue card with a wave cut along the
+    // top, one behind the other, rocking. It was one flat felt lid seen edge
+    // on, and in a picture of the level it was a dark box: nobody could have
+    // said what the pump was for. Blue and not the puddles' green, because
+    // telling SHALLOW from DEEP is the level's real difficulty (palette.js).
+    this.water = new THREE.Group();
+    this.sheets = [];
+    const cut = (colour, z, dy, step, high) => {
+      const s = new THREE.Shape(), n = Math.round(w / step), k = w / n;
+      s.moveTo(-w / 2, -2.6); s.lineTo(-w / 2, 0);
+      for (let q = 0; q < n; q++) {
+        const x = -w / 2 + q * k;
+        s.quadraticCurveTo(x + k * 0.5, high * 2, x + k, 0);
+      }
+      s.lineTo(w / 2, -2.6); s.closePath();
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 6), new THREE.MeshLambertMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.22 }));
+      m.position.set(0, dy, z);
+      this.water.add(m); this.sheets.push(m);
+    };
+    cut('#d8f4fa', 0.50, 0.17, 0.84, 0.15);
+    cut('#45b4dc', 0.62, 0.05, 0.84, 0.15);
+    cut('#d8f4fa', 0.70, -0.38, 1.0, 0.13);
+    cut('#2f8fc4', 0.76, -0.47, 1.0, 0.13);
+    cut('#2272a8', 0.82, -1.05, 1.25, 0.12);
+    this.group.add(this.water);
     this.place();
   }
 
@@ -723,14 +734,18 @@ export class Flood {
   // where the surface sits for the number of passes done so far. Full at
   // the top of the trench, and one step lower each pass.
   place() {
-    const y = this.rect.cy + 0.9 - (this.done / this.passes) * 2.0;
-    this.top.position.set((this.rect.c0 + this.rect.c1) / 2 + 0.5, y, 0);
-    for (let i = 0; i < this.rims.length; i++) {
-      this.rims[i].position.set(i === 0 ? this.rect.c0 - 0.02 : this.rect.c1 + 1.02, y, 0);
+    const y = this.rect.cy + 0.8 - (this.done / this.passes) * 2.0;
+    this.water.position.set((this.rect.c0 + this.rect.c1) / 2 + 0.5, y, 0);
+    this.water.visible = !this.cleared;
+    // the bed: what is below it has gone down the pump's own hose
+    const bed = this.rect.cy - 1.7;
+    this.water.scale.y = Math.min(1, Math.max(0.2, (y - bed) / 2.5));
+  }
+
+  update(t) {
+    for (let i = 0; i < this.sheets.length; i++) {
+      this.sheets[i].position.x = Math.sin(t * 1.3 + (i >> 1) * 2.1) * 0.1;
     }
-    const gone = this.cleared;
-    this.top.visible = !gone;
-    for (const r of this.rims) r.visible = !gone;
   }
 
   // One pass of the pump. The last one hands the floor back: the trench

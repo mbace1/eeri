@@ -22,7 +22,7 @@
 // compositions" (ART_TARGET rung 2) was never true: it produced one, and
 // then a further one. The default IS the push-in now: ordinary running is
 // the close framing, and crossing into a lock's shot is a visible move.
-const DEFAULT = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
+const BASE = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
 
 // THE PHONE IS HELD UPRIGHT, and the lens does not know. The camera's FOV is
 // VERTICAL (24°, a long lens, chosen for a 16:9 stage), so in a portrait
@@ -35,6 +35,20 @@ const DEFAULT = { z: 31, y: 2.6, lead: 1.6, floor: 5.8 };
 // portrait it is the whole composition. Owner's number — see VERSIONS
 // v15.53 for the three framings it was chosen from.
 const MIN_W = 10;
+
+// `minW` is that floor per SHOT. Ten units is right for running and wrong for
+// a machine and its job: "you can see the reason before you do the work"
+// (DESIGN §8.4) needs both in one upright picture, and that takes fourteen.
+const RISE = 3.6;
+// ROUND THE SET, A LITTLE. Owner, 2026-12-24: "We want Yoshi's crafted world
+// quality visuals". Square on, a set built in depth looks like the drawing it
+// was made to escape: no top, no sides, no distance between one sheet and the
+// next. So the lens stands a few degrees to the left and looks along the run,
+// and drifts as he travels, which slides every layer against the others. The
+// aim does not move, so every shot frames what it always framed.
+const SWING = 6, DRIFT = 3.5, DRIFT_X = 0.085;      // degrees, degrees, per tile
+
+const DEFAULT = { ...BASE, minW: MIN_W };
 
 export class Camera {
   constructor(camera, def) {
@@ -81,7 +95,13 @@ export class Camera {
     // the mode reframes on top of the room: climbing in is the best beat in
     // the game, so the camera leans in for it; riding pulls back, because
     // the machine is three times the kid and needs the room
-    let z = want.z, yOff = want.y;
+    // somebody very small is looked at from nearer by
+    const near = mode === 'foot' ? this.near ?? 1 : 1;
+    // A TABLET IS HELD CLOSER THAN A LAPTOP and shows more floor than it needs to
+    // (owner, 2026-12-27: "iPad scene could be zoomed in 5-10%"). Seven per cent,
+    // on that shape and nowhere else.
+    const pad = this.tablet ? 0.93 : 1;
+    let z = want.z * near * pad, yOff = want.y * near;
     if (mode === 'mounting') { z -= 4.5; yOff -= 0.35; }
     else if (mode === 'riding') { z += 2.6; yOff += 0.5; }
 
@@ -104,7 +124,7 @@ export class Camera {
     if (!this.reduced) z += Math.sin(this.t * 0.23) * 0.5;
     // …and the portrait floor on the dolly (MIN_W above), applied after
     // every other opinion so a punch cannot dip under it either
-    z = Math.max(z, MIN_W / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
+    z = Math.max(z, want.minW * near * pad / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
     if (!this.reduced) yOff += Math.sin(this.t * 0.17 + 1.3) * 0.22;
 
     // ease the framing itself, so crossing into a shot is a move, not a cut.
@@ -141,7 +161,13 @@ export class Camera {
     const halfW = this.f.z * Math.tan((fov * Math.PI) / 360) * aspect;
     const cx = Math.max(halfW * 0.85, Math.min(levelW - halfW * 0.85, this.x));
 
-    this.cam.position.set(cx, this.y, this.f.z);
+    // LOOKING DOWN ONTO THE TABLE, a little. The lens used to sit level with
+    // the kid's hat, which hides every horizontal surface in the set. Raised
+    // and tilted back to the same aim, the play line stays where every room
+    // was composed for it and the top of the table comes into view.
+    const yaw = -(SWING + DRIFT * Math.sin(cx * DRIFT_X)) * Math.PI / 180;
+    this.aimX = cx;
+    this.cam.position.set(cx + Math.tan(yaw) * this.f.z, this.y + RISE * (this.f.z / DEFAULT.z), this.f.z);
     this.cam.lookAt(cx, this.y - 0.4, 0);
   }
 }

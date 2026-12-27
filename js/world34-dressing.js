@@ -163,8 +163,6 @@ function logBeam(THREE, root, x, y, w, z = -0.70) {
 
 function rootPocket(THREE, root, x, y, flip = false, scale = 1) {
   cutout(THREE, root, 'root', x, y, 2.7 * scale, -0.74, 0.92, flip);
-  disc(THREE, root, x + (flip ? -1 : 1) * 0.8 * scale, y + 0.9 * scale,
-    0.65 * scale, 0x355b47, -0.79, 0.95);
 }
 
 function forestSite(THREE, scene, site) {
@@ -172,38 +170,34 @@ function forestSite(THREE, scene, site) {
   root.name = `world3-artpass2-${site + 1}`;
   scene.add(root);
   world3Backdrop(THREE, root);
+  // more earth under the earth: an upright phone sees that far down
+  panel(THREE, root, 72, -17, 260, 21, 0x3d3428, 5.6);
 
   if (site === 6) { // 3-1 THE CUT BANK — springy/root floor
     // Big early hollow establishes the forest immediately, then the level opens
     // into a cut clearing around the machine. Root pockets visually underline
     // the two tarp beats without sitting on top of their collision.
-    cutout(THREE, root, 'forestTunnel', 17, 6.6, 8.2, -0.97, 0.96);
+    cutout(THREE, root, 'forestTunnel', 8, 6.6, 8.2, -0.97, 0.96);
     rootPocket(THREE, root, 31, 5.2, false, 1.05);
     rootPocket(THREE, root, 61, 5.0, true, 0.95);
     cutout(THREE, root, 'forestClearing', 75, 5.9, 7.5, -0.90, 0.98);
-    logBeam(THREE, root, 37, 8.1, 7.0, -0.88);
   } else if (site === 7) { // 3-2 THE TIMBER LIFT — hoists own the composition
     cutout(THREE, root, 'forestClearing', 8, 5.7, 6.3, -0.94, 0.94);
-    // Timber work frames sit BEHIND both real hoists so the moving platforms
+    // Timber work frames sit BEHIND the real hoist so the moving platforms
     // read like purposeful forestry machinery rather than generic elevators.
     timberFrame(THREE, root, 15, 4.1, 6.0, 5.2, -0.84);
-    timberFrame(THREE, root, 31, 4.1, 7.3, 5.4, -0.84);
-    logBeam(THREE, root, 35, 10.1, 8.0, -0.80);
-    rootPocket(THREE, root, 51, 4.8, true, 0.85);
-    cutout(THREE, root, 'forestTunnel', 61, 6.5, 8.2, -0.96, 0.91, true);
+    rootPocket(THREE, root, 57, 4.8, true, 0.85);
+    cutout(THREE, root, 'forestTunnel', 51, 6.5, 8.2, -0.96, 0.91, true);
     // Final chasm gets a felled-log visual promise before the machine solves it.
-    logBeam(THREE, root, 75.5, 3.4, 9.4, -0.89);
-    timberFrame(THREE, root, 87, 4.0, 6.0, 4.8, -0.88);
+    logBeam(THREE, root, 65.5, 3.4, 9.4, -0.89);
   } else { // 3-3 ROOT WORKS — denser clearing / world peak
-    cutout(THREE, root, 'forestTunnel', 12, 6.5, 8.4, -0.98, 0.94);
-    rootPocket(THREE, root, 27, 5.0, false, 1.15);
-    timberFrame(THREE, root, 31, 4.1, 7.4, 5.6, -0.85);
+    cutout(THREE, root, 'forestTunnel', 3, 6.5, 8.4, -0.98, 0.94);
     cutout(THREE, root, 'forestClearing', 49, 5.8, 7.5, -0.92, 0.95);
     rootPocket(THREE, root, 61, 4.9, true, 1.10);
     // The machine/wall end now sits in an obvious ROOT-CLEARING zone so the
     // familiar crane mechanic no longer reads as a random return to World 1.
-    for (const x of [72, 77, 83]) rootPocket(THREE, root, x, 5.0, x % 2 === 0, 1.0);
-    cutout(THREE, root, 'forestClearing', 89, 5.4, 6.1, -0.93, 0.88, true);
+    for (const x of [53, 57]) rootPocket(THREE, root, x, 5.0, x % 2 === 0, 1.0);
+    cutout(THREE, root, 'forestClearing', 65, 5.4, 6.1, -0.93, 0.88, true);
   }
   return root;
 }
@@ -213,10 +207,9 @@ function forestSite(THREE, scene, site) {
 // -------------------------------------------------------------------------
 
 function nightBase(THREE, root) {
-  panel(THREE, root, 48, 10.0, 124, 22, 0x14263c, -1.72);
-  panel(THREE, root, 48, 4.1, 124, 3.0, 0x101b28, -1.62);
-  // Soft-looking but flat pools: scenery circles, not gameplay lights.
-  for (const x of [18, 48, 78]) disc(THREE, root, x, 7.0, 6.0, 0xffbd48, -1.48, 0.055);
+  // tall and wide enough that no phone sees where it stops
+  panel(THREE, root, 72, 24.5, 280, 51, 0x14263c, -1.72);
+  panel(THREE, root, 72, 4.1, 210, 3.0, 0x101b28, -1.62);
 }
 
 function loadingDock(_THREE, _root, _opts = {}) {
@@ -272,7 +265,7 @@ function gantry(THREE, root) {
   for (const x of [76.1, 77.9]) panel(THREE, root, x, 10.6, 0.21, 4.9, 0x282522, -0.36);
   panel(THREE, root, 77, 8.0, 3.3, 2.8, 0x3b3c3d, -0.34);
   stripe(THREE, root, 77, 8.45, 2.9, -0.30);
-  warmWindow(THREE, root, 59.5, 13.1, 1.1, 0.9, -0.31, true);
+  warmWindow(THREE, root, 59.5, 13.1, 1.1, 0.9, -0.31);
 }
 
 function eveningSite(THREE, scene, site) {
@@ -304,7 +297,7 @@ function eveningSite(THREE, scene, site) {
   } else { // 4-3 LAST LIGHTS — gantry owns the finale
     loadingDock(THREE, root, { x0: 2, width: 90, blue: true, bays: 3 });
     // Quiet the warehouse and leave a darker visual runway to the machine.
-    panel(THREE, root, 48, 9.0, 98, 13.0, 0x0f1f30, -0.72, 0.46);
+    panel(THREE, root, 72, 26.25, 280, 47.5, 0x0f1f30, -0.72, 0.46);
     dockSlab(THREE, root, 18, 3.9, 13.0, -0.58);
     dockSlab(THREE, root, 36, 3.9, 11.0, -0.58);
     gantry(THREE, root);

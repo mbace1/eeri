@@ -20,6 +20,7 @@
 // DOM — so `test/rooms.mjs` can prove every room navigable in plain Node,
 // the way gameoflife proves its aqueducts in `check_levels.mjs`.
 
+// 96 wide unless the room says otherwise (`w:`): the campaign's are longer.
 export const W = 96, H = 18;
 export const GROUND = 4;          // top of the ground band, in tiles
 
@@ -76,11 +77,18 @@ export const MACHINE_SPEED = {
   // thing on site — the puzzle is entirely "go somewhere", so nothing about
   // it should feel like waiting.
   flattener: 3.6,
+  cherrypicker: 3.3,
+  floodlight: 3.3,
+  washer: 3.3,
 };
+// THE CHERRY PICKER's basket (js/picker.js): how far ahead of the truck it
+// hangs, how low and how high its floor goes, and how fast. Here because the
+// prover has to know what it can lift him to.
+export const PICK = { ahead: 2.6, low: 0.5, high: 7.6, speed: 2.9, top: 3.3 };
 // what a ride's own job costs, in seconds: the mount and dismount moves, and
 // then the work itself — a dug row, a slung span, a swing of the ball, a
 // flattened pass of the drum
-export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9 };
+export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, fell: 1.4, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3, wash: 4 };
 
 // THE TELEGRAPH FLOOR (DESIGN §4.1, the owner's, and it is about a
 // six-year-old): "telegraph ≥ 1.0 s before anything can touch you". A rule
@@ -125,7 +133,7 @@ export const MACHINE_REACH = {
   // stretch or lifted you up a face would be a NEW MECHANIC and wants its
   // own room rules, not a model swap. The arms differ because the shapes do:
   // a grapple drags from close in, a loader's blade reaches out front.
-  skidder: { verbs: ['dig', 'span'], arm: 2.3 },
+  skidder: { verbs: ['dig', 'span', 'fell'], arm: 2.3 },
   loader: { verbs: ['dig', 'span'], arm: 2.9 },
   // WORLD 2. The pump lowers a flooded trench the way the bucket lowers a
   // bank — a row at a time, so it reads. The pipe-layer needs NO new verb:
@@ -137,6 +145,12 @@ export const MACHINE_REACH = {
   // drum sits fixed and close to the chassis, so `arm` is short on purpose:
   // the flattener has to actually be THERE, not reach in from a distance.
   flattener: { verbs: ['flatten'], arm: 1.4 },
+  // World 3's: it moves nothing and breaks nothing. It takes HIM up.
+  cherrypicker: { verbs: ['rise'], arm: PICK.ahead },
+  // World 4's: it works from where it stands. What its light falls on wakes up.
+  floodlight: { verbs: ['shine'], arm: 12 },
+  // World 2's: it washes what is in its way until it is somebody (js/washer.js)
+  washer: { verbs: ['wash'], arm: 11 },
 };
 
 // ---- the palette ---------------------------------------------------------
@@ -153,6 +167,8 @@ export const TILES = {
   bank: solid('B'),
   brick: solid('K'),
   sheet: solid('F'),
+  // a floor until somebody stands on it (js/events.js)
+  lid: solid('L'),
   // A BELT carries you along it — the character carries the direction, so a
   // belt cannot disagree with itself about which way it runs.
   beltR: solid('C'),
@@ -169,8 +185,11 @@ export const TILES = {
   // the climb verb holds you on it. A solid ladder is a wall with a picture
   // of a ladder on it.
   ladder: { ch: 'H', solid: false },
+  // the wall of a house: whoever built the house draws it (js/land-events.js)
+  wall: solid('W'),
 };
-export const SOLID_CHARS = '#=GBKFCcT~';
+export const SOLID_CHARS = '#=GBKFLCcT~W';
+export const WALL_CHAR = 'W';
 export const BELT_CHARS = 'Cc';
 export const TARP_CHAR = 'T';
 export const WATER_CHAR = '~';
@@ -195,7 +214,7 @@ export const CLIMB_CHAR = 'H';
 
 const rows = (grid, r0, r1, c0, c1, ch) => {
   for (let r = r0; r <= r1; r++) {
-    for (let c = Math.max(0, c0); c <= Math.min(W - 1, c1); c++) grid[r][c] = ch;
+    for (let c = Math.max(0, c0); c <= Math.min(grid[0].length - 1, c1); c++) grid[r][c] = ch;
   }
 };
 // tile row cy (0 = bottom) is grid row H-1-cy
@@ -203,7 +222,7 @@ const rowOf = (cy) => H - 1 - cy;
 
 export const ground = () => ({
   kind: 'ground',
-  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, 0, W - 1, '#'),
+  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, 0, g[0].length - 1, '#'),
 });
 
 // A step up. Two tiles or less and the kid takes it; more and it is a wall
@@ -270,6 +289,47 @@ export const chasm = (c0, c1) => ({
   stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, c0, c1, ' '),
   pit: { c0, c1, backX: c0 - 3 },
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'span' },
+  blocksMachine: true,
+});
+
+// ---- THINGS THAT HAPPEN (js/events.js) -------------------------------------
+// Boxes to run through. Not a floor, not a wall, not in anybody's way.
+export const crates = (x, n = 3) => ({ kind: 'crates', x, crates: { x, n } });
+// A run dug through the ground. Its floor is the bottom row; `h` of 3 is open
+// to the sky, which is how you get out of it (put a tarp under that end).
+export const tunnel = (c0, c1, h = 2) => ({
+  kind: 'tunnel', c0, c1, h,
+  stamp: (g) => rows(g, rowOf(h), rowOf(1), c0, c1, ' '),
+  tunnel: { c0, c1, h },
+});
+// Planks over it. They hold for a third of a second. With `drum`, something
+// comes down the hole after him and chases him out.
+export const lid = (c0, c1, drum = false) => ({
+  kind: 'lid', c0, c1,
+  stamp: (g) => { rows(g, rowOf(3), rowOf(3), c0, c1, 'L'); rows(g, rowOf(2), rowOf(1), c0, c1, ' '); },
+  lid: { c0, c1, drum },
+});
+// A deck that drops, board by board, behind whoever is on it, and is hauled
+// back up when they have gone. There must be floor under all of it.
+export const loose = (c0, c1, cy) => ({
+  kind: 'loose', c0, c1, cy,
+  stamp: (g) => rows(g, rowOf(cy), rowOf(cy), c0, c1, 'L'),
+  loose: { c0, c1, cy },
+});
+// A row of big boards behind the walking line. Whatever comes through first,
+// boy or machine, sets them off. Nobody is ever stopped by one.
+export const dominoes = (x, n, gap = 1.6) => ({ kind: 'dominoes', x, n, gap, dominoes: { x, n, gap } });
+// A cable drum parked on the end of a deck. Walk past under it and it follows
+// you along the floor to the hole at `pit`, and goes down it.
+export const runaway = (x, cy, pit) => ({ kind: 'runaway', x, cy, runaway: { x, cy, pit } });
+// A gap too wide to jump, with a tower on the near lip that is only held up by
+// the bank in front of it. Dig the bank and the tower is the bridge.
+export const tower = (c0, c1) => ({
+  kind: 'tower', c0, c1,
+  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, c0, c1, ' '),
+  tower: { c0, c1 },
+  pit: { c0, c1, backX: c0 - 3 },
+  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'dig' },
   blocksMachine: true,
 });
 
@@ -565,16 +625,19 @@ export const shot = (x0, x1, framing) => ({ kind: 'shot', shot: { x0, x1, ...fra
 // that knows how a part becomes tiles, so a part cannot disagree with itself
 // the way a hand-drawn grid and a separate `pits` array could.
 
+export const widthOf = (room) => room?.w || 96;
 export function compile(room) {
+  const W = widthOf(room);
   const grid = Array.from({ length: H }, () => new Array(W).fill(' '));
   const out = {
-    name: room.name,
+    name: room.name, w: W,
     idea: room.idea || null,
     // a part helper may hand back SEVERAL parts (a scaffold is a ladder and
     // the deck it serves), so the list is flattened once, here
     parts: room.parts.flat(),
     bolts: [], golden: [], blueprint: null, pits: [], shots: [], machines: [], robots: [], hazards: [],
     pieces: [], obstacles: [], ladders: [], belts: [], tarps: [], water: [], pipes: [], hoists: [], planks: [],
+    crates: [], tunnels: [], lids: [], loose: [], dominoes: [], runaways: [], events: [], tower: null,
     ball: null, checkpoint: null, flag: null,
     spawn: { kid: { x: 4.5, y: GROUND }, machines: {} },
     exit: { x: W - 4, y: GROUND },
@@ -597,6 +660,14 @@ export function compile(room) {
     if (p.pipe) out.pipes.push(p.pipe);
     if (p.hoist) out.hoists.push(p.hoist);
     if (p.plank) out.planks.push(p.plank);
+    if (p.crates) out.crates.push(p.crates);
+    if (p.tunnel) out.tunnels.push(p.tunnel);
+    if (p.lid) out.lids.push(p.lid);
+    if (p.loose) out.loose.push(p.loose);
+    if (p.dominoes) out.dominoes.push(p.dominoes);
+    if (p.runaway) out.runaways.push(p.runaway);
+    if (p.event) out.events.push(p.event);
+    if (p.tower) out.tower = p.tower;
     if (p.drained) (out.drained ||= []).push(p.drained);
     if (p.checkpoint) out.checkpoint = p.checkpoint;
     if (p.flag) out.flag = p.flag;
@@ -605,6 +676,7 @@ export function compile(room) {
     if (p.exit) out.exit = p.exit;
     if (p.obstacle) out.obstacles.push({ ...p.obstacle, part: p });
     if (p.girderStack) out.stack = p.girderStack;
+    if (p.lift) out.lift = p.lift;
   }
   out.grid = grid;
 
@@ -645,9 +717,9 @@ export function compile(room) {
 // and reports the first thing that stops you — with the numbers, so the fix
 // is obvious rather than a guess.
 
-// The level's own counts (DESIGN §4.2). `x/100` is the level's completion
+// The level's own counts (DESIGN §4.2; 120 since the levels got longer, v18.2). `x/120` is the level's completion
 // figure, so a level with 97 bolts in it is a level whose HUD lies.
-export const LEVEL = { bolts: 100, golden: 3 };
+export const LEVEL = { bolts: 120, golden: 3 };
 
 // How far above a standable surface a bolt can hang and still be taken: the
 // jump apex (2.65) plus the collect radius, minus a margin, in tiles.
@@ -669,17 +741,20 @@ function finishedGrid(r) {
   for (const d of r.drained || []) {
     for (let c = d.c0; c <= d.c1; c++) g[H - 1 - d.cy][c] = '#';
   }
+  for (const l of r.lids) for (let c = l.c0; c <= l.c1; c++) g[H - 1 - 3][c] = ' ';
+  if (r.tower) for (let c = r.tower.c0; c <= r.tower.c1 + 1; c++) g[H - 1 - GROUND][c] = 'G';
   if (r.girder) {
     for (let c = r.girder.gap.c0; c <= r.girder.gap.c1; c++) {
       g[H - 1 - r.girder.gap.cy][c] = 'G';
     }
   }
+  for (const e of r.events) e.finished?.(g);
   return g;
 }
 
 // the surface height of the first solid at or below cy in column c, or null
 function surfaceBelow(g, c, cy) {
-  if (c < 0 || c >= W) return null;
+  if (c < 0 || c >= g[0].length) return null;
   for (let k = Math.min(cy, H - 1); k >= 0; k--) {
     if (SOLID_CHARS.includes(g[H - 1 - k][c])) return k + 1;
   }
@@ -722,6 +797,15 @@ export function deadAir(room) {
   for (const w of r.water || []) at.push((w.c0 + w.c1) / 2);
   for (const m of r.machines || []) at.push(m.x);
   if (r.ball) at.push(r.ball.px);
+  // a floor that goes is one ask, and what comes after you down the hole another
+  for (const l of r.lids) { at.push(l.c0); if (l.drum) at.push(l.c1 + 2); }
+  // …so is a deck that will not hold, the first push, and being chased
+  for (const c of r.crates) at.push(c.x);
+  for (const l of r.loose) at.push(l.c0, l.c1);
+  for (const d of r.dominoes) for (const k of [0, 0.5, 1]) at.push(d.x + k * (d.n - 1) * d.gap);
+  for (const q of r.runaways) at.push(q.x + 2.3, q.pit);
+  // Worlds 2 to 4 say for themselves where they ask something (js/world?-parts.js)
+  for (const e of r.events) at.push(...(e.asks || []));
   at.sort((a, b) => a - b);
 
   // THE DRIVE IS NOT DEAD AIR, and getting this wrong put an enemy somewhere
@@ -752,7 +836,7 @@ export function deadAir(room) {
     if (g > worst) { worst = g; where = prev; }
     prev = x;
   }
-  const end = r.finish?.x ?? r.exit?.x ?? W;
+  const end = r.finish?.x ?? r.exit?.x ?? r.w;
   if (clear(prev, end) > worst) { worst = clear(prev, end); where = prev; }
   return { worst: +worst.toFixed(1), where: Math.round(where), asks: at.length };
 }
@@ -799,9 +883,13 @@ function rideTime(r) {
   if (job.clears === 'dig') work = (job.size || 1) * RIDE.dig;
   else if (job.clears === 'span') work = RIDE.sling + RIDE.seat
     + (r.girder ? Math.abs(r.girder.seat.x0 - r.girder.stackX) / speed : 0);
+  else if (job.clears === 'fell') work = 3 * RIDE.fell;
   else if (job.clears === 'smash') work = 2 * RIDE.swing;
   else if (job.clears === 'drain') work = (job.size || 1) * RIDE.drain;
   else if (job.clears === 'flatten') work = (job.size || 1) * RIDE.flatten;
+  else if (job.clears === 'shine') work = (job.heads || 1) * RIDE.shine;
+  else if (job.clears === 'wash') work = (job.heads || 1) * RIDE.wash;
+  else if (job.clears === 'rise') work = (job.size || 1) * RIDE.rise;
   // A VERB WITH NO BRANCH LEAVES work AT 0 and the estimate quietly
   // under-counts — the failure this chain is most likely to have, because
   // nothing errors. Say so instead.
@@ -811,7 +899,7 @@ function rideTime(r) {
 }
 
 export function check(room) {
-  const r = compile(room);
+  const r = compile(room), W = r.w;
   const problems = [];
   const note = (s) => problems.push(s);
 
@@ -842,6 +930,15 @@ export function check(room) {
       if (p.c0 > t0 && p.c1 < t1) {
         note(`${r.name}: the ${m.type}'s track ${t0}…${t1} is cut by a hole at ${p.c0}…${p.c1} — it refuses cliffs, so it would be penned on one side`);
       }
+    }
+  }
+
+  // a cliff he is lifted onto must be one the basket gets above, with nothing
+  // over the edge of it to step out into
+  if (r.lift) {
+    if (r.lift.top - GROUND > PICK.high - 0.5) note(`${r.name}: the cliff at x=${r.lift.c0} is ${r.lift.top - GROUND} tall and the basket only goes to ${PICK.high}`);
+    for (let c = r.lift.c0 - 1; c < r.lift.c0 + 3; c++) for (let cy = r.lift.top; cy < r.lift.top + 3; cy++) {
+      if (solidAt(c, cy)) { note(`${r.name}: something solid at (cy ${cy}, x ${c}) is in the way of stepping out onto the cliff at x=${r.lift.c0}`); break; }
     }
   }
 
@@ -897,7 +994,7 @@ export function check(room) {
     // across — that is DESIGN's whole point for it — so it is checked here,
     // not just against the bolts sitting near it.
     const plankHere = r.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1);
-    if (!passable && !(o.clears && have.has(o.clears)) && !plankHere) {
+    if (!passable && !(o.clears && have.has(o.clears)) && !plankHere && !r.events.some((e) => e.crosses?.(o))) {
       note(`${r.name}: STUCK at x=${o.at} — a ${o.kind} of ${o.size} `
         + `(the kid clears ${o.kind === 'step' ? REACH.step : REACH.gap}${o.kind === 'step' ? ', or any height with a ladder on it' : ''})`
         + (o.clears ? `, and the machine that ${o.clears}s it has not been reached yet` : ' and no machine clears it'));
@@ -919,7 +1016,7 @@ export function check(room) {
   // the back half, and you board before you arrive at it
   for (const o of r.obstacles) {
     if (!o.clears) continue;
-    if (o.at < W * 0.45) {
+    if (o.at < Math.min(W, 96) * 0.45) {
       note(`${r.name}: the ride's payoff (the ${o.kind} at x=${o.at}) is in the first `
         + `${Math.round((o.at / W) * 100)}% of the room — a ride is beat 3–4, not the way in`);
     }
@@ -1063,6 +1160,30 @@ export function check(room) {
     }
   }
 
+  // ---- the floor that goes: he has to land on something, and get out -------
+  for (const l of r.lids) {
+    for (let c = l.c0; c <= l.c1; c++) {
+      if (!solidAt(c, 0)) { note(`${r.name}: the lid at ${l.c0}…${l.c1} drops him where there is no floor, at x=${c}`); break; }
+    }
+    const out = r.tarps.find((t) => t.cy === 0 && t.c0 > l.c1);
+    if (!out) note(`${r.name}: there is no way up out of the hole under the lid at ${l.c0}…${l.c1} — put a tarp on the tunnel's floor`);
+    else for (let c = l.c0; c <= out.c1; c++) {
+      if (solidAt(c, 1) || solidAt(c, 2)) { note(`${r.name}: the tunnel from the lid at ${l.c0} is blocked at x=${c}`); break; }
+    }
+  }
+  for (const l of r.loose) for (let c = l.c0; c <= l.c1; c++) {
+    if (!solidAt(c, GROUND - 1)) { note(`${r.name}: the loose deck at ${l.c0}…${l.c1} drops him where there is no floor, at x=${c}`); break; }
+  }
+  for (const q of r.runaways) {
+    if (!r.pits.some((p) => p.c0 === q.pit)) note(`${r.name}: the drum at x=${q.x} has no hole at ${q.pit} to end up in`);
+    for (let c = Math.floor(q.x) + 1; c < q.pit; c++) if (solidAt(c, GROUND) || !solidAt(c, GROUND - 1)) { note(`${r.name}: the drum at x=${q.x} cannot roll past x=${c}`); break; }
+  }
+  for (const e of r.events) e.check?.(r, solidAt, (m) => note(`${r.name}: ${m}`));
+  // …and the tower stands on the lip, right behind the bank that holds it up
+  if (r.tower && !(r.bank && r.tower.c0 - r.bank.c1 >= 2 && r.tower.c0 - r.bank.c1 <= 4)) {
+    note(`${r.name}: the tower at x=${r.tower.c0} needs a bank ending two to four tiles before it`);
+  }
+
   // ---- the plank: a floor on both banks, open air underneath ------------
   // No shaft, no cycle — it never leaves the height band `cy0 ± PLANK_DROP`,
   // so the only two ways this can be wrong are the ones a still picture
@@ -1139,7 +1260,7 @@ export function check(room) {
   // obviously wrong; two stretches of water read as one pond and are not.
   for (const w of r.water) {
     if (!w.respawns) continue;
-    const back = w.c0 - 3;
+    const back = r.pits.find((p) => p.c0 === w.c0)?.backX ?? w.c0 - 3;       // where the hole itself hands him back
     if (back < 0 || !solidAt(back, GROUND - 1)) {
       note(`${r.name}: the deep water at ${w.c0}…${w.c1} has no dry lip to hand you back to `
         + `(x=${back} is not standable) — deep water returns you like a hole, and a return `
@@ -1173,6 +1294,7 @@ export function check(room) {
     // DESIGN gives instead of one, on purpose, for a gap this rule would
     // otherwise refuse outright.
     if (r.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1)) continue;
+    if (r.events.some((e) => e.crosses?.(o))) continue;   // …nor is one an event bridges
     const slack = o.kind === 'step'
       ? REACH.jumpUp - o.size
       : REACH.jumpAcross - o.size;
@@ -1222,6 +1344,11 @@ export function check(room) {
     // get to must be in this model, or the check refuses correct rooms.
     if (r.hoists.some((h) => col >= h.c0 - BOLT_SPREAD && col <= h.c1 + BOLT_SPREAD
       && cy >= h.cy0 - 0.5 && cy <= h.cy1 + BOLT_REACH)) return true;
+    // …and A BASKET takes him to anything over the truck's own run
+    if (r.machines.some((m) => m.verbs.includes('rise') && col >= m.track[0] + PICK.ahead - 1.5 && col <= m.track[1] + PICK.ahead + 1.5
+      && cy >= GROUND && cy <= GROUND + PICK.high + 2)) return true;
+    // …and whatever an event can throw him at (js/world?-parts.js)
+    if (r.events.some((e) => e.reaches?.(cy, col))) return true;
     // …and A PLANK TIPS, so its own deck reaches from cy0 - PLANK_DROP (the
     // low end, under someone's own weight) to cy0 + PLANK_DROP (the high
     // end) — same debt, paid the same way.
@@ -1239,7 +1366,9 @@ export function check(room) {
     const cy = H - 1 - row;
     const t = surfaceBelow(fin, col, cy);
     const overAHole = t === null;
-    if (!overAHole && cy - t < 2) {
+    // …unless it lies back the way nobody runs, behind where the floor dropped him
+    const behind = r.lids.some((l) => r.tunnels.some((q) => q.c0 <= col && l.c0 <= q.c1 && l.c0 >= q.c0 && l.c0 - col > 2 && cy <= q.h));
+    if (!overAHole && cy - t < 2 && !behind) {
       note(`${r.name}: the golden bolt at (cy ${cy}, x ${col}) is ${(cy - t).toFixed(0)} tile(s) off the floor — `
         + 'you would take it by walking, and a secret you cannot miss is not a secret');
     }

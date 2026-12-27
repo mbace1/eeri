@@ -10,8 +10,8 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { art } from './glyphs.js?v=65';
-import { t } from './lang.js?v=65';
+import { art } from './glyphs.js?v=78';
+import { t } from './lang.js?v=78';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {
@@ -61,6 +61,8 @@ export class Input {
     let gp = null;
     for (const p of pads) if (p && p.connected) { gp = p; break; }
     if (!gp) return;
+    // whose pad it is decides what is drawn on the button in the bubble (cue.js)
+    this.padKind = /dualsense|dualshock|playstation|wireless controller|054c/i.test(gp.id || '') ? 'ps' : 'xb'; this.gp = gp;
     const prev = this._pad || (this._pad = {});
     const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
     const lx = gp.axes[0] || 0, ly = gp.axes[1] || 0;
@@ -79,6 +81,12 @@ export class Input {
       prev[k] = now[k];
       if (now[k]) { this.press(k); this.padSeen = true; } else this.release(k);
     }
+  }
+
+  /** A nudge in the hands, where the pad can. Never the reason anything fails. */
+  rumble(k = 0.5, ms = 90) {
+    if (!this.padSeen) return;
+    try { this.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, k), weakMagnitude: Math.min(1, k * 0.7) })?.catch?.(() => {}); } catch { /* this one cannot */ }
   }
 
   // ← −1 · 0 · +1 →

@@ -91,6 +91,9 @@ for (const [name, m] of Object.entries(manifest.models)) {
   // solid thing the game spins and bobs whole. Saying so beats exempting it:
   // a prop that quietly grew an animated part would still be caught.
   const skinned = m.rig === 'skinned', prop = m.rig === 'prop';
+  // …and a SUIT is worn: js/suits.js cuts it at its joints and hangs the pieces
+  // on the block machine, which is the one holding the contract
+  if (m.rig === 'suit') continue;
   if (prop) {
     ok(`prop "${name}" declares no moving parts`,
       !m.nodes?.length && !m.clips?.length);
@@ -253,7 +256,7 @@ s.listen(0, '127.0.0.1', async () => {
   const fetched = new Set();
   p.on('request', (r) => {
     const m = r.url().match(/\/assets\/(2d|3d)\/([^?]+)/);
-    if (m) fetched.add(m[2]);
+    if (m) { fetched.add(m[2]); fetched.add(path.basename(m[2])); }
   });
   p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   // hub/shell.js (the HOME button) and the toko/js/signature.js badge are
@@ -377,7 +380,7 @@ s.listen(0, '127.0.0.1', async () => {
 
   // a bolt collects on touch
   const n0 = await p.evaluate(() => window.__eeri.collected());
-  await p.evaluate(() => window.__eeri.debug.setPos(30.5, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(8.5, 4.2));
   await p.waitForTimeout(ms(400));
   ok('walking into a bolt collects it', await p.evaluate(() => window.__eeri.collected()) > n0);
 
@@ -457,8 +460,8 @@ s.listen(0, '127.0.0.1', async () => {
 
   // ---- the level's own furniture --------------------------------------
   const counts = await p.evaluate(() => window.__eeri.debug.counts());
-  ok('the HUD counts THIS level: a hundred bolts and three golden',
-    counts.ofBolts === 100 && counts.ofGolden === 3, JSON.stringify(counts));
+  ok('the HUD counts THIS level: a hundred and twenty bolts and three golden',
+    counts.ofBolts === 120 && counts.ofGolden === 3, JSON.stringify(counts));
 
   const cp = await p.evaluate(() => window.__eeri.debug.checkpoint());
   ok('the level has a midway checkpoint, and it starts unlit', cp && !cp.lit, JSON.stringify(cp));
@@ -519,6 +522,9 @@ s.listen(0, '127.0.0.1', async () => {
   // above ends within the ball's six-tile wake radius, so it is mid-cycle
   // when we get here, and a fixed sleep is a coin flip in a sandbox that
   // runs the clock several times slower than the wall clock.
+  // (in LEVEL 11, since the first level was rebuilt round things that fall)
+  await p.evaluate(() => window.__eeri.debug.goSite(10));
+  await p.waitForFunction(() => window.__eeri.site() === 10 && !window.__eeri.debug.transitioning(), null, { timeout: ms(30000) });
   await p.evaluate(() => window.__eeri.debug.setPos(4, 4.2));
   const rested = await p.waitForFunction(
     () => window.__eeri.debug.hazard()?.state === 'rest', null, { timeout: ms(20000) })
@@ -541,7 +547,8 @@ s.listen(0, '127.0.0.1', async () => {
     };
     tick();
   });
-  await p.evaluate(() => window.__eeri.debug.setPos(37, 4.2));
+  // (in the ball's own path)
+  await p.evaluate(() => window.__eeri.debug.setPos(50.9, 4.2));
   // the wind-up is 0.9s of GAME time and this sandbox runs several times
   // slower than the wall clock, so the budget is the frame rate's, not the
   // hazard's — the ORDER below is the actual assertion
@@ -570,18 +577,18 @@ s.listen(0, '127.0.0.1', async () => {
   // under it deliberately. The cab parks on its own track, not wherever
   // there happened to be floor.
   await p.evaluate(() => {
-    window.__eeri.exc.x = 56; window.__eeri.exc.vx = 0; window.__eeri.player.mercyT = 0;
+    window.__eeri.exc.vx = 0; window.__eeri.player.mercyT = 0;
   });
   let rode = await mountUp();
   ok('back in the cab, clear of the ball', rode);
 
-  // drive the cab under the ball deliberately — it hangs at 39 now, off the
-  // machine's own run, which is the entire point of having moved it
-  await p.evaluate(() => { window.__eeri.exc.x = 38.4; window.__eeri.player.mercyT = 0; });
+  // put the cab under the ball deliberately
+  await p.evaluate(() => { window.__eeri.exc.x = 51.4; window.__eeri.player.mercyT = 0; });
   const thrown = await p.waitForFunction(() => window.__eeri.mode() !== 'riding', null, { timeout: ms(10000) }).then(() => true).catch(() => false);
   ok('a hit takes the ride, not the run (thrown clear of the cab)', thrown);
 
   // ---- the loop: dangerous until tamed, and a machine-shaped exit -------
+  await p.evaluate(() => { location.hash = '#eeri-1-1'; });
   await p.reload({ waitUntil: 'load' });
   await p.waitForFunction(() => !!window.__eeri && window.__eeri.player.grounded, null, { timeout: ms(8000) });
   ok('the machine starts UNMANNED', await p.evaluate(() => !window.__eeri.debug.tamed()));
@@ -594,11 +601,11 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the level ends in a flag, and it starts unbuilt',
     await p.evaluate(() => window.__eeri.debug.flag()?.phase) === -1,
     'phase=' + await p.evaluate(() => window.__eeri.debug.flag()?.phase));
-  await p.evaluate(() => window.__eeri.debug.setPos(80, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 6, 6.5));
   await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 0, null, { timeout: ms(8000) }).catch(() => {});
   ok('coming up on it starts building it',
     await p.evaluate(() => window.__eeri.debug.flag()?.phase) >= 0);
-  await p.evaluate(() => window.__eeri.debug.setPos(89, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 2.4, 6.5));
   const built = await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 2,
     null, { timeout: ms(10000) }).then(() => true).catch(() => false);
   ok('and arriving finishes it — all three phases', built,
@@ -608,7 +615,7 @@ s.listen(0, '127.0.0.1', async () => {
 
 
   // the kid cannot pass the bank on foot — three tiles is above his jump
-  await p.evaluate(() => window.__eeri.debug.setPos(82, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(78, 4.2));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   await p.waitForTimeout(ms(1200));
   for (let i = 0; i < 6; i++) {
@@ -618,7 +625,7 @@ s.listen(0, '127.0.0.1', async () => {
     await p.waitForTimeout(ms(220));
   }
   await p.evaluate(() => window.__eeri.debug.release('right'));
-  const blocked = await p.evaluate(() => window.__eeri.player.x) < 84;
+  const blocked = await p.evaluate(() => window.__eeri.player.x) < 80;
   ok('the kid alone cannot get past the bank', blocked,
     'x=' + await p.evaluate(() => window.__eeri.player.x));
 
@@ -626,25 +633,25 @@ s.listen(0, '127.0.0.1', async () => {
   // approached on the machine's own rhythm: a sweep can knock the kid away
   // mid-try, so each attempt walks back up and the mount move itself gets
   // real time to play out (a sandbox with no GPU runs the clock ~5× slow).
-  await p.evaluate(() => { window.__eeri.exc.x = 56; });
+  await p.evaluate(() => { window.__eeri.exc.x = 66; });
   let ride = await mountUp();
   ok('reading the cycle gets you into the cab', ride);
   ok('and taming it kills the beacon', await p.evaluate(() => window.__eeri.debug.tamed()));
 
   // the bucket digs the bank down — the machine changes the level
-  await p.evaluate(() => { window.__eeri.exc.x = 83; window.__eeri.debug.press('down'); });
+  await p.evaluate(() => { window.__eeri.exc.x = 78.5; window.__eeri.debug.press('down'); });
   const dug = await p.waitForFunction(() => window.__eeri.debug.bank()?.cleared, null, { timeout: ms(45000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('down'));
   ok('the bucket digs the bank away', dug,
     'remaining=' + await p.evaluate(() => window.__eeri.debug.bank()?.remaining));
   ok('and the map really changed, not just the picture',
-    await p.evaluate(() => !window.__eeri.level.solidCell(86, 4)));
+    await p.evaluate(() => !window.__eeri.level.solidCell(81, 4)));
 
   // out on foot, through the gate the machine opened — and the gate does
   // not end the job any more: the level goes beyond one room
   await p.evaluate(() => { window.__eeri.debug.press('action'); window.__eeri.debug.release('action'); });
   await p.waitForFunction(() => window.__eeri.mode() === 'foot', null, { timeout: ms(20000) }).catch(() => {});
-  await p.evaluate(() => window.__eeri.debug.setPos(88, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 2, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   // A long window, not 8s: this walk is ~4.5 tiles plus the flag's build and
   // the site load, and a sandbox with no GPU renders at a handful of frames a
@@ -664,7 +671,7 @@ s.listen(0, '127.0.0.1', async () => {
   // again with the level rather than running on across the job
   const c2 = await p.evaluate(() => window.__eeri.debug.counts());
   ok('the bolt count is the LEVEL\'s, and starts again with it',
-    c2.bolts === 0 && c2.ofBolts === 100, JSON.stringify(c2));
+    c2.bolts === 0 && c2.ofBolts === 120, JSON.stringify(c2));
 
   // ---- SITE 2: the flattener — a sheet driven flat, no hold required ------
   ok('the new room\'s machine is unmanned again', await p.evaluate(() => !window.__eeri.debug.tamed()));
@@ -728,7 +735,7 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the kid crosses the flattened sheet on foot', crossed,
     'x=' + await p.evaluate(() => window.__eeri.player.x));
 
-  await p.evaluate(() => window.__eeri.debug.setPos(88, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 6, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const site3 = await p.waitForFunction(() => window.__eeri.site() === 2 && !window.__eeri.debug.transitioning(), null, { timeout: ms(20000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('right'));
@@ -768,9 +775,12 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the first swing cracks the wall', cracked);
   ok('…and a cracked wall is still a wall',
     await p.evaluate(() => window.__eeri.debug.wall()?.cracked && !window.__eeri.debug.wall()?.cleared));
+  ok('…and the picture is of a CRACKED wall', (await p.evaluate(() => window.__eeri.debug.wall().shown.join())) === '1');
   const smashed = await p.waitForFunction(() => window.__eeri.debug.wall()?.cleared, null, { timeout: ms(30000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('down'));
   ok('the second brings it down', smashed);
+  // it once stood there whole while he walked through it
+  ok('…and the picture is of a wall that is down', (await p.evaluate(() => window.__eeri.debug.wall().shown.join())) === '2');
   ok('and the map really changed — the brick is gone',
     await p.evaluate(() => !window.__eeri.level.solidCell(82, 4)));
 
@@ -782,7 +792,7 @@ s.listen(0, '127.0.0.1', async () => {
   // GATE, which is the world's curtain rather than the level's
   ok('the last level flies the big flag',
     await p.evaluate(() => window.__eeri.debug.flag()?.big) === true);
-  await p.evaluate(() => window.__eeri.debug.setPos(85, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 3, 6.5));
   await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 2, null, { timeout: ms(12000) }).catch(() => {});
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const bigRaised = await p.waitForFunction(() => window.__eeri.debug.flag()?.raised,
@@ -791,7 +801,7 @@ s.listen(0, '127.0.0.1', async () => {
   ok('and it is run past like any other', bigRaised);
   ok('but it does NOT end the world by itself', await p.evaluate(() => !window.__eeri.debug.cleared()));
 
-  await p.evaluate(() => window.__eeri.debug.setPos(89, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x + 1, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const walkedOut = await p.waitForFunction(() => window.__eeri.debug.cleared(), null, { timeout: ms(25000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('right'));
@@ -872,7 +882,9 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the foreground lane can crop the top of the frame', contract.fore.y1 >= 12,
     'fore y1=' + contract.fore.y1);
   ok('…and the bottom', contract.fore.y0 <= -1, 'fore y0=' + contract.fore.y0);
-  ok('the foreground sits in front of the gameplay plane', contract.fore.z > 0);
+  // …and BEHIND him, since v16.2: all of it stands on the ground, and a column in
+  // front of the running line is a wall you can walk through
+  ok('nothing painted that stands on the ground stands in front of him', contract.fore.z < 0 && contract.fore.z > contract.near.z, contract.fore.z);
   ok('the layer stack is genuinely stacked, not co-planar',
     new Set(Object.values(contract).map((c) => c.z)).size === Object.keys(contract).length,
     Object.values(contract).map((c) => c.z).join(','));
@@ -1329,11 +1341,11 @@ s.listen(0, '127.0.0.1', async () => {
   // fetch check fails on `bucket_v1.glb` alone. Kept while it is still
   // `placeholder` because the gap is in the tour, not in the asset, and
   // finding it again the hard way is worth more than one `goSite`.
-  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [9, 'nightshift']]) {
+  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift']]) {
     await p.evaluate((n) => window.__eeri.debug.goSite(n), i);
     const got = await p.waitForFunction(
-      (w) => window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
-      want, { timeout: ms(15000) }).then(() => true).catch(() => false);
+      ([n, w]) => window.__eeri.site() === n && window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
+      [i, want], { timeout: ms(15000) }).then(() => true).catch(() => false);
     ok(`site ${i + 1} wears its own world (${want})`, got,
       'world=' + await p.evaluate(() => window.__eeri.debug.world()));
   }
@@ -1346,7 +1358,8 @@ s.listen(0, '127.0.0.1', async () => {
     const live = [];
     for (const kind of ['models', 'pieces']) {
       for (const m of Object.values(manifest[kind] || {})) {
-        if (m.status === 'live') live.push(path.basename(m.file));
+        // (a machine's own body comes when a level has that machine in it)
+        if (m.status === 'live' && m.rig !== 'suit') live.push(path.basename(m.file));
       }
     }
     for (const layers of Object.values(manifest.layers || {})) {
@@ -1434,35 +1447,17 @@ s.listen(0, '127.0.0.1', async () => {
   }
 
   // ---- the two MOMENTS on the rig ---------------------------------------
-  // `stomp` and `hurt` are one-shot clips over the top of the state machine,
-  // and the first wiring of them never fired at all: main.js resolves stomps
-  // and hits AFTER player.update() has drawn the frame, so a flag set then
-  // was cleared at the top of the next update before the visual read it.
-  // Nothing else in the suite would notice — the game plays identically with
-  // a rig that simply never reacts.
+  // A bounce and a hit are resolved by main.js AFTER player.update() has drawn
+  // the frame, and the first wiring of them never fired at all. Nothing else in
+  // the suite would notice: the game plays the same with a boy who never reacts.
   {
-    const rigged = await p.evaluate(() => !!window.__eeri.player.kid.clips);
-    ok('the kid is on a skinned rig with clips', rigged);
-    if (rigged) {
-      const has = await p.evaluate(() => Object.keys(window.__eeri.player.kid.clips.actions));
-      ok('the rig carries stomp and hurt', has.includes('stomp') && has.includes('hurt'), has.join(','));
-
-      await p.evaluate(() => window.__eeri.player.bounce());
-      ok('a bounce plays the stomp clip',
-        await p.evaluate(() => window.__eeri.player.kid.clips.current) === 'stomp');
-
-      await p.evaluate(() => { window.__eeri.player.mercyT = 0; window.__eeri.player.struck(window.__eeri.player.x + 5); });
-      ok('a hit plays the hurt clip',
-        await p.evaluate(() => window.__eeri.player.kid.clips.current) === 'hurt');
-
-      // …and it must RELEASE. Judged on game time, never the wall clock:
-      // this sandbox renders at a handful of frames a second.
-      const t0 = await p.evaluate(() => window.__eeri.player.t);
-      const freed = await p.waitForFunction(
-        (t) => window.__eeri.player.t > t + 1.2 && !window.__eeri.player.kid.clips.shotUntil,
-        t0, { timeout: ms(60000) }).then(() => true).catch(() => false);
-      ok('…and a one-shot hands the rig back to the state machine', freed);
-    }
+    ok('Eeri is on the model that can act', await p.evaluate(() => !!window.__eeri.player.kid.actor));
+    ok('a bounce turns him over', await p.evaluate(() => { const P = window.__eeri.player; P.bounce(); return !!P.kid.actor.flip; }));
+    ok('a hit throws him', await p.evaluate(() => { const P = window.__eeri.player; P.mercyT = 0; P.struck(P.x + 5); return P.kid.actor.hurtT > 0; }));
+    // …and it must let go again. Judged on game time, never the wall clock
+    const t0 = await p.evaluate(() => window.__eeri.player.t);
+    ok('…and it lets go of him again', await p.waitForFunction((t) => { const P = window.__eeri.player; return P.t > t + 1.2 && !P.kid.actor.flip && !(P.kid.actor.hurtT > 0); },
+      t0, { timeout: ms(60000) }).then(() => true).catch(() => false));
   }
 
   scrubKnown404s();

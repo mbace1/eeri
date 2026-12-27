@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=65';
-import { craftMat, craftBox } from './craft.js?v=65';
+import { PAL, mix } from './palette.js?v=78';
+import { craftMat, craftBox, snugBox } from './craft.js?v=78';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -22,7 +22,7 @@ export function buildCraneModel(tint = 0) {
   const nodes = {};
   const M = (c) => craftMat(T(c), 'balsa');   // painted wood (§3.3)
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const cyl = (parent, r, h, c, x, y, z, seg = 10) => {
@@ -101,7 +101,7 @@ export function buildCraneModel(tint = 0) {
     box(boom, L, 0.12, 0.16, PAL.MACHINE, L / 2, dy, 0);      // chords
   }
   for (let i = 0.4; i < L - 0.2; i += 0.72) {                   // lattice web
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.13), M(PAL.MACHINE_DK));
+    const w = new THREE.Mesh(snugBox(0.07, 0.42, 0.13), M(PAL.MACHINE_DK));
     w.position.set(i, 0, 0); w.rotation.z = (i % 1.44 < 0.72) ? 0.6 : -0.6;
     boom.add(w);
   }
@@ -128,6 +128,7 @@ export function buildCraneModel(tint = 0) {
 
 const TOP = 2.8, ACCEL = 3.4, GRAV = 30;
 const WIND = 0.7, SWING = 0.95, RESET = 0.7;
+const BACK = 1.25;               // how far it is drawn back: the wait is the fun of it
 
 export class Crane {
   constructor(level, x, y, asset, tamed = true) {
@@ -138,6 +139,9 @@ export class Crane {
     this.drop = asset.ballDrop ?? 2.5;
     this.boomLen = asset.boomLen ?? 4.6;
     this.tamed = tamed;
+    this.asleep = false;     // World 1: a parked machine naps (js/sleep.js)
+    this.waits = false;      // it has bumped him once: the ball hangs still
+    this.stir = 0;
     this.x = x; this.y = y; this.vx = 0; this.vy = 0;
     this.hw = 1.6; this.h = 2.3;
     this.face = 1; this.turn = -0.15;
@@ -174,7 +178,10 @@ export class Crane {
   seatWorld(v) { return this.n.seat.getWorldPosition(v); }
   stepWorld(v) { return this.n.step.getWorldPosition(v); }
   ballWorld(v) { return this.n.ball.getWorldPosition(v); }
-  tame() { this.tamed = true; }
+  tame() {
+    this.tamed = true;
+    if (this.asleep) { this.asleep = false; this.squashV = 1.5; }   // up with a hop
+  }
 
   // true while the ball is coming through the bottom of its arc
   get striking() { return this.swing === 'strike' && this.swingT > 0.18 && this.swingT < 0.62; }
@@ -194,7 +201,10 @@ export class Crane {
     this.vy -= GRAV * dt;
     const my = this.level.moveY(this.box(), this.vy * dt);
     this.y = my.y; if (my.hit) this.vy = 0;
-    if (this.swing === 'rest' && Math.sin(this.t * 0.55) > 0.985) this.heave();
+    if (this.asleep) {
+      // the ball hangs still and the jib only nods (js/sleep.js)
+      this.boomTarget = 0.42 + this.stir * (0.08 + Math.sin(this.t * 4) * 0.03);
+    } else if (this.swing === 'rest' && !this.waits && Math.sin(this.t * 0.55) > 0.985) this.heave();
     this.animate(dt, 0);
   }
 
@@ -222,7 +232,9 @@ export class Crane {
 
     if (controls) {
       const dir = (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0);
-      this.boomTarget = Math.max(0.12, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
+      // DOWN SWINGS; it does not lower the jib as well. It did both, and a held
+      // button put the ball a tile under the ground it was swinging over.
+      this.boomTarget = Math.max(0.4, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
       if (controls.swing) this.heave();
     }
     this.animate(dt, drive);
@@ -248,11 +260,11 @@ export class Crane {
     // the arc: wind back slow, come through fast, settle
     this.swingT += dt;
     if (this.swing === 'wind') {
-      this.angle = -1.05 * Math.min(1, this.swingT / WIND) ** 2;
+      this.angle = -BACK * Math.min(1, this.swingT / WIND) ** 2;
       if (this.swingT >= WIND) { this.swing = 'strike'; this.swingT = 0; }
     } else if (this.swing === 'strike') {
       const k = Math.min(1, this.swingT / SWING);
-      this.angle = -1.05 * Math.cos(k * Math.PI * 2) * (1 - k * 0.45);
+      this.angle = -BACK * Math.cos(k * Math.PI * 2) * (1 - k * 0.45);
       if (this.swingT >= SWING) { this.swing = 'settle'; this.swingT = 0; }
     } else if (this.swing === 'settle') {
       this.angle += (0 - this.angle) * Math.min(1, 5 * dt);
@@ -263,18 +275,20 @@ export class Crane {
     // the cable hangs from the boom head, so the swing is about that point
     n.arm.rotation.z = -this.angle - n.boom.rotation.z;
 
-    for (const spin of n.wheels.children) spin.rotation.z -= (this.vx * dt) / 0.25;
+    for (const spin of n.wheels.children) spin.rotation.z -= (this.vx * dt) / (spin.userData.r || 0.25);
 
     this.squashV += (1 - (1 + this.squash)) * 30 * dt - this.squashV * 8 * dt;
     this.squash += this.squashV * dt;
     if (n.wheels.parent) n.wheels.parent.scale.y = 1 + Math.max(-0.18, Math.min(0.1, this.squash));
 
     if (n.beacon) {
-      n.beacon.visible = !this.tamed;
+      n.beacon.visible = !this.tamed && !this.asleep;
       if (!this.tamed) n.beacon.rotation.y += dt * 5.2;
     }
 
-    n.house.position.y = 0.88 + Math.sin(this.t * 34) * (drive ? 0.009 : 0.005);
+    n.house.position.y = this.asleep
+      ? 0.88 + Math.sin(this.t * 1.7) * 0.035        // …asleep, it breathes
+      : 0.88 + Math.sin(this.t * 34) * (drive ? 0.009 : 0.005);
     const lean = -Math.sign(this.vx) * Math.min(0.035, Math.abs(this.vx) * 0.012);
     this.group.rotation.z += (lean - this.group.rotation.z) * Math.min(1, 3 * dt);
     this.group.position.set(this.x, this.y, this.group.position.z);
@@ -284,7 +298,7 @@ export class Crane {
     this.shadow.visible = gy > -3;
 
     this.puffT -= dt;
-    if (this.puffT <= 0) {
+    if (this.puffT <= 0 && !this.asleep) {
       this.puffT = drive ? 0.28 : 0.62;
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {

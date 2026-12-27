@@ -1,5 +1,431 @@
 # EERI — versions
 
+## v18.5 — Bath time
+
+- **A pressure washer** in 2-2: a truck with a water tank and a spray cannon. ▲ ▼
+  aim the water. Under the mud there are two enormous bath ducks. Hose them clean,
+  lump by lump, and they wake up, squeak, and carry him across. The brown pool
+  turns blue.
+- The washer is a card in the workshop too (WASHER / PESURI).
+- **The goods lift always picks him up now**, and it waits a moment at the top and
+  the bottom. It could go up straight through him, and he had to be lucky to get off.
+
+## v18.4 — Real houses
+
+- **The house, the sawmill, the pumping station and the night depot are properly
+  built now**: painted planks and corrugated card, balsa beams with brass pins,
+  windows with curtains and flower boxes, a door standing open, sloping roofs and
+  chimneys. The same inside.
+- The materials are cut out of the new farm paintings, so the farm will match.
+- Scenery no longer pops up over a hole or through the wall of a house.
+
+## v18.3 — A proper log truck
+
+- **The log truck in 3-3 is a real one.** The painted truck cab, a trailer with
+  steel posts and wooden boards, bark on the logs and a stronger grab. No face
+  drawn on its side.
+
+## v18.2 — Up and down
+
+The levels go somewhere now: over hills, up cliffs, and indoors.
+
+- **Every level is a third longer,** and none of them is flat. Hills to run over,
+  slopes to run down, cliffs to jump off.
+- **Five places to walk into.** A house in 1-2, a pump station in 2-2, a giant
+  tree in 3-2, a sawmill in 3-3 and a shed in 4-1. The front wall slides away
+  when he goes in, and the way out is upstairs.
+- **The tree feller.** 3-1 has a machine that saws trees down. They fall, and he
+  runs on over them.
+- **The sawmill** has a belt, a big saw and a fountain of wood chips that throws
+  him upstairs. Outside, a log lorry is loaded, and he rides off on the logs.
+- **Eight new cards on his building table:** hill, leap, slope, house, oak,
+  sawmill, shed and tree feller, on a shelf of their own. The dice is down by
+  PLAY now.
+- **Trampolines are kinder.** Stand on one a moment and it throws you, and the
+  decks after them are easier to reach. In 1-3 there was a cliff with no way up
+  for whoever missed the trampoline; now there is a ladder.
+- `js/land-parts.js`, `js/land-events.js`. The iPad version does not have any of
+  this yet.
+
+## v18.1 — The ball
+
+He has a ball in his pocket, and it does what the whistle used to do, only you
+can see it.
+
+- **Ⓑ throws the ball.** It aims for him: at the sleeping machine, at a box with
+  a friend in it, at a lid, at a robot. Then it bounces back into his hand. The
+  whistle is gone.
+- **Digging is one press, one big bite.** Ⓐ takes a whole row out of the bank,
+  and there is something stuck in every row: a duck, a boot, a crown.
+- **The friends he finds come along,** in a row behind him, all the way to the
+  flag.
+- **Better machines.** The digger, crane, roller, pump truck, log machine and
+  dump truck are the new detailed models, cut at the joints and moved by the
+  game, so buckets touch the dirt and the ball hits the wall.
+- **His building table has 36 cards** on three shelves, twelve of them new: a
+  bullseye with a net of bolts over it, skittles, a trapdoor drum, a tower to
+  climb, a conveyor belt and more. Three rules for a whole site: moon, snow and
+  tiny Eeri. A dice makes one for him.
+- **Eight extra sites** in the menu, to play and to take apart.
+- **The end of a level is one clear card,** and so is the end of a world. Words
+  used to land on top of each other.
+- **PlayStation controllers** get their own button pictures, and a card that
+  shows what each button does.
+- **Clearer and brighter.** More colour in every world, no white line round
+  Eeri, no coloured patches on him in the night levels, conveyor belts that look
+  like conveyor belts, a little red steamroller instead of the robot vacuum,
+  calmer scenery, and the blurry things that hung in front of the picture are
+  gone. An iPad sees him 7% bigger.
+- **The flickering underground is fixed,** and stones no longer hang half out
+  over a hole.
+- `js/ball.js`, `js/buried.js`, `js/rules.js`, `js/suits.js`, `js/paper.js`,
+  `js/padcard.js`. The iPad version does not have any of this yet.
+
+## v18.0 — New machines
+
+Worlds 3 and 4 each get a ride of their own. Both do something no other machine
+in the game does, and the jobs they replace were World 1's over again.
+
+- **World 3: the cherry picker.** He stands in the basket and goes up through
+  the treetops. The leaves rustle and part, a bird flies out, and he steps out
+  on a cliff nothing else gets him to. In 3-3 there is a deck in the way, so he
+  goes round it. He can jump out anywhere; an empty basket comes down again.
+- **World 4: the floodlight truck.** He stands on the roof and tips the big
+  lamp. What it shines on wakes up: flowers asleep in their pots lift their
+  heads, open, and hold him. In 4-2 they fill a hole, in 4-3 they are a stair up
+  to the last lamp of all. Roughly right is right: near a flower the lamp leans
+  toward it by itself.
+- **Everything that flies has its colours back.** Confetti, dust, chips and
+  leaves had been drawn black, in every level, for a long time.
+- **You can see why.** On an upright phone the cliffs of World 3 are off the
+  screen, so their picture hangs beside the machine, as in World 2. In 1-3 the
+  wall is back in the same picture as the crane.
+- Three flat green circles behind 3-3 are gone.
+- `js/picker.js`, `js/floodtruck.js`, `js/world3-*.js`, `js/world4-*.js`;
+  `test/things3.cjs`, `test/things4.cjs`.
+- The iPad version does not have any of this yet.
+
+## v17.3 — His own surprises
+
+- **The surprises are on his building table.** Nine new cards: boxes, a floor
+  that goes, boards that fall in a row, a lid that throws him up on water, the
+  raft, the big tree, a row of trees, the dark with its red button, and lamps
+  that light as he passes. Any piece works in any world, next to any other, and
+  every level he can make can be finished. The surprises come first on the
+  table, and the example level is nearly all surprises.
+- **The table fits.** On an iPad held upright the last cards used to be off the
+  glass, and on small phones words were cut. Links and levels already made are
+  unchanged.
+- **He is as big in every world.** On a phone held upright World 3 and the
+  machines of World 1 were framed so wide that he shrank to two thirds. No level
+  may do that now (`test/rooms.mjs`).
+- **Tidier forest.** Trees sliced off straight, loose scraps in the sky and a
+  tree standing on air are gone from the paintings behind World 3.
+- **Boxes stay on the ground.** Burst boxes used to drop down in front of the
+  soil or balance on a corner. They land flat now.
+- **4-3: nothing stops him while the dark is at his heels.** The roller in the
+  middle of the chase is a stack of boxes now.
+- `js/ownroom.js`, `js/maker.js`; `test/maker.mjs`, `test/maker.cjs`.
+- The iPad version does not have any of this yet.
+
+## v17.2 — The water, the trees and the lights
+
+Worlds 2 to 4 rebuilt the way World 1 was: each has one big surprise of its own,
+and it grows over its three levels.
+
+- **World 2: the water comes.** In 2-1 he drops into a dry trench, a plate blows
+  off a pipe, and the water lifts him out on a raft. The next one carries him
+  sixteen tiles, either way. In 2-2 rattling lids throw him up on a jet, to a
+  deck and then a higher one. In 2-3 a water tower lets go behind him and he
+  rides the wave over a pond and through the boxes to the flag.
+- **World 3: the trees come down.** A tree that will fall is yellow, with a red
+  ribbon and a saw cut. In 3-1 they fall across holes nobody can jump, and are
+  the bridge; the last one sticks half way until he steps up to it. In 3-2 rows
+  of them come down at his heels, and wait if he waits. In 3-3 one lands on the
+  far end of a board and throws him up into the treetops.
+- **World 4: the lights go out.** In 4-1, one lamp after another. A warm light
+  goes with him, tape shows every edge, and there are eyes in the dark (some are
+  only traffic cones). A big red button brings it back. In 4-2 he lights the
+  way himself, a bulb at a time. In 4-3 the dark runs after him.
+- Nothing hurts, nothing locks. Holding right with a jump now and then gets
+  through; stopping, falling in and going back have all been tried.
+- The lamps never change faster than twice a second near him.
+- The hoist and the plank left World 2. The deep holes there have water in them.
+- `js/world2-` to `world4-parts.js` and `-events.js`; `test/things.cjs 2|3|4`.
+- The iPad version does not have any of this yet.
+
+## v17.1 — Nothing stays up
+
+The other two levels of World 1, rebuilt the way 1-1 was.
+
+- **1-2: the decks drop.** Every board falls just behind whoever runs along it.
+  A runner makes the far end and the golden bolt off it; anybody who stops goes
+  down with the boards, unhurt, and they are hauled back up on strings for the
+  next try. Two of them, the second twice as long and over a crowd.
+- **1-2: one push.** Behind the sheet stand eleven big boards on their ends. The
+  flattener noses the first one, or he runs through it, and the row goes.
+- **1-3: the one that gets away.** A cable drum sits chocked on the end of the
+  first deck, in plain sight. Walk past and it comes after him, through the
+  boxes, to a hole he can jump and it cannot.
+- **The top of a ladder is a floor.** Stop to look, then step off, and he used
+  to slide all the way back down. In every level.
+- A painted lamp-and-flag post in World 1's backdrop looked like a checkpoint
+  that was already lit. Gone. And no sign is held up while he is being chased.
+- `test/events.cjs` plays all of it.
+
+## v17.0 — Things happen
+
+Playtest: "We played the world 1 and it was quite boring. Jump run, use machine,
+up down, up down. Finish level." Everything in the set stood still until he did
+something to it. Level 1-1 is rebuilt so that it starts things itself
+(`js/events.js`).
+
+- **Boxes to run through.** A stack of cardboard goes everywhere, and further if
+  it is a digger that hits it. Never in anybody's way.
+- **The floor goes.** Planks six wide creak for a third of a second and drop him
+  into a tunnel; a cable drum comes down the hole and rolls after him. It keeps
+  up with a runner and never catches one. It is cardboard: catch him standing
+  and it shoves him along and bursts. The trampoline at the end throws him out
+  without being asked, and the drum after him.
+- **The digger comes when he whistles**, through a stack of boxes, as far as its
+  track goes, in all three levels of World 1. Beside it, Ⓑ still climbs in.
+- **The tower.** It leans on the bank. Every bite makes it lurch, the last one
+  brings it down across a gap nobody can jump, and that is the way out.
+- Off the route: a golden bolt left of where he falls, one off the trampoline
+  the wrong way, the blueprint over the tunnel's roof.
+- Reduced motion: nothing shakes, everything still happens.
+- `test/events.cjs` plays the four on its own clock, both ways, in seconds.
+
+**And three things the trailer camera caught**, all older than this version: the
+brick wall in 1-3, 2-3, 3-3 and 4-3 came down in the map and stayed standing in
+the picture, so he walked through solid brick (it cracks, then falls, now);
+holding the button to swing also lowered the crane's jib, which put the ball
+under the ground; and the hanging load in 4-2 wound up, warned him, and swung
+four tiles over his head.
+
+## v16.4 — Eeri acts
+
+Playtest: "Can you use current mesh and just make more and more better
+animations?" Same boy, same model, all new movement (`js/acting.js`).
+
+- **Every pose is made for this game.** He used to play clips from a motion
+  library: grown-ups, filmed for something else. Now a pose is a short list of
+  numbers anyone can read, the game picks it from what is really happening, and
+  every number chases it on a spring. So arms arrive after the body, a stop
+  rocks, a landing sinks and comes back, and no move ever cuts to another.
+- **Running**: feet that hold the ground, a lean, and after a while his arms
+  stream out behind. Heels in when he stops, a scramble when he turns.
+- **In the air**: a leap at a run, first one foot and then the other, and the
+  third in a row goes over in a somersault. Straight up from standing. A flip
+  off a robot, a double one off the trampoline. A long fall: he runs on nothing.
+- **Leaning on a wall**, wading, a wobble at the edge of a drop and then a look
+  down, hands up when something is coming for him. Down is a duck.
+- **Standing about**: he stretches, kicks a pebble, hops, pokes the ground,
+  straightens his cap, waves at you, sits down, falls asleep.
+- **He looks at things**: the box with somebody in it, a star, the machine.
+- **Moments**: two fingers for the whistle, both arms up for a star, a fist at
+  the checkpoint and when a job is done, a cord to pull for the horn, a dance
+  when the building is up, a somersault out of the cab.
+- **In the cab** his hands work the levers, and the levers are what the machine
+  is really doing.
+- He is one size in every move by construction. `limbs.js` is gone; its ladder
+  hands live on in `acting.js`. Reduced motion: no somersaults, no streaming arms.
+
+## v16.3 — His body, his feet, and what things are for
+
+Playtest: "Jumping animation the boy is smaller than running. Climbing
+animations don't work well. Some unclear things and obstacles. Game play could
+be better and more precise."
+
+- **One size** (`holdHeight`). Running he is drawn a tenth larger so his head
+  stays put; in the air that was let go of, and he shrank. Not any more.
+- **Limbs** (`js/limbs.js`). The library's jump spends its first second bending
+  down and a jump lasts 0.84 s, so he crouched in the air. Now an arm and a knee
+  go up as he rises and his arms open as he falls, from his own speed. On a
+  ladder he faces it, his hands and feet hold the real rungs, and he stops when
+  you stop.
+- **Both feet.** Only his LEFT foot was ever asked whether he was standing.
+- **Precise.** Let go in the air and he comes down in 1.6 tiles, not 4.7. Turns
+  in 0.28 s (0.40), stops in 0.37 of a tile (0.60). A held jump is unchanged,
+  which is what the rooms are proved against. A clipped ceiling corner is slid
+  round; near enough to a ladder takes hold of it; a near miss is a miss; a
+  stomp needs him to actually reach the robot.
+- **B beside the machine is always "climb in"**, mid-hop too. It wanted both
+  feet on the ground, and gave a hopping kid a whistle instead.
+- **What things are for** (`js/gizmos.js`). Yellow ladder: climb. Red striped
+  sheet and an arrow: bounce. Running arrows: the belt. Waves: wet. A striped
+  plate that breathes: steam. The golden bolt is the counter's own star.
+- **Nothing in his way that is not in his way.** The painted columns and valves
+  that stood in front of him are behind him, and what hangs in front clears his
+  head: in 1-1 a beam hid his very first jump.
+- The wrecking ball's stripes are as wide as the ball reaches and on the floor
+  he is on. They were 7.5 tiles for a ball that covers five.
+- `test/body.cjs` holds his size, his hands and his feet.
+
+## v16.2 — Worlds 2 to 4 can be read
+
+- **You can see him.** Eeri has the white edge of the card he is cut from in
+  Worlds 2–4 and a dark line in World 1. An outline was always built and never
+  once seen: the scenery was painted over it. At night he keeps his own colours
+  instead of turning grey (`CAST_RIM`), and pipe mouths stand behind him.
+- **The set steps back** (`js/quiet.js`): a little air on everything behind the
+  line he runs along, and on nothing he can stand on, climb, drive or pick up.
+- **THE JOB BOARD** (`js/board.js`). Where a machine's job is on another screen,
+  a photograph of that very job hangs over the machine with an arrow. It gets a
+  green tick when the job is done.
+- **The machine is fair.** Under the arm the cue says WAIT, never HOP IN; it
+  bumps him once and from then on holds its arm up for him.
+- The flooded trench in 2-1 is water now, with waves, not a dark lid.
+- 3-2: two clear tiles between the hole and the cab.
+- `test/readable.cjs` holds all of that for the nine later levels.
+
+## v16.1 — his own site, and a polish round
+
+- **THE BUILDER'S TABLE** (`js/maker.js`, `js/ownroom.js`). From the title, the
+  menu or a controller: a level is ten bays, he taps a bay and then a picture
+  card, and the piece is built in the real set while he watches. Fifteen cards,
+  four worlds, three sites of his own, take-back without limit, one big PLAY.
+  The cards are photographs of the pieces (`assets/2d/maker_cards_v1.webp`).
+- **Whatever he makes can be finished.** Pieces start and end on plain floor and
+  `test/maker.mjs` walks every piece, every pair and 2000 random levels against
+  his real jump; `test/maker.cjs` has the bot win four of them.
+- **A level is a link** (`#oma-…`). One that somebody sends goes in a fourth
+  slot, so it never lands on top of his own.
+- **THE HELPING HAND.** The same hole twice, and the next jump carries him to the
+  other side. Nothing says so.
+- Work lamps no longer burn a white hole in the daylight worlds.
+- A sideways phone: the strips beside the picture are the controller now, not
+  black; the score stays inside the picture and the running hint clears it.
+
+## v16.0 — a game you can finish
+
+Owner, 2026-12-24: *"Looking to make big upgrades towards final shippable."*
+Reading the whole game for that turned up five things worse than any art gap.
+
+- **It remembers** (`js/save.js`). Where he is, his best bolts, which golden
+  bolts, which friends. Close the phone and the button on the title says CARRY
+  ON. Kept as sets, so going back for a missed bolt finishes the building and
+  finding the same one twice does not. An address (`#eeri-2-1`) still wins.
+- **It ends.** The last gate used to put up a card and stop answering. Now the
+  friends he found dance round the building he built, paper falls, and a button
+  opens the map. (The building had also been standing BEHIND the painted wall.)
+- **Friends to find** (`js/friends.js`). Three cardboard robots hide in boxes in
+  every level. A box shuffles, two eyes blink; he whistles and they climb out.
+- **Ⓑ is a whistle** when there is nothing to climb into. The whole set jumps:
+  sheets, drawings, bolts. Scenery sways as he runs past, and shakes for a big
+  landing and for the horn.
+- **The title is the set.** The level stands behind the sign, he waves, and
+  whoever he has met is there. A controller can press START. The sign has a
+  clean edge (`logo_v4`).
+- **The menu is a map**: each world's own picture, each level a ticket with its
+  name, bolts, friends and a tick. Down means down on a controller.
+- **Level names, buildings and banners** in Finnish and Japanese. The rooms'
+  own `def.name` stays English; it is the workshop's word. The language picked
+  on the title now reaches the prompts too, which were built before it.
+- **Drawings and finds** (`js/doodles.js`). Crayon pictures taped up in World 1;
+  a dinosaur, a mole in bed, ants and a chest under the floor everywhere.
+- `test/toy.cjs` holds all of it.
+
+## v15.74 — the set is pleased to see you
+
+Owner, 2026-12-24, on the first trailer: *"stretched visually … camera is quite
+close. No visual upgrades or enchantment"*, then *"We want Yoshi's crafted
+world quality visuals (and gameplay)"*. The stretch was the film camera's lens
+set square, a fault in the trailer rig and not in the game. The rest was fair.
+
+- **The camera stands a few degrees round the set** (`js/camera.js`), and
+  drifts as he travels, so tops, sides and the gaps between the sheets are all
+  visible. It aims where it always aimed: no room was reframed.
+- **A level opens like a pop-up book** (`js/magic.js`). The two painted walls
+  rise out of the table, then every standing piece swings up; further on they
+  swing up as he arrives.
+- **Sunbeams, drifting dust, and cut-paper confetti** when a machine wakes,
+  when a job is done and for a golden bolt; a pinch for every ordinary one.
+- **Colour.** The near sheets are richer than they were painted and the far
+  framework melts into the sky (`COLOUR` in `js/stage.js`), so the bright
+  things are the near things.
+- **Order is depth, said out loud.** The painted lanes were stacked by a
+  distance sort that only held while the lens faced them square; a few degrees
+  round, the empty half of the front sheet hid the ground. Each now carries its
+  own drawing order.
+- The night's painted lamp glows are down to a third; the real lights do it.
+- A slow phone goes without the sunbeams, as it does without the shadows.
+- Reduced motion gets a still, finished set: nothing folds, drifts or falls.
+
+## v15.73 — the set is a table with the sun on it
+
+Owner, 2026-12-23: *"keep the look and start refining the visuals closer to
+Yoshi's Crafted World … you can add 3d assets and lights."* No painting was
+redrawn. What changed is how the set is lit and what stands on it.
+
+- **A sun with real shadows** (`js/stage.js`), upper left and in front, one
+  light per world. Machines, blocks and the kid throw shadows on the ground
+  and on the painted fences behind them.
+- **A tabletop.** The ground stopped a hand behind the grass; it now runs back
+  to the `mid` sheet and the lens sits a little higher, so you see the top of
+  things. For the eye only: the map does not know it is there.
+- **Paper with an edge.** Each painted lane has a bright cut edge toward the
+  sun and drops a soft shadow on the sheet behind it; the two far lanes are
+  slightly out of focus.
+- **Twelve 3D set pieces** (`js/setpieces.js`), the project's own unused
+  models cut to a tenth of the size (1.6 MB for all twelve). Nothing big stands
+  near the machine you are meant to ride.
+- **The ground is sheets of card with things buried in it**; the buried pieces
+  were always there, hidden behind the sheets. Raised blocks are taped cartons.
+- **A pit is a hole.** The torn-card strips ran straight across every pit, so
+  a gap that ends your run was painted as solid ground.
+- **World 1's dressing appears for the first time.** Its builders read the row
+  object as a number, so every piece was placed at NaN and never drawn.
+- **Bolts are gold, not brown.**
+- **The night shift has floodlights that light things** (`js/stage.js`,
+  `js/setpieces.js`): five stands, each with a visible beam, and two real
+  spotlights that move to whichever stands are nearest. The kid and the
+  machines step into the light and throw shadows. The stands are plain
+  tripods: the project's floodlight model is a cart on wheels, and nothing on
+  wheels may stand where he cannot ride it.
+- **He no longer hangs on the lip of a hole.** v15.72's kinder edge could
+  catch a toes-only landing and hold him there wobbling, for as long as the
+  stick was held. Now the lip carries him until his other foot arrives.
+  `test/readable.cjs` tries it at four frame rates.
+- A phone that cannot keep up drops the sun's shadows by itself and keeps the
+  rest. `?look=high` / `?look=low` pins it.
+
+The Godot build does not have any of this yet; it follows.
+
+## v15.72 — World 1 you can read
+
+From a real playtest: the owner's six-year-old got stuck in World 1. *"It's
+just difficult to read, machine mainly, but jumping is hard too."* The player
+can **almost** read.
+
+- **The machines are asleep** (owner: *"make the digger asleep and
+  friendly"*). World 1 only: arm down, breathing, paper Zs. Nothing swings.
+  They stir when you walk up, and wake with a hop and a toot.
+- **Pictures instead of sentences.** The button, a picture and one short word
+  in a paper bubble hung on the thing itself (`js/cue.js`), and the button
+  lights up under the thumb. The old line, "NOBODY IS DRIVING IT — WAIT FOR
+  THE BUCKET TO LIFT", ran off both sides of an upright phone. Off-screen jobs
+  get a bubble at the edge that points. Walk past a machine you need and the
+  bubble points back at it. Run and jump are taught once, then get out of the
+  way. All twelve levels use it.
+- **The machine stands beside its job.** 1-1's digger was 21 tiles from its
+  bank; an upright phone shows ten. Digger 63 → 77, roller 50 → 53, crane
+  66 → 73, and those stretches frame at least 16 tiles (`minW` on a shot). 1-1
+  gets a one-tile hop where the digger used to stand.
+- **Nothing in front of the machine.** The foreground lane clears completely
+  from the walk up until the job is done. The background digger that worked
+  right behind 1-1's mount, in full yellow, is now pale and off by itself.
+- **Kinder jumps, same jump.** A quick tap clears a one-tile step (it cleared
+  none), a toe over the edge counts as landed, and early and late presses get
+  a little more grace. Full height and reach are unchanged, a three-tile bank
+  is still impossible on foot, and a flooded trench is still the pump's job.
+- **Ⓐ in the cab is the horn.** It used to throw you out.
+
+Browser build only. The Godot port still has the old jump, the swinging
+machines and its own prompt pill; the shorter words, the new parking places
+and the shots reach it through the export. **Not published**: it waits for the
+owner's kid to try it. The Finnish and Japanese words are drafts.
+
 ## v15.71 — editor workflow and presentation polish
 
 The Godot Layers dock opens campaign levels as durable drafts, searches the
@@ -3802,7 +4228,6 @@ Gates: 99 / 31 / 30 / **269** / 7 / hub.
 > jobs: a label cannot be compared (`'15.10' < '15.9'` lexically) and a
 > float cannot be displayed (`15.0` prints as `15`).
 
-
 ## v15.5 — 2026-08-15 — the plate is cropped, the bank says dig, the mark is a sticker
 
 Four owner notes from one sitting, and the last of them found a bug that
@@ -3948,7 +4373,6 @@ Gates: 251 smoke, 88 rooms, 7 playthrough, 31 fx, 30 dev-pack, hub green.
 > (`"15.1"`) plus a sort key (`15001`), because one number cannot do both
 > jobs: a label cannot be compared (`'15.10' < '15.9'` lexically) and a
 > float cannot be displayed (`15.0` prints as `15`).
-
 
 ## v15.2 — 2026-08-15 — every level has an address, and falls stop teleporting
 

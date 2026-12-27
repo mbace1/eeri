@@ -32,10 +32,10 @@
 // and the danger read off the same number and cannot disagree.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=65';
-import { craftMat, craftBox, outlineShell } from './craft.js?v=65';
-import { CLOCK } from './parts.js?v=65';
-import { getModel } from './assets.js?v=65';
+import { PAL, mix } from './palette.js?v=78';
+import { craftMat, craftBox, outlineShell } from './craft.js?v=78';
+import { CLOCK } from './parts.js?v=78';
+import { getModel } from './assets.js?v=78';
 
 // The telegraph clock is DESIGN §4.1's, and it lives in parts.js so the room
 // prover can hold it to the 1.0s floor — these three were all under it.
@@ -70,9 +70,9 @@ const BKT = CLOCK.bucket;
 //
 // Which catalogue entry each KIND wears. The game's kinds and the manifest's
 // names are deliberately not the same words: `skitter` is the behaviour and
-// `boltbot` is the thing wearing it, and `roller` the enemy is `rollerbot`
-// because `roller` in the catalogue is the rideable road roller.
-const MODEL_FOR = { skitter: 'boltbot', hopper: 'hopper', bucket: 'bucket', roller: 'rollerbot' };
+// `boltbot` is the thing wearing it. The roller is drawn here: its model was
+// low and brown and a child took it for a robot vacuum.
+const MODEL_FOR = { skitter: 'boltbot', hopper: 'hopper', bucket: 'bucket' };
 
 // A 3/4 turn, the same constant js/kid.js uses and for the same reason: these
 // rigs are modelled facing +z and the game drives facing along ±x.
@@ -237,14 +237,32 @@ function buildRobot(kind) {
     for (const lx of [-0.24, 0.24]) legs.push(box(0.16, 0.18, 0.2, PAL.STEEL[2], lx, 0.09, 0));
     eye = box(0.1, 0.1, 0.06, PAL.HAZARD, 0.24, 0.63, 0.16);
   } else if (kind === 'roller') {
-    // a mini road roller: WIDE and LOW, and the silhouette is the drum. It
-    // has to read as "you cannot land on this" from across the screen.
-    box(0.9, 0.26, 0.56, PAL.MACHINE_DK, 0, 0.4, 0);                // deck
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.62, 12), M(PAL.STEEL[2]));
-    drum.rotation.x = Math.PI / 2; drum.position.set(0, 0.28, 0);
+    // a little STEAMROLLER in a bad mood. The low one with a small dark drum
+    // read as a robot vacuum (he said so), so everything that says "roller"
+    // is up front and turning, everything that says "not a trampoline" is on
+    // the roof, and it has a face.
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.66, 18), M(PAL.STEEL[2]));
+    drum.rotation.x = Math.PI / 2; drum.position.set(0.3, 0.3, 0);
+    for (let i = 0; i < 6; i++) {                                   // bars across it, so it can be SEEN to roll
+      const a = i * Math.PI / 3, bar = craftBox(0.1, 0.68, 0.06, M(i % 2 ? '#f2c230' : '#2a2422'));
+      bar.position.set(Math.sin(a) * 0.29, 0, Math.cos(a) * 0.29); bar.rotation.y = a; drum.add(bar);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.72, 12), M('#f2c230')); drum.add(hub);
     g.add(drum); legs.push(drum);
-    box(0.24, 0.2, 0.4, PAL.DARK, -0.34, 0.5, 0);                   // the cab
-    eye = box(0.14, 0.12, 0.1, PAL.HAZARD, 0.4, 0.44, 0);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 14), M('#2a2422'));
+    back.rotation.x = Math.PI / 2; back.position.set(-0.36, 0.2, 0); g.add(back); legs.push(back);
+    box(0.62, 0.34, 0.5, '#e8452c', -0.2, 0.52, 0);                 // the body, red for "not this one"
+    box(0.5, 0.07, 0.1, '#f2c230', 0.14, 0.62, 0.3);                // the fork that holds the drum
+    for (const [ex, ey] of [[-0.18, 0.55], [0.0, 0.55]]) {
+      box(0.13, 0.15, 0.04, '#fff6e0', ex, ey, 0.27);
+      box(0.06, 0.08, 0.04, '#2a2422', ex + 0.02, ey - 0.02, 0.3);
+    }
+    const brow = box(0.38, 0.05, 0.05, '#2a2422', -0.09, 0.66, 0.29); brow.rotation.z = -0.16;
+    for (const x of [-0.42, -0.2, 0.02]) {                          // points on the roof: nobody lands here
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 10), M(PAL.STEEL[3]));
+      c.position.set(x, 0.8, 0); c.castShadow = true; g.add(c);
+    }
+    eye = box(0.1, 0.1, 0.08, PAL.HAZARD, -0.5, 0.44, 0.2);         // its lamp
   } else if (kind === 'hopper') {
     // a jackhammer on legs: TALL and narrow, the mass up top, so the crouch
     // before a hop is legible at any size
@@ -523,7 +541,7 @@ export class Robot {
   landedOn(x, y, hw, vy) {
     if (this.dead || vy >= 0) return false;
     if (Math.abs(x - this.x) > hw + this.hw + 0.18) return false;
-    return y >= this.y + this.h * 0.35 && y <= this.y + this.h + 0.85;
+    return y >= this.y + this.h * 0.35 && y <= this.y + this.h + 0.4;   // 0.85 bounced him off the air above it
   }
 
   // squashed things do not vanish — they flatten, then go. A kill you do
@@ -551,6 +569,30 @@ export class Robot {
 
 const VENT_CYCLE = CLOCK.vent.cycle, VENT_WARN = CLOCK.vent.warn, VENT_BLOW = CLOCK.vent.blow;
 
+// A SAW IN THE FLOOR, on the chimney's own clock: its teeth come up and rattle for
+// a second before the rest of it does.
+export class SawBench {
+  constructor(scene, level, x) {
+    this.x = x; this.y = level.groundTop(x, 8); this.t = (x * 0.77) % VENT_CYCLE; this.up = 0;
+    const M = (c) => craftMat(c, 'balsa'), g = this.group = new THREE.Group(); g.position.set(x, this.y, 0); scene.add(g);
+    for (const z of [-0.5, 0.5]) { const b = craftBox(2.3, 0.1, 0.72, M(PAL.MACHINE)); b.position.set(0, 0.05, z * 0.92); g.add(b); }
+    for (let i = 0; i < 5; i++) { const s = craftBox(0.2, 0.11, 0.74, M(PAL.INK)); s.position.set(-0.92 + i * 0.46, 0.052, 0.46); g.add(s); }
+    const w = this.wheel = new THREE.Group(); g.add(w); const s = new THREE.Shape(), n = 16, r = 0.95;
+    for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 0.75) / n * 6.2832; s[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84); s.lineTo(Math.cos(b) * r, Math.sin(b) * r); }
+    const disc = (geo, c, z) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: c })); m.position.z = z; w.add(m); return m; };
+    disc(new THREE.ShapeGeometry(s), PAL.STEEL[3], 0.02); disc(new THREE.CircleGeometry(0.5, 24), PAL.STEEL[2], 0.03); disc(new THREE.CircleGeometry(0.24, 20), PAL.HAZARD, 0.04); disc(new THREE.PlaneGeometry(0.12, 0.4), PAL.CLOUD, 0.045).position.x = 0.36;
+  }
+  get blowing() { const k = this.t % VENT_CYCLE; return k > VENT_WARN && k < VENT_WARN + VENT_BLOW + 0.25; }
+  get warning() { return (this.t % VENT_CYCLE) <= VENT_WARN; }
+  update(dt, reduced) {
+    this.t += dt; const to = this.blowing ? 1 : this.warning ? 0.2 : 0;
+    this.up += (to - this.up) * Math.min(1, dt * (this.blowing ? 14 : 7));
+    this.wheel.rotation.z -= dt * (reduced ? 1 : this.up > 0.1 ? 11 : 0);
+    this.wheel.position.set(!reduced && this.warning ? Math.sin(this.t * 50) * 0.02 : 0, -0.93 + this.up * 1.35, 0); this.wheel.visible = this.up > 0.02;
+  }
+  hits(x, y, hw, h) { return this.up > 0.55 && Math.abs(x - this.x) < 0.62 + hw && y < this.y + 0.2 + this.up * 0.95; }
+}
+
 export class SteamVent {
   constructor(scene, level, x) {
     this.x = x;
@@ -560,10 +602,18 @@ export class SteamVent {
     this.group = new THREE.Group();
     this.group.position.set(x, this.y, 0);
     const M = (c) => craftMat(c, 'balsa');
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.16, 10), M(PAL.STEEL[1]));
-    cap.position.y = 0.08; this.group.add(cap);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.05, 6, 14), M(PAL.MACHINE));
-    ring.rotation.x = Math.PI / 2; ring.position.y = 0.16; this.group.add(ring);
+    // A HOOP ON THE GRASS, it used to be, until the moment it burned him. It is
+    // a chimney now, on a striped plate as wide as the steam is, and between
+    // blows it always breathes a little: hot, before it is ever dangerous.
+    const plate = craftBox(1.15, 0.08, 1.5, M(PAL.INK)); plate.position.y = 0.04; this.group.add(plate);
+    for (let i = 0; i < 4; i++) {
+      const s = craftBox(0.15, 0.09, 1.52, M(PAL.MACHINE)); s.position.set(-0.42 + i * 0.28, 0.045, 0); this.group.add(s);
+    }
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 0.42, 12), M(PAL.STEEL[1]));
+    cap.position.set(0, 0.26, -0.42); this.group.add(cap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.08, 7, 16), M(PAL.MACHINE));
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.48, -0.42); this.group.add(ring);
+    this.ring = ring; this.cap = cap; this.breath = 0;
 
     this.puffs = [];
     for (let i = 0; i < 8; i++) {
@@ -587,20 +637,26 @@ export class SteamVent {
     if (this.blowing) {
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {
-        p.life = 0;
-        p.position.set(this.x + (Math.random() - 0.5) * 0.3, this.y + 0.2, (Math.random() - 0.5) * 0.6);
+        p.life = 0; p.small = 0;
+        p.position.set(this.x + (Math.random() - 0.5) * 0.3, this.y + 0.5, -0.42 + Math.random() * 0.5);
         p.scale.setScalar(0.6);
       }
+    } else if (!reduced && (this.breath -= dt) < 0) {
+      // …a wisp now and then, and quicker and quicker just before
+      this.breath = this.warning ? 0.16 : 0.55;
+      const p = this.puffs.find((q) => q.life >= 1);
+      if (p) { p.life = 0; p.small = 1; p.position.set(this.x + (Math.random() - 0.5) * 0.12, this.y + 0.5, -0.42); }
     }
     for (const p of this.puffs) {
       if (p.life >= 1) { p.material.opacity = 0; continue; }
       p.life = Math.min(1, p.life + dt / 0.8);
-      p.position.y += 3.4 * dt;
-      p.scale.setScalar(0.6 + p.life * 2.4);
-      p.material.opacity = 0.7 * (1 - p.life);
+      p.position.y += (p.small ? 0.7 : 3.4) * dt;
+      p.scale.setScalar(p.small ? 0.4 + p.life * 0.5 : 0.6 + p.life * 2.4);
+      p.material.opacity = (p.small ? 0.5 : 0.85) * (1 - p.life);
     }
     // the tell: the collar glows before it blows, steady under reduced motion
-    const ring = this.group.children[1];
+    const ring = this.ring;
+    if (!reduced) this.cap.rotation.z = ring.rotation.y = this.warning ? Math.sin(this.t * 40) * 0.05 : 0;
     ring.material.color.set(this.warning
       ? mix(PAL.MACHINE, PAL.HAZARD, reduced ? 0.7 : (Math.sin(this.t * 22) * 0.5 + 0.5))
       : PAL.MACHINE);

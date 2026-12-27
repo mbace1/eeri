@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=65';
-import { PAL } from './palette.js?v=65';
+import { getTexture } from './assets.js?v=78';
+import { PAL } from './palette.js?v=78';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -56,6 +56,7 @@ const DENSITY = {
   // at about the size a stone should be beside a 1.5-tile kid.
   topsoil: 1 / 4.2, strata: 1 / 6.0, flutecoarse: 1 / 5.5,
   packed: 1 / 5.5, gritty: 1 / 4.8,
+  siding: 1 / 3.4, ribs: 1 / 2.5,
 };
 
 // THE EARTH SECTIONS MIRROR RATHER THAN REPEAT. A photographed section has
@@ -66,7 +67,7 @@ const DENSITY = {
 // on strata and stones, which have no handedness, it is invisible. One flag,
 // against a re-generation that would have to be seamless AND featured, which
 // is close to a contradiction in terms.
-const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty']);
+const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty', 'siding', 'ribs', 'timber']);
 
 // …AND THEY NEED THEIR OWN VERTICAL DENSITY, which is the measurement that
 // explained why the first attempt at this changed nothing on screen.
@@ -84,7 +85,7 @@ const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty']);
 // image height per two units, so a band shows half a section and the deep
 // band shows all of it. The horizontal density stays low, because ACROSS is
 // where a repeat would be noticed.
-const DENSITY_V = { topsoil: 1 / 2.0, strata: 1 / 2.2, packed: 1 / 2.6, gritty: 1 / 2.2 };
+const DENSITY_V = { topsoil: 1 / 2.0, strata: 1 / 2.2, packed: 1 / 2.6, gritty: 1 / 2.2, siding: 1 / 3.6, ribs: 1 / 1.9 };
 
 // A DETAIL MAP MUST TILE, WHICH MEANS IT MUST BE FEATURELESS. `packed` and
 // `gritty` shipped once and had to be pulled: generated with the house craft
@@ -130,6 +131,18 @@ export function craftMat(color, material = null, opts = {}) {
   return m;
 }
 
+// NO TWO BOXES ARE THE SAME SIZE (owner, 2026-12-27: "some foreground assets and
+// underground side panels have visual glitching"). Two boxes with a face in one
+// plane flicker, because which of them is in front is decided by rounding, and a
+// set made of boxes cut to round numbers is full of them. Every pair we found by
+// hand was fixed by hand, for a year. So each box is now a few thousandths bigger
+// than the last: nobody can see it, and no face shares a plane with another.
+let cuts = 0;
+export function snugBox(w, h, d) {
+  const e = (cuts++ % 11) * 0.0011;
+  return new THREE.BoxGeometry(w + e, h + e, d + e);
+}
+
 /**
  * A box whose UVs are scaled by its own world size, so every surface built
  * from the same material has the same texel density. Use this instead of
@@ -137,7 +150,7 @@ export function craftMat(color, material = null, opts = {}) {
  * came from `craftMat` with a material name.
  */
 export function craftBox(w, h, d, m) {
-  const geo = new THREE.BoxGeometry(w, h, d);
+  const geo = snugBox(w, h, d);
   if (m?.__craft) {
     const uv = geo.attributes.uv, k = m.__craft, kv = m.__craftV ?? k;
     for (let i = 0; i < uv.count; i++) {
@@ -274,7 +287,7 @@ export function cutQuad(w, h, name, { repeatX = 0, mirror = false, ...opts } = {
 // the rim is a light on the silhouette and not a repaint of the material —
 // and so it survives `applyMood`'s colour multiply (light.js), which is what
 // dims everything else at night.
-const RIM = { color: '#ffffff', power: 2.6, strength: 0.5 };
+const RIM = { color: '#ffffff', power: 2.6, strength: 0.5, lift: 0 };
 
 /**
  * A fresnel rim on every mesh under `root`, skipping the ink shell. Returns
@@ -292,6 +305,7 @@ export function rimLight(root, opts = {}) {
       uRimColor: { value: new THREE.Color(o.color) },
       uRimStrength: { value: o.strength },
       uRimPower: { value: o.power },
+      uLift: { value: o.lift },      // how much of his own colour he gives off
     };
     mat.__rim = u;
     const prev = mat.onBeforeCompile;
@@ -302,9 +316,9 @@ export function rimLight(root, opts = {}) {
         '#include <project_vertex>',
         '#include <project_vertex>\n\tvRimF = pow(1.0 - abs(dot(normalize(transformedNormal), normalize(-mvPosition.xyz))), uRimPower);',
       );
-      sh.fragmentShader = 'varying float vRimF;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\n' + sh.fragmentShader.replace(
+      sh.fragmentShader = 'varying float vRimF;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\nuniform float uLift;\n' + sh.fragmentShader.replace(
         '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uRimColor * (vRimF * uRimStrength);',
+        '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += uRimColor * (vRimF * uRimStrength) + diffuseColor.rgb * uLift;',
       );
     };
     // an injected uniform must not share a program with a material that has
@@ -323,15 +337,31 @@ export function rimLight(root, opts = {}) {
  * is on a night shift — so the colour and the strength are a per-world dial
  * (`CAST_RIM` in light.js), not a constant.
  */
-export function setRim(root, color, strength) {
+export function setRim(root, color, strength, lift = 0) {
   for (const u of root.userData.__rim || []) {
     u.uRimColor.value.set(color);
     u.uRimStrength.value = strength;
+    u.uLift.value = lift;
   }
 }
 
+/**
+ * The line round him: ink where the set is pale, the raw white edge of the
+ * card he is cut from where it is dark. `k` is how many times the usual width.
+ */
+export function setEdge(root, color, k = 1) {
+  root.traverse((o) => {
+    if (!o.userData.__outline) return;
+    o.material.emissive.set(color);
+    o.material.__edge.value = o.userData.__edgeW * k;
+  });
+}
+
 const OUTLINE = 0.028;           // tiles — a line, not a border
-export function outlineShell(root, width = OUTLINE) {
+// `solid` puts the line in the depth buffer. Without it the line is drawn first
+// and every lane, cutout and pipe behind him is then painted over it: he went
+// sixty versions with an outline nobody had ever seen.
+export function outlineShell(root, width = OUTLINE, solid = false) {
   root.updateWorldMatrix(true, true);
   const targets = [];
   root.traverse((o) => { if (o.isMesh && !o.userData.__outline) targets.push(o); });
@@ -355,10 +385,11 @@ export function outlineShell(root, width = OUTLINE) {
     else { m.getWorldScale(_s); k = (Math.abs(_s.x) + Math.abs(_s.y) + Math.abs(_s.z)) / 3; }
     const w = width / Math.max(1e-6, k);
     const mat = new THREE.MeshLambertMaterial({
-      color: 0x000000, emissive: PAL.INK, side: THREE.BackSide, depthWrite: false,
+      color: 0x000000, emissive: PAL.INK, side: THREE.BackSide, depthWrite: solid,
     });
+    const edge = mat.__edge = { value: w };
     mat.onBeforeCompile = (sh) => {
-      sh.uniforms.uOutline = { value: w };
+      sh.uniforms.uOutline = edge;
       sh.vertexShader = 'uniform float uOutline;\n' + sh.vertexShader.replace(
         '#include <begin_vertex>',
         '#include <begin_vertex>\n\ttransformed += normalize(objectNormal) * uOutline;',
@@ -374,6 +405,7 @@ export function outlineShell(root, width = OUTLINE) {
       shell = new THREE.Mesh(m.geometry, mat);
     }
     shell.userData.__outline = true;
+    shell.userData.__edgeW = w;
     // What the gate reads. The displacement is a shader uniform, so no Box3
     // can see it — an outline that is absent and an outline that swallows the
     // screen are both invisible to every measurement this project already

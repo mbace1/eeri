@@ -27,7 +27,7 @@
 // option that would cost the Godot port a week. Rim-from-alpha is the
 // next step up and it comes after there are lights worth rimming.
 
-import { mix } from './palette.js?v=65';
+import { mix } from './palette.js?v=78';
 
 // ---- 1 · mood -----------------------------------------------------------
 // Per world: what the lanes are multiplied by, from the far end of the
@@ -65,19 +65,21 @@ export const MOOD = {
 // `i: 0` means no follow lamp, which is every daylight world — the entry is
 // still written out so the table reads as a set rather than a special case.
 export const CAST_RIM = {
-  groundworks: { color: '#fff3dc', strength: 0.22 },
-  pipeworks:   { color: '#dceaff', strength: 0.34 },
-  grove:       { color: '#e8ffd8', strength: 0.40 },
-  // the big one. The depot is dark, blue and busy, and the rim is the only
-  // thing on him that the backdrop cannot also be.
-  nightshift:  { color: '#cfe2ff', strength: 0.72 },
+  groundworks: { color: '#fff3dc', strength: 0.22, lift: 0, edge: null, wide: 1 },
+  // A white edge round him was tried here and read as white lines drawn on him
+  // (owner, 2026-12-27). He is told from a dark set by being BRIGHTER than it.
+  pipeworks:   { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
+  grove:       { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
+  // at 0.72 the cold rim covered him: a small round figure is nearly all
+  // edge, so he turned grey. His own colours, given off, are what say Eeri.
+  nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.5, edge: null, wide: 1 },
 };
 
 export const CAST_LAMP = {
   groundworks: { i: 0 },
   pipeworks:   { i: 0 },
   grove:       { i: 0 },
-  nightshift:  { i: 0.55, r: 5.4, colour: '#ffd9a0', y: 0.9 },
+  nightshift:  { i: 0.2, r: 5.4, colour: '#ffd9a0', y: 0.9 },
 };
 
 // z of the far and near lanes, so the ramp can be read off a position
@@ -106,7 +108,7 @@ export function applyMood(world, meshes) {
 // texture rather than a shader because a lamp has to work on the phone
 // this build is judged on, and an additive quad is free there.
 let LAMP_TEX = null;
-function lampTexture(THREE) {
+export function lampTexture(THREE) {
   if (LAMP_TEX) return LAMP_TEX;
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
@@ -162,7 +164,7 @@ export function buildLamp(THREE, { x, y, r = 6, colour = '#ffd9a0', i = 1, z = -
   );
   mesh.name = 'lamp';
   mesh.position.set(x, y, z);
-  mesh.renderOrder = 1;
+  mesh.renderOrder = z;          // order is depth (mountLayer in layers.js)
   // the halo rides as a CHILD, so every existing thing that moves, dims,
   // flickers or disposes a lamp carries it along without knowing it exists
   if (i >= 0.35) {
@@ -181,7 +183,7 @@ export function buildLamp(THREE, { x, y, r = 6, colour = '#ffd9a0', i = 1, z = -
     );
     halo.name = 'halo';
     halo.position.z = -0.01;      // a hair behind its own lamp
-    halo.renderOrder = 0;
+    halo.renderOrder = z - 0.01;
     mesh.add(halo);
   }
   return mesh;

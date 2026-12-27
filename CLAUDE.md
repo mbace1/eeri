@@ -136,7 +136,7 @@ and nothing about the split changes it):
 | Lane | Owns |
 |---|---|
 | **Art** | `assets/**`, `art-src/**`, `js/craft.js`, `js/layers.js` paintings, `PAL` colour values, `ASSET_PLAN.md`, `ART_BRIEF.md` |
-| **Design/Level** | `js/rooms.js`, `js/parts.js`, `js/level.js`, `js/kid.js`, `js/input.js`, `js/robots.js`, `js/flag.js`, `test/**`, `DESIGN.md` |
+| **Design/Level** | `js/rooms.js`, `js/parts.js`, `js/level.js`, `js/kid.js`, `js/acting.js`, `js/input.js`, `js/robots.js`, `js/events.js`, `js/flag.js`, `test/**`, `DESIGN.md` |
 | **Engine (Godot)** | `godot/autoload/`, `godot/scenes/` logic, `godot/tools/`, `godot/tests/` |
 | **Shared — coordinate first** | `js/main.js`, `js/assets.js`, `js/palette.js` (structure), `assets/manifest.json`, `index.html`, `godot/project.godot` |
 
@@ -223,7 +223,9 @@ node test/rooms.mjs                                 # the room prover
 node test/fx-smoke.mjs                              # the FX spec, pool, inference
 node test/dev-menu.mjs                              # the dev pack's contract
 NODE_PATH=$(npm root -g) node test/smoke.cjs        # the game
+NODE_PATH=$(npm root -g) node test/body.cjs         # his size, hands and feet
 NODE_PATH=$(npm root -g) node test/playthrough.cjs  # a bot finishes every level
+NODE_PATH=$(npm root -g) node test/readable.cjs     # World 1, for a kid who can almost read
 NODE_PATH=$(npm root -g) node test/clockout.cjs     # a WORLD plays to clock-out (Gate C)
 ```
 

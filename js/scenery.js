@@ -1,4 +1,5 @@
-import { ART } from './artprops.js?v=65';
+import { ART } from './artprops.js?v=78';
+import { KIT } from './setpieces.js?v=78';
 
 // EERI — SCENERY AS DATA, which is the thing standing between this game and
 // an editor.
@@ -101,31 +102,27 @@ export const SCENERY = {
   // WORLD 1 is daylight and stays daylight: two lamps only, and both are
   // there to say a machine is running rather than to light the room.
   groundworks: [
-    // OPENING — hazard barrier then a material yard, worksite identity
-    // before the first obstacle in any of the three levels.
-    { prop: 'hazardBarrier', x: 5.0, y: 0, w: 2.4 },
-    { prop: 'materialYard', x: 11.5, y: 0 },
-
-    // LANDMARK — the tallest identifier on the site, once, placed FRONT
-    // rather than in the checkpoint/girder/machine cluster every level
-    // crowds into its back half (measured: 46-66 is never quiet). A
-    // landmark competing with that cluster for attention loses; one that
-    // arrives before it does not.
-    { prop: 'gableFrame', x: 20.0, y: 0, w: 4.2, h: 3.6 },
-
-    // MID — a scaffold bay, clear of every level's early obstacles and its
-    // own checkpoint.
-    { prop: 'scaffoldBay', x: 30.0, y: 0, w: 2.6, h: 3.6 },
-    { prop: 'billboard', x: 39.0, y: 0, h: 2.6 },
-    { prop: 'lamp', x: 40.0, y: 6.4, r: 5.5, i: 0.5, z: -1.0, colour: '#ffe2b0' },
-
-    // BACK HALF stays QUIET by design — every level's own checkpoint,
-    // girder or wall, machine and final obstacle already fill it (a
-    // playthrough screenshot at x56/x77 showed the busiest reads in the
-    // level); one crate cluster past the climax, near the flag, is the
-    // whole of this world's back-half dressing.
-    { prop: 'crateCluster', x: 90.0, y: 0 },
-    { prop: 'lamp', x: 85.0, y: 6.0, r: 6.5, i: 0.55, z: -1.0, colour: '#ffe2b0' },
+    // Standing on the tabletop between the grass and the fence line. The
+    // small kit is close and bright; the big machines are behind the painted
+    // sheet, paled, and only where the ride is NOT (js/setpieces.js's rule:
+    // the machine you climb into is the only one that looks climbable).
+    { prop: 'hazardBarrier', x: 3.4, y: 4, z: -1.3, w: 2.4 },
+    { prop: 'setCableDrum', x: 10.2, y: 4, rot: 0.5 },
+    { prop: 'setDumpTruck', x: 17.5, y: 4, rot: 0.35 },
+    { prop: 'setGenerator', x: 23.6, y: 4, rot: -0.45 },
+    { prop: 'crateCluster', x: 25.0, y: 4, z: -1.5 },
+    { prop: 'setFloodlight', x: 30.5, y: 4, rot: 0.5 },
+    { prop: 'setWheelbarrow', x: 42.6, y: 4, rot: 0.6 },
+    { prop: 'setForklift', x: 36.6, y: 4, rot: -0.4 },
+    { prop: 'setGasCart', x: 47.4, y: 4, rot: 0.4 },
+    { prop: 'setJackhammer', x: 57.6, y: 4, rot: 0.3 },
+    // from 39 on is a ride and its job in one level or another: small kit
+    // only (test/readable.cjs holds this to fourteen tiles)
+    { prop: 'setCompressor', x: 62.0, y: 4, rot: -0.5 },
+    { prop: 'setFloodlight', x: 88.0, y: 4, rot: -0.5 },
+    { prop: 'crateCluster', x: 90.0, y: 4, z: -1.5 },
+    { prop: 'setCableDrum', x: 93.5, y: 4, rot: -0.4 },
+    { prop: 'lamp', x: 40.0, y: 6.4, r: 5.5, i: 0.14, z: -1.0, colour: '#ffe2b0' },
   ],
 
   pipeworks: [
@@ -135,14 +132,12 @@ export const SCENERY = {
 
     // TRENCH / SERVICE WALL — one built connector and one valve, then
     // negative space around the actual water reads.
-    { prop: 'serviceWall', x: 21.0, y: 0, w: 6.8, h: 2.5 },
-    { prop: 'pipeMouth', x: 24.4, y: 5.0, r: 0.82 },
     { prop: 'standpipe', x: 29.6, y: 0, h: 2.15 },
 
     // MIDPOINT — pump hardware sells the treatment plant while the
     // checkpoint stays unobscured in front of it.
     { prop: 'pumpPlatform', x: 42.0, y: 0 },
-    { prop: 'buriedPipe', x: 51.5, y: 2.2, s: 0.9, rot: 0.12 },
+    { prop: 'buriedPipe', x: 28.0, y: 2.2, s: 0.9, rot: 0.12 },
 
     // BACK HALF — elevated infrastructure frames the pipe/hoist sequences.
     { prop: 'walkway', x: 57.0, y: 9.6, w: 8.2 },
@@ -158,8 +153,8 @@ export const SCENERY = {
 
     // …and the pump hall is lit, because it is the one interior read in a
     // world of open trenches.
-    { prop: 'lamp', x: 43.1, y: 6.9, r: 7.5, i: 0.8, z: -0.9, colour: '#ffdca8' },
-    { prop: 'lamp', x: 61.0, y: 10.6, r: 6.0, i: 0.6, z: -1.4, colour: '#d8ecff' },
+    { prop: 'lamp', x: 43.1, y: 6.9, r: 7.5, i: 0.2, z: -0.9, colour: '#ffdca8' },
+    { prop: 'lamp', x: 61.0, y: 10.6, r: 6.0, i: 0.16, z: -1.4, colour: '#d8ecff' },
   ],
 
   // WORLD 3 — the forest is lit by gaps in the canopy, so the lamps are
@@ -219,11 +214,24 @@ export const SCENERY = {
     { prop: 'cargo',   x: 74, y: 4.0, h: 3.6 },
     { prop: 'dockBay', x: 88, y: 4.0, h: 6.0 },
 
-    { prop: 'lamp', x: 8.0, y: 8.5, r: 7.5, i: 1.15, z: -1.0, colour: '#ffd08a', flicker: 0.05 },
-    { prop: 'lamp', x: 31.0, y: 7.5, r: 8.5, i: 1.0, z: -1.0, colour: '#ffd08a' },
-    { prop: 'lamp', x: 46.0, y: 9.0, r: 9.5, i: 1.2, z: -1.4, colour: '#fff0c8' },
-    { prop: 'lamp', x: 68.0, y: 8.0, r: 8.0, i: 1.1, z: -1.0, colour: '#ffd08a' },
-    { prop: 'lamp', x: 88.0, y: 7.5, r: 9.0, i: 1.05, z: -1.0, colour: '#ffd08a', flicker: 0.04 },
+    { prop: 'lamp', x: 8.0, y: 8.5, r: 7.5, i: 0.3, z: -1.0, colour: '#ffd08a', flicker: 0.05 },
+    { prop: 'lamp', x: 31.0, y: 7.5, r: 8.5, i: 0.3, z: -1.0, colour: '#ffd08a' },
+    { prop: 'lamp', x: 46.0, y: 9.0, r: 9.5, i: 0.4, z: -1.4, colour: '#fff0c8' },
+    { prop: 'lamp', x: 68.0, y: 8.0, r: 8.0, i: 0.3, z: -1.0, colour: '#ffd08a' },
+    { prop: 'lamp', x: 88.0, y: 7.5, r: 9.0, i: 0.4, z: -1.0, colour: '#ffd08a', flicker: 0.04 },
+    // THE FLOODLIGHTS (2026-12-23). Real light, not a painted glow: each stand
+    // carries a cone of lit dust and, through js/stage.js, a spotlight that
+    // makes the kid and the machines throw shadows across the yard.
+    { prop: 'setFloodlight', x: 7.4, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 33.5, y: 4, h: 5.2, z: -1.7, flood: -1 },
+    { prop: 'setFloodlight', x: 52.0, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 70.5, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 81.6, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setGenerator', x: 5.6, y: 4 },
+    { prop: 'setCableDrum', x: 35.6, y: 4, rot: 0.4 },
+    { prop: 'setGasCart', x: 49.8, y: 4 },
+    { prop: 'setCompressor', x: 93.0, y: 4 },
+
     // …and one cold one far back, so the night has depth rather than just
     // being dark: a lit window on the horizon nobody can reach.
     { prop: 'lamp', x: 60.0, y: 15.0, r: 18, i: 0.45, z: -30, colour: '#6f8fc4' },
@@ -236,6 +244,19 @@ export const SCENERY = {
 // The art catalogue joins PROPS on load. Kept as a merge rather than typed
 // out twice: `ART` is the list of files that exist, and a file that exists
 // but is not offered by the editor is the state this release exists to end.
+// the 3D set pieces, one entry each and generated for the same reason. `rot`
+// turns the piece on the table; `z` is how far back it stands.
+for (const [name, k] of Object.entries(KIT)) {
+  PROPS[name] = {
+    label: k.label,
+    layer: 'play',
+    fields: {
+      h:   { def: k.h, min: 0.4, max: 8, step: 0.05 },
+      z:   { def: k.z, min: -5.8, max: -1, step: 0.05 },
+      rot: { def: 0, min: -3.14, max: 3.14, step: 0.05 },
+    },
+  };
+}
 for (const [name, a] of Object.entries(ART)) {
   PROPS[name] = {
     label: a.label,
