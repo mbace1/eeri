@@ -256,7 +256,7 @@ s.listen(0, '127.0.0.1', async () => {
   const fetched = new Set();
   p.on('request', (r) => {
     const m = r.url().match(/\/assets\/(2d|3d)\/([^?]+)/);
-    if (m) fetched.add(m[2]);
+    if (m) { fetched.add(m[2]); fetched.add(path.basename(m[2])); }
   });
   p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
   // hub/shell.js (the HOME button) and the toko/js/signature.js badge are
