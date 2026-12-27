@@ -33,3 +33,15 @@ Approved hen revision and farm scenery batch 04 (27 December 2026):
 - `scenery/mid-haystack.png` — 1024×1536 RGBA, straw and corrugated card layers, balsa ladder.
 - `scenery/near-bale-round.png` — 1254×1254 RGBA, circular straw spiral.
 - `scenery/skyline-windmill.png` — 1024×1536 RGBA, static white balsa/card tower and four lattice sails.
+
+Approved building kits U01–U03 (27 December 2026):
+
+- `kits/barn-wall.png` — 1024×1024 RGB, upright red corrugated card and brass pins; phase-matched crop, visually checked 2×2 repeat.
+- `kits/barn-roof.png` — 1024×1024 RGB, red corrugated overlapping roofing; two rows per repeat tile after phase matching for more even tiling, visually checked 2×2.
+- `kits/barn-pieces.png` — 1536×1024 RGBA, eight separate cutouts, ≥64 px separation, cream closed/open double doors, two windows, corner post, scalloped trim, gable/pulley, rooster.
+- `kits/farmhouse-wall.png` — 1024×1024 RGB, horizontal cream balsa plank material, phase-matched crop and 2×2 repeat checked.
+- `kits/farmhouse-roof.png` — 1024×1024 RGB, red felt scalloped roof tiles with brass pins, phase-matched crop and 2×2 repeat checked.
+- `kits/farmhouse-pieces.png` — 1536×1024 RGBA, eight groups (nine components with paired shutters), ≥50 px between groups, 19 px between the two shutters; doors, windows, flower box, shutters, chimney and porch.
+- `kits/mill-wall.png` — 1024×1024 RGB, honey-brown split logs with bark and visible log ends; 2×2 repeat checked, slight handmade edge variation.
+- `kits/mill-roof.png` — 1024×1024 RGB, layered moss-green and brown wood shingles; 2×2 repeat checked, slight handmade edge variation.
+- `kits/mill-pieces.png` — 1536×1024 RGBA, eight isolated items, ≥52 px between components; green sliding door open/shut, window, rounded-tooth saw sign, log post, trim, chimney, planks.
