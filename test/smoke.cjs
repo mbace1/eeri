@@ -1497,7 +1497,7 @@ s.listen(0, '127.0.0.1', async () => {
       await ip.waitForTimeout(ms(150));
 
       // 44px floor applies here like everywhere else on this site
-      const small = await ip.evaluate(() => [...document.querySelectorAll('#intro button')]
+      const small = await ip.evaluate(() => [...document.querySelectorAll('#intro button')].filter((e) => !e.hidden)
         .map((e) => ({ t: e.textContent.trim(), h: Math.round(e.getBoundingClientRect().height) }))
         .filter((e) => e.h < 44));
       ok('every control on the title screen clears 44px', small.length === 0, JSON.stringify(small));
