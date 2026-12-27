@@ -1,15 +1,12 @@
 # Eeri: art brief for the farm, the train, the forest machines, Ade and the construction yard
 
-> **STOP: please do not draw packs AD to AJ.** The sleeping giant is dropped. World 6 will be a real construction yard, with real machines putting up a real building, and its prompts are being rewritten.
-> **Draw now:** pack **AC** (Ade), then what the farm's third level still needs, then packs AA, AB and AK and everything left in the older lists.
+> **What you have sent is just right.** 162 of the 378 pictures are here. The farm animals, the forest animals, the machines, the building kits, the farmhouse people, the trees, the things close to the eye and the twelve new characters are all done. Go on exactly like that.
 >
-> **What you have sent is just right.** 162 of the 389 pictures are here. The farm animals, the forest animals, the machines, the building kits, the farmhouse people, the trees, the things close to the eye and the twelve new characters are all done. Go on exactly like that.
->
-> **Next is the [fifth list](PROMPTS-5.md), 56 pictures.** It begins with **Ade**, the second player. Send the picture with her three looks first and wait for an answer. Go on with the six test pictures of the **construction yard** while you wait. The full order is in [part 9](#9-all-the-packs-and-the-order).
+> **Next is the [fifth list](PROMPTS-5.md), 45 pictures.** It begins with **Ade**, the second player. Send the picture with her three looks first and wait for an answer. Go on with the farm's third level while you wait, and then with the **construction yard**. The full order is in [part 9](#9-all-the-packs-and-the-order).
 
 ![Approved](examples/11-approved-farm.jpg)
 
-**What this is.** Five shopping lists, 389 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
+**What this is.** Five shopping lists, 378 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
 
 | List | Packs | Prompts |
 | --- | --- | --- |
@@ -17,8 +14,8 @@
 | Second: [`PROMPTS-2.md`](PROMPTS-2.md) | I to T | 111 |
 | Third: [`PROMPTS-3.md`](PROMPTS-3.md) | U to W | 39, all done |
 | Fourth: [`PROMPTS-4.md`](PROMPTS-4.md) | X to AB | 68 |
-| Fifth: [`PROMPTS-5.md`](PROMPTS-5.md) | AC to AK | 56, **new** |
-| **All** | | **389** |
+| Fifth: [`PROMPTS-5.md`](PROMPTS-5.md) | AC to AJ | 45, **new** |
+| **All** | | **378** |
 
 **Who it is for.** Whoever makes the pictures (a person or an image model). You do not need to know the code. Please do not change any code.
 
@@ -47,7 +44,7 @@ A second child, **Ade**, can come along (part 7).
 | 3 | The farm | morning | feeds everybody |
 | 4 | The forest | late, warm light | fetches the wood |
 | 5 | The night shift | night | works through the dark |
-| 6 | **The construction yard** | sunrise | builds a giant, and ends the game |
+| 6 | **The construction yard** | bright morning | climbs the girders and works the cranes |
 
 | | |
 |---|---|
@@ -182,7 +179,7 @@ farm soil, buried carrots, buried horseshoe, buried potatoes, buried worm, burie
 - A long tabletop landscape with a railway line. Six small islands in this order: building site, pipes, farm, forest, night shift, and last the construction yard.
 - After each world, the train gets **one more wagon**, in that world's colours. The robots he has found look out of the round windows, so the train grows as he plays.
 - Finished worlds stand in full colour. The next one is waiting with its signal on green. Later ones are still blank white paper (the game does that, just send them in full colour).
-- The sixth island is the construction yard. It is being rewritten with the rest of that world, so please leave it for now.
+- The sixth island is `map/map-yard.png`, in pack AI.
 - He can pick any finished world by stopping the train there.
 
 ![The train map](examples/08-train-map.jpg)
@@ -288,84 +285,36 @@ He walks in through the door at the bottom, climbs up inside from shelf to shelf
 - Her hair is **real hair**: soft, with a coil texture, slightly uneven at the edge. Never smooth balls, never animal ears, never like a helmet.
 - Her skin is **warm brown with warm highlights**, never grey. Her face must be clear against a dark blue night and a dark green forest.
 - No cap and no helmet. No stereotypes, no exaggerated features.
-- She must not be mistaken for the farm girl (yellow raincoat, plaits, red boots), and she never wears the giant's lilac.
+- She must not be mistaken for the farm girl (yellow raincoat, plaits, red boots).
 - **The small test:** beside Eeri and only 100 pixels high, you know at once who is who.
 
 Nine pictures, in pack **AC**: three looks for us to pick one from, front, side and back, a turned picture, hair and face, the shirt picture, two round face badges, her balloon and her ball.
 
-## 8. The construction yard, World 6: the sleeping giant
+## 8. The construction yard, World 6
 
-**On hold. This part is being rewritten, please draw nothing from it.** The giant is dropped: World 6 will be a real construction yard.
+**Girders and construction equipment.** That is the whole idea. He runs along steel girders, climbs a big open steel frame, swings from crane hooks and rides the machines. Nothing in this world is a creature or a fairy tale.
 
-**The story in one sentence.** The sun is stuck behind the hills, so the yard uses everything the train has brought to build a giant who is big enough to push it up.
+![The first drawings of the yard](examples/15-yard.jpg)
 
-**Three rules make it a world of its own**
+These are our own first drawings. The shapes and the colours come from them.
 
-1. **First drawn, then real.** What is not built yet is a blue pencil line on cream paper. What he builds becomes coloured felt, clay and wood.
-2. **He plays on what he has just made**, straight away.
-3. **Every front has a back.** Behind everything that folds or opens there is bare brown card with tape and a pencil drawing, and always something to find.
-
-**The way through is easy in all three levels.** He cannot lose anything, and he can always try again. The harder bits are extras beside the way: the giant's plates, what is under the patches, the little pocket in the zip. The giant wakes up even if he has found none of them.
-
-| Level | What happens | Big moment | He rides |
-|---|---|---|---|
-| **1. The strange moulds** | He fills big wooden moulds with red clay. They open, and strange round shapes stand there | He sees that the red hills are **feet**. One big toe wiggles | Mixer truck |
-| **2. The big zip** | He dives into a huge tummy full of straw, runs through it, and closes the lid over it with the biggest zip in the world | The little stove lights up. Du-dum: **a heart** starts to beat under him | Zip roller |
-| **3. Good morning** | He runs along the giant's back, sets on the neck and the head, and gives him breakfast | The giant **opens his eyes and stands up**, with Eeri on his head | Tower crane |
-
-**What he meets, from left to right**
-
-| Level 1. The strange moulds | Level 2. The big zip | Level 3. Good morning |
+| Level | What he does | He rides |
 |---|---|---|
-| A roll of drawing paper rolls ahead of him, and the yard unrolls behind it | He runs under great ribs made of logs, and a felt tail lifts to let him by | Up the long, smooth tail |
-| Three little moulds with a red pin: pull it, and a bun, a tall bun and a bridge fall out | Up the ribs, and a look down into the empty tummy. A truck tips in the straw | Five patches on the back. Each one plays a sound from its world |
-| Up inside the mixing tower, past the paddle wheel, and down through an open slide tube | The dive into the straw | He pulls back the corner of a patch and looks underneath |
-| Three smooth red hills. The folding ruler sleeps there and unfolds into a stair | Five parcels on strings: bump one, and a patch flies up and hangs itself on the ribs | The giant breathes, slowly up and slowly down. The train goes by far below |
-| The mixer truck: fill the mould, it says tock, it opens | Out on top, and on to the zip roller. A hen and an owl peep out between the teeth | The tower crane: a ring, a second ring that must be turned round, and the head |
-| **From the wall he sees four enormous feet** | **The last tooth clicks, and the heart begins** | **Two lamps, one apple, and one eye opens** |
+| **1. The yard** | Over gravel hills, stacks of girders, pipes and bricks. Up the mixing tower, along the conveyor belts | **Mixer truck:** pours concrete, and it becomes his road |
+| **2. The steel frame** | Up from floor to floor, with ladders, builders' lifts and girders that hang and swing | **Crane on wheels:** lifts a girder into place, and he runs across it |
+| **3. The top** | High above the town, along narrow and wide girders, out on the arm of the crane | **Tower crane:** sets the last girders on top |
 
-**Colours**
+**The way through is easy in all three levels.** The harder bits are extras beside the way.
 
-| Drawing paper | Blue pencil | Sky blue | Sky pink | Apricot rim | Soft hills |
-|---|---|---|---|---|---|
-| `#FBF1DC` | `#3E7CC9` | `#BFE3F2` | `#F9CDD3` | `#FFC896` | `#A9C8DE` |
+| Steel blue | Steel, light | Crane red | Machine yellow | Dark grey | Concrete | Orange | Sky |
+|---|---|---|---|---|---|---|---|
+| `#5F82A0` | `#86A6BF` | `#D94F45` | `#F0A23A` | `#3A3F4A` | `#C9CED3` | `#F27C2E` | `#7CC8F2` |
 
-| Giant's lilac | Lilac shade | Tummy, wool | Plates | Clay feet | Neck rings | Lamp eyes |
-|---|---|---|---|---|---|---|
-| `#B79BE0` | `#9678C8` | `#FFF0D6` | `#E0457B` | `#C9573C` | `#2FA39A` | `#FFE39A` |
+**So that it does not look like World 1:** World 1 is brown earth, grass and digging down. The yard is light grey concrete, blue steel and going up. No brown earth and no grass here.
 
-| Patch: site | Patch: pipes | Patch: farm | Patch: forest | Patch: night |
-|---|---|---|---|---|
-| `#E98A3A` | `#3DB0B5` | `#DD4F3F` on `#FFF3DF` | `#6DB14E` | `#2F4A8C`, stars `#FFE39A` |
+**The machines** are smooth, chunky toys with a friendly face on the front. **Everything else** is card, paper, felt and wood, like all you have sent so far.
 
-| Mixer truck | Zip roller | Tower crane | Brass | Birch wood | Bare card |
-|---|---|---|---|---|---|
-| `#E8578C` | `#6FCFB0` | `#E5402E` | `#D9A441` | `#E6C48F` | `#B98B5E` |
-
-Lilac is only for the giant. Yellow is kept for the sun, the straw and the lamps of the giant's eyes. Strong red is for the clay, the crane and small red pins.
-
-**It must not look like World 1.** World 1 digs down, the yard builds up. No brown earth, white frames, orange panels, cones, striped barriers or yellow machines. No containers, floodlights or loading bays from the night world either. And no barn and no roof: the farm already ends with those.
-
-**The machines**
-
-| Machine | What moves | What it does |
-| --- | --- | --- |
-| **Mixer truck**, raspberry | the drum (turns), the chute (swings over the mould), all wheels | Fills a mould with red clay. The three round windows of the mould fill up one after the other. Then the mould opens, and he sees what he has made. |
-| **Zip roller**, mint | the tracks, the brass zip pull in front | He drives along the giant's open back. The wooden teeth bite together under the nose and become the road he drives on. |
-| **Tower crane**, tomato red | the cab (climbs up its own mast), the arm, the trolley, the rope and hook | Lifts, turns and stacks two neck rings and the head. Each piece becomes his next step. It stands still. |
-
-All three are smooth, chunky toys with a friendly face on the front. **Everything else is felt, card, paper, wood, string and brass pins, the giant too.**
-
-**The giant** has no name: the child can give him one. He never talks. A shut, smiling mouth with no teeth, long lashes, pink cheeks, slow movements, ticklish feet. He must never frighten anybody.
-
-- **In this world he looks for nine plates instead of nine golden bolts.** They are raspberry pink and look like the soft spikes on Eeri's cap. A plate that has not been found is a white outline. The giant wakes however many there are.
-- **Five patches, one from each world:** his skin is the whole journey.
-
-**Who lives there.** Three of its own: the **folding ruler** that walks like a caterpillar, the **tape measure** with one big eye, and the **clay sack** that hops and sneezes. The mole, the paint tin, the owl, the moth, the forklift, the hen and grandma come by train to help, and go home again. Those pictures are done.
-
-**The ending.** One eye fills the whole picture. It opens, looks left, looks right, looks up at Eeri, and smiles. The giant yawns and stands up, higher than the crane. Four slow steps to the hills. He nudges the sun, once, twice, and on the third time the string goes ping: the sun swings up, and colour runs over the whole picture. He walks home along the railway, and morning comes to every world as he passes. There is a party. Then he is tired again, and curls up round the little station with the railway running through the gap under his neck.
-
-**It is a secret.** Please do not put the whole giant on a cover, a ticket or any other picture.
+**Who lives there.** Two of its own: a **jackhammer** that hops, and a **wheelbarrow** that trots along.
 
 ## 9. All the packs, and the order
 
@@ -413,28 +362,26 @@ Packs A to H are described in parts 4 to 6. The rest are here.
 | Pack | What is in it | Why the game wants it |
 | --- | --- | --- |
 | **AC. Ade** | three looks, the chosen one from all sides, hair and face, shirt picture, two badges, balloon, ball | The second player, in every world. |
-| **AD. Six test pictures** | the giant awake, his head, one foot, the great mould, mixer truck, zip roller | One test screen shows whether the yard works. |
-| **AE. The yard's machines** | the side views, and the tower crane | Room for two children on every one. |
-| **AF. One whole level** | ground, sky, sun, hills, tower, cabin, rack and paper roll, pegs, small moulds, clay | The first level can be built and tried. |
-| **AG. The giant, piece by piece** | curled up, the eye, legs, skin, patches, plates, ribs, neck and open mouth | He is built bit by bit, and then he stands up. |
-| **AH. Inside the giant** | zip, parcels, the tummy and what is in it | Level 2. |
-| **AI. Three new characters** | folding ruler, tape measure, clay sack | Every world has its own. |
-| **AJ. Close to the eye, and the gate** | two arrangements, four hanging things, the finish gate | Depth, and the last finish line. |
-| **AK. Two new horizons** | a far-away town for World 1, a sleeping harbour for the night world | These two are the weakest in the game today. |
+| **AD. The yard's machines** | mixer truck, crane on wheels, tower crane | One for each level, with room for two children on every one. |
+| **AE. Girders** | long beam, kit, frame, stacks, hanging girder, bolts and tools | What he runs on, climbs and swings on. |
+| **AF. Construction equipment** | mixing tower, site cabin, lift, conveyor belt, gravel, pipes and rods, generator and the rest, dump truck | What stands in the yard. |
+| **AG. Ground, sky and horizon** | concrete, top edge, sky, a town of cranes, steel frames | The place itself. |
+| **AH. Two new characters** | jackhammer, wheelbarrow | Every world has its own. |
+| **AI. Close to the eye, the gate and the map** | two arrangements, four hanging things, the finish gate, the island | Depth, the last finish line, the last stop of the train. |
+| **AJ. Two new horizons** | a far-away town for World 1, a sleeping harbour for the night world | These two are the weakest in the game today. |
 
 ### Order
 
 1. **AC. Ade.** Send `ade/looks.png` first and wait for an answer.
-2. ~~AD. Six test pictures of the yard~~ On hold, do not draw.
-3. **The third farm level, so that the farm can be finished:** from pack J `barn-build`, `haylift-parts`, `sail-basket`, `crates` and `balloon-parts`, from pack G the **windmill** and the **hay wagon**, and the barn room from pack P.
-4. ~~AE and AF.~~ On hold, do not draw.
-5. **AG and AH.** The giant, and inside him.
-6. **AI and AJ.** The yard's characters, foregrounds and gate.
-7. **AA and AB.** More water, and more to look at in the older worlds.
-8. What is left of the farm and the train: **C, D, E**, then **I, J, K, L, M, N, O**.
-9. What is left of **G** and **P**, then **H, S, T**.
+2. **The third farm level, so that the farm can be finished:** from pack J `barn-build`, `haylift-parts`, `sail-basket`, `crates` and `balloon-parts`, from pack G the **windmill** and the **hay wagon**, and the barn room from pack P.
+3. **AD and AE.** The yard's machines and girders.
+4. **AF and AG.** The equipment, the ground, the sky and the horizon.
+5. **AH and AI.** The yard's characters, foregrounds, gate and map.
+6. **AA and AB.** More water, and more to look at in the older worlds.
+7. What is left of the farm and the train: **C, D, E**, then **I, J, K, L, M, N, O**.
+8. What is left of **G** and **P**, then **H, S, T**.
 
-**Any time, as a break:** pack **AK**, only two pictures. Both replace something weak in worlds he plays today.
+**Any time, as a break:** pack **AJ**, only two pictures. Both replace something weak in worlds he plays today.
 
 **Not needed any more:** `scenery/fore-bottom.png` and `scenery/fore-top.png` in pack O (pack X has replaced them), and `map/load-cargo.png` and `map/load-platform.png` in pack E. They are still counted in the table below.
 
@@ -465,9 +412,9 @@ Counted from `delivery/`. If we want a small change in one of the newest packs, 
 | X, Y, Z. Foregrounds, trees, characters | 52 | 52 | done |
 | AA, AB. Water, more to look at | 16 | 0 | 16 |
 | AC. Ade | 9 | 0 | 9 |
-| AD to AJ. The construction yard | 45 | 0 | 45 |
-| AK. Two horizons | 2 | 0 | 2 |
-| **All** | **389** | **162** | **227** |
+| AD to AI. The construction yard | 34 | 0 | 34 |
+| AJ. Two horizons | 2 | 0 | 2 |
+| **All** | **378** | **162** | **216** |
 
 Four of the missing pictures are not needed any more, two in pack O and two in pack E.
 
@@ -489,8 +436,7 @@ art-src/farm-world/delivery/
   kits/ people/   the third list
   front/ trees/ cast/ water/ more/   the fourth list
   ade/          looks.png  front-side-back.png  tpose.png ...        the fifth list
-  giant/        awake.png  head.png  foot.png  curled.png ...
-  yard/         great-mould.png  small-moulds.png  zip.png ...
+  yard/         girder-beam.png  girder-pieces.png ...
                 the rest of the yard goes into the folders above:
                 machines/ scenery/ ground/ sky/ inside/ cast/ front/ prizes/ more/
 ```
