@@ -790,6 +790,11 @@
       "status": "live",
       "_note": "the farmhouse, upstairs: wallpaper"
     },
+    "family": {
+      "file": "2d/family_v1.webp",
+      "status": "live",
+      "_note": "the ones who live and work in each world, in parts (js/folk-cast.js), from approved pictures"
+    },
     "folk": {
       "file": "2d/folk_v1.webp",
       "status": "live",
