@@ -2,7 +2,7 @@
 
 The first list is [`PROMPTS.md`](PROMPTS.md). The rules are in [`BRIEF.md`](BRIEF.md). Every block is complete: paste one block, get one picture, save it under the name above it, inside `delivery/`.
 
-**Order.** Finish the first list's animals and train first. Then I to O here, then the farm rooms in P. The rest can wait.
+**Order.** Follow [part 9 of the brief](BRIEF.md#9-all-the-packs-and-the-order). It has changed since this list was written.
 
 **Heights** are in tiles. Eeri is 1.3 tiles tall.
 
@@ -530,6 +530,7 @@ A tall white farm windmill with a red cap and four lattice sails, a simple shape
 ### Close to the eye: bottom
 
 `scenery/fore-bottom.png`  
+**Not needed any more. Please skip it.** Pack X in the [fourth list](PROMPTS-4.md) has replaced it.  
 Slides past in front, at the foot of the picture. Height: 2–3.
 
 ```text
@@ -539,6 +540,7 @@ A set of five separate things laid out in two rows, all drawn at the same scale,
 ### Close to the eye: top
 
 `scenery/fore-top.png`  
+**Not needed any more. Please skip it.** Pack X in the [fourth list](PROMPTS-4.md) has replaced it.  
 Hangs into the top of the picture. Height: 2–3.
 
 ```text
@@ -1017,7 +1019,7 @@ A finish gate, straight on: a gate made of two white fence posts and a red woode
 One for every finished world, on the train map.
 
 ```text
-A set of six separate things laid out in two rows, all drawn at the same scale, at least 40 pixels of empty space between any two, nothing touching, nothing overlapping: six round sewn felt badges, all the same size, each a perfect circle with a stitched edge and one picture: a yellow excavator, a blue water drop, a green tree, a yellow lamp, a red barn, a golden bolt with a crown. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. Each thing is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. Every thing complete, nothing cropped. Transparent background, PNG. Size 1536 x 1024.
+A set of six separate things laid out in two rows, all drawn at the same scale, at least 40 pixels of empty space between any two, nothing touching, nothing overlapping: six round sewn felt badges, all the same size, each a perfect circle with a stitched edge and one picture: a yellow excavator, a blue water drop, a red barn, a green tree, a yellow lamp, a golden bolt with a crown. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. Each thing is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. Every thing complete, nothing cropped. Transparent background, PNG. Size 1536 x 1024.
 ```
 
 ### Farm treasures
@@ -1035,7 +1037,7 @@ A set of six separate things laid out in two rows, all drawn at the same scale, 
 He gets one at the end of each world.
 
 ```text
-A set of six separate things laid out in two rows, all drawn at the same scale, at least 40 pixels of empty space between any two, nothing touching, nothing overlapping: six cream card train tickets with a round punched hole and a scalloped edge, each with only one small felt picture: a crane, a pipe, a tree, a lamp, a barn, a train. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. Each thing is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. Every thing complete, nothing cropped. Transparent background, PNG. Size 1536 x 1024.
+A set of six separate things laid out in two rows, all drawn at the same scale, at least 40 pixels of empty space between any two, nothing touching, nothing overlapping: six cream card train tickets with a round punched hole and a scalloped edge, each with only one small felt picture: a yellow digger, a pipe, a barn, a tree, a lamp, a train. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. Each thing is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. Every thing complete, nothing cropped. Transparent background, PNG. Size 1536 x 1024.
 ```
 
 ---

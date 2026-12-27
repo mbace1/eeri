@@ -2,7 +2,7 @@
 
 Goes with [`BRIEF.md`](BRIEF.md). Same rules, same look, same folder: `art-src/farm-world/delivery/`.
 
-**Please make these before the rest of the second list.** Order: **U** farm kits (barn, farmhouse, sawmill), then **W**, then **V**, then the other kits in **U**.
+**All 39 are done. Thank you.** Next is the [fifth list](PROMPTS-5.md).
 
 The sheep, piglet, stable, henhouse, pigsty, fence, hills and sky are all just right. Go on like that.
 

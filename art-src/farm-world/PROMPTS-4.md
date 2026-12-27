@@ -1,10 +1,10 @@
-# Fourth list: 70 prompts
+# Fourth list: 68 prompts
 
 Goes with [`BRIEF.md`](BRIEF.md). Same rules, same look, same folder: `art-src/farm-world/delivery/`.
 
 The farmhouse, its two rooms and the three people who live there are wonderful. Go on exactly like that.
 
-This list came out of playing the game. **Order: X, Y, Z**, then **AA**, **AB**.
+This list came out of playing the game. **Order: X, Y, Z**, then **AA**, **AB**. X, Y and Z are done.
 
 | Pack | Pictures | What it mends |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ This list came out of playing the game. **Order: X, Y, Z**, then **AA**, **AB**.
 | **Y. One family of trees** | 8 | Our trees come from three different boxes. |
 | **Z. New characters to meet** | 24 | The same little robot everywhere gets boring. |
 | **AA. More water in the pipe world** | 6 | The water world is not wet enough. |
-| **AB. More to look at on the way** | 12 | The same houses come round too often. |
+| **AB. More to look at on the way** | 10 | The same houses come round too often. |
 
 ---
 
@@ -582,16 +582,9 @@ A set of five separate things laid out in two rows, all drawn at the same scale,
 
 ## AB. More to look at on the way
 
-Bigger pieces for the middle of the stage. The same few come round too often, so each world gets three new ones that nothing else looks like.
+Bigger pieces for the middle of the stage. The same few come round too often. The pipe world, the forest and the night world get three new ones each, and the building site gets one, that nothing else looks like.
 
-### Building site: site cabin
-
-`more/site-cabin.png`  
-Middle. Height: 5.
-
-```text
-A small two-storey site cabin in pale blue with an outside staircase, two windows with cream frames and a flower pot on the sill. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1024 x 1024.
-```
+**Moved:** the pale blue site cabin and the mixing tower now belong to the construction yard. Their prompts are in the [fifth list](PROMPTS-5.md), pack AF. Please make them once, from there.
 
 ### Building site: half-built house
 
@@ -599,16 +592,7 @@ A small two-storey site cabin in pale blue with an outside staircase, two window
 Middle. Height: 6.
 
 ```text
-A half-built timber house: open wooden frame, half of the roof covered in red shingles, a ladder against it and a paper sun hung in the window hole. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1024 x 1536.
-```
-
-### Building site: concrete mixer tower
-
-`more/site-tower.png`  
-Middle. Height: 7.
-
-```text
-A tall round cream-and-orange mixing tower on four legs with a slide at the bottom and a small flag on top. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1024 x 1536.
+A half-built timber house: open wooden frame, no roof yet, a ladder against it and a paper sun hung in the window hole. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no numbers, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1024 x 1536.
 ```
 
 ### Pipe world: water tower

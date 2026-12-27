@@ -1,12 +1,21 @@
-# Farm world, train and forest machines: art brief
+# Eeri: art brief for the farm, the train, the forest machines, Ade and the construction yard
 
-> **27 December: the five test pictures are approved.** They are exactly right. Go on with the rest, no need to stop and ask. There is also a [second list](PROMPTS-2.md) with 111 more pictures, farm first.
+> **What you have sent is just right.** 162 of the 389 pictures are here. The farm animals, the forest animals, the machines, the building kits, the farmhouse people, the trees, the things close to the eye and the twelve new characters are all done. Go on exactly like that.
 >
-> **Later the same day:** the piglet, stable, henhouse, pigsty, fence, hills and sky are just right too. There is a [third list](PROMPTS-3.md) with 39 pictures that we need **next**: building kits (so that the barn and all other houses look as good as your stable), a farmhouse with people in it, and a pressure washer truck.
->
-> ![Approved](examples/11-approved-farm.jpg)
+> **Next is the [fifth list](PROMPTS-5.md), 56 pictures.** It begins with **Ade**, the second player. Send the picture with her three looks first and wait for an answer. Go on with the six test pictures of the **construction yard** while you wait. The full order is in [part 9](#9-all-the-packs-and-the-order).
 
-**What this is.** Three shopping lists, 265 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
+![Approved](examples/11-approved-farm.jpg)
+
+**What this is.** Five shopping lists, 389 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
+
+| List | Packs | Prompts |
+| --- | --- | --- |
+| First: [`PROMPTS.md`](PROMPTS.md) | A to H | 115 |
+| Second: [`PROMPTS-2.md`](PROMPTS-2.md) | I to T | 111 |
+| Third: [`PROMPTS-3.md`](PROMPTS-3.md) | U to W | 39, all done |
+| Fourth: [`PROMPTS-4.md`](PROMPTS-4.md) | X to AB | 68 |
+| Fifth: [`PROMPTS-5.md`](PROMPTS-5.md) | AC to AK | 56, **new** |
+| **All** | | **389** |
 
 **Who it is for.** Whoever makes the pictures (a person or an image model). You do not need to know the code. Please do not change any code.
 
@@ -14,8 +23,8 @@
 
 1. Look at the pictures in [`examples/`](examples/). They are the real target.
 2. The five test pictures are done and approved. Copy their look.
-3. Make the rest pack by pack, in the order in part 7. Upload after every pack, so that we can start using it.
-4. Every picture has a ready prompt, in [`PROMPTS.md`](PROMPTS.md) (packs A to H), [`PROMPTS-2.md`](PROMPTS-2.md) (packs I to T) or [`PROMPTS-3.md`](PROMPTS-3.md) (packs U to W).
+3. Make the rest pack by pack, in the order in part 9. Upload after every pack, so that we can start using it.
+4. Every picture has a ready prompt in one of the five lists.
 5. Put the files in `art-src/farm-world/delivery/`, under the names given with each prompt.
 
 ---
@@ -23,6 +32,19 @@
 ## 1. The game in four sentences
 
 Eeri is a small boy in a green spiky cap who runs, jumps and climbs through a worksite, from left to right. He wakes up friendly machines, climbs on, and one press does something huge: a tree falls, a wall comes down, water shoots up. Nothing gets hurt, nobody is angry, and animals are friends, never enemies. He can almost read, so a picture must say what a thing is without words.
+
+A second child, **Ade**, can come along (part 7).
+
+**The six worlds, in the order he plays them**
+
+| | World | Time of day | What he does there |
+| --- | --- | --- | --- |
+| 1 | The building site | day | digs down |
+| 2 | The pipes | day | brings the water |
+| 3 | The farm | morning | feeds everybody |
+| 4 | The forest | late, warm light | fetches the wood |
+| 5 | The night shift | night | works through the dark |
+| 6 | **The construction yard** | sunrise | builds a giant, and ends the game |
 
 | | |
 |---|---|
@@ -62,13 +84,24 @@ Red is for the barn, the tractor and things you can use. Keep big background pie
 | Size | 1024 px or more on the long side | 1024 × 1024 and 1536 × 1024 |
 | File | PNG | PNG |
 
+**Machines from now on carry two.** One clear, empty driver's seat, and one clear, flat place behind or beside it where a second child can stand. The side view must show the working tool, not hide it.
+
+**Ade** has her own rules, because she is a toy figure and not a cut-out: arms straight out like the letter T, plain light grey behind her, no shadow (part 7).
+
+**Four things that make our work much easier**
+
+- **Exact counts.** If a prompt asks for six pieces, send six. They are cut apart by counting.
+- **Strips that repeat** run right off the left and right edges, with no empty margin there.
+- **Really empty.** No faint haze in the see-through part.
+- **Open doors and boxes** stay flat, seen straight on. The opening is a see-through hole, not a painted colour.
+
 **Where each piece lives**
 
 ![The sheets](examples/02-lanes.jpg)
 
 ---
 
-## 4. The farm world
+## 4. The farm, World 3
 
 **The story.** The barn roof blew off in the night and the animals are all over the farm. Eeri brings them home and helps put the barn back up.
 
@@ -143,26 +176,29 @@ farm soil, buried carrots, buried horseshoe, buried potatoes, buried worm, burie
 
 **What it is for.** Today a new world just begins. Instead, a train takes him there, and the ride is also the **picture of how far he has come**.
 
-- A long tabletop landscape with a railway line. One small island for each world: building site, pipes, forest, night shift, farm.
+- A long tabletop landscape with a railway line. Six small islands in this order: building site, pipes, farm, forest, night shift, and last the construction yard.
 - After each world, the train gets **one more wagon**, in that world's colours. The robots he has found look out of the round windows, so the train grows as he plays.
 - Finished worlds stand in full colour. The next one is waiting with its signal on green. Later ones are still blank white paper (the game does that, just send them in full colour).
+- **The sixth island is the giant himself**, curled up asleep round a little station (`giant/curled.png`, pack AG). Until the end of the game only a blank sheet of drawing paper lies there, so that the secret keeps.
 - He can pick any finished world by stopping the train there.
 
 ![The train map](examples/08-train-map.jpg)
+
+This sketch is older than the new order. It shows five islands and starts with the forest. The idea is still right, but follow the list above.
 
 ### E. Train and map pieces
 
 | Piece | What it is |
 | --- | --- |
 | **engine** | a steam train engine for children: round red boiler, big gold-rimmed cream wheels, tall black chimney, a cosy blue cab with an empty window big enough for a child to lean out of, two dark oval eyes and a small smile on the round front plate seen as a slim edge |
-| **wagon-site** | an open yellow wagon carrying a small crane hook and grey pipes |
+| **wagon-site** | an open yellow wagon with low sides, carrying two tidy stacks of red bricks held by orange straps. **Changed:** no crane hook and no pipes any more |
 | **wagon-pipes** | a teal tank wagon with an orange valve wheel and a round window full of blue water |
 | **wagon-logs** | a long green log wagon with a flat bed and four pairs of tall orange stakes that hold the trunks in place |
 | **wagon-night** | a dark blue wagon with four warm lamps and small yellow windows |
 | **wagon-farm** | a red wooden wagon with slatted sides, hay inside and one empty place for a cow to look out |
 | **wagon-robots** | a long cream passenger wagon with eight empty round windows and a blue roof |
 | **map-table** | an empty tabletop landscape, straight on and very wide: layered torn paper hills in soft greens with pale sky-blue paper behind them, a calm lower third where a railway will run. No buildings, no trees, no track. Full picture, edge to edge, no transparency |
-| **map-site** | a small island of layered card: a half-built tower with a yellow crane, orange boards and brown earth |
+| **map-site** | a small island of layered card: a deep brown hole with a yellow digger at the edge, orange boards and brown earth. **Changed:** no tower and no crane any more, they belong to the yard |
 | **map-pipes** | a small island of layered card: teal pumphouse, thick grey pipes with orange bands, a blue paper waterfall |
 | **map-forest** | a small island of layered card: a giant oak with a door, spruces, a saw mill with a chimney |
 | **map-night** | a small island of dark blue card: a warehouse with lit windows, floodlights, a paper moon on a wire |
@@ -172,30 +208,34 @@ farm soil, buried carrots, buried horseshoe, buried potatoes, buried worm, burie
 | **map-tunnel** | a hill with a round stone tunnel mouth, the mouth a perfect black half circle |
 | **map-station** | a small station: cream and red wooden building, a clock with no numbers, a platform, a blank sign board |
 | **load-platform** | a wooden loading platform beside a railway, straight on: thick planks, three short posts, a yellow and black edge, a lantern, flat top to stand on |
-| **load-cargo** | a set of six separate loads with space between them: a bundle of nine tree trunks tied with two orange straps, a stack of sawn planks with straps, a bundle of steel girders in grey card, a bundle of blue-grey pipes, a stack of straw bales with two crates of red apples, a pile of brown paper parcels with string |
+| **load-cargo** | a set of six separate loads with space between them: a bundle of nine tree trunks tied with two orange straps, a stack of sawn planks with straps, a stack of red bricks with two orange straps, a bundle of fat teal pipes, a stack of straw bales with two crates of red apples and a milk churn, a pile of brown paper parcels with string and two warm yellow lamps. **Changed:** bricks, not girders |
 | **load-trunk** | one single thick tree trunk lying down, bark of layered brown card, pale cut ends, straight, flat side view, 4:1 long |
 | **map-signal** | a railway signal with two states laid out apart: arm down with a red lamp, arm up with a green lamp |
+
+The yard needs no wagon: nothing leaves it. So the train has five coloured wagons and the one for the robots.
 
 All wagons share **one height of coupling and one wheel line**, so that any wagon fits behind any other. Draw the engine first, then draw every wagon next to it.
 
 ---
 
-**The train carries something real.** What he makes in one world is what the next world needs, and he loads it himself.
+**The train carries something real.** What he makes in one world is what the next world needs, and a part of every load stays on the train until the last world. There, everything turns into the giant.
 
-| From | He loads | The next world uses it for |
-|---|---|---|
-| Forest | **Tree trunks and planks**, lifted from the log truck by its own crane | the scaffolds and bridges of the **building site** |
-| Building site | Steel girders | the towers of the pipe world |
-| Pipes | A tank wagon full of water | the dry fields of the farm |
-| Farm | Hay, apples and milk | the night-shift warehouse |
+| From | He loads | The next world uses it for | In the yard it becomes |
+|---|---|---|---|
+| 1 Building site | **Bricks** | the foot of the pump towers | the red clay for his four feet, and the little stove that is his heart |
+| 2 Pipes | **Pipes, and a tank wagon full of water** | the dry fields of the farm | the two teal rings of his neck, and the water for the clay |
+| 3 Farm | **Straw, apples and milk** | lunch for everybody in the forest, and straw for the nests | his soft tummy, and the apple that wakes him |
+| 4 Forest | **Logs and planks** | crates and pallets for the night depot | his ribs and his backbone |
+| 5 Night shift | **Lamps and parcels** | work before the sun is up | his eyes, and the five patches of his skin |
+| 6 Construction yard | nothing leaves | | everything is built in |
 
-The loading scene is the end of each world: the truck backs up to the platform, one press swings the crane over, the trunks drop between the wagon's stakes with a thump, and the train whistles. The order of the worlds may still change. The pictures stay the same either way.
+The loading scene is the end of each world. In the forest the log truck backs up to the platform, one press swings the crane over, the trunks drop between the wagon's stakes with a thump, and the train whistles.
 
 ![Loading the train](examples/10-loading.jpg)
 
 ## 6. The forest gets its saw mill
 
-The forest level becomes a story about wood: the tree is felled, loaded on the tukkirekka, sawn, shredded, and what is left travels by train to the building site.
+The forest level becomes a story about wood: the tree is felled, loaded on the tukkirekka, sawn, shredded, and what is left travels by train to the night depot. Some of the logs stay on the train, for the construction yard.
 
 ### F. Forest machines he rides
 
@@ -235,9 +275,113 @@ He walks in through the door at the bottom, climbs up inside from shelf to shelf
 
 ---
 
-## 7. More farm, rooms, forest animals and new machines
+## 7. Ade, the second player
 
-All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
+**Who she is.** Ade is a Black girl of about six. She is lively, brave and funny, and she can do everything Eeri can. She is an equal, never a helper and never a joke.
+
+**When she is there.** Only when a second controller is there. Player one is always Eeri. Player two is always Ade. There is nothing to choose. She floats in under a paper balloon, and the same balloon carries her back if she is left behind. **Nothing in the game ever needs two children.** Everything can be done by Eeri alone.
+
+**How she looks**
+
+| | Eeri | Ade |
+| --- | --- | --- |
+| **Outline** | cap with green dinosaur spikes | two big round afro puffs with bright bands |
+| **Colours** | olive, navy, dark grey, mustard | cream, deep violet, teal, a little coral pink |
+| **Shirt picture** | a green dinosaur | her own small picture, no words |
+| **Ball** | yellow-green | coral pink and cream |
+| **Body** | the same height, the same build, the same big round eyes and small smile, the same smooth chunky toy finish | the same |
+
+| Skin | Skin, light side | Hair | Cream | Violet | Teal | Coral pink |
+|---|---|---|---|---|---|---|
+| `#7A4A2E` | `#A2683F` | `#2E211C` | `#FFF3DF` | `#5B3A9B` | `#1F9A94` | `#FF7F8A` |
+
+**The rules**
+
+- Her hair is **real hair**: soft, with a coil texture, slightly uneven at the edge. Never smooth balls, never animal ears, never like a helmet.
+- Her skin is **warm brown with warm highlights**, never grey. Her face must be clear against a dark blue night and a dark green forest.
+- No cap and no helmet. No stereotypes, no exaggerated features.
+- She must not be mistaken for the farm girl (yellow raincoat, plaits, red boots), and she never wears the giant's lilac.
+- **The small test:** beside Eeri and only 100 pixels high, you know at once who is who.
+
+Nine pictures, in pack **AC**: three looks for us to pick one from, front, side and back, a turned picture, hair and face, the shirt picture, two round face badges, her balloon and her ball.
+
+## 8. The construction yard, World 6: the sleeping giant
+
+**The story in one sentence.** The sun is stuck behind the hills, so the yard uses everything the train has brought to build a giant who is big enough to push it up.
+
+**Three rules make it a world of its own**
+
+1. **First drawn, then real.** What is not built yet is a blue pencil line on cream paper. What he builds becomes coloured felt, clay and wood.
+2. **He plays on what he has just made**, straight away.
+3. **Every front has a back.** Behind everything that folds or opens there is bare brown card with tape and a pencil drawing, and always something to find.
+
+**The way through is easy in all three levels.** He cannot lose anything, and he can always try again. The harder bits are extras beside the way: the giant's plates, what is under the patches, the little pocket in the zip. The giant wakes up even if he has found none of them.
+
+| Level | What happens | Big moment | He rides |
+|---|---|---|---|
+| **1. The strange moulds** | He fills big wooden moulds with red clay. They open, and strange round shapes stand there | He sees that the red hills are **feet**. One big toe wiggles | Mixer truck |
+| **2. The big zip** | He dives into a huge tummy full of straw, runs through it, and closes the lid over it with the biggest zip in the world | The little stove lights up. Du-dum: **a heart** starts to beat under him | Zip roller |
+| **3. Good morning** | He runs along the giant's back, sets on the neck and the head, and gives him breakfast | The giant **opens his eyes and stands up**, with Eeri on his head | Tower crane |
+
+**What he meets, from left to right**
+
+| Level 1. The strange moulds | Level 2. The big zip | Level 3. Good morning |
+|---|---|---|
+| A roll of drawing paper rolls ahead of him, and the yard unrolls behind it | He runs under great ribs made of logs, and a felt tail lifts to let him by | Up the long, smooth tail |
+| Three little moulds with a red pin: pull it, and a bun, a tall bun and a bridge fall out | Up the ribs, and a look down into the empty tummy. A truck tips in the straw | Five patches on the back. Each one plays a sound from its world |
+| Up inside the mixing tower, past the paddle wheel, and down through an open slide tube | The dive into the straw | He pulls back the corner of a patch and looks underneath |
+| Three smooth red hills. The folding ruler sleeps there and unfolds into a stair | Five parcels on strings: bump one, and a patch flies up and hangs itself on the ribs | The giant breathes, slowly up and slowly down. The train goes by far below |
+| The mixer truck: fill the mould, it says tock, it opens | Out on top, and on to the zip roller. A hen and an owl peep out between the teeth | The tower crane: a ring, a second ring that must be turned round, and the head |
+| **From the wall he sees four enormous feet** | **The last tooth clicks, and the heart begins** | **Two lamps, one apple, and one eye opens** |
+
+**Colours**
+
+| Drawing paper | Blue pencil | Sky blue | Sky pink | Apricot rim | Soft hills |
+|---|---|---|---|---|---|
+| `#FBF1DC` | `#3E7CC9` | `#BFE3F2` | `#F9CDD3` | `#FFC896` | `#A9C8DE` |
+
+| Giant's lilac | Lilac shade | Tummy, wool | Plates | Clay feet | Neck rings | Lamp eyes |
+|---|---|---|---|---|---|---|
+| `#B79BE0` | `#9678C8` | `#FFF0D6` | `#E0457B` | `#C9573C` | `#2FA39A` | `#FFE39A` |
+
+| Patch: site | Patch: pipes | Patch: farm | Patch: forest | Patch: night |
+|---|---|---|---|---|
+| `#E98A3A` | `#3DB0B5` | `#DD4F3F` on `#FFF3DF` | `#6DB14E` | `#2F4A8C`, stars `#FFE39A` |
+
+| Mixer truck | Zip roller | Tower crane | Brass | Birch wood | Bare card |
+|---|---|---|---|---|---|
+| `#E8578C` | `#6FCFB0` | `#E5402E` | `#D9A441` | `#E6C48F` | `#B98B5E` |
+
+Lilac is only for the giant. Yellow is kept for the sun, the straw and the lamps of the giant's eyes. Strong red is for the clay, the crane and small red pins.
+
+**It must not look like World 1.** World 1 digs down, the yard builds up. No brown earth, white frames, orange panels, cones, striped barriers or yellow machines. No containers, floodlights or loading bays from the night world either. And no barn and no roof: the farm already ends with those.
+
+**The machines**
+
+| Machine | What moves | What it does |
+| --- | --- | --- |
+| **Mixer truck**, raspberry | the drum (turns), the chute (swings over the mould), all wheels | Fills a mould with red clay. The three round windows of the mould fill up one after the other. Then the mould opens, and he sees what he has made. |
+| **Zip roller**, mint | the tracks, the brass zip pull in front | He drives along the giant's open back. The wooden teeth bite together under the nose and become the road he drives on. |
+| **Tower crane**, tomato red | the cab (climbs up its own mast), the arm, the trolley, the rope and hook | Lifts, turns and stacks two neck rings and the head. Each piece becomes his next step. It stands still. |
+
+All three are smooth, chunky toys with a friendly face on the front. **Everything else is felt, card, paper, wood, string and brass pins, the giant too.**
+
+**The giant** has no name: the child can give him one. He never talks. A shut, smiling mouth with no teeth, long lashes, pink cheeks, slow movements, ticklish feet. He must never frighten anybody.
+
+- **In this world he looks for nine plates instead of nine golden bolts.** They are raspberry pink and look like the soft spikes on Eeri's cap. A plate that has not been found is a white outline. The giant wakes however many there are.
+- **Five patches, one from each world:** his skin is the whole journey.
+
+**Who lives there.** Three of its own: the **folding ruler** that walks like a caterpillar, the **tape measure** with one big eye, and the **clay sack** that hops and sneezes. The mole, the paint tin, the owl, the moth, the forklift, the hen and grandma come by train to help, and go home again. Those pictures are done.
+
+**The ending.** One eye fills the whole picture. It opens, looks left, looks right, looks up at Eeri, and smiles. The giant yawns and stands up, higher than the crane. Four slow steps to the hills. He nudges the sun, once, twice, and on the third time the string goes ping: the sun swings up, and colour runs over the whole picture. He walks home along the railway, and morning comes to every world as he passes. There is a party. Then he is tired again, and curls up round the little station with the railway running through the gap under his neck.
+
+**It is a secret.** Please do not put the whole giant on a cover, a ticket or any other picture.
+
+## 9. All the packs, and the order
+
+Packs A to H are described in parts 4 to 6. The rest are here.
+
+**From the second list** ([`PROMPTS-2.md`](PROMPTS-2.md)):
 
 | Pack | What is in it | Why the game wants it |
 | --- | --- | --- |
@@ -256,7 +400,7 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 
 ![A room is three pictures](examples/13-a-room-is-three-pictures.jpg)
 
-**From the third list, needed next** ([`PROMPTS-3.md`](PROMPTS-3.md)):
+**From the third list, all done** ([`PROMPTS-3.md`](PROMPTS-3.md)):
 
 | Pack | What is in it | Why the game wants it |
 | --- | --- | --- |
@@ -264,7 +408,7 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 | **V. The farmhouse, where people live** | the house, living room, bedrooms, the yard, grandma, grandpa and a girl | Somebody has to live there. |
 | **W. The pressure washer** | the truck, the hose, water, mud, things that are muddy and then clean, a washing place | He drives, aims, and the mud slides off. |
 
-**From the fourth list, needed now** ([`PROMPTS-4.md`](PROMPTS-4.md)). It comes out of playing the game, and it is for **every** world, not only the farm:
+**From the fourth list, X, Y and Z done** ([`PROMPTS-4.md`](PROMPTS-4.md)). It comes out of playing the game, and it is for **every** world, not only the farm:
 
 | Pack | What is in it | Why the game wants it |
 | --- | --- | --- |
@@ -272,32 +416,74 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 | **Y. One family of trees** | spruce, birch, pine, oak, apple, bushes, trees that fall | Trees that look as if one person made them all. |
 | **Z. New characters** | mole, cement mixer, paint tin, frog, crab, drip, hedgehog, owl, beaver, bat, moth, forklift | Instead of the same little robot everywhere. |
 | **AA. More water** | waterfall, boat, things that float, sluice gate, fish | The pipe world should be the wet one. |
-| **AB. More to look at** | three new buildings for each of the four older worlds | The same few come round too often. |
+| **AB. More to look at** | three new buildings each for the pipes, the forest and the night, one for the building site | The same few come round too often. The site cabin and the mixing tower have moved to the yard. |
+
+**From the fifth list, needed next** ([`PROMPTS-5.md`](PROMPTS-5.md)):
+
+| Pack | What is in it | Why the game wants it |
+| --- | --- | --- |
+| **AC. Ade** | three looks, the chosen one from all sides, hair and face, shirt picture, two badges, balloon, ball | The second player, in every world. |
+| **AD. Six test pictures** | the giant awake, his head, one foot, the great mould, mixer truck, zip roller | One test screen shows whether the yard works. |
+| **AE. The yard's machines** | the side views, and the tower crane | Room for two children on every one. |
+| **AF. One whole level** | ground, sky, sun, hills, tower, cabin, rack and paper roll, pegs, small moulds, clay | The first level can be built and tried. |
+| **AG. The giant, piece by piece** | curled up, the eye, legs, skin, patches, plates, ribs, neck and open mouth | He is built bit by bit, and then he stands up. |
+| **AH. Inside the giant** | zip, parcels, the tummy and what is in it | Level 2. |
+| **AI. Three new characters** | folding ruler, tape measure, clay sack | Every world has its own. |
+| **AJ. Close to the eye, and the gate** | two arrangements, four hanging things, the finish gate | Depth, and the last finish line. |
+| **AK. Two new horizons** | a far-away town for World 1, a sleeping harbour for the night world | These two are the weakest in the game today. |
 
 ### Order
 
-First **X, Y, Z** from the fourth list, and what is left of **U, W, V** from the third. Then:
+1. **AC. Ade.** Send `ade/looks.png` first and wait for an answer.
+2. **AD. Six test pictures of the yard**, while you wait.
+3. **The third farm level, so that the farm can be finished:** from pack J `barn-build`, `haylift-parts`, `sail-basket`, `crates` and `balloon-parts`, from pack G the **windmill** and the **hay wagon**, and the barn room from pack P.
+4. **AE and AF.** The yard's machines and its first level.
+5. **AG and AH.** The giant, and inside him.
+6. **AI and AJ.** The yard's characters, foregrounds and gate.
+7. **AA and AB.** More water, and more to look at in the older worlds.
+8. What is left of the farm and the train: **C, D, E**, then **I, J, K, L, M, N, O**.
+9. What is left of **G** and **P**, then **H, S, T**.
 
-1. **A. Animals** and **E. Train** (the rest of them)
-2. **B. Farm machines**, **C. Scenery**, **D. Ground**
-3. **I, J, K, L, M, N, O**: the rest of the farm
-4. **F, G, H**: forest machines, saw mill, giant tree
-5. **P. Rooms**, the five farm rooms first
-6. **AA, AB**, then **R, Q, S, T**
+**Any time, as a break:** pack **AK**, only two pictures. Both replace something weak in worlds he plays today.
 
-**One change to a picture we have:** the tree feller needs a big round saw blade with rounded teeth, easy to see, under its claws. Please make the side view with it, and the turned picture once more as `machines/treefeller-front-v2.png`.
+**Not needed any more:** `scenery/fore-bottom.png` and `scenery/fore-top.png` in pack O. Pack X has replaced them. They are still counted in the table below, so 225 pictures are really left to make.
 
-| Packs | Pictures |
-| --- | --- |
-| A to H, first list | 115 (5 done) |
-| I to O, more farm | 54 |
-| P, rooms (10 farm, 12 other worlds) | 22 |
-| Q to T | 35 |
-| U to W, third list | 39 |
-| X to AB, fourth list | 70 |
-| **All** | **335** |
+**Changed in the first list, already written into the prompts:** the building site's island (a deep hole and a digger, no tower), its wagon (bricks) and the sheet of loads. The badge with the golden bolt and the crown, in pack S, is the yard's.
 
-## 8. Handing it back
+### What is here, and what is missing
+
+Counted from `delivery/`. If we want a small change in one of the newest packs, we will write it here. Please do not wait for it.
+
+| Pack | Asked for | Here | Missing |
+| --- | --- | --- | --- |
+| A. Animals | 22 | 22 | done |
+| B. Farm machines | 6 | 6 | done |
+| C. Farm scenery | 30 | 10 | 20 |
+| D. Ground and finds | 6 | 0 | 6 |
+| E. Train and map | 28 | 1 | 27 |
+| F. Forest machines | 6 | 6 | done |
+| G. Works | 10 | 0 | 10 |
+| H. Giant tree | 7 | 0 | 7 |
+| I to N, more farm | 46 | 0 | 46 |
+| O. Big backgrounds | 8 | 2 | 6 |
+| P. Rooms | 22 | 0 | 22 |
+| Q. Forest animals | 12 | 12 | done |
+| R. New looks for machines | 12 | 12 | done |
+| S. Finish lines and prizes | 8 | 0 | 8 |
+| T. Whole pictures | 3 | 0 | 3 |
+| U, V, W. Third list | 39 | 39 | done |
+| X, Y, Z. Foregrounds, trees, characters | 52 | 52 | done |
+| AA, AB. Water, more to look at | 16 | 0 | 16 |
+| AC. Ade | 9 | 0 | 9 |
+| AD to AJ. The construction yard | 45 | 0 | 45 |
+| AK. Two horizons | 2 | 0 | 2 |
+| **All** | **389** | **162** | **227** |
+
+Two of the six missing pictures in pack O are not needed any more, so 225 are really left to make.
+
+One extra picture is here as well: `machines/treefeller-front-v2.png`, the tree feller with its big round saw. That change is done.
+
+## 10. Handing it back
 
 ```
 art-src/farm-world/delivery/
@@ -312,17 +498,25 @@ art-src/farm-world/delivery/
   farm/ robots/ life/ hang/ sky/ inside/ prizes/ covers/   the second list
   kits/ people/   the third list
   front/ trees/ cast/ water/ more/   the fourth list
+  ade/          looks.png  front-side-back.png  tpose.png ...        the fifth list
+  giant/        awake.png  head.png  foot.png  curled.png ...
+  yard/         great-mould.png  small-moulds.png  zip.png ...
+                the rest of the yard goes into the folders above:
+                machines/ scenery/ ground/ sky/ inside/ cast/ front/ prizes/ more/
 ```
 
 Add `delivery/CATALOG.md` with one line per file: name, what it is, and anything you had to change. Only add files inside `art-src/farm-world/delivery/`. Do not touch `assets/`, `js/` or `assets/manifest.json`; the pieces are fitted into the game afterwards.
 
 **Check each picture before sending**
 
-- [ ] See-through background (or flat `#ff00ff`), with nothing under the object
+- [ ] See-through background (or flat `#ff00ff`, or `#00ff00` if the object has pink in it), with nothing under the object
 - [ ] No ovals where there should be circles
 - [ ] Nothing cropped, nothing touching the edge
 - [ ] On parts sheets: all parts there, all apart, all the same scale, all facing right, pins visible
 - [ ] The put-together animal is clearly the same animal as its parts
+- [ ] The number of pieces is exactly the number in the prompt
+- [ ] Strips: two copies side by side show no gap and no seam
+- [ ] New machines: an empty seat you can see, and a flat, empty place for the second child
 - [ ] No words, numbers or logos anywhere
 - [ ] Shrunk to 100 pixels high, you can still say what it is
 - [ ] Placed beside `examples/03-approved-cutouts.jpg`, it looks like it came out of the same box
