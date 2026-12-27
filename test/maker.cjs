@@ -17,7 +17,7 @@ const errs = [];
 const until = (p, f, a, t = 60000) => p.waitForFunction(f, a ?? null, { timeout: t }).then(() => true).catch(() => false);
 const ready = (p) => until(p, () => window.__eeri?.debug.maker.on() && !window.__eeri.debug.maker.busy());
 // a card, wherever it is: its shelf first, then the card
-const card = async (p, ch) => { if (!await p.$(`#maker .tray [data-ch="${ch}"]`)) for (const k of [0, 1, 2]) { await p.tap(`#maker .shelf[data-k="${k}"]`); if (await p.$(`#maker .tray [data-ch="${ch}"]`)) break; } await p.tap(`#maker .tray [data-ch="${ch}"]`); };
+const card = async (p, ch) => { if (!await p.$(`#maker .tray [data-ch="${ch}"]`)) for (const k of [0, 1, 2, 3]) { await p.tap(`#maker .shelf[data-k="${k}"]`); if (await p.$(`#maker .tray [data-ch="${ch}"]`)) break; } await p.tap(`#maker .tray [data-ch="${ch}"]`); };
 const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
 
 (async () => {
@@ -43,8 +43,8 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('every control is big enough for a thumb', !small.length, small.join());
     const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .shelves button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
     ok('and none of it is off the glass', off === 0, String(off));
-    const shelves = await p.evaluate(() => [0, 1, 2].map((k) => { document.querySelector(`#maker .shelf[data-k="${k}"]`).click(); const s = [...document.querySelectorAll('#maker .tray span')]; return { n: s.filter((e) => e.textContent && !/^p_/.test(e.textContent)).length, cut: s.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }));
-    ok('three shelves of twelve cards, each with a word', shelves.every((s) => s.n === 12), JSON.stringify(shelves));
+    const shelves = await p.evaluate(() => [0, 1, 2, 3].map((k) => { document.querySelector(`#maker .shelf[data-k="${k}"]`).click(); const s = [...document.querySelectorAll('#maker .tray span')]; return { n: s.filter((e) => e.textContent && !/^p_/.test(e.textContent)).length, cut: s.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }));
+    ok('four shelves of cards, each with a word', shelves.map((s) => s.n).join() === '12,12,8,12', JSON.stringify(shelves));
     ok('no card word is cut off', shelves.every((s) => !s.cut.length), JSON.stringify(shelves));
     // …and on an upright iPad, a small phone, and a low one held sideways
     for (const [width, height] of [[768, 1024], [375, 667], [667, 375], [740, 360]]) {
@@ -77,7 +77,7 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     await p.tap('#maker .rule[data-r="t"]'); await ready(p);
     ok('…and tapping it again puts him back', (await code(p)) === mine, await code(p));
     await p.tap('#maker .dice'); await ready(p);
-    ok('the dice makes a whole site, in the same world', /^4[a-z0-9]{10}[mst]?$/.test(await code(p)) && await code(p) !== mine && !(await code(p)).slice(1, 11).includes('oo'), await code(p));
+    ok('the dice makes a whole site, in the same world', /^4[a-z0-9]{10}[mst]?$/i.test(await code(p)) && await code(p) !== mine && !(await code(p)).slice(1, 11).includes('oo'), await code(p));
     await p.tap('#maker .undo'); await ready(p);
     ok('…and one take-back brings his own back', await code(p) === mine, await code(p));
     await p.tap('#maker .own[data-k="1"]'); await until(p, () => window.__eeri.debug.maker.code() === '1oooooooooo'); await ready(p);

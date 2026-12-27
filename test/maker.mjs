@@ -32,7 +32,7 @@ ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === n
   ok('…and is a link like any other', rolls.every((c) => clean(c) === c)); }
 ok('the eight extra sites can be finished, and are links', EXTRAS.length === 8 && EXTRAS.every((c) => clean(c) === c && !wrong(c).length), first(EXTRAS));
 ok('a site keeps its magic when a piece changes', put(setRule(BLANK, 'm'), 2, 'c').endsWith('m') && put(setRule(BLANK, 'm'), 2, 'c').length === 12 && Object.keys(RULES).every((r) => parseOwn('#' + ownSlug(setRule(BLANK, r))) === setRule(BLANK, r)));
-ok('three shelves of twelve', SHELVES.length === 3 && SHELVES.every((s) => s.length === 12));
+ok('four shelves, twelve on a shelf at most', SHELVES.length === 4 && SHELVES.every((s) => s.length <= 12));
 ok('every piece has a name of its own', new Set(ORDER.map((c) => PIECES[c].id)).size === ORDER.length && ORDER.at(-1) === EMPTY);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

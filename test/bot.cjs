@@ -147,6 +147,33 @@ module.exports.BOT = `async (budgetMs) => {
       }
     }
 
+    // INSIDE A HOUSE the door out is upstairs, and "go right" ends at a wall. So
+    // look back for the nearest way up that starts on this floor (a ladder, a
+    // trampoline, a lift, something that blows) and take it.
+    if (stuck > 70 && !need() && q.grounded) {
+      const d = E.level.def, y0 = q.y;
+      const ways = [
+        ...(d.ladders || []).map((l) => ({ x: l.c + 0.5, from: l.cy0, top: l.cy1 + 1, climb: true })),
+        ...(d.tarps || []).map((s) => ({ x: (s.c0 + s.c1 + 1) / 2, from: s.cy + 1, top: s.cy + 5 })),
+        ...(d.hoists || []).map((h) => ({ x: (h.c0 + h.c1 + 1) / 2, from: Math.min(h.cy0, h.cy1), top: Math.max(h.cy0, h.cy1) })),
+        ...(d.events || []).filter((e) => e.type === 'spout').map((e) => ({ x: e.x, from: e.cy ?? 4, top: e.to })),
+      ].filter((v) => v.x < q.x + 2 && v.x > q.x - 20 && Math.abs(v.from - y0) < 1.3 && v.top > y0 + 1.5).sort((a, b) => b.x - a.x);
+      const up = ways[0];
+      if (up) {
+        log.push('up@' + Math.round(up.x));
+        E.debug.release('jump'); jumping = false;
+        const T = q.t;
+        while (q.t - T < 14 && q.y < up.top - 0.25 && Date.now() - t0 < budgetMs) {
+          const dx = up.x - q.x;
+          E.debug[dx > 0.3 ? 'press' : 'release']('right'); E.debug[dx < -0.3 ? 'press' : 'release']('left');
+          E.debug[up.climb && Math.abs(dx) < 0.6 ? 'press' : 'release']('up');
+          await sleep(16);
+        }
+        E.debug.release('up'); E.debug.release('left');
+        best = q.x; stuck = 0; continue;
+      }
+    }
+
     // jump when the run is blocked, or a hole is coming
     const ahead = E.level.groundTop(q.x + 1.0, q.y + 0.1);
     if (q.grounded && (Math.abs(q.vx) < 1.0 || ahead < q.y - 0.5) && !jumping) {

@@ -12,10 +12,11 @@
 import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
-  GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet,
+  GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
 } from './parts.js?v=76';
 import { fills, spout, pond } from './world2-parts.js?v=76';
-import { timber, topple, cliff } from './world3-parts.js?v=76';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=76';
+import { hill, boltHill, indoors } from './land-parts.js?v=76';
 import { lights, button, bulbs, garden } from './world4-parts.js?v=76';
 import { toss } from './play-parts.js?v=76';
 
@@ -28,6 +29,8 @@ export const bayMid = (k) => bayX(k) + BAY / 2;
 export const bayAt = (x) => Math.max(0, Math.min(BAYS - 1, Math.floor((x - FIRST) / BAY)));
 
 const wide = (s) => shot(s - 5, s + 9, { z: 40, y: 3.2, lead: 2, minW: 14 });
+// a house is tall, and he should see the roof of it
+const tall = (s, z = 46) => shot(s - 4, s + 9, { z, y: 5.8, lead: 2.4, minW: 13 });
 // each world digs with its own machine
 const DIGGER = ['excavator', 'excavator', 'skidder', 'loader'];
 
@@ -76,10 +79,21 @@ export const PIECES = {
   2: { id: 'loose', make: (s) => [mound(s + 1, s + 1, 1), loose(s + 2, s + 6, 6), boltRun(8, s + 2, s + 6)] },
   3: { id: 'pipe', make: (s) => [pipe({ c: s + 1, cy: GROUND }, { c: s + 6, cy: 9 }), girderBeam(s + 3, s + 6, 8), boltRun(10, s + 3, s + 5), golden(11, [s + 3])] },
   9: { id: 'stones', make: (s) => [stone(s + 2, s + 1), stone(s + 5, s + 4), boltArc(5, s + 1, s + 4, 2), boltArc(5, s + 5, s + 7, 1)] },
+  // UP, DOWN AND INSIDE (v18.2). A level does not have to be flat, and a house is
+  // somewhere to go. The figures ran out too, so these are capitals
+  A: { id: 'hill', make: (s) => { const p = [[s, 0], [s + 3.6, 2.6], [s + 4.4, 2.6], [s + 8, 0]]; return [hill(...p), boltHill(p, s + 1, s + 6)]; } },
+  B: { id: 'leap', make: (s) => { const p = [[s, 0], [s + 6, 4]]; return [hill(...p), boltHill(p, s + 1, s + 4), boltCol(s + 7, 5, 8)]; } },
+  C: { id: 'slope', make: (s) => { const p = [[s + 1, 4], [s + 8, 0]]; return [ladder(s, GROUND, GROUND + 3), hill(...p), boltHill(p, s + 2, s + 7)]; } },
+  D: { id: 'house', make: (s) => [indoors('house', s, s + 6, 12, { way: [GROUND, 9] }), ladder(s + 2, GROUND, 8), ledge(s + 3, s + 5, 8), boltRun(5, s + 3, s + 5), boltRun(10, s + 3, s + 4), golden(11, [s + 5]), ledge(s + 7, s + 7, 8), tall(s)] },
+  E: { id: 'oak', make: (s) => [indoors('tree', s, s + 6, 12, { way: [GROUND, 9] }), tarp(s + 2, s + 3, GROUND - 1), boltCol(s + 2, 6, 8), ledge(s + 4, s + 5, 8), boltRun(10, s + 5, s + 5), golden(11, [s + 4]), ledge(s + 7, s + 7, 8), tall(s)] },
+  F: { id: 'mill', make: (s) => [indoors('mill', s, s + 6, 12, { way: [GROUND, 9] }), chips(s + 2.5, 9), girderBeam(s + 4, s + 5, 8), boltRun(5, s + 4, s + 5), boltRun(10, s + 4, s + 5), ledge(s + 7, s + 7, 8), tall(s)] },
+  G: { id: 'shed', make: (s) => [indoors('shed', s, s + 6, 10), roller(s + 1, s + 5), boltArc(5, s + 1, s + 5, 2), tall(s, 42)] },
+  H: { id: 'feller', one: 'ride', make: (s) => [machine('skidder', s + 1.5, [s, s + 7]), stand(s + 4, s + 6), wide(s)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
-// three shelves on the table: what happens, who is there, and where he goes
-export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'bc9d1e32gfa', EMPTY]];
+// four shelves on the table: what happens, who is there, up and down and inside,
+// and where he goes
+export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGH'], [...'bc9d1e32gfa', EMPTY]];
 export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --
@@ -91,11 +105,11 @@ export const RULES = { m: 'moon', s: 'snow', t: 'tiny' };
 export const ruleIn = (code) => code[BAYS + 1] || '';
 export const setRule = (code, r) => code.slice(0, BAYS + 1) + (RULES[r] ? r : '');
 export function clean(code) {
-  const m = /^([1-4])([a-z0-9]{10})([mst]?)$/.exec(String(code || '').trim().toLowerCase());
+  const m = /^([1-4])([a-z0-9]{10})([mst]?)$/i.exec(String(code || '').trim());
   if (!m) return null;
   let out = m[1] + EMPTY.repeat(BAYS);
-  [...m[2]].forEach((ch, k) => { out = put(out, k, PIECES[ch] ? ch : EMPTY); });
-  return setRule(out, m[3]);
+  [...m[2]].forEach((ch, k) => { const low = ch.toLowerCase(); out = put(out, k, PIECES[ch] ? ch : PIECES[low] ? low : EMPTY); });
+  return setRule(out, m[3].toLowerCase());
 }
 export const worldIn = (code) => Number(code[0]) - 1;
 export const setWorld = (code, w) => `${w + 1}${code.slice(1)}`;
@@ -112,11 +126,11 @@ export function put(code, k, ch) {
 /** The dice: a whole site at once. One thing to ride, never the same twice
  *  running, more surprises than floor. `rnd` is Math.random, or a test's own. */
 export function dice(world, rnd = Math.random) {
-  const pick = (a) => a[Math.floor(rnd() * a.length)], [events, cast, ways] = SHELVES;
-  const plain = cast.filter((c) => PIECES[c].one !== 'ride'), rides = cast.filter((c) => PIECES[c].one === 'ride');
+  const pick = (a) => a[Math.floor(rnd() * a.length)], [events, cast, land, ways] = SHELVES;
+  const plain = cast.filter((c) => PIECES[c].one !== 'ride'), rides = [...cast, ...land].filter((c) => PIECES[c].one === 'ride'), high = land.filter((c) => !PIECES[c].one);
   let code = `${world + 1}${EMPTY.repeat(BAYS)}`, last = '';
   for (let k = 0; k < BAYS; k++) {
-    const shelf = [events, ways, plain, events, ways][Math.floor(rnd() * 5)];
+    const shelf = [events, ways, plain, events, ways, high, high][Math.floor(rnd() * 7)];
     let ch; do ch = pick(shelf); while (ch === last || ch === EMPTY);
     code = put(code, k, last = ch);
   }
