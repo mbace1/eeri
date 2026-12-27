@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=77';
-import { PAL } from './palette.js?v=77';
+import { getTexture } from './assets.js?v=78';
+import { PAL } from './palette.js?v=78';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -56,6 +56,7 @@ const DENSITY = {
   // at about the size a stone should be beside a 1.5-tile kid.
   topsoil: 1 / 4.2, strata: 1 / 6.0, flutecoarse: 1 / 5.5,
   packed: 1 / 5.5, gritty: 1 / 4.8,
+  siding: 1 / 3.4, ribs: 1 / 2.5,
 };
 
 // THE EARTH SECTIONS MIRROR RATHER THAN REPEAT. A photographed section has
@@ -66,7 +67,7 @@ const DENSITY = {
 // on strata and stones, which have no handedness, it is invisible. One flag,
 // against a re-generation that would have to be seamless AND featured, which
 // is close to a contradiction in terms.
-const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty']);
+const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty', 'siding', 'ribs', 'timber']);
 
 // …AND THEY NEED THEIR OWN VERTICAL DENSITY, which is the measurement that
 // explained why the first attempt at this changed nothing on screen.
@@ -84,7 +85,7 @@ const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty']);
 // image height per two units, so a band shows half a section and the deep
 // band shows all of it. The horizontal density stays low, because ACROSS is
 // where a repeat would be noticed.
-const DENSITY_V = { topsoil: 1 / 2.0, strata: 1 / 2.2, packed: 1 / 2.6, gritty: 1 / 2.2 };
+const DENSITY_V = { topsoil: 1 / 2.0, strata: 1 / 2.2, packed: 1 / 2.6, gritty: 1 / 2.2, siding: 1 / 3.6, ribs: 1 / 1.9 };
 
 // A DETAIL MAP MUST TILE, WHICH MEANS IT MUST BE FEATURELESS. `packed` and
 // `gritty` shipped once and had to be pulled: generated with the house craft

@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v18.4 — Real houses
+
+- **The house, the sawmill, the pumping station and the night depot are properly
+  built now**: painted planks and corrugated card, balsa beams with brass pins,
+  windows with curtains and flower boxes, a door standing open, sloping roofs and
+  chimneys. The same inside.
+- The materials are cut out of the new farm paintings, so the farm will match.
+- Scenery no longer pops up over a hole or through the wall of a house.
+
 ## v18.3 — A proper log truck
 
 - **The log truck in 3-3 is a real one.** The painted truck cab, a trailer with

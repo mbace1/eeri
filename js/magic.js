@@ -19,8 +19,8 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=77';
-import { lampTexture } from './light.js?v=77';
+import { PAL } from './palette.js?v=78';
+import { lampTexture } from './light.js?v=78';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },
@@ -139,6 +139,7 @@ export class Magic {
     // the pages turn where he can see them turn: just inside the picture
     const reach = Math.max(3.5, half * 0.8);
     for (const p of this.pops) {
+      if (p.g.userData.away) continue;                 // there is a hole there, or a house (js/main.js)
       if (!p.up) {
         if (Math.abs(p.x - cx) > reach) continue;
         p.up = true; p.g.visible = true;

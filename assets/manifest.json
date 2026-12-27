@@ -1,5 +1,5 @@
 {
-  "v": 38,
+  "v": 39,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -552,6 +552,26 @@
     }
   },
   "textures": {
+    "siding": {
+      "file": "2d/siding_v1.webp",
+      "status": "live",
+      "_note": "painted planks, cut out of the approved farm stable and made grey so that any house can wear any colour (js/carpenter.js)"
+    },
+    "ribs": {
+      "file": "2d/ribs_v1.webp",
+      "status": "live",
+      "_note": "corrugated card, from the stable roof"
+    },
+    "timber": {
+      "file": "2d/timber_v1.webp",
+      "status": "live",
+      "_note": "one balsa beam, from the barn door; the grain runs along it"
+    },
+    "cardedge": {
+      "file": "2d/cardedge_v1.webp",
+      "status": "live",
+      "_note": "the cut edge of corrugated card"
+    },
     "card": {
       "file": "2d/card_detail_v2.png",
       "status": "live",

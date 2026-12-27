@@ -41,9 +41,9 @@
 // token per module or its state splits" trap that twice unplugged 2.7 MB
 // of layer art, wearing a different hat: here it did not break the report,
 // it made the report right for the wrong reason.
-import { ROOMS } from '../js/rooms.js?v=77';
-import { compile, estimate, deadAir, DEAD_AIR, LEVEL } from '../js/parts.js?v=77';
-import { labelOf } from '../js/levelid.js?v=77';
+import { ROOMS } from '../js/rooms.js?v=78';
+import { compile, estimate, deadAir, DEAD_AIR, LEVEL } from '../js/parts.js?v=78';
+import { labelOf } from '../js/levelid.js?v=78';
 
 // ---- the vocabulary ------------------------------------------------------
 // What a level SAYS, as a set of words. Deliberately coarser than the parts
