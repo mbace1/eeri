@@ -215,8 +215,8 @@ srv.listen(0, '127.0.0.1', async () => {
   };
 
   try {
-    // `node test/readable.cjs eeri-3` runs that world's machines and no more
-    if (!process.argv[2]) {
+    // `node test/readable.cjs eeri-3` runs that world's machines and no more, `base` the rest
+    if (!process.argv[2] || process.argv[2] === 'base') {
     // two at a time: these are software-rendered pages and they share a CPU
     await Promise.all([
       (async () => { const p = await world1('eeri-1-1'); await jumps(p); await p.context().close(); })(),

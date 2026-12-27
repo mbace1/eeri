@@ -19,19 +19,10 @@ module.exports = async ({ open, ok }) => {
     ok('the big tree stands until he comes' + tag, a.first === 'up' && a.before === 'groan', J(a));
     ok('it falls, and holding right is enough to run out over it' + tag, a.over > 50 && a.low > 3.9 && a.after === 'down', J(a));
     ok('…and it is still the bridge afterwards' + tag, a.again > 50 && a.low2 > 3.9, J(a));
-    const f = await p.evaluate(() => {
-      const out = {};
-      at(75); play(['right'], 400, () => P.x > 91.5); out.end = P.x; out.y = P.y;
-      return out;
-    });
-    ok('the giant too, all the way to the flag' + tag, f.end > 91 && f.y > 3.9, J(f));
-    // the giant sticks half way, for as long as he likes, until he walks up to it
-    await p.context().close(); p = await open('3-1', opt); await p.evaluate(`window.at = ${at}`);
-    const g = await p.evaluate(() => {
-      const T = () => S().more.filter((e) => e.is === 'timber')[2].state, out = {};
-      at(76); play([], 300); out.wait = T(); play(['right'], 60, () => P.x > 78.4); out.go = T(); play(['left'], 60); play([], 60); out.down = T(); return out;
-    });
-    ok('the giant sticks half way, and comes down when he walks up to it' + tag, g.wait === 'stuck' && g.go === 'going' && g.down === 'down', J(g));
+    // the giant needs the machine: up it stays, however long he looks at it
+    // (cutting it, and the bridge it makes, is node test/playthrough.cjs 6)
+    const g = await p.evaluate(() => { const T = () => S().more.filter((e) => e.is === 'timber')[2].state, out = {}; at(80); play([], 200); out.a = T(); play(['right'], 20); play([], 120); out.b = T(); return out; });
+    ok('the giant stays up until the machine has been at it' + tag, g.a === g.b && g.b !== 'down' && g.b !== 'going', J(g));
     // the one who is dropped in the hole before it is down comes back to it
     await p.context().close(); p = await open('3-1', opt); await p.evaluate(`window.at = ${at}`);
     const h = await p.evaluate(() => {
@@ -125,6 +116,13 @@ module.exports = async ({ open, ok }) => {
       out.x = P.x; out.low = low; out.hit = S().more.some((q) => q.hit); return out;
     });
     ok('at the end: trees behind, the giant in front, and he runs out over it' + tag, e.x > 89.5 && e.low > 3.9 && !e.hit, J(e));
+    const l = await p.evaluate(() => {
+      const out = {}, L = () => S().more.find((e) => e.is === 'lorry');
+      at(99); out.load = play([], 900, () => L().state === 'ready'); out.full = L().logs; out.stay = L().x;
+      at(103, 7); out.go = play([], 900, () => L().state === 'there'); out.x = L().x; out.on = P.y; play([], 400, () => !L().logs); out.left = L().logs;
+      out.off = play(['right'], 300, () => P.x > 134); out.end = P.x; return out;
+    });
+    ok('the lorry waits for him, brings the logs to the mill, and leaves them there' + tag, l.full === 3 && l.stay === 103 && Math.abs(l.x - 122) < 0.3 && l.on > 5 && l.left === 0 && l.end > 133.9, J(l));
     await p.context().close();
   }
 };

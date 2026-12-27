@@ -7,9 +7,9 @@
 // Near something that is asleep the lamp leans toward it by itself, a little. A
 // child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { Truck } from './picker.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
+import { Truck } from './picker.js?v=79';
 
 export const BEAM = { up: 1.05, down: -1.12, speed: 0.95, wide: 0.15, long: 17 };
 const S = 1.6, HEAD = [0.24, 1.98];
@@ -38,7 +38,7 @@ export class FloodTruck extends Truck {
     asset.root.scale.setScalar(S);
     const n = this.n;
     n.boom = n.mast;                                  // what main.js listens to for the noise of work
-    n.seat = new THREE.Group(); n.seat.position.set(-0.62, 1.2 * S, 0.1); this.group.add(n.seat);
+    n.seat = new THREE.Group(); n.seat.position.set(-0.92, 1.2 * S, 0.1); this.group.add(n.seat);
     n.step = n.seat;
     // the night's own floodlights are strong enough to bleach it
     asset.root.traverse((o) => { if (o.isMesh && o.material.map) { o.material = o.material.clone(); o.material.color.setScalar(0.62); } });
@@ -65,7 +65,7 @@ export class FloodTruck extends Truck {
     this.beam.position.z = 0.95; this.beam.frustumCulled = false;
   }
 
-  get perch() { return { x: this.x - 0.6, y: this.y + 1.2 * S }; }
+  get perch() { return { x: this.x - 0.9, y: this.y + 1.2 * S }; }
   /** Where the light comes from, in the world. */
   lamp() { return { x: this.x + HEAD[0] * S, y: this.y + HEAD[1] * S * this.group.scale.y }; }
   /** How squarely it is on a point: 1 in the middle of the beam, 0 outside it. */

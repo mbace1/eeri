@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { EARTH_FOR } from './ground.js?v=78';
-import { grass, grassTop } from './paper.js?v=78';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { EARTH_FOR } from './ground.js?v=79';
+import { grass, grassTop } from './paper.js?v=79';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=79';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=78';
-import { ROOMS, LAB } from './rooms.js?v=78';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=78';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=79';
+import { ROOMS, LAB } from './rooms.js?v=79';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=79';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -212,6 +212,15 @@ export class Level {
     for (const c of this.feet(box)) {
       if (this.solidCell(c, row)) return true;
     }
+    return false;
+  }
+
+  // A machine stands on the flat: it stops where a hill begins, and does not
+  // drive into it (owner, 2026-12-27: "car goes through hill"). Never traps one:
+  // away from the hill is always allowed.
+  foothill(x0, x1, hw, y) {
+    const d = Math.sign(x1 - x0); if (!d) return false;
+    for (const h of this.hills) for (const q of [0, 0.5, 1]) { const n = x1 + d * hw * (1 - q); if (h.overlaps(n, 0) && h.top(n) > y + 0.12 && h.top(n) >= h.top(n - (x1 - x0))) return true; }
     return false;
   }
 
@@ -510,6 +519,7 @@ export class Level {
     const FEATURE_K = ({
       pipeworks:  { f_pipe: 6, f_brick: 5, f_drum: 3, f_root: 0, f_stones: 3 },
       grove:      { f_root: 7, f_stones: 6, f_stone: 6, f_pipe: 0, f_brick: 1, f_drum: 0 },
+      farm:       { f_root: 7, f_stones: 6, f_stone: 6, f_pipe: 0, f_brick: 0, f_drum: 0 },
       nightshift: { f_drum: 3, f_bottle: 3, f_pipe: 4, f_root: 1 },
     })[this.world] || {};
     const bag = FEATURES.flatMap((f) => Array(FEATURE_K[f.n] ?? f.k).fill(f));
@@ -687,14 +697,16 @@ export class Level {
           // ends, an honest raw CUT EDGE where the paint stops, a bracket
           // under each end holding it up, and a little imperfection — no
           // two panels sit at quite the same height.
-          const nP = Math.max(1, Math.round(w / 2)), pw = w / nP;
+          // on a farm it is a shelf of planks: the same build, in balsa
+          const wood = this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
+          const nP = Math.max(1, Math.round(w / 2)), pw = w / nP, frame = of('#b98350', mat.girder);
           for (let i = 0; i < nP; i++) {
             const x0 = c + pw * i - (i > 0 ? 0.1 : 0), x1 = c + pw * (i + 1);
             const odd = i % 2, j = odd * 0.025, px = (x0 + x1) / 2;
-            box(x1 - x0, 0.42, 1.4 + odd * 0.03, odd ? mat.steelDk : mat.steel, px, cy + 0.74 + j, 0);
-            box(x1 - x0, 0.07, 1.42 + odd * 0.03, mat.steelLt, px, cy + 0.965 + j, 0);
+            box(x1 - x0, 0.42, 1.4 + odd * 0.03, odd ? of('#dfae72', mat.steelDk) : of('#e9bd84', mat.steel), px, cy + 0.74 + j, 0);
+            box(x1 - x0, 0.07, 1.42 + odd * 0.03, of('#f6d9a8', mat.steelLt), px, cy + 0.965 + j, 0);
           }
-          box(w, 0.1, 1.44, mat.girder, cx, cy + 0.5, 0); // darker underside band
+          box(w, 0.1, 1.44, frame, cx, cy + 0.5, 0); // darker underside band
           // the plate's painted shadow on the ground beneath it, pushed
           // right by the upper-left key — one strip per run of floor
           for (let i = c; i <= e; i++) {
@@ -707,11 +719,11 @@ export class Level {
             i = j;
           }
           for (const ex of [c + 0.06, e + 0.94]) {        // the raw edge
-            box(0.12, 0.5, 1.46, mat.steelEdge, ex, cy + 0.74, 0);
+            box(0.12, 0.5, 1.46, of('#a5713f', mat.steelEdge), ex, cy + 0.74, 0);
           }
           for (const bx of [c + 0.35, e + 0.65]) {        // angle brackets
-            box(0.34, 0.12, 0.9, mat.girder, bx, cy + 0.42, 0);
-            box(0.12, 0.3, 0.9, mat.girder, bx, cy + 0.32, 0);
+            box(0.34, 0.12, 0.9, frame, bx, cy + 0.42, 0);
+            box(0.12, 0.3, 0.9, frame, bx, cy + 0.32, 0);
           }
           // bolt heads — the shared detail motif (§3.6) — at the ends AND
           // at every lap, so the panels read as bolted down, not laid on
@@ -753,10 +765,11 @@ export class Level {
             box(0.66, 0.1, 0.1, mat.rung, cx, cy + ry, 0.45);
           }
         } else if (ch === 'G') {
-          box(w, 0.3, 1.2, mat.girder, cx, cy + 0.85, 0);      // top chord
-          box(w, 0.3, 1.2, mat.girder, cx, cy + 0.15, 0);      // bottom chord
+          const log = this.world === 'grove' || this.world === 'farm', beam = log ? craftMat('#c98f52', 'timber') : mat.girder, brace = log ? craftMat('#8a5a34', 'timber') : mat.steel;
+          box(w, 0.3, 1.2, beam, cx, cy + 0.85, 0);      // top chord
+          box(w, 0.3, 1.2, beam, cx, cy + 0.15, 0);      // bottom chord
           for (let i = c; i <= e; i += 2) {                    // web posts
-            box(0.18, 0.7, 1.0, mat.steel, i + 0.5, cy + 0.5, 0);
+            box(0.18, 0.7, 1.0, brace, i + 0.5, cy + 0.5, 0);
           }
         }
         c = e + 1;

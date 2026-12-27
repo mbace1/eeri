@@ -12,6 +12,7 @@
 const AIR = {
   pipeworks:  { air: [0.70, 0.80, 0.86], amount: 0.2, grey: 0.12 },
   grove:      { air: [0.62, 0.74, 0.68], amount: 0.18, grey: 0.1 },
+  farm:       { air: [0.80, 0.88, 0.92], amount: 0.12, grey: 0.05 },
   nightshift: { air: [0.07, 0.10, 0.20], amount: 0.26, grey: 0.1 },
 };
 

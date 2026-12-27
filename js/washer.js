@@ -8,11 +8,11 @@
 // Same rule as the floodlight: close to a lump, the cannon leans toward it by
 // itself, a little. A child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { bareModel } from './assets.js?v=78';
-import { Truck } from './picker.js?v=78';
-import { Drops } from './world2-events.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
+import { bareModel } from './assets.js?v=79';
+import { Truck } from './picker.js?v=79';
+import { Drops } from './world2-events.js?v=79';
 
 export const HOSE = { up: 0.85, down: -0.8, speed: 0.95, long: 15.5, fall: 0.022 };
 const S = 1.2, PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;
@@ -135,7 +135,9 @@ export class Washer extends Truck {
     if (!this.want && this.mud.length) { const m = this.mud[0], u = Math.max(1, m.x - l.x); this.want = { x: m.x, y: m.y + HOSE.fall * u * u }; }
     this.aimV += (tip * HOSE.speed - this.aimV) * Math.min(1, 10 * dt);
     this.aim += this.aimV * dt;
-    if (this.want && this.manned && !tip) { const d = Math.atan2(this.want.y - l.y, this.want.x - l.x) - this.aim; if (Math.abs(d) < 0.11) this.aim += d * Math.min(1, 4 * dt); }
+    // it helps him the last of the way, once he has shown it which way: a nudge and it goes
+    this.asked = tip ? 1.1 : Math.max(0, (this.asked || 0) - dt);
+    if (this.want && this.manned && !tip) { const d = Math.atan2(this.want.y - l.y, this.want.x - l.x) - this.aim; if (Math.abs(d) < (this.asked ? 0.45 : 0.11)) this.aim += d * Math.min(1, (Math.abs(d) < 0.11 ? 5 : 2.6) * dt); }
     this.aim = Math.max(HOSE.down, Math.min(HOSE.up, this.aim));
     this.on += ((this.manned ? 1 : 0) - this.on) * Math.min(1, 7 * dt);
     this.n.mast.rotation.z = this.aim + (this.manned ? Math.sin(this.t * 47) * 0.008 : 0);
@@ -157,7 +159,9 @@ export class Washer extends Truck {
     for (let u = u0; u < end; u += 0.25) { const p = this.arc(u); if (L.solidCell(Math.floor(p.x), Math.floor(p.y))) { end = u; what = null; break; } if (p.y < 1) { end = u; break; } }
     this.jet.visible = this.on > 0.35 && end > u0 + 0.3;
     this.hit = this.jet.visible && this.manned ? what : null;
-    if (this.hit) this.hit.wash = 0.05;                    // for this long it has water on it
+    // for this long it has water on it, and so has whatever is beside it: a hose
+    // is not a pencil (owner, 2026-12-27: "2nd duck is hard to clean")
+    if (this.hit) for (const m of this.mud) if (m === this.hit || Math.hypot(m.x - this.hit.x, m.y - this.hit.y) < 0.95) m.wash = 0.05;
     const at = this.geo.attributes.position;
     for (let k = 0; k <= STEPS; k++) {
       const u = u0 + (end - u0) * k / STEPS, p = this.arc(u), sl = Math.tan(this.aim) - 2 * HOSE.fall * u, q = Math.hypot(1, sl), w = WIDE * (0.45 + 0.75 * Math.min(1, u / 7)) * this.on;
@@ -190,30 +194,16 @@ export class Ducks {
   constructor(scene, level, def) {
     this.level = level; this.def = def; this.t = 0; this.clean = 0; this.fly = [];
     this.drops = new Drops(scene, 3.2, 40);
-    const suit = ['#ffc928', '#ff9ab0', '#8fd3f0'], ink = new THREE.MeshBasicMaterial({ color: PAL.INK }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' }), bill = M('#f2762a', 'felt');
-    const ball = (g, r, sx, sy, sz, m, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 18), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o; };
     this.list = def.backs.map(([c, top], i) => {
       const x = c + 1, g = new THREE.Group(), it = new THREE.Group(); g.position.set(x, top, -0.42); scene.add(g); g.add(it);
-      const c0 = suit[i % 3], coat = M(c0, 'felt'), wing = M(mix(c0, PAL.HAZARD, 0.28), 'felt');
-      // body, breast, tail, and a flat striped mat across the back: that is the bit to stand on
-      ball(it, 1, 1.18, 0.82, 0.86, coat, 0, -0.62); ball(it, 0.72, 1, 0.95, 1, coat, -0.52, -0.5);
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 18), coat); tail.position.set(1.1, -0.22, 0); tail.rotation.z = -0.85; it.add(tail);
-      const flap = ball(it, 0.56, 1.05, 0.62, 0.3, wing, 0.22, -0.58, 0.72); flap.rotation.z = 0.2;
-      for (let k = 0; k < 6; k++) block(it, 0.34, 0.14, 1.2, M(k % 2 ? PAL.CLOUD : '#e2523d', 'felt'), -0.85 + k * 0.34, -0.07, 0.1, 0.04);
-      // the head, behind where he walks, looking at whoever is holding the hose
-      const head = new THREE.Group(); head.position.set(-0.86, 0.3, -0.5); it.add(head);
-      ball(head, 0.6, 1, 1, 0.96, coat, 0, 0.32); ball(head, 0.42, 1, 0.8, 0.9, coat, 0.12, -0.12);
-      const beak = new THREE.Group(); beak.position.set(-0.5, 0.26, 0.22); head.add(beak);
-      const up = ball(beak, 0.26, 1.35, 0.42, 1, bill, -0.12, 0.05), low = ball(beak, 0.22, 1.2, 0.36, 0.95, bill, -0.08, -0.06);
-      const eye = new THREE.Group(); eye.position.set(-0.18, 0.5, 0.5); head.add(eye); ball(eye, 0.13, 1, 1.15, 0.5, ink, 0, 0); ball(eye, 0.045, 1, 1, 0.5, white, -0.035, 0.06, 0.06);
-      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 10), coat); tuft.position.set(0.1, 0.98, 0); tuft.rotation.z = -0.5; head.add(tuft);
+      const parts = this.make(it, i);
       // and the mud, thrown over the lot. Placed by hand: every lump has water it can be reached by
-      const mud = LUMPS.map(([mx, my, r], k) => {
+      const mud = this.spots.map(([mx, my, r], k) => {
         const o = new THREE.Group(), m = M(DIRT[(k + i) % 3], 'felt'); o.position.set(mx, my, my > 0.8 ? 0.15 : 0.62);
         splat(o, r, m, M(DIRT[(k + i + 1) % 3], 'felt'), k * 2.3 + i);
         it.add(o); return { o, r, x: x + mx, y: top + my - 0.45, k: 0, off: false, home: o.position.clone() };
       });
-      return { c, top, x, g, it, head, beak, low, eye, flap, mud, up: 0, v: 0, awake: false, wag: 0, seed: i * 1.7 };
+      return { c, top, x, g, it, head: parts, mud, up: 0, v: 0, awake: false, wag: 0, seed: i * 1.7 };
     });
     // the pool: thick and brown until the last of them is washed, and then it is a pond
     this.pool = [[0.9, 3.5, '#8d6a48', FOAM], [0.94, 3.4, '#6b4a2f', LIGHT], [1.0, 2.8, '#5c3e27', BLUE], [1.04, 1.9, '#4b3220', DEEP]].map(([z, y, a, b], n) => {
@@ -223,6 +213,27 @@ export class Ducks {
       const back = n ? null : m.clone(); if (back) { back.position.set(0, 0.12, -1.3); scene.add(back); }
       return { m, a: new THREE.Color(a), b: new THREE.Color(b) };
     });
+  }
+
+  // who is under it all. js/farm-events.js has sheep
+  get spots() { return LUMPS; }
+  make(it, i) {
+    const suit = ['#ffc928', '#ff9ab0', '#8fd3f0'], ink = new THREE.MeshBasicMaterial({ color: PAL.INK }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' }), bill = M('#f2762a', 'felt');
+    const ball = (g, r, sx, sy, sz, m, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 18), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o; };
+    const c0 = suit[i % 3], coat = M(c0, 'felt'), wing = M(mix(c0, PAL.HAZARD, 0.28), 'felt');
+    // body, breast, tail, and a flat striped mat across the back: that is the bit to stand on
+    ball(it, 1, 1.18, 0.82, 0.86, coat, 0, -0.62); ball(it, 0.72, 1, 0.95, 1, coat, -0.52, -0.5);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.8, 18), coat); tail.position.set(1.1, -0.22, 0); tail.rotation.z = -0.85; it.add(tail);
+    const flap = ball(it, 0.56, 1.05, 0.62, 0.3, wing, 0.22, -0.58, 0.72); flap.rotation.z = 0.2;
+    for (let k = 0; k < 6; k++) block(it, 0.34, 0.14, 1.2, M(k % 2 ? PAL.CLOUD : '#e2523d', 'felt'), -0.85 + k * 0.34, -0.07, 0.1, 0.04);
+    // the head, behind where he walks, looking at whoever is holding the hose
+    const head = new THREE.Group(); head.position.set(-0.86, 0.3, -0.5); it.add(head);
+    ball(head, 0.6, 1, 1, 0.96, coat, 0, 0.32); ball(head, 0.42, 1, 0.8, 0.9, coat, 0.12, -0.12);
+    const beak = new THREE.Group(); beak.position.set(-0.5, 0.26, 0.22); head.add(beak);
+    const up = ball(beak, 0.26, 1.35, 0.42, 1, bill, -0.12, 0.05), low = ball(beak, 0.22, 1.2, 0.36, 0.95, bill, -0.08, -0.06);
+    const eye = new THREE.Group(); eye.position.set(-0.18, 0.5, 0.5); head.add(eye); ball(eye, 0.13, 1, 1.15, 0.5, ink, 0, 0); ball(eye, 0.045, 1, 1, 0.5, white, -0.035, 0.06, 0.06);
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 10), coat); tuft.position.set(0.1, 0.98, 0); tuft.rotation.z = -0.5; head.add(tuft);
+    return { head, low, eye, flap };
   }
 
   left() { return this.list.find((d) => !d.awake); }
@@ -235,7 +246,7 @@ export class Ducks {
       for (const m of d.mud) {
         all++; if (m.off) continue; todo++;
         const wet = m.wash > 0 && w.riding; m.wash = Math.max(0, (m.wash || 0) - dt);
-        m.k = wet ? m.k + dt / NEED : Math.max(0, m.k - dt * 0.5);
+        m.k = wet ? m.k + dt / NEED : m.k;
         m.o.position.copy(m.home); if (wet) { m.o.position.x += Math.sin(this.t * 60) * 0.03; m.o.position.y -= m.k * 0.12; }
         if (m.k < 1) continue;
         // off it comes, and into the pool
@@ -258,20 +269,26 @@ export class Ducks {
   wake(d, w) {
     d.awake = true; d.v = w.reduced ? 0 : 3.2; d.wag = 2;
     this.level.fillRow(d.c, d.c + 1, d.top - 1, 'G');
-    w.audio.squeak(); w.shake(0.4); w.paper(d.x, d.top + 1, 60, 1); this.drops.throw(d.x, 3.6, 14, 0, 9);
+    this.voice(w); w.shake(0.4); w.paper(d.x, d.top + 1, 60, 1); this.drops.throw(d.x, 3.6, 14, 0, 9);
   }
 
   lay(d, dt, w) {
     const goal = d.awake ? 1 : 0; d.wag = Math.max(0, d.wag - dt * 1.6);
     if (w.reduced) { d.up = goal; d.v = 0; } else { d.v += ((goal - d.up) * 110 - d.v * 11) * dt; d.up += d.v * dt; }
     const on = d.awake && !w.riding && w.grounded && Math.abs(w.x - d.x) < 1.3 && Math.abs(w.y - d.top) < 0.15;
-    if (on && !d.on) { d.v = w.reduced ? 0 : -1.4; d.wag = 0.6; w.audio.squeak(0.6); } d.on = on;
+    if (on && !d.on) { d.v = w.reduced ? 0 : -1.4; d.wag = 0.6; this.voice(w, 0.6); } d.on = on;
     const t = this.t + d.seed, still = w.reduced ? 0 : 1;
     d.g.position.y = d.top - 0.45 * (1 - Math.min(1.1, d.up)) + (d.awake && !on ? Math.sin(t * 1.7) * 0.035 * still : 0);
     d.it.rotation.z = (Math.sin(t * 34) * 0.05 * Math.min(1, d.wag) + (d.awake ? 0 : -0.06)) * still;
-    d.head.rotation.z = d.awake ? Math.sin(t * 1.3) * 0.05 * still : 0.16; d.head.position.y = 0.3 + (d.awake ? 0 : -0.12);
-    d.eye.scale.y = d.awake ? ((t * 0.31) % 1 > 0.965 ? 0.12 : 1) : 0.12;
-    d.low.rotation.z = d.awake && d.wag > 0.8 ? 0.35 : 0; d.flap.rotation.z = 0.2 + (d.awake ? Math.max(0, Math.sin(t * 22)) * 0.5 * Math.min(1, d.wag) : 0);
+    this.pose(d, dt, w, on, t, still);
+  }
+
+  voice(w, k = 1) { w.audio.squeak(k); }
+  pose(d, dt, w, on, t, still) {
+    const { head, low, eye, flap } = d.head;
+    head.rotation.z = d.awake ? Math.sin(t * 1.3) * 0.05 * still : 0.16; head.position.y = 0.3 + (d.awake ? 0 : -0.12);
+    eye.scale.y = d.awake ? ((t * 0.31) % 1 > 0.965 ? 0.12 : 1) : 0.12;
+    low.rotation.z = d.awake && d.wag > 0.8 ? 0.35 : 0; flap.rotation.z = 0.2 + (d.awake ? Math.max(0, Math.sin(t * 22)) * 0.5 * Math.min(1, d.wag) : 0);
   }
 
   debug() { return { type: 'Ducks', awake: this.list.filter((d) => d.awake).length, of: this.list.length, mud: this.list.reduce((n, d) => n + d.mud.filter((m) => !m.off).length, 0) }; }

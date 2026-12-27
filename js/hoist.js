@@ -23,8 +23,8 @@
 // run — a much larger argument, and one nothing needs yet.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
 
 const REST = 0.8;            // seconds it stands at the top, and at the bottom
 
@@ -33,7 +33,10 @@ export class Hoist {
   constructor(scene, level, def) {
     this.level = level;
     this.c0 = def.c0; this.c1 = def.c1;
-    this.cy0 = def.cy0; this.cy1 = def.cy1;
+    // `cy1` is the ROW of the deck he steps on to, so the floor of the lift has to
+    // come up to the TOP of that row. It stopped one short, everywhere, and every
+    // lift in the game ended in a jump.
+    this.cy0 = def.cy0; this.cy1 = def.cy1 + 1;
     this.period = def.period || 4;
 
     // the platform's own frame: x is its centre, y is the TOP surface —
@@ -50,29 +53,34 @@ export class Hoist {
     const M = (c) => craftMat(c, 'balsa');
     const w = def.c1 - def.c0 + 1;
 
-    // the deck: a plate you can read the edge of, because a platform whose
-    // extent is ambiguous is a platform you step off by accident
-    const deck = craftBox(w, 0.28, 1.5, M(PAL.STEEL[2]));
-    deck.position.set(0, -0.14, 0); this.group.add(deck);
-    const lip = craftBox(w + 0.14, 0.12, 1.6, M(PAL.MACHINE));
-    lip.position.set(0, -0.02, 0); this.group.add(lip);
-    for (const dx of [-w / 2 + 0.18, w / 2 - 0.18]) {
-      const post = craftBox(0.16, 0.5, 0.5, M(PAL.MACHINE_DK));
-      post.position.set(dx, 0.2, 0); this.group.add(post);
+    // A LIFT THAT LOOKS LIKE ONE (owner, 2026-12-27: "elevator in tree level doesn't
+    // look right"): two posts, a beam across the top with a wheel on it, ropes, and a
+    // wooden cage that rides between them. The wheel turns when it moves, and a
+    // stone goes down the back as he comes up.
+    const top = this.cy1 - def.cy0 + 3.3, wood = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.35)), dark = M(PAL.EARTH[1]), yel = M(PAL.MACHINE), red = M(PAL.HAZARD);
+    const box = (g, a, b, c, m, x, y, z = 0, r = 0) => { const o = craftBox(a, b, c, m); o.position.set(x, y, z); o.rotation.z = r; g.add(o); return o; };
+    const rod = (g, r, len, m, x, y, z, ax = 'z') => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), m); o.position.set(x, y, z); if (ax === 'z') o.rotation.x = Math.PI / 2; g.add(o); return o; };
+    const shaft = this.shaft = new THREE.Group(); shaft.position.set(this.x, def.cy0, 0); scene.add(shaft);
+    const px = w / 2 + 0.26;
+    for (const s of [-1, 1]) {
+      box(shaft, 0.26, top, 0.26, wood, s * px, top / 2, -0.95); box(shaft, 0.62, 0.3, 0.62, dark, s * px, 0.1, -0.95);
+      box(shaft, 0.16, 1.05, 0.16, wood, s * (px - 0.34), top - 0.5, -0.93, s * 0.75);
+      for (let y = 1.2; y < top - 1; y += 1.6) box(shaft, 0.34, 0.12, 0.3, yel, s * px, y, -0.94);
     }
-
-    // the CABLE, drawn up to the head of the shaft. It is what says "this
-    // thing moves" while it is standing still at the bottom, which is the
-    // only moment a player meets it without already knowing.
-    this.cableH = def.cy1 - def.cy0 + 1.4;
-    this.cable = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 1, 6),
-      M(PAL.DARK),
-    );
-    this.group.add(this.cable);
-    const head = craftBox(w * 0.5, 0.22, 0.5, M(PAL.MACHINE_DK));
-    head.position.set(0, def.cy1 - def.cy0 + 1.3, 0);
-    this.group.add(head);
+    box(shaft, w + 1.3, 0.3, 0.34, dark, 0, top, -0.95); box(shaft, w * 0.4, 0.16, 1.1, dark, 0, top + 0.12, -0.5);
+    const wheel = this.wheel = new THREE.Group(); wheel.position.set(0, top - 0.42, -0.3); shaft.add(wheel);
+    rod(wheel, 0.46, 0.16, red, 0, 0, 0); rod(wheel, 0.34, 0.2, M(PAL.CLOUD), 0, 0, 0); rod(wheel, 0.12, 0.3, yel, 0, 0, 0);
+    for (let k = 0; k < 4; k++) box(wheel, 0.09, 0.62, 0.22, red, 0, 0, 0, k * Math.PI / 4);
+    // the cage: planks to stand on, a striped edge, low rails with a gap each side
+    for (let k = 0, q = Math.round(w / 0.5); k < q; k++) box(this.group, w / q - 0.03, 0.2, 1.5, k % 2 ? wood : M(PAL.EARTH[3]), -w / 2 + (k + 0.5) * w / q, -0.1, 0);
+    for (let k = 0, q = Math.round(w / 0.32); k < q; k++) box(this.group, w / q, 0.2, 0.08, k % 2 ? M(PAL.CLOUD) : red, -w / 2 + (k + 0.5) * w / q, -0.12, 0.79);
+    box(this.group, w + 0.1, 0.14, 1.3, dark, 0, -0.26, 0);
+    for (const s of [-1, 1]) { box(this.group, 0.1, 2.15, 0.1, yel, s * (w / 2 - 0.08), 1.05, -0.62); box(this.group, 0.3, 0.3, 0.4, yel, s * (w / 2 + 0.12), 0.25, -0.75); }
+    box(this.group, w, 0.12, 0.12, yel, 0, 2.12, -0.62); box(this.group, w, 0.08, 0.08, yel, 0, 0.85, -0.62);
+    this.cableH = top - 0.42;
+    this.cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8), M(PAL.CLOUD)); this.group.add(this.cable);
+    this.stone = new THREE.Group(); shaft.add(this.stone); box(this.stone, 0.5, 0.62, 0.3, M(PAL.STEEL[1]), 0, 0, 0); box(this.stone, 0.54, 0.1, 0.34, yel, 0, 0.14, 0);
+    this.rope = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 8), M(PAL.CLOUD)); shaft.add(this.rope);
 
     scene.add(this.group);
   }
@@ -101,9 +109,10 @@ export class Hoist {
     if (reduced) { this.y = this.cy0; this.vy = 0; }
 
     this.group.position.set(this.x, this.y, 0);
-    const span = Math.max(0.1, this.headY - this.y);
-    this.cable.scale.y = span;
-    this.cable.position.set(0, span / 2, 0);
+    const up = this.y - this.cy0, span = Math.max(0.1, this.cableH - up - 2.1), low = this.cableH - 0.7 - up;
+    this.cable.scale.y = span; this.cable.position.set(-0.42, 2.12 + span / 2, -0.3);
+    this.stone.position.set(0.42, low, -0.3); this.rope.scale.y = Math.max(0.05, this.cableH - low); this.rope.position.set(0.42, (this.cableH + low) / 2, -0.3);
+    this.wheel.rotation.z = -up / 0.46;
   }
 
   // what `Player`'s platform pass reads. `top(x)` takes a column because

@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox, snugBox } from './craft.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox, snugBox } from './craft.js?v=79';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -220,6 +220,7 @@ export class Crane {
     this.vy -= GRAV * dt;
     const mx = this.level.moveX(this.box(), this.vx * dt);
     // a machine refuses a cliff — the same rule the excavator obeys
+    if (this.level.foothill(this.x, mx.x, this.hw + 0.25, this.y)) { mx.x = this.x; this.vx = 0; }
     const ahead = mx.x + Math.sign(this.vx || this.face) * this.hw;
     if (this.level.grounded(this.box()) && this.level.groundTop(ahead, this.y + 0.5) < this.y - 1.5) {
       this.vx = 0;

@@ -80,6 +80,9 @@ export class AudioKit {
   toss()    { this._blip(260, 0.18, 'sine', 0.22, 2.6); this._noise(0.12, 0.08, 900); }
   // a bath duck: pressed, and let go again
   squeak(k = 1) { this._blip(620 * (2 - k), 0.09, 'triangle', 0.2 * k, 1.5); setTimeout(() => this._blip(900 * (2 - k), 0.13, 'triangle', 0.16 * k, 0.72), 95); }
+  baa(k = 1) { for (let i = 0; i < 5; i++) setTimeout(() => this._blip((430 - i * 14) * (2 - k), 0.075, 'sawtooth', 0.075, 0.96), i * 62); }
+  cluck()   { [620, 540, 880].forEach((f, i) => setTimeout(() => this._blip(f, 0.06, 'square', 0.07, i === 2 ? 1.5 : 0.7), i * 85)); }
+  oink(k = 0) { for (const i of [0, 1]) setTimeout(() => { this._noise(0.11, 0.13, 520 + i * 160 + k * 90, 5); this._blip(150 + i * 45 + k * 25, 0.11, 'sawtooth', 0.09, 1.4); }, i * 150); }
   boing()   { this._blip(170, 0.11, 'sine', 0.16, 1.7); }
   dismount(){ this._blip(300, 0.16, 'square', 0.15, 0.6); }
   boom()    { this._noise(0.14, 0.09, 260, 3); }          // hydraulics working

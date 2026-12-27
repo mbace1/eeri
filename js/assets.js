@@ -10,9 +10,10 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=78';
+import { rewheel } from './wheels.js?v=79';
+import { PAL } from './palette.js?v=79';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { suit } from './suits.js?v=78';
+import { suit } from './suits.js?v=79';
 
 const BASE = new URL('../assets/', import.meta.url);
 
@@ -115,7 +116,7 @@ export async function loadManifest() {
   // this line asked for `?v=32`. So the exact failure the paragraph above
   // describes was live and silent. `test/smoke.cjs` now really does assert
   // it, in its static section beside the other token checks.
-  const res = await fetch(new URL('manifest.json?v=39', BASE));
+  const res = await fetch(new URL('manifest.json?v=40', BASE));
   manifest = await res.json();
   return manifest;
 }
@@ -170,7 +171,7 @@ export async function bareModel(name) {
   if (entry?.status !== 'live') return null;
   try {
     const { scene } = await new GLTFLoader().loadAsync(new URL(entry.file + '?v=' + manifest.v, BASE).href);
-    paintedToy(scene); return scene;
+    paintedToy(scene); rewheel(scene, name); return scene;
   } catch (e) { console.warn(`[eeri] ${name}: ${e.message}`); return null; }
 }
 export function getModel(name, buildPlaceholder, kind = 'models') {
@@ -186,7 +187,7 @@ async function loadModel(name, buildPlaceholder, kind) {
   try {
     const gltf = await new GLTFLoader().loadAsync(new URL(entry.file + '?v=' + manifest.v, BASE).href);
     const root = gltf.scene;
-    paintedToy(root);
+    paintedToy(root); if (kind === 'models') rewheel(root, name);
     // a model worn over the machine the game already knows (js/suits.js)
     if (entry.rig === 'suit') return suit(name, buildPlaceholder(), root);
 

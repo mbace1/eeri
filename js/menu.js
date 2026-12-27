@@ -23,8 +23,8 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=78';
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=78';
+import { HAMMER } from './maker.js?v=79';
+import { t, lang, LANGS, setLang, STRINGS, VERSION } from './lang.js?v=79';
 
 const CSS = `
 #menu {
@@ -66,6 +66,7 @@ const CSS = `
    world is a strip of its own painting now, and each level a ticket on it: the
    number, its name, the golden bolts and the friends he has from there. */
 #menuLevels { display: grid; gap: 8px; }
+#menu .ver { margin: 2px 0 0; text-align: center; font: 800 12px/1 system-ui, sans-serif; color: #2b2118aa; }
 #menuLevels .world { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 34px 7px 7px;
   border: 3px solid #14100c; border-radius: 12px; background-size: auto 210%; background-position: 30% 62%; }
 #menuLevels button { min-height: 74px; padding: 7px 3px; display: grid; gap: 4px; justify-items: center; align-content: center; background: #fff6e0; position: relative; }
@@ -165,6 +166,7 @@ export function openMenu(api) {
       <div class="grid" id="menuLangs"></div>
       <button type="button" data-a="pad"></button>
       <button type="button" data-a="home"></button>
+      <p class="ver">EERI ${VERSION}</p>
     </div>`;
   document.body.appendChild(el);
 
@@ -187,7 +189,7 @@ export function openMenu(api) {
   };
 
   const levels = el.querySelector('#menuLevels');
-  const SKY = { groundworks: '#7cc8f0', pipeworks: '#9fc6d4', grove: '#a9d6a0', nightshift: '#1a2448' };
+  const SKY = { groundworks: '#7cc8f0', pipeworks: '#9fc6d4', grove: '#a9d6a0', nightshift: '#1a2448', farm: '#ffd977' };
   let strip = null;
   for (const L of api.levels) {
     if (strip?.dataset.world !== L.world) {

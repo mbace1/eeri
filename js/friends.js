@@ -15,7 +15,6 @@ import * as THREE from 'three';
 const TINT = ['#ff7f6e', '#46b7a8', '#ffc63f', '#8f7be0', '#ff8fb8', '#5fb0e8', '#9ccb4f', '#f59a43', '#e9e2d0'];
 const INK = '#2a2018';
 const Z = -1.15, TABLE = 4;
-const STEP = 0.12;                      // how finely his trail is kept, in tiles
 export const PER_LEVEL = 3;
 
 const lam = (c, glow = 0.12) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: glow });
@@ -87,7 +86,7 @@ function buildBox(n) {
 }
 
 export class Friends {
-  constructor(scene, reduced) { this.scene = scene; this.reduced = reduced; this.t = 0; this.all = []; this.guests = []; this.trail = []; this.line = []; }
+  constructor(scene, reduced) { this.scene = scene; this.reduced = reduced; this.t = 0; this.all = []; this.guests = []; }
 
   /** Put this level's three on the table, clear of anything he has to read. */
   setLevel(i, level, met, busy = []) {
@@ -138,33 +137,7 @@ export class Friends {
     }
   }
 
-  // THEY COME ALONG. Whoever is out falls in behind him, one after the other,
-  // and does exactly what he did, a moment later: jumps where he jumped, climbs
-  // where he climbed. It is his own trail they walk, so nobody ever needs a way
-  // round anything. `him`: { x, y, big } (`big` when he is in a machine).
-  follow(dt, him) {
-    const T = this.trail, last = T.at(-1);
-    if (!last || Math.hypot(him.x - last.x, him.y - last.y) > 2.5) { T.length = 0; T.push({ x: him.x, y: him.y }); }
-    else if (Math.hypot(him.x - last.x, him.y - last.y) > STEP) { T.push({ x: him.x, y: him.y }); if (T.length > 90) T.shift(); }
-    for (const o of this.all) {
-      if (o.state !== 'out' || o.t < 1.1) continue;
-      const g = o.f.g;
-      if (!o.with) {
-        if (Math.hypot(g.position.x - him.x, g.position.y - him.y) > 3) continue;
-        o.with = true; o.go = 0; this.line.push(o);
-      }
-      const back = Math.round(((him.big ? 2.2 : 0) + (this.line.indexOf(o) + 1) * 0.95) / STEP), at = T[T.length - 1 - back];
-      o.go = Math.max(0, o.go - dt * 3);
-      if (!at) continue;                                        // not his turn to set off yet
-      const p = g.position, dx = at.x - p.x, k = Math.min(1, dt * 13);
-      if (Math.abs(dx) > 0.02) { o.go = 1; o.side = Math.sign(dx); }
-      p.x += dx * k; p.y += (at.y - p.y) * k; p.z += (-0.62 - p.z) * Math.min(1, dt * 5);
-      g.rotation.y += ((o.go > 0.4 ? o.side * 1.05 : 0.15) - g.rotation.y) * Math.min(1, dt * 10);
-    }
-  }
-
-  update(dt, px, him = null) {
-    if (him) this.follow(dt, him);
+  update(dt, px) {
     this.t += dt;
     const t = this.reduced ? 0.6 : this.t;
     for (const o of this.all) {
@@ -179,7 +152,6 @@ export class Friends {
         continue;
       }
       o.t += dt;
-      if (o.with) { dance(f, t * 1.6, o.go ? 0.5 : 0.12); continue; }
       const a = Math.min(1, o.t / 0.75);                         // up, over, and down in front
       box.b.rotation.z = 0; box.lid.visible = o.t < 1.2;
       box.lid.position.set(o.t * 2.2, 0.98 + o.t * 5.5 - o.t * o.t * 7, -o.t); box.lid.rotation.z = -o.t * 7;
@@ -199,6 +171,6 @@ export class Friends {
       this.scene.remove(g);
       g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
     }
-    this.all = []; this.guests = []; this.trail = []; this.line = [];
+    this.all = []; this.guests = [];
   }
 }

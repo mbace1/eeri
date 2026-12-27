@@ -1,12 +1,13 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { carpenter } from './carpenter.js?v=78';
-import { grassOver, grassTop } from './paper.js?v=78';
-import { groundPalette } from './ground.js?v=78';
-import { rise, DOOR } from './land-parts.js?v=78';
-import { GROUND, H } from './parts.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, cutCopy, craftBox } from './craft.js?v=79';
+import { carpenter } from './carpenter.js?v=79';
+import { grassOver, grassTop } from './paper.js?v=79';
+import { groundPalette } from './ground.js?v=79';
+import { piece, leafage } from './farm-cast.js?v=79';
+import { rise, DOOR } from './land-parts.js?v=79';
+import { GROUND, H } from './parts.js?v=79';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -35,7 +36,7 @@ export class Hill {
     };
     const face = mix(earth[3], PAL.CLOUD, level.world === 'nightshift' ? 0.05 : 0.14);
     sheet(0.02, 0, face, 'topsoil', 1.6, -0.8);
-    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.35), 'strata', 0.05, 0.805);
+    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.35), level.world === 'farm' ? 'felt' : 'strata', 0.05, 0.805);
     if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.25), 'gritty', 0.05, 0.86);
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
@@ -128,31 +129,74 @@ const KIND = {
       }
     },
   },
+  // World 5: the farmhouse. Somebody lives here
+  farmhouse: {
+    tex: 'farmwall', wall: '#ffffff', side: '#f2e2c4', back: '#f7d9a6', post: '#fffaf0', trim: '#fffaf0', door: '#3f78b8',
+    window: (C, x, y, k, door) => { C.piece(k % 3 === 2 ? 'gingham' : 'window', 2.15, x, y, 0.2); if (!door) C.piece('flowers', 1.9, x, y - 1.35, 0.32); },
+    front(C, f, s) { outside(C, f, s, this); },
+    roof(C, g, s) { C.piece('chimney', 2, s.b - (s.b - s.a) * 0.27, s.top + 4.6, -0.9); C.roof(s.a, s.b, s.top + 0.9, { tex: 'farmroof', c: '#ffffff', rise: 3.3, rows: 1, trim: this.trim }); },
+    inside(C, g, s) {
+      within(C, s, this, { c: '#fffaf0', tex: 'bare' }); const up = GROUND + 5, tall = s.top - GROUND > 7, m = (s.a + s.b) / 2;
+      for (let x = s.a + 0.6, k = 0; x < s.b; x += 0.9, k++) C.flat(0.3, s.top - GROUND, k % 2 ? '#fbe6bd' : '#f3cf93', x, (s.top + GROUND) / 2, -0.985, 0, 0, 'felt');
+      if (tall) C.beam(s.a, GROUND + 4.1, s.b, GROUND + 4.1, { t: 0.36, d: 0.14, z: -0.9, c: '#fffaf0' });
+      // downstairs: windows, what the children painted, and the kitchen
+      const art = ['picEeri', 'picTractor', 'picSheep', 'picRainbow', 'picSun', 'picFish'];
+      for (let x = s.a + 5.4, k = 0; x < s.b - 1.4; x += 2.9, k++) { if (k % 2) C.piece('window', 1.6, x, GROUND + 2.75, -0.86); else C.piece(art[k / 2 % 6], 1.5, x, GROUND + 2.8, -0.86); if (tall) { if (k % 2) C.piece(art[(k + 5) / 2 % 6 | 0], 1.6, x, up + 2.3, -0.86, 0.04); else C.piece('window', 1.7, x, up + 2.3, -0.86); } }
+      const T = m + 1.4, wood = '#e6b878';                              // a table with a checked cloth, and a stool each side
+      C.beam(T - 1.3, GROUND + 1.15, T + 1.3, GROUND + 1.15, { t: 0.2, d: 0.5, z: -0.6, c: wood }); for (const q of [-1.1, 1.1]) C.beam(T + q, GROUND, T + q, GROUND + 1.1, { t: 0.16, d: 0.2, z: -0.6, c: wood });
+      for (let k = 0; k < 9; k++) C.flat(0.27, 0.36, k % 2 ? '#fffaf0' : '#e2574c', T - 1.08 + k * 0.27, GROUND + 1.08, -0.32, 0, 0, 'felt');
+      C.dot(0.28, '#fffaf0', T - 0.4, GROUND + 1.52, -0.5); C.dot(0.2, '#e2a24c', T - 0.4, GROUND + 1.56, -0.47); C.flat(0.3, 0.42, '#4d93cf', T + 0.55, GROUND + 1.46, -0.5, 0, 0, 'felt');
+      const S = s.b - 2.7; C.flat(1.7, 1.7, '#4c5a66', S, GROUND + 0.85, -0.66, 0, 0, 'balsa'); C.flat(1, 0.75, '#ffb04a', S, GROUND + 0.8, -0.62, 0, 0.8); C.beam(S - 1, GROUND + 1.75, S + 1, GROUND + 1.75, { t: 0.16, d: 0.5, z: -0.6, c: '#2f3942' }); C.flat(0.6, 0.42, '#e2574c', S + 0.3, GROUND + 2.05, -0.5, 0, 0, 'felt'); C.beam(S + 0.5, GROUND + 1.8, S + 0.5, s.top, { t: 0.26, d: 0.2, z: -0.86, c: '#4c5a66' });
+      if (tall) {                                                       // upstairs: two beds
+        for (const [x, c] of [[m - 0.6, '#4d93cf'], [m + 3.6, '#e2574c']]) { C.beam(x - 1.3, up, x - 1.3, up + 1.5, { t: 0.2, d: 0.3, z: -0.6, c: wood }); C.beam(x + 1.3, up, x + 1.3, up + 0.95, { t: 0.2, d: 0.3, z: -0.6, c: wood }); C.flat(2.5, 0.6, c, x, up + 0.5, -0.6, 0, 0, 'felt'); C.flat(0.7, 0.34, '#fffaf0', x - 0.85, up + 0.85, -0.55, 0.08, 0, 'felt'); for (let k = 0; k < 4; k++) C.dot(0.13, '#ffd23c', x - 0.3 + k * 0.42, up + 0.5, -0.56); }
+      }
+      for (let x = s.a + 3.4; x < s.b - 1; x += 5.6) { lampOn(g, x, GROUND + 3.2, -0.5, '#ffe9a8', 0.4); if (tall) lampOn(g, x + 1.2, s.top - 1.1, -0.5, '#ffe9a8', 0.7, '#4d93cf'); }
+    },
+  },
+  // World 5: the barn, with the sheep in it
+  barn: {
+    tex: 'barnwall', wall: '#ffffff', side: '#e8b9a8', back: '#c98a5a', post: '#fff3d6', trim: '#fff3d6', door: '#d9503f',
+    window: (C, x, y, k) => C.piece(k % 2 ? 'loft' : 'hay', 1.8, x, y, 0.2),
+    front(C, f, s) {
+      const m = (s.a + s.b) / 2, w = Math.min(9.5, (s.b - s.a) * 0.6); outside(C, f, s, this, (x, y) => Math.abs(x - m) < w / 2 + 0.4);
+      C.piece('bigdoor', 6.2, m, GROUND + 2.7, 0.3); C.piece('hay', 2.3, m, GROUND + 7.1, 0.26);
+    },
+    roof(C, g, s) {
+      const m = (s.a + s.b) / 2; C.piece('rooster', 2.6, s.a + (s.b - s.a) * 0.24, s.top + 5.7, -0.8); C.roof(s.a, s.b, s.top + 0.9, { tex: 'barnroof', c: '#ffffff', rise: 3.6, rows: 1, hip: 1.1, trim: this.trim });
+      C.piece('gable', 7.4, m, s.top + 2.9, 1.42);
+    },
+    inside(C, g, s) {
+      const c = '#f0d3a0', X = within(C, s, this, { c, turn: true, tex: 'siding' }); for (const x of X) post(C, x, s, c);
+      const straw = ['#f1c75c', '#dba63a', '#e8b64a'];
+      for (let k = 0; k + 1 < X.length; k++) { const x = (X[k] + X[k + 1]) / 2; C.piece('hay', 1.7, x, s.top - 2.6, -0.86); lampOn(g, x + 1.3, s.top - 1.5, -0.4, '#ffe08a', 1.1, '#d9503f'); C.piece('bale', 1.9, x + 0.6, GROUND + 0.95, -0.8); if (k % 2) C.piece('bale', 1.5, x - 1, GROUND + 0.75, -0.75); }
+      for (let x = s.a + 1.2, k = 0; x < s.b - 1; x += 0.34, k++) C.beam(x, GROUND + 0.06, x + 0.7, GROUND + 0.1 + (k * 7 % 5) * 0.05, { t: 0.09, d: 0.05, z: -0.4 + (k % 4) * 0.12, c: straw[k % 3] });
+    },
+  },
   // World 3: the giant tree. Somebody lives in it, and it is asleep
   tree: {
-    wall: '#8a5a3c', side: '#6f4630', back: '#4a2f22', bark: true,
+    wall: '#ffffff', side: '#b9a79c', back: '#6b4a3a', bark: true,
     front(g, s) {
-      const w = s.b - s.a, h = s.top - GROUND, dk = M('#6b432c', 'flutecoarse'), lt = M('#a06c48', 'flutecoarse');
-      for (let k = 0, x = s.a + 0.35; x < s.b - 0.2; x += 0.95, k++) add(g, 0.22 + (k % 3) * 0.1, h - (k % 4) * 0.7, 0.1, k % 3 === 1 ? lt : dk, x, GROUND + h / 2 + (k % 2 ? 0.4 : -0.2), 0.07, (k % 2 ? 1 : -1) * 0.012);
-      // the face
-      const m = (s.a + s.b) / 2, y = GROUND + h * 0.52, ink = M('#33201a');
+      const w = s.b - s.a, h = s.top - GROUND, m = (s.a + s.b) / 2, y = GROUND + h * 0.52, ink = M('#24130d', 'felt'), dk = M('#c8b4a8', 'bark');
+      const put = (n, x, yy, k, z, r = 0, flip = 1) => { const o = piece('bigtree', n, k, 0.5, 0.5); o.position.set(x, yy, z); o.rotation.z = r; o.scale.x = flip; g.add(o); };
+      // the face, asleep: lids of felt, a nose that is a knot in the bark
       for (const q of [-1, 1]) {
         const lid = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.12, 8, 24, Math.PI), ink); lid.rotation.z = Math.PI; lid.position.set(m + q * w * 0.17, y + 0.5, 0.2); g.add(lid);
-        add(g, 1.7, 0.3, 0.2, dk, m + q * w * 0.17, y + 1.75, 0.2, q * -0.18);
-        disc(g, 0.5, glow('#d9805f', 0.15), m + q * w * 0.27, y - 0.7, 0.18);
+        put('lump', m + q * w * 0.17, y + 1.72, 0.62, 0.22, q * 1.32, q);
       }
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), M('#a06c48')); nose.scale.set(1, 0.8, 0.6); nose.position.set(m, y - 0.35, 0.25); g.add(nose);
+      for (const [r, c, z] of [[0.72, '#7d5038', 0.1], [0.56, '#c98d5a', 0.16], [0.38, '#a86f44', 0.2], [0.2, '#d9a068', 0.24]]) { const o = slab(g, leaf(r, 11, 0.02), 0.07, M(c, 'card'), z); o.position.x = m; o.position.y = y - 0.35; }
       const grin = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 8, 26, Math.PI * 0.8), ink); grin.rotation.z = Math.PI * 1.1; grin.position.set(m, y - 0.9, 0.2); g.add(grin);
-      for (const [x, yy, r] of [[-0.36, 0.86, 0.5], [0.38, 0.9, 0.4], [0.33, 0.16, 0.45]]) { disc(g, r, dk, m + x * w, GROUND + h * yy, 0.16); disc(g, r * 0.6, M('#33201a'), m + x * w, GROUND + h * yy, 0.17); }
+      // what grows on it
+      for (const [n, x, yy, k, r, f] of [['moss', 0.34, 0.83, 2.6, 0, 1], ['moss', -0.33, 0.9, 2.3, 0.1, -1], ['shelf', -0.36, 0.36, 1.7, 0, 1], ['shelf', 0.36, 0.6, 1.4, 0, -1], ['hang', -0.12, 0.93, 1.3, 0, 1], ['moss', 0.3, 0.2, 2, -0.2, 1], ['lump', -0.44, 0.62, 0.9, 0, 1], ['toad', 0.2, 0.055, 1.2, 0, 1], ['pair', -0.24, 0.05, 1.1, 0, 1], ['leaves', 0.33, 0.05, 1.9, 0, 1], ['leaves', -0.36, 0.045, 1.6, 0, -1]]) if (s.way[0] !== GROUND || x > -0.3 || yy > 0.35) put(n, m + x * w, GROUND + h * yy, k, 0.16 + (k % 1) * 0.05, r, f);
     },
     roof(g, s) {
-      const m = (s.a + s.b) / 2, w = s.b - s.a, green = ['#2f7a3f', '#3f9a48', '#58b850', '#86d160'], y = s.top + 2.2;
+      const m = (s.a + s.b) / 2, w = s.b - s.a, y = s.top + 2.2;
       // roots, both sides, and the crown
       for (const q of [-1, 1]) for (const [d, hh, ww] of [[0.5, 1.9, 1.5], [1.4, 1, 1.9]]) {
-        const r = new THREE.Shape(), x = q < 0 ? s.a : s.b; r.moveTo(x - q * 0.4, GROUND - 0.1); r.lineTo(x - q * 0.4, GROUND + hh); r.quadraticCurveTo(x + q * ww * 0.3, GROUND + 0.2, x + q * (ww + d * 0.4), GROUND - 0.1); r.closePath(); slab(g, r, 0.5, M('#6f4630', 'flutecoarse'), -1.55);
+        const r = new THREE.Shape(), x = q < 0 ? s.a : s.b; r.moveTo(x - q * 0.4, GROUND - 0.1); r.lineTo(x - q * 0.4, GROUND + hh); r.quadraticCurveTo(x + q * ww * 0.3, GROUND + 0.2, x + q * (ww + d * 0.4), GROUND - 0.1); r.closePath(); slab(g, r, 0.5, M('#c2ada2', 'bark'), -1.55);
       }
-      for (const [x, yy, r, c, z] of [[-0.62, 0.4, 0.42, 0, -1.6], [0.62, 0.3, 0.42, 0, -1.6], [0, 1.6, 0.62, 0, -1.7], [-0.4, 0.9, 0.4, 1, -1.3], [0.42, 1, 0.4, 1, -1.3], [0, 0.6, 0.44, 1, -1.2], [-0.2, 1.4, 0.3, 2, -1], [0.24, 1.3, 0.28, 2, -1], [0.02, 0.5, 0.26, 2, 1.2], [-0.42, 0.2, 0.22, 2, 1.25], [0.44, 0.2, 0.2, 2, 1.25], [-0.2, 0.3, 0.14, 3, 1.4], [0.24, 0.5, 0.13, 3, 1.4]])
-        { const l = slab(g, leaf(w * r * 0.72, 9 + (c % 2)), 0.12, M(green[c], 'felt'), z); l.position.x = m + x * w; l.position.y = y + yy * 1.7; }
+      const up = new THREE.Group(); up.position.set(m, y + 2.2, -1.2); g.add(up);
+      leafage(up, w * 0.62, [['capDark', -1.02, -0.3, 1.2, 0.6, -0.55], ['capDark', 1.04, -0.28, 1.2, -0.6, -0.54], ['capMid', -0.98, -0.62, 1, 0.9, -0.52], ['capMid', 1, -0.6, 1, -0.9, -0.51]]);
+      for (const [n, x, yy, r, a] of [['capMid', -0.5, -0.95, 0.52, 0.3], ['cap', 0.5, -1, 0.46, -0.3], ['cap', -0.05, -0.5, 0.5, 0]]) { const o = piece('trees', n, w * r, 0.5, 0.5, w * r * 0.4); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); o.rotation.z = a; g.add(o); }
     },
     inside(g, s) {
       const w = s.b - s.a, m = (s.a + s.b) / 2;
@@ -161,11 +205,13 @@ const KIND = {
       for (let y = GROUND + 1.6, k = 0; y < s.top - 0.5; y += 2.7, k++) {
         const x = m + (k % 2 ? 1 : -1) * w * (0.2 + (k % 3) * 0.06);
         disc(g, 0.62, M('#7a5038'), x, y, -0.93); disc(g, 0.44, glow('#ffe7a0', 0.85), x, y, -0.92);
-        lampOn(g, x + (k % 2 ? -1 : 1) * 3.1, y + 0.7, -0.5, '#ffd76a', 0.8, PAL.GREEN);
+        // a toadstool with a light in it, growing out of the wall
+        const X = x + (k % 2 ? -1 : 1) * 3.1, cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 10, 0, 6.3, 0, 1.5), glow('#f0702a', 0.35)); cap.scale.y = 0.7; cap.position.set(X, y + 0.55, -0.55); g.add(cap);
+        for (const [dx, dy] of [[-0.2, 0.17], [0.14, 0.22], [0.02, 0.08], [0.3, 0.06]]) disc(g, 0.055, M(PAL.CLOUD), X + dx, y + 0.55 + dy, -0.14);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.5, 14), glow('#ffe7a0', 0.8)); stem.position.set(X, y + 0.32, -0.55); g.add(stem);
       }
-      for (let k = 0; k < 9; k++) {                                     // toadstools that shine a little
-        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), c = ['#ff7f6a', '#7fd8ff', '#ffd76a'][k % 3];
-        add(g, 0.12, 0.3, 0.12, M(PAL.CLOUD), x, y, -0.85); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 8, 0, 6.3, 0, 1.57), glow(c, 0.45)); cap.position.set(x, y + 0.12, -0.85); cap.scale.y = 0.75; g.add(cap);
+      for (let k = 0; k < 9; k++) {                                     // what grows in there
+        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), o = piece('bigtree', ['shelf', 'pair', 'moss'][k % 3], [1.1, 0.8, 1.5][k % 3], 0.5, 0.5); o.position.set(x, y, -0.85); if (k % 2) o.scale.x = -1; g.add(o);
       }
     },
   },
@@ -263,9 +309,9 @@ export class Indoors {
     this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way }, C = carpenter(), tex = K.tex;
     const g = this.group = new THREE.Group(); g.name = 'indoors'; scene.add(g);
     const w = s.b - s.a, h = top - GROUND, m = (s.a + s.b) / 2;
-    add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'flute' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);
-    add(g, w, 1, 1.9, M(K.side, tex || 'balsa'), m, top + 0.5, 0);
-    const side = M(K.side, K.bark ? 'flutecoarse' : tex);
+    add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'bark' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);
+    add(g, w, 1, 1.9, M(K.side, K.bark ? 'bark' : tex || 'balsa'), m, top + 0.5, 0);
+    const side = M(K.side, K.bark ? 'bark' : tex);
     [[c0, way[0]], [c1, way[1]]].forEach(([c, door]) => {
       const part = (y0, y1) => y1 > y0 && add(g, 1, y1 - y0, 1.8, side, c + 0.5, (y0 + y1) / 2, 0);
       if (door === null) part(GROUND, top); else { part(GROUND, door); part(door + DOOR, top); }
@@ -280,9 +326,9 @@ export class Indoors {
     if (way[1] !== null) { cut.lineTo(s.b, way[1] + DOOR); cut.lineTo(s.b - D, way[1] + DOOR); cut.lineTo(s.b - D, way[1]); if (way[1] > GROUND) cut.lineTo(s.b, way[1]); }
     if (way[1] !== null && way[1] === GROUND) cut.lineTo(s.b - D, GROUND); else cut.lineTo(s.b, GROUND);
     cut.closePath(); s.shape = cut;
-    if (tex) { K.front(C, f, s); C.done(f); } else { slab(f, cut, 0.06, M(K.wall, K.bark ? 'flute' : 'card'), 0); K.front(f, s); }
+    if (tex) { K.front(C, f, s); C.done(f); } else { slab(f, cut, 0.06, M(K.wall, K.bark ? 'bark' : 'card'), 0); K.front(f, s); }
      let n = 0; f.traverse((o) => { o.renderOrder = 1.5 + n++ * 1e-4; });
-    this.mats = new Set(); f.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; this.mats.add(o.material); o.material.transparent = true; } });     // from the start: a material that turns see-through later has to be made again, and that is a stutter in the doorway
+    this.mats = new Set(); const own = new Map(); f.traverse((o) => { if (o.isMesh) { if (o.material.__copies) { if (!own.has(o.material)) own.set(o.material, cutCopy(o.material)); o.material = own.get(o.material); } o.userData.noShadow = true; this.mats.add(o.material); o.material.transparent = true; } });     // from the start: a material that turns see-through later has to be made again, and that is a stutter in the doorway
     // the doorways, lit, so that it is somewhere to go and not a hole
     for (const [x, y] of [[s.a + 0.5, way[0]], [s.b - 0.5, way[1]]]) if (y !== null) { add(g, 0.98, 0.2, 1.95, M(PAL.MACHINE, 'balsa'), x, y + DOOR - 0.06, 0.02); add(g, 0.96, DOOR, 0.05, glow('#ffd98a', 0.4), x, y + DOOR / 2, -0.96); }
   }

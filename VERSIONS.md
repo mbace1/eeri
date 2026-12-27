@@ -1,5 +1,41 @@
 # EERI — versions
 
+## v19.0 — The farm
+
+- **A new world, and its first level: 5-1 THE FARM / MAATILA.** Hens that run and
+  leave eggs. A barn to go into, with a sheep that throws you up to the hayloft. Two
+  giant hay bales: one push, and they roll into the hole and are the bridge. Three
+  lost piglets to bring home to their sty. And a haystack in the lane, with a loader
+  to eat it.
+- **A farmhouse where people live**: kitchen, table, stove, beds upstairs, and
+  pictures the children painted on the wall. The people come when their art does.
+- The game now ends on the farm, not in the night shift.
+
+From playing it at the kitchen table:
+
+- **Start again, or pick a level, from the title.** Two new buttons beside CARRY ON
+  (ALUSTA, VALITSE TASO). A controller walks along them with left and right.
+- **The log lorry brings the logs TO the sawmill**, with a driver at the wheel. The
+  grab loads it in the wood, you ride the logs, and they roll off at the mill's door.
+- **Every machine has round wheels or real tracks, a red seat and a steering wheel**,
+  and he sits on the seat. The cherry picker's arm holds together at full reach.
+- **The tree-felling machine is a real harvester**: six fat wheels, and a yellow head
+  with jaws, rollers and a saw.
+- **The lift in the trees looks like a lift**: posts, a wheel that turns, ropes, a
+  stone that goes down as he goes up. And every lift in the game now stops LEVEL with
+  the deck. They all stopped one step short.
+- **The trees are one family now**, and the giant one is made of the same torn card,
+  moss and toadstools as everything round it.
+- **New things standing in front**: big, close, a little out of focus and cut by the edge
+  of the picture, a set for each world.
+- **Machines stop at the foot of a hill** and do not drive into it.
+- **The ducks are easier to wash**: the cannon helps him aim, and what is clean stays clean.
+- The magic that hops under his feet (stars, moon) works on every surface.
+- The robots he finds wave, and stay where they live. They do not follow him.
+- The night shift's searchlight is a soft beam and leaves no coloured spots.
+- Paper suns hang on their own; nothing hangs in front of a room he can go into.
+- The menu says which version you are playing.
+
 ## v18.5 — Bath time
 
 - **A pressure washer** in 2-2: a truck with a water tank and a spray cannon. ▲ ▼

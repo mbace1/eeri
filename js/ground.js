@@ -31,7 +31,7 @@
 // Every colour here is a `PAL` value mixed toward another `PAL` value. No new
 // constants — if the art lane wants real per-world earth rather than a tint,
 // these are the tables to replace, and both builds get it at once now.
-import { PAL, mix } from './palette.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
 
 // ---- THE GROUND IS NOT THE SAME GROUND IN EVERY WORLD --------------------
 //
@@ -72,6 +72,8 @@ export const EARTH_FOR = {
     mix(E[1], PAL.GREEN_DK, 0.22),
     mix(E[2], PAL.GREEN_DK, 0.38),
   ],
+  // ploughed: warmer and redder than the building site
+  farm: (E) => [mix(E[0], '#7a4026', 0.3), mix(mix(E[1], E[0], 0.5), '#9a5a34', 0.3), mix(E[1], '#b8703c', 0.25), mix(E[2], '#d99a55', 0.25)],
   nightshift: (E) => [
     mix(mix(E[0], PAL.INK, 0.58), PAL.SKY, 0.14),
     mix(mix(mix(E[1], E[0], 0.5), PAL.INK, 0.5), PAL.SKY, 0.13),
@@ -87,6 +89,7 @@ export const LIP_FOR = {
   groundworks: (g) => g,
   pipeworks: (g) => mix(g, PAL.STEEL[2], 0.3),
   grove: (g) => mix(g, PAL.GREEN_DK, 0.45),
+  farm: (g) => mix(g, '#b6e35a', 0.25),
   nightshift: (g) => mix(mix(g, PAL.INK, 0.48), PAL.SKY, 0.12),
 };
 
@@ -124,11 +127,12 @@ export const FRINGE_FOR = {
   // under the canopy: shaded, and the shade in a wood is green
   grove: mix(mix(WHITE, PAL.GREEN_DK, 0.22), PAL.INK, 0.12),
   // the night shift: dark, and blue because the only wide light is the sky
+  farm: mix(WHITE, '#fff0a8', 0.2),
   nightshift: mix(mix(WHITE, PAL.SKY, 0.34), PAL.INK, 0.46),
 };
 
 /** The worlds these tables know about, in campaign order. */
-export const GROUND_WORLDS = ['groundworks', 'pipeworks', 'grove', 'nightshift'];
+export const GROUND_WORLDS = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
 
 /**
  * Every ground colour a world needs, RESOLVED to '#rrggbb'.
