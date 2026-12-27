@@ -540,7 +540,10 @@ export class Player {
     if (my.hit) {
       // a tarp answers a landing with a bigger one, and it is checked BEFORE
       // the landing is zeroed, because the bounce IS the landing
-      if (my.grounded && this.level.tarpAt(this.x, my.y) && (this.vy < -1 || this.level.springs(this.x))) {
+      if (my.grounded && this.level.tarpAt(this.x, my.y) && (this.vy < -1 || this.level.springs(this.x)
+        // …and so does standing on it a moment, wondering what it is for
+        || (this.still = Math.abs(this.vx) < 0.5 ? (this.still || 0) + dt : 0) > 0.6)) {
+        this.still = 0;
         this.vy = TARP_V;
         this.cutJump = false;         // …and this one
         this.justBounced = true;

@@ -170,7 +170,7 @@ export const WORLD34_ROOMS = [
       // and a door at the top, out on to a branch
       indoors('tree', 98, 113, 15, { way: [GROUND, 11] }),
       tarp(101, 102, GROUND - 1), boltCol(101, 6, 8),
-      ledge(104, 108, 7), robot(105, 108, 'hopper', 8), boltRun(9, 104, 108),
+      ledge(104, 112, 7), robot(105, 108, 'hopper', 8), boltRun(9, 104, 108),
       ladder(109, 8, 10), ledge(110, 112, 10), boltRun(12, 110, 112),
       golden(13, [108]),
       ledge(114, 120, 10), boltRun(12, 114, 119),
