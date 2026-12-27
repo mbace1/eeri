@@ -52,6 +52,8 @@ const PIC = {
     <path d="M6 22V4M2 8l4-5 4 5" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round"/>`),
   // a lamp, and what is in front of it
   shine: () => svg(`<path d="M9 8.500 23 2v20L9 15.500z" opacity="0.45"/><rect x="1" y="9.500" width="5" height="5" rx="1"/><path d="M5 7h4.500v10H5z"/>`),
+  // a nozzle, and what comes out of it
+  hose: () => svg(`<path d="M1 9h7l2-1.500v9L8 15H1z"/><path d="M12 12q6-5 11-3M12 12h10M12 13q6 2 9 6" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-dasharray="4 2.500"/>`),
   // water going up a pipe
   pump: () => svg(`<g opacity="0.55"><path d="M1 17q3-3 5.500 0t5.500 0 5.500 0 5.500 0v6H1z"/></g>
     <path d="M9 21V5h9" fill="none" stroke="currentColor" stroke-width="3"/>
@@ -89,6 +91,8 @@ const SHOW = {
   rise:      { pic: ['rise'], call: ['tU'], hold: true },
   aimUp:     { pic: ['shine'], call: ['tU'], hold: true },
   aimDown:   { pic: ['shine'], call: ['tD'], hold: true },
+  hoseUp:    { pic: ['hose'], call: ['tU'], hold: true },
+  hoseDown:  { pic: ['hose'], call: ['tD'], hold: true },
   basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },
   smash:     { pic: ['smash'], call: ['tJ'] },
   hop:       { pic: ['run'], call: ['tA'] },

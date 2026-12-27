@@ -35,7 +35,7 @@ import {
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
 } from './parts.js?v=78';
-import { fills, spout, wave, pond, seep } from './world2-parts.js?v=78';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=78';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -397,12 +397,11 @@ export const ROOMS = [
       boltRun(5, 54, 60),
       boltRun(6, 54, 60),
 
-      // ── 4 · THE LAST LENGTH ── lay the girder, walk over, and what was in
-      // the big pipe comes too
-      machine('excavator', 63, [59, 70]),
-      girderStack(65),
+      // ── 4 · BATH TIME ── there is somebody under all that mud. Hose them
+      // off, hop across, and what was in the big pipe comes too
+      machine('washer', 65.5, [62, 69]),
       boltRun(5, 62, 65),
-      seep(71, 77),
+      ducks(71, 77, [[72, 5], [75, 5]]),
       wave(79.5, 81.5, 91),
       boltRun(5, 79, 83),
       boltRun(6, 84, 91),
@@ -420,7 +419,9 @@ export const ROOMS = [
       shot(10, 26, { z: 38, y: 4.0, lead: 2.2 }),
       shot(26, 44, { z: 43, y: 5.4, lead: 2.2 }),
       shot(44, 58, { z: 40, y: 3.4, lead: 1.8 }),
-      shot(56, 78, { z: 43, y: 3.5, lead: 2.1 }),
+      shot(56, 62, { z: 40, y: 3.7, lead: 3 }),
+      shot(62, 70.5, { z: 40, y: 3.7, lead: 5, minW: 13.5 }),
+      shot(70.5, 78, { z: 40, y: 3.7, lead: 2.6 }),
       shot(78, 96, { z: 38, y: 3.2, lead: 2.6 }),
       shot(94, 115, { z: 41, y: 4.2, lead: 2.2, minW: 12 }),
       shot(115, 134, { z: 41, y: 3.8, lead: 4, minW: 13 }),

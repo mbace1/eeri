@@ -14,7 +14,7 @@ import {
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
 } from './parts.js?v=78';
-import { fills, spout, pond } from './world2-parts.js?v=78';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=78';
 import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=78';
 import { hill, boltHill, indoors } from './land-parts.js?v=78';
 import { lights, button, bulbs, garden } from './world4-parts.js?v=78';
@@ -89,11 +89,12 @@ export const PIECES = {
   F: { id: 'mill', make: (s) => [indoors('mill', s, s + 6, 12, { way: [GROUND, 9] }), chips(s + 2.5, 9), girderBeam(s + 4, s + 5, 8), boltRun(5, s + 4, s + 5), boltRun(10, s + 4, s + 5), tall(s)] },
   G: { id: 'shed', make: (s) => [indoors('shed', s, s + 6, 10), roller(s + 1, s + 5), boltArc(5, s + 1, s + 5, 2), tall(s, 42)] },
   H: { id: 'feller', one: 'ride', make: (s) => [machine('skidder', s + 1.5, [s, s + 7]), stand(s + 4, s + 6), wide(s)] },
+  I: { id: 'washer', one: 'ride', make: (s) => [machine('washer', s + 0.4, [s - 1, s + 0.8]), ducks(s + 3, s + 6, [[s + 4, 5]]), boltRun(8, s + 4, s + 5), wide(s)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
 // four shelves on the table: what happens, who is there, up and down and inside,
 // and where he goes
-export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGH'], [...'bc9d1e32gfa', EMPTY]];
+export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGHI'], [...'bc9d1e32gfa', EMPTY]];
 export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --

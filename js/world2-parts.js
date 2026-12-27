@@ -62,6 +62,28 @@ export const wave = (x0, at, x1, tank = false) => ({
   },
 });
 
+// BATH DUCKS, under so much mud that nobody knows they are ducks. A pool too wide
+// to jump, and the washer (js/washer.js) hoses them off from this side of it.
+// Clean, they come up, and their backs are the way over. `backs`: [left column, top].
+export const ducks = (c0, c1, backs) => ({
+  kind: 'ducks', c0, c1, backs,
+  stamp: (g) => cut(g, 0, GROUND - 1, c0, c1, ' '),
+  pit: { c0, c1, backX: c0 - 3 }, blocksMachine: true,
+  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'wash', heads: backs.length },
+  event: {
+    type: 'Ducks', c0, c1, backs, asks: backs.map(([c]) => c + 1), busy: mid(c0, c1, 3),
+    finished: (g) => { for (const [c, top] of backs) cut(g, top - 1, top - 1, c, c + 1, 'G'); },
+    check: (room, solidAt, note) => {
+      let x = c0, y = GROUND;
+      for (const [c, top] of [...backs, [c1 + 1, GROUND]]) {
+        if (top - y > 2) note(`the duck at x=${c} holds him ${top - y} higher than the one before`);
+        if (c - x > 3) note(`it is ${c - x} tiles to the duck at x=${c}`);
+        x = c + 2; y = top;
+      }
+    },
+  },
+});
+
 // Deep water you can see. `deep` is the hole and the rule; this puts the blue in
 // it, and a splash for whoever goes in.
 export const pond = (c0, c1) => ({ ...deep(c0, c1), event: { type: 'pond', c0, c1 } });

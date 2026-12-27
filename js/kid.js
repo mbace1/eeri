@@ -586,7 +586,11 @@ export class Player {
       const top = h.top(this.x);
       const landing = h.hill ? this.y <= top + (this.vy <= 0 ? 0.02 : -0.05) : this.vy <= 0 && wasAt >= top - 0.02 && this.y <= top + 0.02;   // nobody is ever inside a hill
       const riding = this.carrier === h && this.vy <= 0.01 && Math.abs(this.y - top) < 0.7;
-      if (landing || riding) { onDeck = h; break; }
+      // SCOOPED UP — he is standing on the floor and the lift comes out of it.
+      // It is only level with his feet for an instant, and a frame can miss
+      // that; then it used to go up straight through him.
+      const scoop = h.scoops && h.vy > 0 && this.grounded && top > this.y && top - this.y < 0.4;
+      if (landing || riding || scoop) { onDeck = h; break; }
     }
     if (onDeck) {
       this.y = onDeck.top(this.x);

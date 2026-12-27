@@ -276,7 +276,7 @@ const RAIL = [
 const GAMEPLAY_GROUPS = [
   { t: 'terrain', items: ['ground', 'mound', 'ledge', 'pit', 'bank', 'brickWall', 'sheet', 'flooded', 'chasm', 'girderBeam'] },
   { t: 'gizmo', items: ['belt', 'tarp', 'hoist', 'pipe', 'plank', 'ladder', 'scaffold', 'shallow', 'deep', 'swingBall'] },
-  { t: 'machine', items: ['machine (excavator/pump/crane/skidder/loader/flattener/cherrypicker/floodlight)', 'girderStack', 'cliff', 'crown', 'garden'] },
+  { t: 'machine', items: ['machine (excavator/pump/crane/skidder/loader/flattener/cherrypicker/floodlight/washer)', 'girderStack', 'cliff', 'crown', 'garden', 'ducks'] },
   { t: 'reward', items: ['bolts', 'golden', 'blueprint', 'checkpoint', 'flag'] },
 ];
 

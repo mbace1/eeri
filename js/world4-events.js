@@ -220,7 +220,7 @@ export class Lights {
     for (const s of this.set) this.dim(s, s.far ? 1 - 0.6 * dark : this.at(s.x));
 
     // the hole he carries about with him; the cab's is bigger and looks ahead
-    const truck = w.exc?.lights ? w.exc : null, cab = w.riding && w.exc && !truck, him = this.u.uHim.value, x = cab ? w.exc.x + 2.5 : w.x + Math.sign(w.vx) * Math.min(1, Math.abs(w.vx) / 5) * 0.9, k = Math.min(1, dt * 6);
+    const truck = w.exc?.lights && !w.exc.wet ? w.exc : null, cab = w.riding && w.exc && !truck, him = this.u.uHim.value, x = cab ? w.exc.x + 2.5 : w.x + Math.sign(w.vx) * Math.min(1, Math.abs(w.vx) / 5) * 0.9, k = Math.min(1, dt * 6);
     him.x += (x - him.x) * (Math.abs(x - him.x) > 12 ? 1 : k); him.y += ((cab ? 5.6 : w.y + 1.1) - him.y) * Math.min(1, dt * 9); him.z += ((cab ? 9 : 5.4) - him.z) * k;
     if (truck) { const l = truck.lamp(); this.u.uBeam.value.set(l.x, l.y, truck.aim, truck.on); }
     const here = 1 - this.at(w.x);
@@ -398,7 +398,7 @@ export class Garden {
 
   update(dt, w) {
     this.t += dt;
-    const truck = w.exc?.lights ? w.exc : null;
+    const truck = w.exc?.lights && !w.exc.wet ? w.exc : null;
     if (truck) truck.want = this.next();
     this.list.forEach((f, i) => {
       if (!f.awake) {

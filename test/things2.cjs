@@ -120,5 +120,26 @@ module.exports = async ({ open, ok }) => {
     });
     ok('the big wave gets him on to the raft, jumped or not' + name, m.every((n) => n > 60), J(m));
     await p.context().close();
+
+    // ---- the washer, and who is under the mud
+    p = await open('2-2', opt); await p.evaluate(helpers);
+    const w = await p.evaluate(() => {
+      const o = {}, M = () => __eeri.debug.machine(), D = () => S().more.find((e) => e.type === 'Ducks');
+      const press = (k, n = 4) => { play([k], n); play([], 2); };
+      __eeri.debug.setPos(63.5, 4.02); play([], 20); o.off = M().on;
+      press('action'); play([], 90); o.mode = __eeri.mode(); o.on = M().on; o.mud0 = D().mud;
+      play([], 240); o.idle = D().mud;                     // the water does not find them by itself
+      const aim = () => { const m = M(); return m.want ? Math.atan2(m.want.y - m.lamp.y, m.want.x - m.lamp.x) - m.aim : 0; };
+      o.t = 0;
+      for (let k = 0; k < 60 && M().want; k++) { const was = D().mud, d = aim(); if (Math.abs(d) > 0.08) o.t += play([d > 0 ? 'up' : 'down'], 120, () => Math.abs(aim()) < 0.06 || D().mud < was); o.t += play([], 40, () => D().mud < was); }
+      o.mud = D().mud; o.awake = D().awake; o.of = D().of;
+      play(['right'], 240); o.ty = __eeri.debug.excPos().y;
+      press('action'); play([], 80); o.out = __eeri.mode(); go(900, () => P.x > 78.6 && P.grounded); o.x = P.x; o.y = P.y;
+      return o;
+    });
+    ok('the hose runs only while he is on it, and he has to aim it' + name, w.off < 0.05 && w.mode === 'riding' && w.on > 0.9 && w.idle > w.mud0 - 3, J(w));
+    ok('every bit of mud comes off, in under half a minute' + name, w.mud === 0 && w.awake === w.of && w.t < 1800, J(w));
+    ok('…the truck stays out of the pool and the ducks hold him, all the way over' + name, w.ty > 3.9 && w.x > 78, J(w));
+    await p.context().close();
   }
 };

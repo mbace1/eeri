@@ -42,6 +42,7 @@ export class Hoist {
     this.y = def.cy0;
     this.vy = 0;
     this.t = 0;
+    this.scoops = true;            // it comes up under his feet (js/kid.js)
 
     this.group = new THREE.Group();
     const M = (c) => craftMat(c, 'balsa');

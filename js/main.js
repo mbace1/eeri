@@ -33,6 +33,7 @@ import { Nap } from './sleep.js?v=78';
 import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=78';
 import { buildPickerModel, Picker } from './picker.js?v=78';
 import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=78';
+import { buildWasherModel, Washer } from './washer.js?v=78';
 import { buildFlattenerModel } from './flattener.js?v=78';
 import { Robot, SawBench, SteamVent, loadRobotAsset } from './robots.js?v=78';
 import { Hoist } from './hoist.js?v=78';
@@ -485,6 +486,7 @@ async function boot() {
       pump: { key: 'pump', build: buildPumpModel },
       cherrypicker: { key: 'cherrypicker', build: buildPickerModel },
       floodlight: { key: 'floodlight', build: buildFloodlightModel },
+      washer: { key: 'washer', build: buildWasherModel },
     };
     const md = def.machines[0];
     let machine = null;
@@ -497,6 +499,7 @@ async function boot() {
       machine = (md.verbs || []).includes('smash')
         ? new Crane(level, md.x, y, asset, false)
         : md.type === 'cherrypicker' ? new Picker(level, md.x, y, asset)
+        : md.type === 'washer' ? new Washer(level, md.x, y, asset)
         : md.type === 'floodlight' ? new FloodTruck(level, md.x, y, asset)
         : new Excavator(level, md.x, y, asset, false);
     }
@@ -1019,7 +1022,7 @@ async function boot() {
     if (transitioning) return;
     if (slot !== own.slot) { own.slot = slot; own.code = save.own(slot); own.undo = []; bay = 0; }
     // on the shelf before the room is, so the very first card he taps is quick too
-    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel]]);
+    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel], ['washer', buildWasherModel]]);
     makeNext = true; goSite(OWN);
   };
   /** Build what the code says NOW. Taps can outrun it, so it goes round again. */
@@ -1717,7 +1720,7 @@ async function boot() {
       // SHINE. The picture sits on whoever is asleep and says which way to tip it
       if (exc.lights) {
         const l = exc.lamp(), b = exc.want, d = b ? Math.atan2(b.y - l.y, b.x - l.x) - exc.aim : 0;
-        rideHint = !b || b.x - l.x > 14 ? 'ride' : exc.lights(b.x, b.y) > 0.2 ? null : d > 0 ? 'aimUp' : 'aimDown';
+        rideHint = !b || b.x - l.x > (exc.reach || 14) ? 'ride' : exc.lights(b.x, b.y) > 0.2 ? null : `${exc.wet ? 'hose' : 'aim'}${d > 0 ? 'Up' : 'Down'}`;
         if (Math.abs(exc.aimV) > 0.5 && (hydroT -= dt) < 0) { hydroT = 0.3; audio.boom(); }
       }
 

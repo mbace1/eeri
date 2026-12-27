@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v18.5 — Bath time
+
+- **A pressure washer** in 2-2: a truck with a water tank and a spray cannon. ▲ ▼
+  aim the water. Under the mud there are two enormous bath ducks. Hose them clean,
+  lump by lump, and they wake up, squeak, and carry him across. The brown pool
+  turns blue.
+- The washer is a card in the workshop too (WASHER / PESURI).
+- **The goods lift always picks him up now.** It could go up straight through him.
+
 ## v18.4 — Real houses
 
 - **The house, the sawmill, the pumping station and the night depot are properly

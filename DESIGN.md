@@ -1026,8 +1026,9 @@ whole game quickly, so what he asked for moved up and the big finishes moved bac
 | **18.2 Up and down** (built) | levels that are longer and go somewhere | hills, climbs, drops, rooms inside; World 3 gets a machine that fells trees, a giant tree to go into and a sawmill |
 | **18.3 A proper log truck** (built) | no machine looks simpler than the others | the painted truck, a real trailer, bark on the logs |
 | **18.4 Real houses** (built) | the houses look as good as the painted world | planks, beams, brass pins, roofs (`js/carpenter.js`) |
-| **18.5 Sounds** | everything sounds like what it is | new sounds for the machines, the ground he runs on and every surprise |
-| **18.6 The train** | the worlds are one place | a train carries him and his cargo from world to world, over a map of what he has built |
+| **18.5 Bath time** (built) | a pressure washer with a real hose | 2-2: mud comes off two giant ducks lump by lump, and they are the bridge (`js/washer.js`) |
+| **18.6 Sounds** | everything sounds like what it is | new sounds for the machines, the ground he runs on and every surprise |
+| **18.7 The train** | the worlds are one place | a train carries him and his cargo from world to world, over a map of what he has built |
 | **19.0 The farm** | a fifth world | the art is ordered in a pull request of its own (`art-src/farm-world`) |
 
 **Two owner calls inside it.** The iPad: this version of the game can be put on
