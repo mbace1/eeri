@@ -30,12 +30,11 @@ import { Buried } from './buried.js?v=82';
 import { EVENTS } from './world-events.js?v=82';
 import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=82';
 import { Nap } from './sleep.js?v=82';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=82';
 import { buildPickerModel, Picker } from './picker.js?v=82';
 import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=82';
 import { buildHayModel, overgrown } from './farm-cast.js?v=82';
 import { buildWasherModel, Washer } from './washer.js?v=82';
-import { buildTractorModel } from './tractor.js?v=82';
+import { buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=82';
 import { buildFlattenerModel } from './flattener.js?v=82';
 import { SawBench, SteamVent } from './robots.js?v=82';
 import { buildJourney } from './journey.js?v=82';
@@ -479,10 +478,10 @@ async function boot() {
     const RIGS = {
       excavator: { key: 'excavator', build: buildExcavatorModel },
       crane: { key: 'crane', build: buildCraneModel },
-      skidder: { key: 'skidder', build: buildSkidderModel },
-      loader: worldOf(i) === 'farm' ? { key: 'tractor', build: buildTractorModel } : { key: 'loader', build: buildLoaderModel },   // the farm has its own
+      skidder: { key: 'feller', build: buildFellerModel },
+      loader: worldOf(i) === 'farm' ? { key: 'tractor', build: buildTractorModel } : { key: 'wheelloader', build: buildWheelLoaderModel },   // the farm has its own
       flattener: { key: 'flattener', build: buildFlattenerModel },
-      pump: { key: 'pump', build: buildPumpModel },
+      pump: { key: 'pumptruck', build: buildPumpTruckModel },
       cherrypicker: { key: 'cherrypicker', build: buildPickerModel },
       floodlight: { key: 'floodlight', build: buildFloodlightModel },
       washer: { key: 'washer', build: buildWasherModel },
@@ -1054,7 +1053,7 @@ async function boot() {
     if (transitioning) return;
     if (slot !== own.slot) { own.slot = slot; own.code = save.own(slot); own.undo = []; bay = 0; }
     // on the shelf before the room is, so the very first card he taps is quick too
-    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['skidder', buildSkidderModel], ['loader', buildLoaderModel], ['pump', buildPumpModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel], ['washer', buildWasherModel]]);
+    stock([['excavator', buildExcavatorModel], ['crane', buildCraneModel], ['feller', buildFellerModel], ['wheelloader', buildWheelLoaderModel], ['pumptruck', buildPumpTruckModel], ['cherrypicker', buildPickerModel], ['floodlight', buildFloodlightModel], ['washer', buildWasherModel]]);
     makeNext = true; goSite(OWN);
   };
   /** Build what the code says NOW. Taps can outrun it, so it goes round again. */

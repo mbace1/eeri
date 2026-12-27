@@ -12,7 +12,7 @@ import { buildFriend } from './friends.js?v=82';
 import { PAL, mix } from './palette.js?v=82';
 import { craftMat, craftBox, cutMat } from './craft.js?v=82';
 import { piece, leafage } from './farm-cast.js?v=82';
-import { bareModel } from './assets.js?v=82';
+import { buildLogLorry } from './toys.js?v=82';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -175,36 +175,9 @@ export class Lorry {
     this.scene = scene; this.def = def; this.x = def.x0; this.vx = 0; this.t = 0; this.state = 'wait'; this.hw = LORRY.hw; this.n = 0; this.went = 0;
     level.platforms.push(this);
     const g = this.group = new THREE.Group(); g.position.set(this.x, 4, -0.1); scene.add(g);
-    const st = M(PAL.STEEL[1]), ink = M(PAL.INK);
-    // THE TRAILER, cut to match the tractor: round corners, thick timber, nothing thin
-    const yel = M(PAL.MACHINE), navy = M('#2c5d92'), deep = M('#21476f'), plank = [M(PAL.EARTH[3]), M(mix(PAL.EARTH[3], PAL.EARTH[2], 0.4))];
-    block(g, 8.3, 0.3, 0.8, yel, -0.15, 0.62);
-    for (let k = 0; k < 5; k++) block(g, 6.9, 0.13, 0.27, plank[k % 2], 0, 0.93, (k - 2) * 0.29, 0.04);
-    for (const x of [-3.05, -1.02, 1.02, 3.05]) {
-      block(g, 0.3, 0.26, 1.72, navy, x, 0.84);
-      for (const z of [-0.74, 0.74]) { rod(g, 0.085, 0.085, 1.1, st, x, 1.45, z); rod(g, 0.13, 0.13, 0.2, yel, x, 2.02, z); rod(g, 0.14, 0.14, 0.16, deep, x, 1.0, z); }
-    }
-    // the wall that keeps the logs out of the cab
-    block(g, 0.2, 1.25, 1.5, navy, 3.52, 1.55); block(g, 0.26, 0.16, 1.62, yel, 3.52, 2.2); block(g, 0.26, 0.16, 1.62, yel, 3.52, 1.5);
-    // mudguard, tail lamp, and a striped board over the back wheels
-    for (const s of [-1, 1]) {
-      const m = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 8, 22, Math.PI * 0.76), yel); m.position.set(-2.7, 0.14, s * 0.66); m.rotation.z = Math.PI * 0.12; m.scale.set(1.04, 0.92, 2.6); g.add(m);
-      block(g, 0.12, 0.26, 0.26, M(PAL.HAZARD, 'card'), -4.32, 0.66, s * 0.27, 0.05);
-      for (let k = 0; k < 5; k++) block(g, 0.26, 0.2, 0.06, k % 2 ? M(PAL.CLOUD, 'card') : M(PAL.HAZARD, 'card'), -0.95 + k * 0.27, 0.62, s * 0.42, 0.03);
-    }
-    // THE TRACTOR is the painted dump truck with the tipper off it
-    this.wheels = [];
-    this.ready = bareModel('pump').then((toy) => {
-      if (!toy) return;
-      const S = 1.36, part = {}; toy.traverse((o) => { part[o.name] ??= o; });
-      part.tipper.removeFromParent();
-      const back = part.wheelR.clone(true);
-      toy.scale.setScalar(S); toy.position.set(4.0, 0, 0); g.add(toy);
-      for (const x of [-3.2, -2.2]) { const w = back.clone(true); w.scale.setScalar(S); w.position.set(x, 0.41, 0); g.add(w); this.wheels.push(w); }
-      this.wheels.push(part.wheelF, part.wheelM, part.wheelR);
-      const w = this.driver = buildFriend(4); w.g.scale.setScalar(0.92); w.g.position.set(4.95, 0.98, 0.5); w.g.rotation.y = 0.35; w.legs.forEach((l) => { l.visible = false; }); g.add(w.g);   // …and somebody at the wheel
-      rod(g, 0.085, 0.085, 1.5, st, 4.45, 1.75, 0.5); rod(g, 0.12, 0.12, 0.12, ink, 4.45, 2.5, 0.5);      // the exhaust
-    });
+    const st = M(PAL.STEEL[1]), ink = M(PAL.INK), yel = M(PAL.MACHINE), navy = M('#2c5d92');
+    this.wheels = buildLogLorry(g);                       // off its drawing (js/toys.js)
+    const w = this.driver = buildFriend(4); w.g.scale.setScalar(0.92); w.g.position.set(4.62, 0.98, 0.1); w.g.rotation.y = 0.35; w.legs.forEach((l) => { l.visible = false; }); g.add(w.g);   // …and somebody at the wheel
     // three logs, and where each of them lies until the grab comes for it
     this.logs = [[-0.42, 1.26], [0.42, 1.26], [0, 1.6]].map(([z, y], k) => ({ o: log(scene, 0.33, 6.4, def.x0 - 8.5 + (k - 1) * 0.35, 4.35 + (k === 1 ? 0.6 : 0), -1.5 + k * 0.1), z, y, k: 0 }));
     // the grab: it comes down out of the top of the picture on its cable
@@ -256,7 +229,7 @@ export class Lorry {
     if (on) { p.x = w.level.moveX(p.box(), dx).x; p.y = this.top(); p.kid.group.position.x = p.x; p.kid.group.position.y = p.y; }
     const g = this.group, go = Math.abs(this.vx) > 0.3; g.position.x = this.x; g.position.y += (4 - g.position.y) * Math.min(1, dt * 9);
     if (go && !w.reduced) { g.position.y += Math.sin(this.t * 31) * 0.007; if (Math.random() < dt * 7) w.dust('dirt', this.x - 4.6, 4.2, 0.5); if ((this.hum = (this.hum || 0) - dt) < 0) { this.hum = 0.3; w.audio.boom(); } }
-    for (const q of this.wheels) q.rotation.z -= dx / 0.42;
+    for (const [q, r] of this.wheels) q.rotation.z -= dx / r;
   }
 }
 const go0 = (l) => Math.abs(l.vx) > 0.3;
