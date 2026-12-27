@@ -56,3 +56,10 @@ Approved pressure washer packs W01 and W02 (27 December 2026):
 - `farm/muddy-clean.png` — 1536×1024 RGBA, four muddy/clean pairs, ≥68 px separation; matching outer dimensions within 1–6 px, align pivots when extracting.
 - `farm/wall-pictures.png` — 1536×1024 RGBA, six hand-painted cream cardstock pictures, repacked with ≥95 px horizontal gutters and generous vertical separation.
 - `works/wash-bay.png` — 1536×1024 RGBA, six separate cutouts: nozzle arch, upright and horizontal felt brushes, curtain, grate and bucket stack.
+
+Approved farmhouse pack V01 (27 December 2026):
+
+- `inside/farmhouse-front.png` — 1536×1536 RGBA, cream plank two-storey façade with red felt roof, four gingham windows and balcony; true transparent ground-level and upper doorway apertures confirmed.
+- `inside/livingroom-wall.png` — 1536×1536 RGB, yellow leaf wallpaper and wooden wainscoting; phase-matched horizontally and two copies visually tested.
+- `inside/livingroom-things.png` — 1536×1024 RGBA, eight separate cutouts (sofa, fireplace, bookshelf, floor lamp, piano, family sheep picture, knitting basket, clock); repacked into two rows, ≥102 px between large component bounding boxes.
+- `inside/bedroom-wall.png` — 1536×1536 RGB, blue cloud wallpaper and roof beams, wooden wainscoting; two horizontal copies visually checked.
