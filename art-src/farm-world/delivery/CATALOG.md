@@ -152,3 +152,16 @@ Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA. All sheet 
 - `cast/beaver-parts.png` — seven groups: torso, awake and smiling closed-eye heads, one arm, one leg, tail, plank. Fit tail to rear of torso and duplicate limbs.
 
 Art only; not yet rigged or implemented.
+
+Approved character pack Z04 — night shift (27 December 2026):
+
+Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA. All are 2D NPC artwork, not rideable vehicle models. Fit pivots and overlays to whole cutouts before rigging.
+
+- `cast/bat-whole.png` — purple felt bat, tall pink ears, cream tummy, height 0.9.
+- `cast/bat-parts.png` — torso, awake and sleeping heads, extended and folded wings, upside-down sleeping pose; ≥48 px group gutters. Fit neck and wing angles to torso.
+- `cast/moth-whole.png` — gold/cream moth, feathery feelers, round-patterned wings, height 1.2.
+- `cast/moth-parts.png` — body with feet, forewing, hindwing, awake and closed-eye heads; ≥83 px group gutters. Align right-facing head neck pin and duplicate wings.
+- `cast/forklift-whole.png` — yellow felt/cardboard robot, cream roof, dark mast and right-facing fork, two wheels, beacon; height 1.5.
+- `cast/forklift-parts.png` — awake and sleeping bodies, mast, fork, wheel, box; ≥83 px group gutters. Duplicate wheels, align mast and fork guides.
+
+Art only; not yet rigged or implemented.
