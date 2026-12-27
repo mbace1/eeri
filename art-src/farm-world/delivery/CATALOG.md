@@ -176,3 +176,14 @@ Approved farm machines B01 (27 December 2026):
 - `machines/combine-side.png` — approved corrected profile: yellow support bolt centered on reel axle, lower reel partly hidden behind tall green side guard. Retain the green guard lower hinge detail from the three-quarter reference when modelling.
 
 Both are concept/reference art for the existing 3D machine pipeline; no models, rigs or gameplay changes included.
+
+Approved machine pack B02/F01 (27 December 2026):
+
+3D model reference pictures, RGB opaque grey backgrounds, 1024×1024 front three-quarter and 1536×1024 right-facing side views.
+
+- `machines/baleloader-front.png` — blue four-wheel farm loader, telescoping boom, yellow opposing curved bale-grab arms, orange beacon.
+- `machines/baleloader-side.png` — matching body and jaw hinges, front and rear equal-size tires.
+- `machines/treefeller-front-v2.png` — revised original green six-wheel machine with a large rounded-tooth horizontal silver cutting disc under the feed rollers and orange partial guard; replaces earlier front reference for modelling only.
+- `machines/treefeller-side.png` — matching three-wheel-per-side carrier and two-part arm, harvesting head swiveled toward camera to show rollers, claws and blade. Preserve horizontal cutting disc geometry.
+
+Owner-approved; concept references only, not runtime sprites or models.
