@@ -155,7 +155,7 @@ module.exports.BOT = `async (budgetMs) => {
       const ways = [
         ...(d.ladders || []).map((l) => ({ x: l.c + 0.5, from: l.cy0, top: l.cy1 + 1, climb: true })),
         ...(d.tarps || []).map((s) => ({ x: (s.c0 + s.c1 + 1) / 2, from: s.cy + 1, top: s.cy + 5 })),
-        ...(d.hoists || []).map((h) => ({ x: (h.c0 + h.c1 + 1) / 2, from: Math.min(h.cy0, h.cy1), top: Math.max(h.cy0, h.cy1) })),
+        ...(d.hoists || []).map((h) => ({ x: (h.c0 + h.c1 + 1) / 2, from: Math.min(h.cy0, h.cy1), top: Math.max(h.cy0, h.cy1), lift: true })),
         ...(d.events || []).filter((e) => e.type === 'spout').map((e) => ({ x: e.x, from: e.cy ?? 4, top: e.to })),
       ].filter((v) => v.x < q.x + 2 && v.x > q.x - 20 && Math.abs(v.from - y0) < 1.3 && v.top > y0 + 1.5).sort((a, b) => b.x - a.x);
       const up = ways[0];
@@ -165,7 +165,7 @@ module.exports.BOT = `async (budgetMs) => {
         const T = q.t;
         while (q.t - T < 14 && q.y < up.top - 0.25 && Date.now() - t0 < budgetMs) {
           const dx = up.x - q.x;
-          if (!up.climb && q.y > up.from + 2.4) break;       // it has him: now steer
+          if (!up.climb && !up.lift && q.y > up.from + 2.4) break;       // it has him: now steer
           E.debug[dx > 0.3 ? 'press' : 'release']('right'); E.debug[dx < -0.3 ? 'press' : 'release']('left');
           E.debug[up.climb && Math.abs(dx) < 0.6 ? 'press' : 'release']('up');
           await sleep(16);

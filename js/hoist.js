@@ -26,6 +26,8 @@ import * as THREE from 'three';
 import { PAL } from './palette.js?v=78';
 import { craftMat, craftBox } from './craft.js?v=78';
 
+const REST = 0.8;            // seconds it stands at the top, and at the bottom
+
 export class Hoist {
   // `def` is the part's own record: { c0, c1, cy0, cy1, period }
   constructor(scene, level, def) {
@@ -83,8 +85,12 @@ export class Hoist {
     // and waiting is only fair if the arrival is predictable — and a sine
     // spends most of its time near the ends, which reads as a lift that
     // hesitates. Constant speed with a hard turn is what a real one does.
-    this.t = (this.t + dt / this.period) % 1;
-    const k = this.t < 0.5 ? this.t * 2 : 2 - this.t * 2;   // 0 → 1 → 0
+    //
+    // …AND IT WAITS AT BOTH ENDS, like a real one. Level with the floor for one
+    // frame is not a door: he could only walk off it by luck.
+    const go = this.period / 2, loop = this.period + REST * 2;
+    this.t = (this.t + dt) % loop;
+    const q = this.t, k = q < REST ? 0 : q < REST + go ? (q - REST) / go : q < REST * 2 + go ? 1 : 1 - (q - REST * 2 - go) / go;
     const wasY = this.y;
     this.y = this.cy0 + (this.cy1 - this.cy0) * k;
     this.vy = dt > 0 ? (this.y - wasY) / dt : 0;

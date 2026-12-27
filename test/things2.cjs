@@ -140,6 +140,8 @@ module.exports = async ({ open, ok }) => {
     ok('the hose runs only while he is on it, and he has to aim it' + name, w.off < 0.05 && w.mode === 'riding' && w.on > 0.9 && w.idle > w.mud0 - 3, J(w));
     ok('every bit of mud comes off, in under half a minute' + name, w.mud === 0 && w.awake === w.of && w.t < 1800, J(w));
     ok('…the truck stays out of the pool and the ducks hold him, all the way over' + name, w.ty > 3.9 && w.x > 78, J(w));
+    const h = await p.evaluate(async () => { await site(9); __eeri.debug.setPos(98.5, 4.02); play([], 10); play(['right'], 60, () => P.x > 101); play([], 700, () => P.y > 7.98); play([], 6); const top = P.y; play(['right'], 60, () => P.x > 102.8); play([], 20); return { top, x: P.x, y: P.y }; });
+    ok('the goods lift picks him up off the floor, and he can walk off at the top' + name, h.top > 7.98 && h.x > 102.5 && h.y > 7.98, J(h));
     await p.context().close();
   }
 };

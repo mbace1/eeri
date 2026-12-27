@@ -7,7 +7,8 @@
   lump by lump, and they wake up, squeak, and carry him across. The brown pool
   turns blue.
 - The washer is a card in the workshop too (WASHER / PESURI).
-- **The goods lift always picks him up now.** It could go up straight through him.
+- **The goods lift always picks him up now**, and it waits a moment at the top and
+  the bottom. It could go up straight through him, and he had to be lucky to get off.
 
 ## v18.4 — Real houses
 
