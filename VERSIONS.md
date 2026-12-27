@@ -1,5 +1,20 @@
 # EERI — versions
 
+## v19.2 — Who works here
+
+- **No more little robots. Every world has its own folk now**, painted, on brass pins,
+  each busy with something of their own and a little in the way:
+  - *Building site*: a **mole** who pops up out of the ground, a **paint tin** who leaves
+    blue behind him, and a **cement mixer** you can hop on and ride.
+  - *Pipes*: a **frog** who puffs up and hops, a **crab** who goes sideways, and a **drop
+    of water** who lies as a puddle until you land beside him.
+  - *Forest*: an **owl**, a **beaver** with a plank, and a **hedgehog** who rolls into a
+    ball when you come near. The ball can be pushed.
+  - *Night shift*: a **moth**, a **bat**, and a **forklift** you can ride on.
+- **Nobody is flattened.** Land on one and he bounces you, takes a rest with his eyes
+  shut, and is back when you have gone on.
+- Each of them says something in a small voice of his own.
+
 ## v19.1 — Room to breathe
 
 - **Every level is longer, with a calm stretch in the middle.** Soft hills, bolts to

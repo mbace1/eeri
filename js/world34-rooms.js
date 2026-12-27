@@ -18,16 +18,16 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=80';
-import { rest } from './rest-parts.js?v=80';
+import { hill, boltHill, indoors } from './land-parts.js?v=81';
+import { rest } from './rest-parts.js?v=81';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=80';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=80';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=80';
+} from './parts.js?v=81';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=81';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=81';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -95,7 +95,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 36, 50), boltRun(6, 38, 48),
       golden(7, [44]),
       checkpoint(51),
-      hopper(53, 56),
+      roller(52, 56),
 
       // 3 · THE FELLER ── boxes to drive through, and then trees to cut
       machine('skidder', 61, [58, 80]),
@@ -154,7 +154,7 @@ export const WORLD34_ROOMS = [
       boltArc(5, 40, 44, 2),
       golden(7, [42]),
       checkpoint(46),
-      hopper(48, 51),
+      roller(47, 51),
       boltRun(6, 47, 51), boltRun(5, 45, 46),
 
       // 3 · UP THROUGH THE TREES ── he stands in the basket, and it goes up
@@ -350,7 +350,7 @@ export const WORLD34_ROOMS = [
       // 1 · THE FIRST STRING
       bulbs(7, 16.6, 7.8),
       boltRun(5, 6, 16), boltRun(6, 6, 10),
-      hopper(11, 15),
+      robot(11, 15, 'skitter'),
 
       // 2 · UP ── a string over boards that drop behind him
       // the block is in the way, and the only way off it is up
@@ -467,7 +467,7 @@ export const WORLD34_ROOMS = [
 
       // 4 · THE PARADE ── every light is on, and all of it is his
       tarp(130, 132, GROUND - 1), boltCol(131, 6, 8),
-      girderBeam(134, 142, 7), hopper(135, 141, 8), boltRun(9, 135, 141),
+      girderBeam(134, 142, 7), robot(136, 140, 'skitter', 8), boltRun(9, 135, 141),
       bulbs(132.5, 157.5, 13.6, [0, 1e3]),
       hill(...PARADE), boltHill(PARADE, 144, 153),
       flagAt(158.5, true),

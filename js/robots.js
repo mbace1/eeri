@@ -32,10 +32,10 @@
 // and the danger read off the same number and cannot disagree.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=80';
-import { craftMat, craftBox, outlineShell } from './craft.js?v=80';
-import { CLOCK } from './parts.js?v=80';
-import { getModel } from './assets.js?v=80';
+import { PAL, mix } from './palette.js?v=81';
+import { craftMat, craftBox, outlineShell } from './craft.js?v=81';
+import { CLOCK } from './parts.js?v=81';
+import { getModel } from './assets.js?v=81';
 
 // The telegraph clock is DESIGN §4.1's, and it lives in parts.js so the room
 // prover can hold it to the 1.0s floor — these three were all under it.
@@ -313,7 +313,7 @@ export class Robot {
     // ASK FOR A MODEL, DRAW ONE IF THERE IS NOT ONE. adoptModel returns null
     // for anything it cannot dress safely — no eye to brighten, a node that is
     // not a mesh — so a half-usable model falls back rather than half-works.
-    const built = (asset && adoptModel(asset, this.kind)) || buildRobot(this.kind);
+    const built = asset?.folk?.() || (asset && adoptModel(asset, this.kind)) || buildRobot(this.kind);   // js/folk.js brings its own
     this.group = built.group;
     this.eye = built.eye;
     this.legs = built.legs;

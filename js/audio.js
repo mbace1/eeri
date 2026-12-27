@@ -82,6 +82,14 @@ export class AudioKit {
   squeak(k = 1) { this._blip(620 * (2 - k), 0.09, 'triangle', 0.2 * k, 1.5); setTimeout(() => this._blip(900 * (2 - k), 0.13, 'triangle', 0.16 * k, 0.72), 95); }
   baa(k = 1) { for (let i = 0; i < 5; i++) setTimeout(() => this._blip((430 - i * 14) * (2 - k), 0.075, 'sawtooth', 0.075, 0.96), i * 62); }
   cluck()   { [620, 540, 880].forEach((f, i) => setTimeout(() => this._blip(f, 0.06, 'square', 0.07, i === 2 ? 1.5 : 0.7), i * 85)); }
+  /** a small word from each of the folk (js/folk.js): [pitch, how long, shape, how loud, where it slides to, after] */
+  folk(who) {
+    const V = { mole: [[300, 0.09, 'triangle', 0.13, 1.9, 0]], paint: [[210, 0.07, 'square', 0.06, 1.3, 0], [280, 0.08, 'square', 0.06, 0.8, 90]], mixer: [[392, 0.1, 'triangle', 0.12, 1, 0], [494, 0.14, 'triangle', 0.12, 1, 120]],
+      frog: [[150, 0.09, 'sawtooth', 0.08, 1.5, 0], [190, 0.13, 'sawtooth', 0.08, 1.7, 110]], crab: [[1100, 0.03, 'square', 0.06, 1, 0], [1300, 0.03, 'square', 0.06, 1, 80]], drip: [[700, 0.08, 'sine', 0.14, 2, 0], [900, 0.08, 'sine', 0.12, 1.8, 100]],
+      owl: [[370, 0.16, 'sine', 0.14, 0.9, 0], [330, 0.26, 'sine', 0.14, 0.85, 210]], beaver: [[240, 0.05, 'square', 0.07, 1, 0], [240, 0.05, 'square', 0.07, 1, 80], [320, 0.07, 'square', 0.07, 1, 160]], hedgehog: [[820, 0.06, 'triangle', 0.09, 1.3, 0], [760, 0.07, 'triangle', 0.09, 0.8, 90]],
+      moth: [[980, 0.12, 'sine', 0.08, 1.2, 0]], bat: [[1250, 0.05, 'triangle', 0.08, 1.2, 0], [1400, 0.05, 'triangle', 0.08, 1.2, 70]], forklift: [[440, 0.08, 'square', 0.06, 1, 0], [440, 0.08, 'square', 0.06, 1, 150]] }[who] || [];
+    for (const [f, d, w, g, to, at] of V) setTimeout(() => this._blip(f, d, w, g, to), at);
+  }
   oink(k = 0) { for (const i of [0, 1]) setTimeout(() => { this._noise(0.11, 0.13, 520 + i * 160 + k * 90, 5); this._blip(150 + i * 45 + k * 25, 0.11, 'sawtooth', 0.09, 1.4); }, i * 150); }
   boing()   { this._blip(170, 0.11, 'sine', 0.16, 1.7); }
   dismount(){ this._blip(300, 0.16, 'square', 0.15, 0.6); }

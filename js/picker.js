@@ -8,10 +8,10 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=80';
-import { craftMat, craftBox } from './craft.js?v=80';
-import { Excavator } from './excavator.js?v=80';
-import { PICK } from './parts.js?v=80';
+import { PAL } from './palette.js?v=81';
+import { craftMat, craftBox } from './craft.js?v=81';
+import { Excavator } from './excavator.js?v=81';
+import { PICK } from './parts.js?v=81';
 
 const S = 1.12, HW = 1.75, BW = 0.62, KID = 1.75;
 const PIV = [-1.09, 1.33], REST = [1.34, 2.11];                 // off the model, in its own units

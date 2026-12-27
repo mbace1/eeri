@@ -3,10 +3,10 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { hill, boltHill, indoors } from './land-parts.js?v=80';
-import { rest, athome } from './rest-parts.js?v=80';
-import { ground, ledge, machine, bank, robot, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND } from './parts.js?v=80';
-import { sheep, hens, piglets, bales } from './farm-parts.js?v=80';
+import { hill, boltHill, indoors } from './land-parts.js?v=81';
+import { rest, athome } from './rest-parts.js?v=81';
+import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND } from './parts.js?v=81';
+import { sheep, hens, piglets, bales } from './farm-parts.js?v=81';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [167.5, 1.6], [171.5, 4], [173, 4], [179, 0]];
@@ -30,7 +30,7 @@ export const WORLD5_ROOMS = [
 
       // ── 3 · THE BALES ── one push
       bales(45, 50, 54, 60),
-      boltRun(5, 40, 43), boltRun(5, 53, 61), boltRun(6, 53, 61),
+      roller(40, 43), boltRun(5, 40, 43), boltRun(5, 53, 61), boltRun(6, 53, 61),
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),

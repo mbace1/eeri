@@ -10,10 +10,10 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { rewheel } from './wheels.js?v=80';
-import { PAL } from './palette.js?v=80';
+import { rewheel } from './wheels.js?v=81';
+import { PAL } from './palette.js?v=81';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { suit } from './suits.js?v=80';
+import { suit } from './suits.js?v=81';
 
 const BASE = new URL('../assets/', import.meta.url);
 
@@ -116,7 +116,7 @@ export async function loadManifest() {
   // this line asked for `?v=32`. So the exact failure the paragraph above
   // describes was live and silent. `test/smoke.cjs` now really does assert
   // it, in its static section beside the other token checks.
-  const res = await fetch(new URL('manifest.json?v=41', BASE));
+  const res = await fetch(new URL('manifest.json?v=42', BASE));
   manifest = await res.json();
   return manifest;
 }
