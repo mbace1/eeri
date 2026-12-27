@@ -70,6 +70,8 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     // one rule for the whole site, on and off
     await p.tap('#maker .rule[data-r="m"]'); await ready(p);
     ok('the moon comes out, and he jumps like it', (await code(p)) === mine + 'm' && await p.evaluate(() => window.__eeri.player.rule === 'm'), await code(p));
+    await p.tap('#maker .rule[data-r="s"]'); await ready(p);
+    ok('…and the snow lies on the ground', await p.evaluate(() => window.__eeri.scene.getObjectByName('rule:caps')?.count > 20 && window.__eeri.scene.getObjectByName('rule:snow').visible));
     await p.tap('#maker .rule[data-r="t"]'); await ready(p);
     ok('…one rule at a time: now he is tiny', (await code(p)) === mine + 't' && await p.evaluate(() => window.__eeri.player.size < 1), await code(p));
     await p.tap('#maker .rule[data-r="t"]'); await ready(p);

@@ -1358,7 +1358,8 @@ s.listen(0, '127.0.0.1', async () => {
     const live = [];
     for (const kind of ['models', 'pieces']) {
       for (const m of Object.values(manifest[kind] || {})) {
-        if (m.status === 'live') live.push(path.basename(m.file));
+        // (a machine's own body comes when a level has that machine in it)
+        if (m.status === 'live' && m.rig !== 'suit') live.push(path.basename(m.file));
       }
     }
     for (const layers of Object.values(manifest.layers || {})) {

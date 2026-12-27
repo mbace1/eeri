@@ -167,10 +167,9 @@ srv.listen(0, '127.0.0.1', async () => {
   if (card) {
     ok(`the card names what the world built, ${parts}/${parts}`,
       card.includes(`${parts}/${parts}`), card);
-    // ⬡ bolts and ✦ golden, both for the whole run — the two glyphs are
-    // the design's own (js/main.js), and a card that lost its numbers
-    // would still contain them, so the digits are what is checked.
-    ok('the card carries the run totals', /⬡\s*\d+/.test(card) && /✦\s*\d+/.test(card), card);
+    // one row of golden bits, lit for the parts he has: the count again, for
+    // somebody who does not read yet
+    ok('…and shows it as a row of golden bits', (card.match(/✦/g) || []).length === parts, card);
   }
 
   ok('no page errors across the whole world', errs.length === 0, errs.slice(0, 2).join(' | '));

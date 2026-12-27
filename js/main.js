@@ -2182,6 +2182,6 @@ async function boot() {
 }
 
 boot().catch((e) => {
-  document.getElementById('boot').textContent = 'EERI — failed to start: ' + e.message;
   console.error(e);
+  const at = document.getElementById('boot'); if (at) at.textContent = 'EERI — failed to start: ' + e.message;
 });

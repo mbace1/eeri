@@ -34,8 +34,8 @@ export class Magical {
     if (this.caps) { this.scene.remove(this.caps); this.caps.geometry.dispose(); this.caps.material.dispose(); this.caps.dispose(); this.caps = null; }
     if (rule !== 's') return;
     // it lies on everything that is simply ground. What moves, breaks or bounces is kept swept
-    const at = [];
-    for (let c = 0; c < level.w; c++) for (let cy = 1; cy < 17; cy++) if (TOP.includes(level.charAt(c, cy)) && !level.solidCell(c, cy + 1) && level.charAt(c, cy + 1) !== '~') at.push([c, cy + 1]);
+    const at = [], ch = (c, cy) => level.underfoot(c + 0.5, cy + 0.5);
+    for (let c = 0; c < level.w; c++) for (let cy = 1; cy < 17; cy++) if (TOP.includes(ch(c, cy)) && !level.solidCell(c, cy + 1) && ch(c, cy + 1) !== '~') at.push([c, cy + 1]);
     const g = new THREE.SphereGeometry(0.62, 10, 6, 0, 6.3, 0, 1.57); g.scale(1, 0.26, 1.35);
     this.caps = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#a9c6e6', emissiveIntensity: 0.35 }), at.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
