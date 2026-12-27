@@ -63,3 +63,9 @@ Approved farmhouse pack V01 (27 December 2026):
 - `inside/livingroom-wall.png` — 1536×1536 RGB, yellow leaf wallpaper and wooden wainscoting; phase-matched horizontally and two copies visually tested.
 - `inside/livingroom-things.png` — 1536×1024 RGBA, eight separate cutouts (sofa, fireplace, bookshelf, floor lamp, piano, family sheep picture, knitting basket, clock); repacked into two rows, ≥102 px between large component bounding boxes.
 - `inside/bedroom-wall.png` — 1536×1536 RGB, blue cloud wallpaper and roof beams, wooden wainscoting; two horizontal copies visually checked.
+
+Approved farmhouse pack V02 (27 December 2026):
+
+- `scenery/mid-farmhouse.png` — 1536×1280 RGBA, matching closed cream plank two-storey farmhouse with blue door, porch, green ivy, four gingham windows and balcony.
+- `inside/bedroom-things.png` — 1536×1024 RGBA, eight separate cutouts, ≥117 px bounding-box separation: same-frame normal and compressed red quilt bed, bunk bed, open wardrobe, toy tractor, teddy, moon window and edge-on rug. Bed pair identical vertical bounds, widths differ by four pixels; align frame pivots.
+- `farm/yard-things.png` — 1536×1024 RGBA, eight groups (nine components with paired boots), ≥110 px between group bounding boxes; bench, laundry line, postbox, boots, watering can, gate, rose bush and coffee table.
