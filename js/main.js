@@ -522,7 +522,8 @@ async function boot() {
     }
 
     // a machine whose job is on another screen has a board with its picture on
-    const far = def.wall || def.flooded || def.bank || def.lift;
+    const wood = def.events.find((e) => e.type === 'stand');
+    const far = def.wall || def.flooded || def.bank || def.lift || (wood && { c0: wood.xs[0], c1: wood.xs[wood.xs.length - 1] });
     const board = machine && far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2, def.lift ? -0.9 : 1.5) : null;      // behind the basket, which goes up where it would hang
 
     // the midway gate, and the level's own ending

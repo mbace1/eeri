@@ -14,7 +14,7 @@ import { craftBox, craftMat } from './craft.js?v=76';
 
 // which picture in the strip, by the level's place in the run
 const PHOTO = { 3: 0, 5: 1, 6: 2, 7: 5, 8: 3, 9: 4 };
-const STRIP = new URL('../assets/2d/job_photos_v2.webp', import.meta.url).href;
+const STRIP = new URL('../assets/2d/job_photos_v3.webp', import.meta.url).href;
 let strip = null;
 const H = 6.9;       // how high the picture hangs, in tiles over the floor
 
