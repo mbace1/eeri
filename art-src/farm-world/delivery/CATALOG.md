@@ -23,3 +23,13 @@ Approved farm scenery batch 03 (27 December 2026):
 - `scenery/mid-pigsty.png` — 1774×887 RGBA, layered brown card planks, curved grey card roof and trough; front elevation.
 - `scenery/skyline-hills.png` — 2172×724 RGBA, four muted green torn-card hill layers on level baseline, transparent above.
 - `sky/farm-morning.png` — 2172×724 RGB, full-bleed 3:1 pastel paper sky, quiet lower third (meets minimum dimensions).
+
+Approved hen revision and farm scenery batch 04 (27 December 2026):
+
+- `animals/hen-parts.png` — 1536×1024 RGBA, eight separate puppet components with ≥74 px separation; short slender bird legs and three toes.
+- `animals/hen-whole.png` — 1024×1024 RGBA, compact assembled right-facing hen, short fine bird feet; hen height target 0.55 tiles.
+- `scenery/far-wheat-hill.png` — 1774×887 RGBA, golden rounded hills, corduroy fields and corrugated cardboard edges, level baseline.
+- `scenery/far-orchard-row.png` — 2172×724 RGBA, five felt apple trees and balsa trunks.
+- `scenery/mid-haystack.png` — 1024×1536 RGBA, straw and corrugated card layers, balsa ladder.
+- `scenery/near-bale-round.png` — 1254×1254 RGBA, circular straw spiral.
+- `scenery/skyline-windmill.png` — 1024×1536 RGBA, static white balsa/card tower and four lattice sails.
