@@ -742,6 +742,8 @@ A small station: cream and red wooden building, a clock with no numbers, a platf
 
 `map/load-platform.png`
 
+Not needed any more. Please skip it.
+
 ```text
 A wooden loading platform beside a railway, straight on: thick planks, three short posts, a yellow and black edge, a lantern, flat top to stand on. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1536 x 512.
 ```
@@ -749,6 +751,8 @@ A wooden loading platform beside a railway, straight on: thick planks, three sho
 ### load cargo
 
 `map/load-cargo.png`
+
+Not needed any more. Please skip it.
 
 ```text
 A set of six separate loads with space between them: a bundle of nine tree trunks tied with two orange straps, a stack of sawn planks with straps, a stack of red bricks with two orange straps, a bundle of fat teal pipes, a stack of straw bales with two crates of red apples and a milk churn, a pile of brown paper parcels with string and two warm yellow lamps. Straight-on side view, like a flat piece of stage scenery seen from the audience: the camera is level with the middle of the object and exactly square to it. Only one face is visible. No top face, no side wall, no perspective. Every circle is a perfect circle or a straight line, never an oval. A photograph of a real handmade model: visible paper fibre, felt nap, painted corrugated card and balsa wood, slightly uneven hand-cut edges, matte chalky paint, a few small brass split pins. Bright, clean, cheerful colours. Even, soft, shadowless light. The object is cut out and floating: no ground, no floor, no shadow, no glow. Not a drawing, not vector art, no outline strokes, no glossy plastic, no dirt or rust, no text, no letters, no logos. One complete object, nothing cropped, a margin of empty space all round. Transparent background, PNG. Size 1536 x 1024.

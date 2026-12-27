@@ -182,7 +182,7 @@ farm soil, buried carrots, buried horseshoe, buried potatoes, buried worm, burie
 - A long tabletop landscape with a railway line. Six small islands in this order: building site, pipes, farm, forest, night shift, and last the construction yard.
 - After each world, the train gets **one more wagon**, in that world's colours. The robots he has found look out of the round windows, so the train grows as he plays.
 - Finished worlds stand in full colour. The next one is waiting with its signal on green. Later ones are still blank white paper (the game does that, just send them in full colour).
-- **The sixth island is the giant himself**, curled up asleep round a little station (`giant/curled.png`, pack AG). Until the end of the game only a blank sheet of drawing paper lies there, so that the secret keeps.
+- The sixth island is the construction yard. It is being rewritten with the rest of that world, so please leave it for now.
 - He can pick any finished world by stopping the train there.
 
 ![The train map](examples/08-train-map.jpg)
@@ -210,35 +210,20 @@ This sketch is older than the new order. It shows five islands and starts with t
 | **map-bridge** | a wooden trestle railway bridge, straight on, flat ends so that copies join up |
 | **map-tunnel** | a hill with a round stone tunnel mouth, the mouth a perfect black half circle |
 | **map-station** | a small station: cream and red wooden building, a clock with no numbers, a platform, a blank sign board |
-| **load-platform** | a wooden loading platform beside a railway, straight on: thick planks, three short posts, a yellow and black edge, a lantern, flat top to stand on |
-| **load-cargo** | a set of six separate loads with space between them: a bundle of nine tree trunks tied with two orange straps, a stack of sawn planks with straps, a stack of red bricks with two orange straps, a bundle of fat teal pipes, a stack of straw bales with two crates of red apples and a milk churn, a pile of brown paper parcels with string and two warm yellow lamps. **Changed:** bricks, not girders |
 | **load-trunk** | one single thick tree trunk lying down, bark of layered brown card, pale cut ends, straight, flat side view, 4:1 long |
 | **map-signal** | a railway signal with two states laid out apart: arm down with a red lamp, arm up with a green lamp |
 
-The yard needs no wagon: nothing leaves it. So the train has five coloured wagons and the one for the robots.
+The train has five coloured wagons and the one for the robots.
 
 All wagons share **one height of coupling and one wheel line**, so that any wagon fits behind any other. Draw the engine first, then draw every wagon next to it.
 
 ---
 
-**The train carries something real.** What he makes in one world is what the next world needs, and a part of every load stays on the train until the last world. There, everything turns into the giant.
-
-| From | He loads | The next world uses it for | In the yard it becomes |
-|---|---|---|---|
-| 1 Building site | **Bricks** | the foot of the pump towers | the red clay for his four feet, and the little stove that is his heart |
-| 2 Pipes | **Pipes, and a tank wagon full of water** | the dry fields of the farm | the two teal rings of his neck, and the water for the clay |
-| 3 Farm | **Straw, apples and milk** | lunch for everybody in the forest, and straw for the nests | his soft tummy, and the apple that wakes him |
-| 4 Forest | **Logs and planks** | crates and pallets for the night depot | his ribs and his backbone |
-| 5 Night shift | **Lamps and parcels** | work before the sun is up | his eyes, and the five patches of his skin |
-| 6 Construction yard | nothing leaves | | everything is built in |
-
-The loading scene is the end of each world. In the forest the log truck backs up to the platform, one press swings the crane over, the trunks drop between the wagon's stakes with a thump, and the train whistles.
-
-![Loading the train](examples/10-loading.jpg)
+**The train is just a train.** It takes him from one world to the next, and that is all. The wagons are there to look nice. Nothing has to be loaded, and nothing on them is needed later.
 
 ## 6. The forest gets its saw mill
 
-The forest level becomes a story about wood: the tree is felled, loaded on the tukkirekka, sawn, shredded, and what is left travels by train to the night depot. Some of the logs stay on the train, for the construction yard.
+The forest level becomes a story about wood: the tree is felled, loaded on the tukkirekka and sawn at the saw mill.
 
 ### F. Forest machines he rides
 
@@ -451,9 +436,9 @@ Packs A to H are described in parts 4 to 6. The rest are here.
 
 **Any time, as a break:** pack **AK**, only two pictures. Both replace something weak in worlds he plays today.
 
-**Not needed any more:** `scenery/fore-bottom.png` and `scenery/fore-top.png` in pack O. Pack X has replaced them. They are still counted in the table below, so 225 pictures are really left to make.
+**Not needed any more:** `scenery/fore-bottom.png` and `scenery/fore-top.png` in pack O (pack X has replaced them), and `map/load-cargo.png` and `map/load-platform.png` in pack E. They are still counted in the table below.
 
-**Changed in the first list, already written into the prompts:** the building site's island (a deep hole and a digger, no tower), its wagon (bricks) and the sheet of loads. The badge with the golden bolt and the crown, in pack S, is the yard's.
+**Changed in the first list, already written into the prompts:** the building site's island (a deep hole and a digger, no tower), its wagon (bricks). The badge with the golden bolt and the crown, in pack S, is the yard's.
 
 ### What is here, and what is missing
 
@@ -484,7 +469,7 @@ Counted from `delivery/`. If we want a small change in one of the newest packs, 
 | AK. Two horizons | 2 | 0 | 2 |
 | **All** | **389** | **162** | **227** |
 
-Two of the six missing pictures in pack O are not needed any more, so 225 are really left to make.
+Four of the missing pictures are not needed any more, two in pack O and two in pack E.
 
 One extra picture is here as well: `machines/treefeller-front-v2.png`, the tree feller with its big round saw. That change is done.
 
