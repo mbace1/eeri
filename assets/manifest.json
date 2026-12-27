@@ -720,6 +720,41 @@
       "status": "live",
       "_note": "the sawmill: shingles"
     },
+    "houses": {
+      "file": "2d/houses_v1.webp",
+      "status": "live",
+      "_note": "doors, windows, chimneys and the rest for the houses of Worlds 1, 2 and 4 (js/farm-cast.js)"
+    },
+    "housewall": {
+      "file": "2d/housewall_v1.webp",
+      "status": "live",
+      "_note": "World 1's house: card bricks"
+    },
+    "houseroof": {
+      "file": "2d/houseroof_v1.webp",
+      "status": "live",
+      "_note": "World 1's house: felt shingles"
+    },
+    "stationwall": {
+      "file": "2d/stationwall_v1.webp",
+      "status": "live",
+      "_note": "World 2's station: tiles"
+    },
+    "stationroof": {
+      "file": "2d/stationroof_v1.webp",
+      "status": "live",
+      "_note": "World 2's station: ribbed card"
+    },
+    "depotwall": {
+      "file": "2d/depotwall_v1.webp",
+      "status": "live",
+      "_note": "World 4's depot: ribbed card"
+    },
+    "depotroof": {
+      "file": "2d/depotroof_v1.webp",
+      "status": "live",
+      "_note": "World 4's depot: shingles"
+    },
     "farmwall": {
       "file": "2d/farmwall_v1.webp",
       "status": "live",

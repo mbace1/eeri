@@ -110,10 +110,13 @@ const post = (C, x, s, c) => {
 const KIND = {
   // World 1: the house they are building, finished
   house: {
-    tex: 'siding', wall: '#fff0cc', side: '#eed7a2', back: '#8fc3d8', post: '#fffaf0', trim: '#fffaf0', door: '#3f86c8',
-    window: (C, x, y, k, door) => C.window(x, y, 1.6, 1.5, { curtain: '#e2574c', box: true, shutter: door ? null : '#4d93cf' }),
-    front(C, f, s) { outside(C, f, s, this); },
-    roof(C, g, s) { C.roof(s.a, s.b, s.top + 0.9, { c: '#dd5343', rise: 3.1, trim: this.trim }); C.chimney(s.b - (s.b - s.a) * 0.27, s.top + 2.2, 2.9); },
+    tex: 'housewall', wall: '#ffffff', side: '#f0c56a', back: '#8fc3d8', post: '#fffaf0', trim: '#fffaf0', door: '#d8403f',
+    window: (C, x, y) => C.piece('houseWindow', 1.95, x, y - 0.12, 0.24, 0, 'houses'),
+    front(C, f, s) { outside(C, f, s, this); for (let x = s.a + 1.25; x < s.b - 0.6; x += 2.3) C.piece('houseTrim', 2.3, x, s.top - 0.36, 0.34, 0, 'houses'); },
+    roof(C, g, s) {
+      const m = (s.a + s.b) / 2; C.piece('houseChimney', 1.9, s.b - (s.b - s.a) * 0.24, s.top + 4.6, -0.75, 0, 'houses');
+      C.roof(s.a, s.b, s.top + 0.9, { tex: 'houseroof', c: '#ffffff', rise: 3.1, rows: 1, trim: this.trim }); if (s.b - s.a > 9) C.piece('houseGable', 4.4, m, s.top + 2.4, 1.42, 0, 'houses');
+    },
     inside(C, g, s) {
       const X = within(C, s, this, { c: '#fffaf0', tex: 'bare' }), h = s.top - GROUND;
       for (let x = s.a + 0.6; x < s.b; x += 1.2) C.flat(0.5, h, '#a9d8e8', x, GROUND + h / 2, -0.985, 0, 0, 'felt');
@@ -243,15 +246,15 @@ const KIND = {
   },
   // World 4: the depot
   shed: {
-    tex: 'ribs', wall: '#5b8fd6', side: '#4a78b8', back: '#3a5482', post: '#f3b93a', trim: '#f3b93a', door: '#f3b93a',
-    window: (C, x, y, k) => C.window(x, y, 1.9, 1.3, { frame: '#2f4468', glass: k % 3 ? '#ffd76a' : '#ffb95a' }),
+    tex: 'depotwall', wall: '#ffffff', side: '#34509a', back: '#3a5482', post: '#f3b93a', trim: '#f3b93a', door: '#f3b93a',
+    window: (C, x, y, k) => (k % 3 === 2 ? C.piece('depotPort', 1.7, x, y, 0.2, 0, 'houses*') : C.piece('depotWindow', 2.2, x, y, 0.2, 0, 'houses*')),
     front(C, f, s) {
       const q = outside(C, f, s, this);
-      for (let x = s.a + 0.5; x < s.b - 0.3; x += 1.05) C.beam(x, s.top - 0.46, x + 0.32, s.top - 0.06, { t: 0.26, d: 0.05, z: 0.35, c: '#2b3040', r: 0.01 });
-      if (q.mid) for (const x of q.X.slice(1, -1)) lampOn(f, x, q.mid - 0.75, 0.55, '#ffe9a8', 0.1, '#f3b93a');
+      for (let x = s.a + 1.3; x < s.b - 0.6; x += 2.5) C.piece('depotTrim', 2.5, x, s.top - 0.3, 0.34, 0, 'houses');
+      if (q.mid) for (const x of q.X.slice(1, -1)) C.piece('depotLamp', 1.5, x + 0.55, q.mid - 0.9, 0.5, 0, 'houses*');
     },
     roof(C, g, s) {
-      const m = (s.a + s.b) / 2; C.roof(s.a, s.b, s.top + 0.9, { c: '#5474ad', rise: 2.2, run: 1.7, rows: 2, hip: 1, trim: this.trim });
+      const m = (s.a + s.b) / 2; C.roof(s.a, s.b, s.top + 0.9, { tex: 'depotroof', c: '#ffffff', rise: 2.4, run: 1.7, rows: 1, hip: 1, trim: this.trim });
       const sign = disc(g, 0.86, glow('#ffd76a', 0.8), m, s.top + 2.1, 1.34); sign.name = 'sign'; C.dot(1.05, '#2f4468', m, s.top + 2.1, 1.28, 0, 36); C.ring(1.02, 0.12, '#f3b93a', m, s.top + 2.1, 1.32);
     },
     inside(C, g, s) {
@@ -269,8 +272,8 @@ const KIND = {
   },
   // World 2: the pumping station
   pump: {
-    tex: 'ribs', wall: '#58c0cd', side: '#3f9cab', back: '#34707e', post: '#f0ead8', trim: '#f08a4c', door: '#8fa3b5',
-    window: (C, x, y, k) => (k % 2 ? C.window(x, y, 1.5, 1.7, { glass: '#bfeeff', frame: '#f0ead8' }) : C.window(x, y, 1.9, 1.9, { round: true, frame: '#f08a4c', glass: '#8fe0f2' })),
+    tex: 'stationwall', wall: '#ffffff', side: '#2f8f8c', back: '#34707e', post: '#f0ead8', trim: '#f08a4c', door: '#8fa3b5',
+    window: (C, x, y, k) => (k % 2 ? C.piece('stationWindow', 1.75, x, y, 0.2, 0, 'houses') : C.piece('stationPort', 1.95, x, y, 0.2, 0, 'houses')),
     front(C, f, s) {
       const q = outside(C, f, s, this);
       // two pipes up the wall, and a wheel on one
@@ -278,7 +281,7 @@ const KIND = {
       if (q.X.length > 2) { p(x, '#f08a4c'); p(x + 0.5, '#f3b93a'); C.ring(0.42, 0.09, '#e2574c', x + 0.25, GROUND + 3.1, 0.62); for (let k = 0; k < 3; k++) C.beam(x + 0.25 - Math.cos(k * 1.047) * 0.4, GROUND + 3.1 - Math.sin(k * 1.047) * 0.4, x + 0.25 + Math.cos(k * 1.047) * 0.4, GROUND + 3.1 + Math.sin(k * 1.047) * 0.4, { t: 0.1, d: 0.08, z: 0.62, c: '#e2574c' }); C.pin(x + 0.25, GROUND + 3.1, 0.66); }
     },
     roof(C, g, s) {
-      const m = (s.a + s.b) / 2, w = s.b - s.a; C.roof(s.a, s.b, s.top + 0.9, { c: '#f08a4c', rise: 1.9, rows: 2, hip: 1, trim: '#f0ead8' });
+      const m = (s.a + s.b) / 2, w = s.b - s.a; C.roof(s.a, s.b, s.top + 0.9, { tex: 'stationroof', c: '#ffffff', rise: 2.2, rows: 1, hip: 1, trim: '#f0ead8' });
       for (const [q, h] of [[-0.3, 3.2], [-0.12, 2.4], [0.3, 3.8]]) { C.put(new THREE.CylinderGeometry(0.55, 0.55, h, 22), 'balsa', '#f0ead8', m + q * w, s.top + 1.3 + h / 2, -0.4); for (const y of [0.25, 0.8]) C.put(new THREE.CylinderGeometry(0.64, 0.64, 0.22, 22), 'balsa', '#e2574c', m + q * w, s.top + 1.3 + h * y + 0.4, -0.4); }
     },
     inside(C, g, s) {
