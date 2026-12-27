@@ -103,14 +103,14 @@ const errs = [];
   };
 
   const end = async () => {
-    const p = await open('?skip#eeri-5-1', {}, { v: 1, at: 12, seen: true, ended: false, lv: { 12: { b: 1, g: [0, 1, 2], f: [0, 2], done: true } }, plans: [] });
+    const p = await open('?skip#eeri-5-2', {}, { v: 1, at: 13, seen: true, ended: false, lv: { 12: { b: 1, g: [0, 1, 2], f: [0, 2], done: true }, 13: { b: 1, g: [1], f: [], done: true } }, plans: [] });
     await p.evaluate(() => { const e = window.__eeri, f = e.level.def.flag; e.debug.setPos(f.x - 3, f.y + 0.2); });
     await until(p, () => window.__eeri.debug.flag().phase >= 2);
     await p.evaluate(() => window.__eeri.debug.press('right'));
     ok('the last gate can be walked out of', await until(p, () => window.__eeri.debug.cleared(), null, 60000));
     await p.evaluate(() => window.__eeri.debug.release('right'));
     const card = await p.evaluate(() => document.getElementById('clear')?.textContent || '');
-    ok('the building is named in Finnish', /lato — 3\/3/.test(card), card);
+    ok('the building is named in Finnish', /lato — 4\/6/.test(card), card);
     ok('and then the game ENDS', await until(p, () => window.__eeri.debug.ending() && !!document.getElementById('finale')));
     ok('the button is big enough for a thumb', await p.evaluate(() => document.getElementById('finaleMore').getBoundingClientRect().height) >= 44);
     await p.evaluate(() => document.getElementById('finaleMore').click());

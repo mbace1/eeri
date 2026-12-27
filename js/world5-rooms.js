@@ -56,8 +56,7 @@ export const WORLD5_ROOMS = [
       // ── 7 · THE MEADOW ── one more bounce, and home over the hills
       sheep(154, 153, 155.5), boltCol(154, 7, 9), golden(11, [154]),
       hill(...MEADOW), boltHill(MEADOW, 158, 178),
-      flagAt(181.5, true),
-      exitAt(185),
+      flagAt(181.5),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 40, { z: 41, y: 5, lead: 2, minW: 12 }),
