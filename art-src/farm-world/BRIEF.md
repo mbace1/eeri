@@ -264,16 +264,26 @@ All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
 | **V. The farmhouse, where people live** | the house, living room, bedrooms, the yard, grandma, grandpa and a girl | Somebody has to live there. |
 | **W. The pressure washer** | the truck, the hose, water, mud, things that are muddy and then clean, a washing place | He drives, aims, and the mud slides off. |
 
+**From the fourth list, needed now** ([`PROMPTS-4.md`](PROMPTS-4.md)). It comes out of playing the game, and it is for **every** world, not only the farm:
+
+| Pack | What is in it | Why the game wants it |
+| --- | --- | --- |
+| **X. Close to the eye** | three big arrangements and a hanging set for each of the five worlds | What slides past in front makes the world deep. Ours is not good enough. |
+| **Y. One family of trees** | spruce, birch, pine, oak, apple, bushes, trees that fall | Trees that look as if one person made them all. |
+| **Z. New characters** | mole, cement mixer, paint tin, frog, crab, drip, hedgehog, owl, beaver, bat, moth, forklift | Instead of the same little robot everywhere. |
+| **AA. More water** | waterfall, boat, things that float, sluice gate, fish | The pipe world should be the wet one. |
+| **AB. More to look at** | three new buildings for each of the four older worlds | The same few come round too often. |
+
 ### Order
 
-First **U, W, V** from the third list. Then:
+First **X, Y, Z** from the fourth list, and what is left of **U, W, V** from the third. Then:
 
 1. **A. Animals** and **E. Train** (the rest of them)
 2. **B. Farm machines**, **C. Scenery**, **D. Ground**
 3. **I, J, K, L, M, N, O**: the rest of the farm
 4. **F, G, H**: forest machines, saw mill, giant tree
 5. **P. Rooms**, the five farm rooms first
-6. **R, Q, S, T**
+6. **AA, AB**, then **R, Q, S, T**
 
 **One change to a picture we have:** the tree feller needs a big round saw blade with rounded teeth, easy to see, under its claws. Please make the side view with it, and the turned picture once more as `machines/treefeller-front-v2.png`.
 
@@ -284,7 +294,8 @@ First **U, W, V** from the third list. Then:
 | P, rooms (10 farm, 12 other worlds) | 22 |
 | Q to T | 35 |
 | U to W, third list | 39 |
-| **All** | **265** |
+| X to AB, fourth list | 70 |
+| **All** | **335** |
 
 ## 8. Handing it back
 
@@ -300,6 +311,7 @@ art-src/farm-world/delivery/
   giant-tree/   tree-outside.png ...
   farm/ robots/ life/ hang/ sky/ inside/ prizes/ covers/   the second list
   kits/ people/   the third list
+  front/ trees/ cast/ water/ more/   the fourth list
 ```
 
 Add `delivery/CATALOG.md` with one line per file: name, what it is, and anything you had to change. Only add files inside `art-src/farm-world/delivery/`. Do not touch `assets/`, `js/` or `assets/manifest.json`; the pieces are fitted into the game afterwards.
