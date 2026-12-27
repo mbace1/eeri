@@ -1023,7 +1023,7 @@ whole game quickly, so what he asked for moved up and the big finishes moved bac
 | version | goal | what is in it |
 |---|---|---|
 | **18.1 The ball** (built) | everything he does is something he can see | the ball instead of the whistle, one-press digging with finds, friends that follow, better machines, 36 cards, rules, dice, eight extra sites, the controller card |
-| **18.2 Up and down** | levels that are longer and go somewhere | hills, climbs, drops, rooms inside; World 3 gets a machine that fells trees, a giant tree to go into and a sawmill |
+| **18.2 Up and down** (built) | levels that are longer and go somewhere | hills, climbs, drops, rooms inside; World 3 gets a machine that fells trees, a giant tree to go into and a sawmill |
 | **18.3 Sounds** | everything sounds like what it is | new sounds for the machines, the ground he runs on and every surprise |
 | **18.4 The train** | the worlds are one place | a train carries him and his cargo from world to world, over a map of what he has built |
 | **19.0 The farm** | a fifth world | the art is ordered in a pull request of its own (`art-src/farm-world`) |

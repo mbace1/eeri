@@ -1,5 +1,27 @@
 # EERI — versions
 
+## v18.2 — Up and down
+
+The levels go somewhere now: over hills, up cliffs, and indoors.
+
+- **Every level is a third longer,** and none of them is flat. Hills to run over,
+  slopes to run down, cliffs to jump off.
+- **Five places to walk into.** A house in 1-2, a pump station in 2-2, a giant
+  tree in 3-2, a sawmill in 3-3 and a shed in 4-1. The front wall slides away
+  when he goes in, and the way out is upstairs.
+- **The tree feller.** 3-1 has a machine that saws trees down. They fall, and he
+  runs on over them.
+- **The sawmill** has a belt, a big saw and a fountain of wood chips that throws
+  him upstairs. Outside, a log lorry is loaded, and he rides off on the logs.
+- **Eight new cards on his building table:** hill, leap, slope, house, oak,
+  sawmill, shed and tree feller, on a shelf of their own. The dice is down by
+  PLAY now.
+- **Trampolines are kinder.** Stand on one a moment and it throws you, and the
+  decks after them are easier to reach. In 1-3 there was a cliff with no way up
+  for whoever missed the trampoline; now there is a ladder.
+- `js/land-parts.js`, `js/land-events.js`. The iPad version does not have any of
+  this yet.
+
 ## v18.1 — The ball
 
 He has a ball in his pocket, and it does what the whistle used to do, only you

@@ -460,8 +460,8 @@ s.listen(0, '127.0.0.1', async () => {
 
   // ---- the level's own furniture --------------------------------------
   const counts = await p.evaluate(() => window.__eeri.debug.counts());
-  ok('the HUD counts THIS level: a hundred bolts and three golden',
-    counts.ofBolts === 100 && counts.ofGolden === 3, JSON.stringify(counts));
+  ok('the HUD counts THIS level: a hundred and twenty bolts and three golden',
+    counts.ofBolts === 120 && counts.ofGolden === 3, JSON.stringify(counts));
 
   const cp = await p.evaluate(() => window.__eeri.debug.checkpoint());
   ok('the level has a midway checkpoint, and it starts unlit', cp && !cp.lit, JSON.stringify(cp));
@@ -601,11 +601,11 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the level ends in a flag, and it starts unbuilt',
     await p.evaluate(() => window.__eeri.debug.flag()?.phase) === -1,
     'phase=' + await p.evaluate(() => window.__eeri.debug.flag()?.phase));
-  await p.evaluate(() => window.__eeri.debug.setPos(85, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 6, 6.5));
   await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 0, null, { timeout: ms(8000) }).catch(() => {});
   ok('coming up on it starts building it',
     await p.evaluate(() => window.__eeri.debug.flag()?.phase) >= 0);
-  await p.evaluate(() => window.__eeri.debug.setPos(91.6, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 2.4, 6.5));
   const built = await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 2,
     null, { timeout: ms(10000) }).then(() => true).catch(() => false);
   ok('and arriving finishes it — all three phases', built,
@@ -651,7 +651,7 @@ s.listen(0, '127.0.0.1', async () => {
   // not end the job any more: the level goes beyond one room
   await p.evaluate(() => { window.__eeri.debug.press('action'); window.__eeri.debug.release('action'); });
   await p.waitForFunction(() => window.__eeri.mode() === 'foot', null, { timeout: ms(20000) }).catch(() => {});
-  await p.evaluate(() => window.__eeri.debug.setPos(92, 5.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 2, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   // A long window, not 8s: this walk is ~4.5 tiles plus the flag's build and
   // the site load, and a sandbox with no GPU renders at a handful of frames a
@@ -671,7 +671,7 @@ s.listen(0, '127.0.0.1', async () => {
   // again with the level rather than running on across the job
   const c2 = await p.evaluate(() => window.__eeri.debug.counts());
   ok('the bolt count is the LEVEL\'s, and starts again with it',
-    c2.bolts === 0 && c2.ofBolts === 100, JSON.stringify(c2));
+    c2.bolts === 0 && c2.ofBolts === 120, JSON.stringify(c2));
 
   // ---- SITE 2: the flattener — a sheet driven flat, no hold required ------
   ok('the new room\'s machine is unmanned again', await p.evaluate(() => !window.__eeri.debug.tamed()));
@@ -735,7 +735,7 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the kid crosses the flattened sheet on foot', crossed,
     'x=' + await p.evaluate(() => window.__eeri.player.x));
 
-  await p.evaluate(() => window.__eeri.debug.setPos(88, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 6, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const site3 = await p.waitForFunction(() => window.__eeri.site() === 2 && !window.__eeri.debug.transitioning(), null, { timeout: ms(20000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('right'));
@@ -792,7 +792,7 @@ s.listen(0, '127.0.0.1', async () => {
   // GATE, which is the world's curtain rather than the level's
   ok('the last level flies the big flag',
     await p.evaluate(() => window.__eeri.debug.flag()?.big) === true);
-  await p.evaluate(() => window.__eeri.debug.setPos(85, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 3, 6.5));
   await p.waitForFunction(() => window.__eeri.debug.flag()?.phase >= 2, null, { timeout: ms(12000) }).catch(() => {});
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const bigRaised = await p.waitForFunction(() => window.__eeri.debug.flag()?.raised,
@@ -801,7 +801,7 @@ s.listen(0, '127.0.0.1', async () => {
   ok('and it is run past like any other', bigRaised);
   ok('but it does NOT end the world by itself', await p.evaluate(() => !window.__eeri.debug.cleared()));
 
-  await p.evaluate(() => window.__eeri.debug.setPos(89, 4.2));
+  await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x + 1, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
   const walkedOut = await p.waitForFunction(() => window.__eeri.debug.cleared(), null, { timeout: ms(25000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('right'));
