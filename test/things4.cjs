@@ -13,7 +13,7 @@ module.exports = async ({ open, ok }) => {
     // ---- 4-1
     let p = await open('4-1', opt); await p.evaluate(helpers);
     const a = await p.evaluate(() => {
-      play([], 90); const o = { lit: L().on, lamps: lamps() };
+      play([], 420); const o = { lit: L().on, lamps: lamps() };
       play(['right'], 400, () => L().cut); o.cutAt = P.x;
       // half a second between two lamps, at the least
       let was = L().on, last = -99, near = 99; for (let n = 0; n < 760; n++) { play([], 1); if (L().on !== was) { const mine = [...was].some((c, k) => c !== L().on[k] && Math.abs(k * 8 + 4 - P.x) < 16); if (mine) { near = Math.min(near, n - last); last = n; } was = L().on; } }
