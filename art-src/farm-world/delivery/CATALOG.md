@@ -75,3 +75,28 @@ Approved farmhouse people pack V03 (27 December 2026):
 - `people/grandma-whole.png` — 1024×1024 RGBA, right-facing standing felt grandmother with grey bun, round glasses, blue dress, cream apron and green boots.
 - `people/grandpa-whole.png` — 1024×1024 RGBA, right-facing standing felt grandfather with straw hat, white moustache, red checked shirt, blue dungarees and brown boots.
 - `people/farmgirl-whole.png` — 1024×1024 RGBA, right-facing standing felt girl with brown braids, straw flower hat, yellow raincoat, blue trousers and red boots. Use girl height 1.5 vs. 1.9 for adults in game.
+
+Approved close-to-the-eye foreground pack X01–X05 (27 December 2026):
+
+All 20 files are 1536×1024 RGBA; the fifteen lower arrangements are isolated clusters with comparable transparent margins and a baseline at approximately y=972, while the top sheets contain four separately extractable hanging groups. Use each group's alpha bounds for sizing, ground alignment and pivots. No code changes.
+
+- `front/site-barrier.png` — striped barrier, yellow hard hat, cones, rope and daisies.
+- `front/site-sand.png` — sand mound, yellow bucket, blue spade, red wheelbarrow and arrow.
+- `front/site-toolbox.png` — red toolbox with hand tools, rolled plan, paint pot, stones and leaves.
+- `front/site-top.png` — hook, flags, paint swing and hanging work lamp; four groups, ≥125 px bbox gutters.
+- `front/pipes-barrels.png` — blue barrels, striped hose, yellow boots and paper waves.
+- `front/pipes-bend.png` — turquoise pipe, red valve, gauge, water splash and reeds.
+- `front/pipes-reeds.png` — cattails, lily pads, pink lily, frog and blue bucket.
+- `front/pipes-top.png` — hanging pipe and drip, valve chain, ivy, porthole; four groups, ≥149 px bbox gutters.
+- `front/forest-birch.png` — bundled birch logs, orange forestry helmet, mushrooms and berries.
+- `front/forest-log.png` — hollow felt log with hedgehog, berries and foliage.
+- `front/forest-stump.png` — mossy stump, model axe, ferns, mushrooms, pinecones, snail.
+- `front/forest-top.png` — spruce branch with cones, birch leaves, birdhouse and rope ladder; four groups, ≥128 px bbox gutters.
+- `front/night-crates.png` — blue crates, lantern, sleeping cat, rope and greenery.
+- `front/night-drum.png` — blue drum, warm bulbs, chair with blanket, flowers and glow-worms.
+- `front/night-flood.png` — yellow rear-facing floodlight, sandbags, cone, mug and lunchbox.
+- `front/night-top.png` — three factory lamps, chain hook, coloured bulbs, sleeping bat; four groups, ≥136 px bbox gutters.
+- `front/farm-pumpkins.png` — pumpkins, sunflowers, fence and ladybird.
+- `front/farm-top.png` — hanging apple branch, flags, onions and lantern; four groups, ≥145 px bbox gutters; faint residual alpha cleaned.
+- `front/farm-trough.png` — trough with ducks, hand pump, bucket, bale and flowers.
+- `front/farm-wheel.png` — wagon wheel, wheat, hen, straw bale and milk jug.
