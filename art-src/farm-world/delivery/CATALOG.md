@@ -113,3 +113,16 @@ Approved tree pack Y (27 December 2026):
 - `trees/far-row.png` — muted distant forest row with transparent sky and continuous hedge; 1536×1024 RGBA. Checked side-by-side repetition for no gap at seam.
 
 Five whole trees share baseline around y=1466; crop by alpha and scale by authored game height. Assets only, no runtime changes.
+
+Approved character pack Z01 — building site (27 December 2026):
+
+Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA, right-facing. Use alpha bounds and authored heights; align brass pins and layer order when rigging. Matching designs, not exact pixel duplicates.
+
+- `cast/mole-whole.png` — brown felt, yellow hard hat, two pink digging paws; height 1.1.
+- `cast/mole-parts.png` — six groups: whole bare body, awake and closed-eye heads, hat, one digging arm, earth ring; ≥74 px group gutters.
+- `cast/mixer-whole.png` — orange spiral drum, friendly cream face, two wheels, height 1.4.
+- `cast/mixer-parts.png` — five groups: rotating drum, frame/awake face (beacon rays belong to frame), separate closed-eye face, wheel, cement splash with droplets. ≥57 px between main groups; fit sleeping face to awake face footprint.
+- `cast/paint-whole.png` — cream and blue paint tin, opening lid, brush and walking feet, height 1.
+- `cast/paint-parts.png` — six groups: awake and asleep tins, lid, leg, brush arm, blue felt paint trail; ≥82 px group gutters.
+
+Art only; not yet rigged or integrated into gameplay.
