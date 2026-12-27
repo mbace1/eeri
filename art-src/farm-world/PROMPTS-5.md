@@ -1,5 +1,8 @@
 # Fifth list: 56 prompts
 
+> **STOP: please do not draw packs AD to AJ.** The sleeping giant is dropped. World 6 will be a real construction yard, with real machines putting up a real building, and its prompts are being rewritten.
+> **Draw now:** pack **AC** (Ade), then what the farm's third level still needs, then packs AA, AB and AK and everything left in the older lists.
+
 Goes with [`BRIEF.md`](BRIEF.md). Same rules, same look, same folder: `art-src/farm-world/delivery/`.
 
 The animals, the new characters, the trees and the things close to the eye are just right. Go on exactly like that.
@@ -150,7 +153,7 @@ One round soft felt ball, a perfect circle: coral-pink with one broad cream band
 
 ---
 
-## AD. The yard: six pictures to try it with
+## AD. (On hold, do not draw) The yard: six pictures to try it with
 
 The last world of the game is the **construction yard**, at sunrise. The story is in [part 8 of the brief](BRIEF.md). In short: the sun is stuck behind the hills, and the yard builds a giant who is big enough to push it up.
 

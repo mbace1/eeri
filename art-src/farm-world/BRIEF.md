@@ -1,5 +1,8 @@
 # Eeri: art brief for the farm, the train, the forest machines, Ade and the construction yard
 
+> **STOP: please do not draw packs AD to AJ.** The sleeping giant is dropped. World 6 will be a real construction yard, with real machines putting up a real building, and its prompts are being rewritten.
+> **Draw now:** pack **AC** (Ade), then what the farm's third level still needs, then packs AA, AB and AK and everything left in the older lists.
+>
 > **What you have sent is just right.** 162 of the 389 pictures are here. The farm animals, the forest animals, the machines, the building kits, the farmhouse people, the trees, the things close to the eye and the twelve new characters are all done. Go on exactly like that.
 >
 > **Next is the [fifth list](PROMPTS-5.md), 56 pictures.** It begins with **Ade**, the second player. Send the picture with her three looks first and wait for an answer. Go on with the six test pictures of the **construction yard** while you wait. The full order is in [part 9](#9-all-the-packs-and-the-order).
@@ -307,6 +310,8 @@ Nine pictures, in pack **AC**: three looks for us to pick one from, front, side 
 
 ## 8. The construction yard, World 6: the sleeping giant
 
+**On hold. This part is being rewritten, please draw nothing from it.** The giant is dropped: World 6 will be a real construction yard.
+
 **The story in one sentence.** The sun is stuck behind the hills, so the yard uses everything the train has brought to build a giant who is big enough to push it up.
 
 **Three rules make it a world of its own**
@@ -435,9 +440,9 @@ Packs A to H are described in parts 4 to 6. The rest are here.
 ### Order
 
 1. **AC. Ade.** Send `ade/looks.png` first and wait for an answer.
-2. **AD. Six test pictures of the yard**, while you wait.
+2. ~~AD. Six test pictures of the yard~~ On hold, do not draw.
 3. **The third farm level, so that the farm can be finished:** from pack J `barn-build`, `haylift-parts`, `sail-basket`, `crates` and `balloon-parts`, from pack G the **windmill** and the **hay wagon**, and the barn room from pack P.
-4. **AE and AF.** The yard's machines and its first level.
+4. ~~AE and AF.~~ On hold, do not draw.
 5. **AG and AH.** The giant, and inside him.
 6. **AI and AJ.** The yard's characters, foregrounds and gate.
 7. **AA and AB.** More water, and more to look at in the older worlds.
