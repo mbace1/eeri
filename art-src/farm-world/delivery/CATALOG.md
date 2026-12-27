@@ -187,3 +187,13 @@ Approved machine pack B02/F01 (27 December 2026):
 - `machines/treefeller-side.png` — matching three-wheel-per-side carrier and two-part arm, harvesting head swiveled toward camera to show rollers, claws and blade. Preserve horizontal cutting disc geometry.
 
 Owner-approved; concept references only, not runtime sprites or models.
+
+Farmhouse puppet parts V04 — artist self-QA, pending final owner review (27 December 2026):
+
+Owner authorized self-QA and batched commits to this unmerged PR. These matching parts sheets add articulation to previously owner-approved whole character art. PNG 1536×1024 RGBA, nine pieces each: torso, three expressions, plain arm and mug-holding arm, two legs, hat. All components isolated; verify pivots when rigging.
+
+- `people/grandma-parts.png` — navy apron, grey bun, glasses, green shoes and knit bonnet.
+- `people/grandpa-parts.png` — checkered shirt/blue overalls, white moustache, brown boots and straw hat.
+- `people/farmgirl-parts.png` — yellow coat, brown plaits, red boots and floral straw hat.
+
+Art only; not yet rigged or integrated.
