@@ -53,6 +53,9 @@ module.exports.BOT = `async (budgetMs) => {
     }
     const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
     if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
+    // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
+    const wood = E.debug.fell && E.debug.fell();
+    if (wood) return { at: wood.x - 1.4, verb: 'down' };
     if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
     if (d.girder && E.debug.girder()) {
       const g = E.debug.girder();

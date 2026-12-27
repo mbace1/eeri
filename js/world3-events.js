@@ -82,6 +82,7 @@ export class Timber {
   }
 
   update(dt, w) {
+    if (this.cut) { this.cut = false; this.bite(w); }   // the saw went through (js/main.js)
     if (this.state === 'down') return;
     this.t += dt;
     if (this.def.sticks === 'saw' && this.state === 'up') { this.sway(dt); return; }
@@ -138,6 +139,7 @@ export class Stand {
 
   debug() { return { is: 'stand', left: this.list.filter((q) => !q.cut).length }; }
   update(dt, w) {
+    if (this.cut) { this.cut = false; this.bite(w); }   // the saw went through (js/main.js)
     for (const t of this.list) {
       if (!t.cut || t.done) { if (!t.cut && !w.reduced) t.g.rotation.z = Math.sin((t.t = (t.t || t.c) + dt) * 1.3) * 0.008; continue; }
       t.v += Math.sin(Math.max(0.14, t.a)) * 12 * dt; t.a += t.v * dt;
@@ -184,7 +186,7 @@ export class Lorry {
     this.claws = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 0.25, 0.3, 0); q.add(p); const m = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 8, 16, 2), st); m.rotation.z = s > 0 ? -1 : 2.1; m.position.y = -0.55; p.add(m); return p; });
   }
 
-  top() { return 4 + (this.n < 3 ? 1 : LORRY.top); }
+  top() { return 4 + [1, 1.6, 1.6, LORRY.top][this.n]; }   // on the bed, then on whatever has been laid on it
   overlaps(x, hw) { return Math.abs(x - this.x) < this.hw + hw; }
   debug() { return { is: 'lorry', state: this.state, x: +this.x.toFixed(1), logs: this.n }; }
 

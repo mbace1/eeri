@@ -1202,6 +1202,8 @@ async function boot() {
       // never learns the pack exists.
       tame: () => { exc?.tame(); return !!exc?.tamed; },
       dig: () => (site.bank ? site.bank.dig() : false),
+      // the tree the feller is wanted at, if there is one left standing
+      fell: () => site.events.find((e) => e.fell)?.fell || null,
       // INVINCIBILITY is a mercy timer that never runs out rather than a
       // second code path through damage — a real branch here would be a
       // debugging aid that changes the thing being debugged.
@@ -1774,7 +1776,7 @@ async function boot() {
         exc.digging = works && near; exc.sawing = exc.digging;
         exc.mark = { x: f.x - exc.face * 0.35, y: f.y };
         if (exc.digging && (hydroT -= dt) < 0) { hydroT = 0.12; audio._noise(0.12, 0.07, 2600, 3); magic.toot(f.x, 4.7, 3, 0.5); }
-        if (exc.digging && exc.bit) { wood.bite(say); audio.splat(); cam.punch(f.big ? 1.2 : 0.8); }
+        if (exc.digging && exc.bit) { wood.cut = true; audio.splat(); cam.punch(f.big ? 1.2 : 0.8); }
         rideHint = near ? 'fell' : 'ride';
       } else if (!site.bank || site.bank.cleared) { if (exc.sawing) exc.digging = exc.sawing = false; }
 
