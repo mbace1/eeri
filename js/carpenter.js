@@ -15,7 +15,7 @@ import { pieceGeo } from './farm-cast.js?v=82';
 
 const TAU = Math.PI * 2, PIN = '#d6a93c';
 // how much of the world one copy of each picture covers: [across, up]
-const SIZE = { siding: [3.4, 3.6], ribs: [2.5, 1.9], cardedge: [0.9, 0.22], farmwall: [3.6, 3.6], farmroof: [3.6, 3.6], barnwall: [3.4, 3.4], barnroof: [3.4, 3.4] };
+const SIZE = { siding: [3.4, 3.6], ribs: [2.5, 1.9], cardedge: [0.9, 0.22], farmwall: [3.6, 3.6], farmroof: [3.6, 3.6], barnwall: [3.4, 3.4], barnroof: [3.4, 3.4], millwall: [7.6, 3.6], millroof: [3.8, 3.8] };
 const jig = (n) => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };   // the same house every time
 
 export function carpenter() {
@@ -146,7 +146,7 @@ export function carpenter() {
       K.beam(A, y - 0.16, B, y - 0.16, { t: 0.4, d: 0.2, z: z + 0.02, c: trim, pins: 2 }); K.edge(A, B, y - 0.4, { z: z - 0.02, t: 0.13 });
     },
     /** a painted piece of the farm's building kit (js/farm-cast.js), `w` wide, its middle at x, y */
-    piece(name, w, x, y, z, rz = 0) { put(pieceGeo('farm_kit', name, w), 'cut:farm_kit', '#ffffff', x, y, z, rz); },
+    piece(name, w, x, y, z, rz = 0, kit = 'farm_kit') { put(pieceGeo(kit, name, w), 'cut:' + kit, '#ffffff', x, y, z, rz); },
     /** a log with its end to us */
     log(x, y, z, r) { const q = new THREE.CylinderGeometry(r, r, 0.7, 20); q.rotateX(Math.PI / 2); put(q, 'balsa', '#7a4f33', x, y, z - 0.3); K.dot(r * 0.86, '#f2d5a0', x, y, z + 0.04); K.dot(r * 0.62, '#dfb478', x, y, z + 0.05); K.dot(r * 0.46, '#f2d5a0', x, y, z + 0.06); K.dot(r * 0.16, '#c9945a', x, y, z + 0.07, 0, 12); },
     /** a chimney of thick card bricks */

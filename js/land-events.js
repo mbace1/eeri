@@ -212,21 +212,23 @@ const KIND = {
   },
   // World 3: the sawmill
   mill: {
-    tex: 'siding', wall: '#d99a5b', side: '#b97a45', back: '#8f6242', post: '#8a5636', trim: '#f0d3a0', door: '#4b9159',
-    window: (C, x, y) => C.window(x, y, 1.6, 1.5, { frame: '#f0d3a0', glass: '#ffdf8f' }),
+    tex: 'millwall', wall: '#ffffff', side: '#c98c58', back: '#8f6242', post: '#7a4a2d', trim: '#f0d3a0', door: '#4b9159',
+    window: (C, x, y) => C.piece('window', 1.75, x, y, 0.2, 0, 'mill_kit'),
     front(C, f, s) {
       const w = s.b - s.a, h = s.top - GROUND, m = (s.a + s.b) / 2, y = GROUND + h * 0.66, r = Math.min(1.75, w * 0.24);
       const q = outside(C, f, s, this, (x, yy) => (Math.abs(x - m) < r + 1.3 && yy > GROUND + h * 0.45) || (w > 12 && yy < GROUND + h * 0.45 && x > s.b - 6));
-      C.dot(r + 0.42, '#f0d3a0', m, y, 0.3, 0, 40); C.ring(r + 0.42, 0.14, '#8a5636', m, y, 0.34);
+      C.dot(r + 0.42, '#f0d3a0', m, y, 0.3, 0, 40); C.ring(r + 0.42, 0.14, '#7a4a2d', m, y, 0.34);
       for (let k = 0; k < 12; k++) C.pin(m + Math.cos(k / 12 * 6.283) * (r + 0.26), y + Math.sin(k / 12 * 6.283) * (r + 0.26), 0.33, 0.07);
-      const saw = this.saw = new THREE.Group(); saw.position.set(m, y, 0.42); f.add(saw); blade(saw, r);
-      // what has been sawn today, stacked under the eaves
-      if (w > 12) { const X = q.X[q.X.length - 2] + 0.6; for (let k = 0; k < 6; k++) { const j = k < 3 ? k : k < 5 ? k - 2.5 : 1; C.log(X + j * 0.8 + 0.4, GROUND + 0.4 + (k < 3 ? 0 : k < 5 ? 0.68 : 1.36), 0.62, 0.39); } }
+      const saw = this.saw = piece('mill_kit', 'saw', r * 2.06, 0.5, 0.5); saw.position.set(m, y, 0.46); f.add(saw);
+      // what has been sawn today, under an awning of its own
+      if (w > 12) {
+        const X = s.b - 3.1; C.piece('awning', 5, X, GROUND + 3.3, 0.62, 0, 'mill_kit'); C.piece('planks', 2, X + 1.1, GROUND + 1, 0.4, 0, 'mill_kit');
+        for (let k = 0; k < 3; k++) C.log(X - 1.75 + (k < 2 ? k * 0.8 : 0.4), GROUND + 0.4 + (k < 2 ? 0 : 0.68), 0.62, 0.39);
+      }
     },
     roof(C, g, s) {
-      C.roof(s.a, s.b, s.top + 0.9, { c: '#4f9a63', rise: 3, trim: this.trim });
-      const x = s.a + (s.b - s.a) * 0.76, y = s.top + 2.6, p = (r, h, c, yy) => C.put(new THREE.CylinderGeometry(r, r, h, 20), 'balsa', c, x, yy, -0.2); p(0.42, 2.4, '#8d98a5', y + 1.2); p(0.52, 0.16, '#6d7884', y + 0.9); p(0.52, 0.16, '#6d7884', y + 2.2);
-      C.put(new THREE.ConeGeometry(0.8, 0.5, 20), 'balsa', '#e2574c', x, y + 2.85, -0.2);
+      C.piece('flue', 1.9, s.a + (s.b - s.a) * 0.76, s.top + 4.6, -0.75, 0, 'mill_kit');
+      C.roof(s.a, s.b, s.top + 0.9, { tex: 'millroof', c: '#ffffff', rise: 3, rows: 1, trim: this.trim });
     },
     inside(C, g, s) {
       const c = '#5f3f2a', X = within(C, s, this, { c, turn: true }); for (const x of X) post(C, x, s, c);

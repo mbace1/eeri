@@ -1353,6 +1353,12 @@ s.listen(0, '127.0.0.1', async () => {
       [i, want], { timeout: ms(15000) }).then(() => true).catch(() => false);
     ok(`site ${i + 1} wears its own world (${want})`, got,
       'world=' + await p.evaluate(() => window.__eeri.debug.world()));
+    const ends = await p.evaluate(() => {
+      const w = window.__eeri.debug.levelObj().w, far = {}; window.__eeri.scene.updateMatrixWorld(true);
+      window.__eeri.scene.traverse((o) => { const k = /^\w+\/(sky|skyline|far|mid|near)\b/.exec(o.name || '')?.[1]; if (!k) return; o.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); far[k] = Math.max(far[k] ?? -1e9, m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).max.x - w); }); });
+      return far;
+    });
+    ok(`${want}: every painted sheet goes on past the end of the level`, ['sky', 'skyline', 'far', 'mid', 'near'].every((k) => ends[k] > ({ sky: 70, skyline: 55 }[k] || 25)), JSON.stringify(ends));
   }
   await p.evaluate(() => window.__eeri.debug.goSite(0));
   await p.waitForFunction(() => window.__eeri.debug.world() === 'groundworks'

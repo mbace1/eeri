@@ -744,9 +744,12 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // the sky is a layer like any other now — the crafted paper sky ships as a
   // PNG through the same seam, and drawSky stays as its code placeholder
   const liveSky = await getLayerTexture(world, 'sky');
-  mounted.push(...mountLayer(scene, LAYER_RECTS.sky,
+  const sky = mountLayer(scene, LAYER_RECTS.sky,
     liveSky || paintCanvas({ ...LAYER_RECTS.sky, tint: 0, draw: drawSky }),
-    `${world}/sky${liveSky ? '' : ' (painted)'}`));
+    `${world}/sky${liveSky ? '' : ' (painted)'}`);
+  // …and once more, turned over, as every sheet below is: it stopped two thirds of the way
+  // along the longer levels, with a straight edge down the sky where it did
+  mounted.push(...sky, ...sky.map((m) => { const q = m.clone(); q.scale.x *= -1; q.position.x = 2 * LAYER_RECTS.sky.x1 - m.position.x; scene.add(q); return q; }));
   // (There was a sixth, `fore`: four posts to a world, standing in front of everything
   // and fading to a ghost as he came near. The playtest called it a glitch.)
   for (const name of ['skyline', 'far', 'mid', 'near']) {

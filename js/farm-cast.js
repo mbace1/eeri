@@ -20,7 +20,9 @@ const MOSS = { lump: [8, 8, 162, 265], moss: [178, 8, 276, 248], hang: [462, 8, 
 export const RESIDENTS = { bat: [833, 784, 429, 330], beaver: [1371, 446, 405, 330], crab: [440, 446, 438, 330], drip: [886, 446, 221, 330], farmgirl: [449, 8, 225, 430], forklift: [1270, 784, 350, 330], frog: [8, 446, 424, 330], grandma: [8, 8, 211, 430], grandpa: [227, 8, 214, 430], hedgehog: [8, 784, 455, 330], mixer: [1262, 8, 351, 330], mole: [682, 8, 232, 330], moth: [471, 784, 354, 330], owl: [1115, 446, 248, 330], paint: [922, 8, 332, 330] };
 // what is in the farmhouse, off art-src/tools/build-front.py
 const FURNITURE = { bed: [612, 477, 201, 141], bench: [421, 477, 183, 148], books: [262, 8, 143, 227], bunk: [495, 269, 196, 189], clock: [8, 8, 115, 253], fire: [623, 8, 186, 218], lamp: [131, 8, 123, 244], night: [254, 477, 159, 150], piano: [8, 269, 209, 200], sheepart: [255, 637, 142, 110], sofa: [8, 477, 238, 152], table: [699, 269, 158, 158], teddy: [821, 477, 109, 141], tractor: [124, 637, 123, 120], wardrobe: [413, 8, 202, 220], washing: [225, 269, 262, 196], yarn: [8, 637, 108, 127] };
-const SHEET = { farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// the sawmill, off art-src/tools/build-mill.py
+const SAWMILL = { door: [8, 8, 235, 216], open: [251, 8, 291, 216], window: [550, 8, 190, 202], saw: [748, 8, 232, 232], ends: [8, 248, 89, 228], awning: [105, 248, 310, 89], flue: [423, 248, 136, 223], planks: [567, 248, 206, 208] };
+const SHEET = { mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {

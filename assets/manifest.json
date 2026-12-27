@@ -705,6 +705,21 @@
       "status": "live",
       "_note": "windows, doors, chimney, bales, mud and wall pictures (js/farm-cast.js)"
     },
+    "mill_kit": {
+      "file": "2d/mill_kit_v1.webp",
+      "status": "live",
+      "_note": "the sawmill: window, saw, awning, flue, planks (js/farm-cast.js)"
+    },
+    "millwall": {
+      "file": "2d/millwall_v1.webp",
+      "status": "live",
+      "_note": "the sawmill: logs"
+    },
+    "millroof": {
+      "file": "2d/millroof_v1.webp",
+      "status": "live",
+      "_note": "the sawmill: shingles"
+    },
     "farmwall": {
       "file": "2d/farmwall_v1.webp",
       "status": "live",
