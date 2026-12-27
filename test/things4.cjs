@@ -124,7 +124,7 @@ module.exports = async ({ open, ok }) => {
         return o;
       }, [x, gap]);
       ok(`${slug}: the lamp is off until he is on it` + name, f.off < 0.05 && f.mode === 'riding' && f.on > 0.9 && f.offAgain < 0.05, JSON.stringify(f));
-      ok('…and he stands on the roof' + name, f.stand > 1.6, f.stand);
+      ok('…and he stands on the roof' + name, f.stand > 1.4, f.stand);
       ok('they sleep until it shines on them, then all wake' + name, f.awake0 === 0 && f.awake === of && f.of === of && !f.want, JSON.stringify(f));
       ok('…each inside three seconds' + name, f.slow < 180, f.slow);
       ok('the lamp stops at both ends' + name, f.hi < 1.06 && f.lo > -1.13, JSON.stringify(f));

@@ -2,13 +2,13 @@
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=83';
-import { craftMat, craftBox } from './craft.js?v=83';
-import { piece } from './farm-cast.js?v=83';
-import { Person, isFamily } from './family.js?v=83';
-import { rise } from './land-parts.js?v=83';
-import { GROUND } from './parts.js?v=83';
-import { t as tr } from './lang.js?v=83';
+import { mix, PAL } from './palette.js?v=84';
+import { craftMat, craftBox } from './craft.js?v=84';
+import { piece } from './farm-cast.js?v=84';
+import { Person, isFamily } from './family.js?v=84';
+import { rise } from './land-parts.js?v=84';
+import { GROUND } from './parts.js?v=84';
+import { t as tr } from './lang.js?v=84';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -29,7 +29,7 @@ const CAST = {
   mole: [1.75, 0], paint: [1.7, 0], mixer: [2, 0], frog: [1.4, 0], crab: [1.45, 0], drip: [1.55, 0], owl: [1.85, 0], beaver: [2, 0], hedgehog: [1.4, 0], moth: [1.8, 0.9], bat: [1.6, 1], forklift: [2.05, 0],
   grandma: [2.75, 0], grandpa: [2.8, 0], farmgirl: [2.15, 0],
 };
-const HOME = { family: ['grandpa', 'farmgirl'] };
+const HOME = { family: ['grandpa', 'farmgirl'], field: ['grandma', 'farmgirl'] };
 
 let bubbles = {};
 function bubble(word) {                                                  // a word on a card. He can almost read

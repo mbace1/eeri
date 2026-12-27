@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=83';
-import { EARTH_FOR } from './ground.js?v=83';
-import { grass, grassTop } from './paper.js?v=83';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=83';
+import { PAL, mix } from './palette.js?v=84';
+import { EARTH_FOR } from './ground.js?v=84';
+import { grass, grassTop } from './paper.js?v=84';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=84';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=83';
-import { ROOMS, LAB } from './rooms.js?v=83';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=83';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=84';
+import { ROOMS, LAB } from './rooms.js?v=84';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=84';
 
 export { ROOMS, LAB };
 const EPS = 0.001;

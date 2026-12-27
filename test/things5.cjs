@@ -43,5 +43,22 @@ module.exports = async ({ open, ok }) => {
     });
     ok('the tractor eats the haystack, and the lane is open' + name, d.tractor && d.left === 0 && d.x > 149 && d.y > 3.9, J(d));
     await p.context().close();
+
+    // 5-2, THE HARVEST: the field, and what it is for
+    p = await open('5-2', opt);
+    const e = await p.evaluate(() => {
+      const E = () => S().more.find((q) => q.type === 'Harvest' && q.rows !== undefined && q.of > 150), o = {}, X = () => __eeri.exc;
+      __eeri.debug.setPos(6, 4.02); play([], 10); o.wade = play(['right'], 400, () => P.x > 20);                    // nobody is stopped by wheat
+      __eeri.debug.setPos(24.6, 4.02); play([], 5); play(['right'], 20); let up = 0; for (let k = 0; k < 160; k++) { play([], 1); up = Math.max(up, P.y); } o.up = up;
+      __eeri.debug.setPos(62.6, 4.02); play([], 20); o.cut0 = E().cut; play(['action'], 4); play([], 90); o.mode = __eeri.mode();
+      play(['jump'], 60); o.early = E().rows;                                                                         // nothing comes out of an empty box
+      o.t = play(['right'], 1200, () => X().near); play([], 60); o.cut = E().cut; o.of = E().of; o.full = X().full; play(['right'], 120); o.edge = X().x + X().hw;
+      play(['jump'], 4); play([], 160); o.one = E().rows; for (let k = 0; k < 9 && E().rows < 4; k++) { play(['jump'], 4); play([], 70); } o.rows = E().rows;
+      play([], 30); play(['action'], 4); play([], 90); o.out = __eeri.mode(); go(700, () => P.x > 108); o.x = P.x; o.y = P.y; return o;
+    });
+    ok('the wheat lets him through, and the board throws him' + name, e.wade < 400 && e.up > 10, J(e));
+    ok('the reel eats every stalk, and the box is full' + name, e.mode === 'riding' && e.cut0 === 0 && e.early === 0 && e.cut === e.of && e.full > 0.95 && e.edge < 99.2, J(e));
+    ok('one press pours a quarter of it, four fill the bin, and he walks over' + name, e.one === 1 && e.rows === 4 && e.out === 'foot' && e.x > 108 && e.y > 3.9, J(e));
+    await p.context().close();
   }
 };

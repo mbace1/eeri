@@ -84,11 +84,11 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('his second site starts empty', await code(p) === '1oooooooooo');
     ok('nothing here counted as playing the campaign', await p.evaluate(() => { const s = JSON.parse(localStorage.eeriSave); return !Object.values(s.lv).some((l) => l.done || l.g.length || l.f.length); }));
     await p.goto('about:blank'); await p.goto(base + '?skip'); await until(p, () => window.__eeri && !document.getElementById('boot'));
-    ok('close it and come back: the campaign is where he left it', await p.evaluate(() => window.__eeri.site()) < 13);
+    ok('close it and come back: the campaign is where he left it', await p.evaluate(() => window.__eeri.site()) < 14);
     await p.evaluate(() => window.__eeri.debug.maker.open(0)); await ready(p);
     ok('…and so is his site', await code(p) === mine, await code(p));
     await p.tap('#makerSwipe .exit');
-    ok('the cross goes back to the game', await until(p, () => window.__eeri.site() < 13 && !window.__eeri.debug.transitioning() && !document.getElementById('maker')));
+    ok('the cross goes back to the game', await until(p, () => window.__eeri.site() < 14 && !window.__eeri.debug.transitioning() && !document.getElementById('maker')));
   };
 
   const pad = async () => {

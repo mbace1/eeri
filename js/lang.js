@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v19.4';
+export const VERSION = 'v19.5';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -48,7 +48,7 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'GROUNDWORKS', n1: 'THE SCAFFOLD', n2: 'THE HIGH WALL', n3: 'THE WET TRENCH',
     n4: 'THE PIPE RUN', n5: 'THE PUMPHOUSE', n6: 'THE CUT BANK', n7: 'THE TIMBER LIFT',
-    n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS', n12: 'THE FARM',
+    n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS', n12: 'THE FARM', n13: 'THE HARVEST',
     b0: 'the tower', b1: 'the pumphouse', b2: 'the lodge', b3: 'the depot', b4: 'the barn',
     mResume: 'carry on',
     mRestart: 'start this bit again',
@@ -101,7 +101,7 @@ export const STRINGS = {
     hDig: 'Ⓐ  DIG!',
     hFell: 'Ⓐ  SAW!',
     hFlatten: '▶  SQUASH IT!',
-    hDrain: 'Ⓐ  PUMP!',
+    hDrain: 'Ⓐ  PUMP!', hPour: 'Ⓐ  POUR!',
     hRise: '▲  UP YOU GO!',
     hAimUp: '▲  SHINE ON IT!',
     hAimDown: '▼  SHINE ON IT!', hHoseUp: '▲  WASH IT!', hHoseDown: '▼  WASH IT!',
@@ -132,7 +132,7 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'KAIVUUTYÖT', n1: 'TELINEET', n2: 'KORKEA MUURI', n3: 'MÄRKÄ OJA',
     n4: 'PUTKIREITTI', n5: 'PUMPPAAMO', n6: 'JYRKKÄ RINNE', n7: 'TUKKIEN NOSTO',
-    n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT', n12: 'MAATILA',
+    n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT', n12: 'MAATILA', n13: 'ELONKORJUU',
     b0: 'torni', b1: 'pumppaamo', b2: 'maja', b3: 'varikko', b4: 'lato',
     mResume: 'jatka',
     mRestart: 'aloita tämä kohta alusta',
@@ -178,7 +178,7 @@ export const STRINGS = {
     hDig: 'Ⓐ  KAIVA!',
     hFell: 'Ⓐ  SAHAA!',
     hFlatten: '▶  AJA YLI!',
-    hDrain: 'Ⓐ  PUMPPAA!',
+    hDrain: 'Ⓐ  PUMPPAA!', hPour: 'Ⓐ  KAADA!',
     hRise: '▲  YLÖS!',
     hAimUp: '▲  VALAISE!',
     hAimDown: '▼  VALAISE!', hHoseUp: '▲  PESE!', hHoseDown: '▼  PESE!',
@@ -209,7 +209,7 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'つちほり', n1: 'あしば', n2: 'たかい かべ', n3: 'みずびたしの みぞ',
     n4: 'パイプの みち', n5: 'ポンプごや', n6: 'けわしい がけ', n7: 'まるたはこび',
-    n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり', n12: 'ぼくじょう',
+    n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり', n12: 'ぼくじょう', n13: 'むぎの しゅうかく',
     b0: 'とう', b1: 'ポンプごや', b2: 'やまごや', b3: 'しゃこ', b4: 'なや',
     mResume: 'つづける',
     mRestart: 'ここからやりなおす',
@@ -258,7 +258,7 @@ export const STRINGS = {
     hDig: 'Ⓐ  ほろう！',
     hFell: 'Ⓐ  きろう！',
     hFlatten: '▶  ぺちゃんこ！',
-    hDrain: 'Ⓐ  すいあげよう！',
+    hDrain: 'Ⓐ  すいあげよう！', hPour: 'Ⓐ  いれよう！',
     hRise: '▲  うえへ！',
     hAimUp: '▲  てらそう！',
     hAimDown: '▼  てらそう！', hHoseUp: '▲  あらおう！', hHoseDown: '▼  あらおう！',

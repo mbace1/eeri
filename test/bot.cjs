@@ -32,7 +32,7 @@ module.exports.BOT = `async (budgetMs) => {
   // "finished" is not enough — count what it COST. Losing the ride means
   // walking back and reading the machine again; more than a couple of those
   // in one level is a hostile arrangement even though it is passable.
-  let rideLosses = 0, wasRiding = false, along = 0;
+  let rideLosses = 0, wasRiding = false, along = 0, lastM = -99, still = 0;
 
   const need = () => {
     // what, if anything, only the machine can clear — and where it is
@@ -51,6 +51,9 @@ module.exports.BOT = `async (budgetMs) => {
     if (d.flooded && E.debug.flooded && E.debug.flooded() && !E.debug.flooded().cleared) {
       return { at: d.flooded.c0, verb: 'down' };
     }
+    // WORLD 5: the harvest. Drive through the field to the bin, and hold the verb.
+    const field = ((E.debug.events && E.debug.events().more) || []).find((e) => e.type === 'Harvest' && e.bin && e.rows < 4);
+    if (field) return { at: field.bin, verb: 'down' };
     const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
     if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
     // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
@@ -115,8 +118,11 @@ module.exports.BOT = `async (budgetMs) => {
         continue;
       }
       // drive at the job, then hold the verb
+      // (the digger and the crane stop at arm's length by themselves: when it
+      // is close and will not go any nearer, that is the place to work from)
       const dx = job.at - m.x;
-      if (Math.abs(dx) > 2.2) {
+      if (Math.abs(m.x - lastM) > 0.004 || Math.abs(dx) > 9) { lastM = m.x; still = Date.now(); }
+      if (Math.abs(dx) > 2.2 && Date.now() - still < 1200) {
         E.debug.release('down');
         E.debug.press(dx > 0 ? 'right' : 'left');
         E.debug.release(dx > 0 ? 'left' : 'right');

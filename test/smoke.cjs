@@ -1341,7 +1341,7 @@ s.listen(0, '127.0.0.1', async () => {
   // fetch check fails on `bucket_v1.glb` alone. Kept while it is still
   // `placeholder` because the gap is in the tour, not in the asset, and
   // finding it again the hard way is worth more than one `goSite`.
-  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift'], [12, 'farm']]) {
+  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift'], [12, 'farm'], [13, 'farm']]) {
     await p.evaluate((n) => { window.__eeri.debug.goSite(n, n === 3); }, i);
     // …once by train, which is how he gets there (test/journey.cjs looks at the ride itself)
     if (i === 3) {

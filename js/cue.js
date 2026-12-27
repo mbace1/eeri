@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=83';
+import { GLYPHS } from './glyphs.js?v=84';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -58,6 +58,8 @@ const PIC = {
   pump: () => svg(`<g opacity="0.55"><path d="M1 17q3-3 5.500 0t5.500 0 5.500 0 5.500 0v6H1z"/></g>
     <path d="M9 21V5h9" fill="none" stroke="currentColor" stroke-width="3"/>
     <path d="M19 8q3 4 0 5-3-1 0-5z"/>`),
+  // a spout, and a heap of grain under it
+  pour: () => svg(`<path d="M1 5h11l4 3v3h-4l-2-2H1z"/><path d="M14 12v5" stroke="currentColor" stroke-width="3" stroke-dasharray="2 1.500"/><path d="M4 23q10-10 19 0z" opacity="0.55"/>`),
   // a hook and a girder
   lift: () => svg(`<path d="M12 1v5a2.500 2.500 0 1 1-2.500 2.500" fill="none" stroke="currentColor" stroke-width="2"/>
     <path d="M12 11 4 16M12 11l8 5" stroke="currentColor" stroke-width="1.4"/><path d="M2 16h20v2H2zM2 20h20v2H2zM5 18h2v2H5zM11 18h2v2h-2zM17 18h2v2h-2z"/>`),
@@ -85,6 +87,7 @@ const SHOW = {
   fell:      { pic: ['fell'], call: ['tJ'] },
   flatten:   { pic: ['flatten'], call: ['tR'] },
   drain:     { pic: ['pump'], call: ['tJ'] },
+  pour:      { pic: ['pour'], call: ['tJ'] },
   sling:     { pic: ['lift'], call: ['tJ'] },
   carry:     { pic: ['lift'], call: ['tR'] },
   seat:      { pic: ['lift'], call: ['tJ'] },

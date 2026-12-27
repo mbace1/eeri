@@ -1,15 +1,15 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=83';
-import { craftMat, craftBox } from './craft.js?v=83';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=83';
-import { GROUND } from './parts.js?v=83';
+import { mix, PAL } from './palette.js?v=84';
+import { craftMat, craftBox } from './craft.js?v=84';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=84';
+import { GROUND } from './parts.js?v=84';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 
 /** Bits of wool, feather or straw that go up and float down. */
-class Fluff {
+export class Fluff {
   constructor(scene, make, n) { this.list = Array.from({ length: n }, () => { const m = make(); m.visible = false; scene.add(m); return { m, t: 9 }; }); this.k = 0; }
   puff(x, y, n, k = 1) { for (; n > 0; n--) { const f = this.list[this.k++ % this.list.length]; f.t = 0; f.vx = rnd(-3, 3) * k; f.vy = rnd(2, 6) * k; f.s = rnd(-7, 7); f.m.position.set(x + rnd(-0.4, 0.4), y, rnd(0.2, 0.9)); f.m.visible = true; } }
   update(dt) {
@@ -19,7 +19,7 @@ class Fluff {
     }
   }
 }
-const bit = (geo, colours) => { let k = 0; const ms = colours.map((c) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })); return () => new THREE.Mesh(geo, ms[k++ % ms.length]); };
+export const bit = (geo, colours) => { let k = 0; const ms = colours.map((c) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide })); return () => new THREE.Mesh(geo, ms[k++ % ms.length]); };
 
 // ---- a sheep to bounce on ------------------------------------------------------------
 const UP = 17.5;               // as a tarp (js/kid.js)

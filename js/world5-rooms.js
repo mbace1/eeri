@@ -3,12 +3,14 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { hill, boltHill, indoors } from './land-parts.js?v=83';
-import { rest, athome } from './rest-parts.js?v=83';
-import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND } from './parts.js?v=83';
-import { sheep, hens, piglets, bales } from './farm-parts.js?v=83';
+import { catapult } from './world3-parts.js?v=84';
+import { hill, boltHill, indoors } from './land-parts.js?v=84';
+import { rest, athome } from './rest-parts.js?v=84';
+import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates } from './parts.js?v=84';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=84';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
+const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
 const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [167.5, 1.6], [171.5, 4], [173, 4], [179, 0]];
 
 export const WORLD5_ROOMS = [
@@ -64,6 +66,47 @@ export const WORLD5_ROOMS = [
       shot(82, 99, { z: 40, y: 3.4, lead: 3 }),
       shot(135, 151, { z: 40, y: 3.7, lead: 4, minW: 13.5 }),
       shot(151, 188, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+    ],
+  },
+  {
+    name: 'LEVEL 14 — THE HARVEST',
+    idea: 'eat the field, and pour the road',
+    w: 186,
+    parts: [
+      ground(), startAt(4.5),
+
+      // ── 1 · THE WHEAT ── taller than he is, and somebody is in there
+      wheat(8, 19), boltRun(5, 9, 18), boltRun(6, 9, 18), hens(13, 16, 18),
+
+      // ── 2 · THE BOARD ── the favourite thing in the wood, on the farm
+      catapult(24, 32.5, 10, 3.7),
+      ledge(31, 38, 9), boltRun(10, 32, 38), golden(12, [37]),
+      boltRun(5, 29, 39),
+      hill(...RISE), boltHill(RISE, 42, 57),
+
+      // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
+      checkpoint(60),
+      machine('combine', 63.5, [60.5, 97]),
+      harvest(68, 92, 99, 105),
+      boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
+      boltRun(5, 99, 105), boltRun(6, 100, 104),
+
+      // ── A BREATH ──
+      ...rest(110, 'field', 1),
+
+      // ── 4 · THE FENCE ── one push, all the way home
+      dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
+      sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
+      crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
+      flagAt(179, true),
+      exitAt(182.5),
+
+      shot(4, 23, { z: 39, y: 3.6, lead: 3 }),
+      shot(23, 41, { z: 41, y: 5, lead: 2, minW: 12 }),
+      shot(41, 60, { z: 40, y: 3.8, lead: 3 }),
+      shot(60, 98, { z: 41, y: 3.8, lead: 5, minW: 14 }),
+      shot(98, 111, { z: 40, y: 3.4, lead: 3 }),
+      shot(146, 186, { z: 40, y: 3.8, lead: 4, minW: 13 }),
     ],
   },
 ];

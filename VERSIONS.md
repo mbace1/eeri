@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v19.5 — The harvest
+
+- **A second farm level, 5-2, THE HARVEST.** It opens in a wheat field taller than he is, that
+  parts for him and closes behind.
+- **The combine harvester.** Drive it through the wheat: the red reel eats the field, the box
+  behind the cab fills up, and the spout swings out by itself at an empty bin in the road.
+  Press to pour. Four presses, and the bin is the road. A hen rides up on the grain.
+- The tree catapult and the row of falling boards are on the farm too.
+- **The farm family move.** They wave, talk, blink, and grandpa drinks from his mug.
+
 ## v19.4 — Real machines
 
 - **Every machine he drives is new, built from its own drawing**: the digger, the crane, the

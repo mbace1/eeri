@@ -1,7 +1,7 @@
 // EERI: World 5's own parts (the farm). Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the
 // set is js/farm-events.js, and the animals are js/farm-cast.js.
-import { GROUND, H } from './parts.js?v=83';
+import { GROUND, H } from './parts.js?v=84';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 
@@ -48,3 +48,25 @@ export const bales = (x1, x2, c0, c1) => ({
     },
   },
 });
+
+// THE HARVEST. A field of wheat taller than he is, `w0` to `w1`, and past the end of it an
+// empty bin, `c0` to `c1`: seven wide, so nobody jumps it. The combine (js/combine.js) eats
+// the one and pours it into the other, and then the bin is full and it is the road.
+export const harvest = (w0, w1, c0, c1) => ({
+  kind: 'harvest', w0, w1, c0, c1,
+  stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
+  pit: { c0, c1, backX: c0 - 2 }, blocksMachine: true,
+  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'reap' },
+  event: {
+    type: 'Harvest', w0, w1, c0, c1, asks: [c0], busy: { x: (w0 + c1) / 2, r: (c1 - w0) / 2 + 2 },
+    finished: (g) => { for (let c = c0; c <= c1; c++) for (let cy = 0; cy < GROUND; cy++) g[H - 1 - cy][c] = 'G'; },
+    check: (r, solidAt, note) => {
+      flat('the wheat', w0, c0 - 1, solidAt, note); flat('the far side of the bin', c1 + 1, c1 + 3, solidAt, note);
+      if (c1 - c0 !== 6) note(`the grain bin is ${c1 - c0 + 1} wide: seven, so that nobody jumps it`);
+      if (w1 > c0 - 5) note(`the wheat comes too close to the bin at x=${c0}: the combine has to stand there`);
+    },
+  },
+});
+
+// WHEAT on its own, with nothing to do in it but run through and be hidden.
+export const wheat = (w0, w1) => ({ kind: 'wheat', w0, w1, event: { type: 'Harvest', w0, w1, asks: [], busy: null, check: (r, solidAt, note) => flat('the wheat', w0, w1, solidAt, note) } });

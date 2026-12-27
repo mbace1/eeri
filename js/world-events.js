@@ -1,13 +1,14 @@
 // EERI: what happens on its own in Worlds 2 to 4, one file a world.
 // A part (js/world?-parts.js, which knows no three.js) carries
 // `event: { type, … }`; the class of that name here is what stands in the set.
-import { WORLD2 } from './world2-events.js?v=83';
-import { WORLD3 } from './world3-events.js?v=83';
-import { PLAY } from './play-events.js?v=83';
-import { WORLD4 } from './world4-events.js?v=83';
-import { WASH } from './washer.js?v=83';
-import { FARM } from './farm-events.js?v=83';
-import { REST } from './rest-events.js?v=83';
-import { LAND } from './land-events.js?v=83';
+import { WORLD2 } from './world2-events.js?v=84';
+import { WORLD3 } from './world3-events.js?v=84';
+import { PLAY } from './play-events.js?v=84';
+import { WORLD4 } from './world4-events.js?v=84';
+import { WASH } from './washer.js?v=84';
+import { FARM } from './farm-events.js?v=84';
+import { REAP } from './combine.js?v=84';
+import { REST } from './rest-events.js?v=84';
+import { LAND } from './land-events.js?v=84';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REST };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST };

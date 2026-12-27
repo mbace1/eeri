@@ -8,13 +8,13 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=83';
-import { craftMat } from './craft.js?v=83';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=83';
-import { buildExcavatorModel } from './excavator.js?v=83';
-import { buildCraneModel } from './crane.js?v=83';
-import { buildFlattenerModel } from './flattener.js?v=83';
-import { pair, chair, treads } from './wheels.js?v=83';
+import { PAL } from './palette.js?v=84';
+import { craftMat } from './craft.js?v=84';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=84';
+import { buildExcavatorModel } from './excavator.js?v=84';
+import { buildCraneModel } from './crane.js?v=84';
+import { buildFlattenerModel } from './flattener.js?v=84';
+import { pair, chair, treads } from './wheels.js?v=84';
 
 const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);
@@ -393,4 +393,39 @@ export function buildWashTruckModel() {
   const rose = new THREE.Group(); rose.rotation.z = -Math.PI / 2; rose.position.x = 0.72; g.add(rose); can(rose, 0.2, 0.16, O, 0, 0); can(rose, 0.17, 0.3, O, 0, 0.2, 0, 0, 0.32); put(rose, new THREE.TorusGeometry(0.31, 0.045, 10, 28), O, 0, 0.37).rotation.x = Math.PI / 2; can(rose, 0.29, 0.03, '#c4560c', 0, 0.37);
   for (let k = 0; k < 7; k++) { const a = k * Math.PI / 3; put(rose, new THREE.SphereGeometry(0.045, 10, 8), '#ffb06a', k < 6 ? Math.cos(a) * 0.17 : 0, 0.4, k < 6 ? Math.sin(a) * 0.17 : 0); }
   bar(g, [-0.2, 0], [-0.86, 0.02], 0.1, 0.1, INK); const o = put(g, new THREE.CapsuleGeometry(0.06, 0.5, 6, 12), RED, -0.88, 0.02); o.rotation.x = Math.PI / 2; return made;   // the handle he holds
+}
+
+// ---- World 5: the combine harvester -----------------------------------------------------
+// `made.reel` goes round, `made.spout` swings out over the front, `made.tank` is the grain in
+// it, 0 to 1, and `made.mouth` is where the grain comes out once the spout is out.
+export function buildCombineModel() {
+  const { made, n, b } = bare(buildLoaderModel()), D = drawing(700, 900, 230), { X, Y } = D, G = '#6f9e36', GD = '#587f2a', Y1 = '#f6bf2b', Y2 = '#dda01a';
+  axles(n, D, Y1, [[384, 770, 130, 1.9], [840, 738, 162, 2.0]]);
+  // the body, the skirt over the wheels, and the box for the grain
+  D.shape(b, [[256, 580], [256, 410, 0.4], [790, 410], [790, 640], [660, 760], [500, 760], [480, 620]], 1.36, G, 0, 0.14); D.block(b, 305, 455, 670, 572, 0.05, GD, 0.69, 0.1); D.block(b, 510, 640, 700, 775, 1.1, GD);
+  D.shape(b, [[238, 580], [470, 580, 0.3], [545, 635, 0.2], [670, 635], [700, 700], [660, 752], [520, 752], [480, 660], [300, 640], [238, 676]], 1.44, Y1, 0, 0.12);
+  for (const z of [-1, 1]) { D.guard(b, 840, 738, 176, 228, 0.55, 2.8, 0.42, Y1, z * 0.76); D.guard(b, 384, 770, 142, 176, 0.5, 2.7, 0.34, Y1, z * 0.76); }
+  D.shape(b, [[375, 262], [780, 262], [768, 420], [385, 420]], 1.24, Y2, 0, 0.1);
+  for (const z of [-0.7, 0.7]) D.block(b, 360, 203, 788, 272, 0.16, Y1, z, 0.1); for (const x of [[360, 396], [752, 788]]) D.block(b, x[0], 203, x[1], 272, 1.5, Y1, 0, 0.1);
+  const heap = made.tank = new THREE.Group(); heap.position.set(X(574), Y(262), 0); b.add(heap);
+  const pile = put(heap, new THREE.SphereGeometry(1, 26, 14, 0, Math.PI * 2, 0, Math.PI / 2), craftMat('#f2c14a', 'felt')); pile.scale.set(0.78, 0.5, 0.6);
+  // the cab
+  D.block(b, 775, 470, 1088, 610, 1.24, G, 0, 0.1); D.block(b, 838, 505, 1110, 575, 1.34, G, 0, 0.1);
+  cab(b, n, { back: X(812), front: X(1072), sill: [1.8, 1.8], top: 3.36, c: G, wide: 1.06, glass: 2.3 }); seat(n, X(890), 1.42, Y1);
+  // the header: green sides, a yellow arm to the axle, teeth along the floor
+  const Z = 0.98; for (const z of [-Z, Z]) {
+    D.shape(b, [[990, 640, 0.12], [1035, 640], [1240, 745, 0.2], [1340, 760, 0.3], [1345, 892], [990, 892]], 0.12, G, z, 0.12);
+    bar(b, [X(1048), Y(602)], [X(1243), Y(705)], 0.27, 0.16, Y1, z * 1.06); pin(b, 0.18, 0.2, Y1, X(1243), Y(705), z * 1.08); pin(b, 0.1, 0.26, Y2, X(1243), Y(705), z * 1.08);
+  }
+  D.block(b, 985, 660, 1012, 890, 1.9, GD, 0, 0.05); D.block(b, 1000, 862, 1345, 892, 1.9, GD, 0, 0.05);
+  for (let k = 0; k < 9; k++) { const t = put(b, new THREE.ConeGeometry(0.075, 0.36, 8), Y1, X(1380), Y(872), -0.8 + k * 0.2); t.rotation.z = -Math.PI / 2; }
+  const reel = made.reel = new THREE.Group(); reel.position.set(X(1243), Y(705), 0); b.add(reel); const R = 0.52;
+  can(reel, 0.07, 1.86, RED, 0, 0, 0, Math.PI / 2);
+  for (const z of [-0.84, 0.84]) { ring(reel, R, 0.062, RED, 0, 0, z); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; bar(reel, [Math.cos(a) * R, Math.sin(a) * R], [-Math.cos(a) * R, -Math.sin(a) * R], 0.09, 0.08, RED, z); } }
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; can(reel, 0.05, 1.72, RED, Math.cos(a) * R, Math.sin(a) * R, 0, Math.PI / 2); }
+  // the spout, on the far side: it lies along the top until there is somewhere to pour
+  const sp = made.spout = new THREE.Group(); sp.position.set(X(690), 3.16, -0.62); b.add(sp); pin(sp, 0.24, 0.3, Y1, 0, 0); can(sp, 0.17, 0.7, Y2, 0, -0.35);
+  bar(sp, [0, 0], [-2.35, 0.1], 0.3, 0.3, Y1); bar(sp, [-2.35, 0.1], [-2.72, -0.32], 0.34, 0.34, Y1); const lip = ring(sp, 0.17, 0.05, Y2, -2.78, -0.42); lip.rotation.set(Math.PI / 2, 0, 0); lip.rotation.y = 0.7;
+  made.mouth = [X(690) + 2.78, 2.7];
+  n.boom.position.set(0, 0, 0); return made;
 }
