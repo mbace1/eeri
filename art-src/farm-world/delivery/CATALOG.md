@@ -244,3 +244,22 @@ Farm animal pack A02 — artist self-QA, pending final owner review (28 December
 - `animals/cat-whole.png`, `animals/cat-parts.png` — sleepy striped grey cat, cream paws/chest, orange yarn ball.
 
 Self-QA art delivery only; no runtime modifications or rig validation.
+
+Forest animal pack Q01 — artist self-QA, pending final owner review (28 December 2026):
+
+12 PNGs complete the six forest animals specified in pack Q. Each whole puppet is 1024×1024 RGBA, right-facing, with both visible paw soles at y925 (verified by two separate alpha spans) and ample padding. Use authored in-game heights (moose 2.6, bear 1.4, fox 1.0, hare 0.8, squirrel 0.6, badger 0.9) for relative scale. Each 1536×1024 RGBA parts sheet has eight isolated groups in the same 4×2 layout: body, open-eye head, blink head, joyful open-mouth head; front leg, rear leg, tail and accessory. All four body joints are marked, with matching head/leg/tail pins. Minimum main group bbox clearance is 87 px; art was inspected over a contrasting cyan background to reject stray adjacent slivers and alpha residue. Moose antlers stay attached to each head variant; improved fox brush shape is distinct from the squirrel's russet curled wool tail. Badger tail-root body pin added; squirrel front paw corrected to standing baseline. Parts are visually matched references, not a literal pixel decomposition — scale to body/leg proportions and align joints when assembling the rig.
+
+- `animals/moose-whole.png` — dark brown shaggy felt, long pale legs, broad corrugated-card antlers.
+- `animals/moose-parts.png` — matching three antler/head states and birch twig with leaves.
+- `animals/bear-whole.png` — friendly rounded brown felt cub, cream muzzle and round ears.
+- `animals/bear-parts.png` — matching head expressions and honey pot.
+- `animals/fox-whole.png` — bright orange felt, cream chest, black socks, long orange brush with cream tip.
+- `animals/fox-parts.png` — matching separated brush tail and card leaf.
+- `animals/hare-whole.png` — grey-brown felt, long ears, strong rear haunch, white cotton tail.
+- `animals/hare-parts.png` — asymmetric front/rear legs and clover.
+- `animals/squirrel-whole.png` — red-brown felt, tufted ears, oversized russet wool curl.
+- `animals/squirrel-parts.png` — matching tufted heads, curled tail and layered paper pine cone.
+- `animals/badger-whole.png` — grey felt, black/cream striped face, broad cream-clawed paws.
+- `animals/badger-parts.png` — matching head states, tail-root pin and heap of earth.
+
+Artist self-QA art delivery only, as authorized by owner. No runtime, animation rig, scene integration or gameplay claims; all original files preserved.
