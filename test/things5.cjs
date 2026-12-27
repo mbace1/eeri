@@ -37,11 +37,11 @@ module.exports = async ({ open, ok }) => {
     ok('the piglets come along, and all three get home' + name, c.with === 'with,with,lost' && c.three === 'with,with,with' && c.home === 3, J(c));
     const d = await p.evaluate(() => {
       const o = {}, press = (k, n = 4) => { play([k], n); play([], 2); }, B = () => __eeri.debug.bank();
-      __eeri.debug.setPos(136.5, 4.02); play([], 20); press('action'); play([], 90); o.mode = __eeri.mode(); o.t = 0;
+      __eeri.debug.setPos(136.5, 4.02); play([], 20); press('action'); play([], 90); o.mode = __eeri.mode(); o.t = 0; const w = __eeri.exc.n.wheels.children.map((q) => q.userData.r); o.tractor = w.length === 2 && w[0] > w[1] * 1.4;
       for (let k = 0; k < 40 && !B().cleared; k++) { if (k < 1) o.t += play(['right'], 500, () => __eeri.exc.x > 140.2); o.t += play(['jump'], 40, () => B().cleared); o.t += play([], 50, () => B().cleared); if (k % 4 === 3) o.t += play(['right'], 40); }
       o.left = B().remaining; press('action'); play([], 80); o.out = __eeri.mode(); go(900, () => P.x > 149 && P.grounded); o.x = P.x; o.y = P.y; return o;
     });
-    ok('the loader eats the haystack, and the lane is open' + name, d.left === 0 && d.x > 149 && d.y > 3.9, J(d));
+    ok('the tractor eats the haystack, and the lane is open' + name, d.tractor && d.left === 0 && d.x > 149 && d.y > 3.9, J(d));
     await p.context().close();
   }
 };

@@ -35,6 +35,7 @@ import { buildPickerModel, Picker } from './picker.js?v=82';
 import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=82';
 import { buildHayModel, overgrown } from './farm-cast.js?v=82';
 import { buildWasherModel, Washer } from './washer.js?v=82';
+import { buildTractorModel } from './tractor.js?v=82';
 import { buildFlattenerModel } from './flattener.js?v=82';
 import { SawBench, SteamVent } from './robots.js?v=82';
 import { buildJourney } from './journey.js?v=82';
@@ -479,7 +480,7 @@ async function boot() {
       excavator: { key: 'excavator', build: buildExcavatorModel },
       crane: { key: 'crane', build: buildCraneModel },
       skidder: { key: 'skidder', build: buildSkidderModel },
-      loader: { key: 'loader', build: buildLoaderModel },
+      loader: worldOf(i) === 'farm' ? { key: 'tractor', build: buildTractorModel } : { key: 'loader', build: buildLoaderModel },   // the farm has its own
       flattener: { key: 'flattener', build: buildFlattenerModel },
       pump: { key: 'pump', build: buildPumpModel },
       cherrypicker: { key: 'cherrypicker', build: buildPickerModel },

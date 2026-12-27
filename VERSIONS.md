@@ -11,6 +11,8 @@
 - Press jump, or tap, and he is there.
 - **The sawmill is a log house now**: painted logs, a mossy shingle roof, a stove pipe, and
   the big saw over the door still turning. Planks and logs wait under an awning.
+- **The farm has its own red tractor**: big wheels behind, small in front, a cab he fits in, and
+  a scoop for the haystack.
 - The sky goes on to the end of the longer levels. It used to stop, with a straight edge.
 
 ## v19.2 — Who works here
