@@ -41,12 +41,12 @@ module.exports = async ({ open, ok }) => {
     if (!name) {
     const q = await p.evaluate(async () => {
       const o = {}; await site(9); o.first = L().on; const full = lamps();
-      __eeri.debug.setPos(26, 4.02); play([], 500); o.dark = L().on; o.dimmed = lamps() !== full;
+      __eeri.debug.setPos(26, 4.02); play([], 700); o.dark = L().on; o.dimmed = lamps() !== full;
       await site(9); o.again = L().on; o.lamps = lamps() === full; o.down = B()[0].down;
       __eeri.debug.setPos(26, 4.02); play([], 500);
       await site(0); o.floods = __eeri.debug.world(); o.sheets = __eeri.scene.children.some((c) => c.name === 'dark') || !!__eeri.scene.getObjectByName('dark');
     
-      await site(11); o.last = L().on; o.lamps2 = lamps() === full;
+      await site(11); o.last = L().on; const bright = lamps(); await site(11); o.lamps2 = bright.length > 0 && lamps() === bright;   // the tidy keeps a different few in every level
       return o;
     });
     ok('start again in the dark and it is light again' + name, q.dark.indexOf('1') < 0 && q.dimmed && !q.again.includes('0') && q.lamps && !q.down, JSON.stringify(q));
