@@ -100,3 +100,16 @@ All 20 files are 1536×1024 RGBA; the fifteen lower arrangements are isolated cl
 - `front/farm-top.png` — hanging apple branch, flags, onions and lantern; four groups, ≥145 px bbox gutters; faint residual alpha cleaned.
 - `front/farm-trough.png` — trough with ducks, hand pump, bucket, bale and flowers.
 - `front/farm-wheel.png` — wagon wheel, wheat, hen, straw bale and milk jug.
+
+Approved tree pack Y (27 December 2026):
+
+- `trees/spruce.png` — five scalloped evergreen felt tiers, height 7; 1024×1536 RGBA.
+- `trees/birch.png` — golden crown, white black-marked card trunk, height 6; 1024×1536 RGBA.
+- `trees/pine.png` — blue-green cloud tiers and reddish trunk, height 7; 1024×1536 RGBA.
+- `trees/oak.png` — broad green crown, four acorns, height 6; 1024×1536 RGBA.
+- `trees/apple.png` — round green crown, six red apples, height 4.5; 1024×1536 RGBA.
+- `trees/bushes.png` — three isolated bush groups, green/berry teal/gold, ≥108 px gutters; 1536×1024 RGBA.
+- `trees/falling-parts.png` — seven isolated groups: spruce and birch crowns, trunks and stumps plus chips, ≥90 px gutters; 1536×1024 RGBA. Align cut pivots and scale to whole sprites; parts are matching designs, not exact pixel duplicates.
+- `trees/far-row.png` — muted distant forest row with transparent sky and continuous hedge; 1536×1024 RGBA. Checked side-by-side repetition for no gap at seam.
+
+Five whole trees share baseline around y=1466; crop by alpha and scale by authored game height. Assets only, no runtime changes.
