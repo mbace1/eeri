@@ -126,3 +126,16 @@ Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA, right-faci
 - `cast/paint-parts.png` — six groups: awake and asleep tins, lid, leg, brush arm, blue felt paint trail; ≥82 px group gutters.
 
 Art only; not yet rigged or integrated into gameplay.
+
+Approved character pack Z02 — pipes (27 December 2026):
+
+Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA, right-facing; scale by authored height and fit hinges/overlays to the selected body.
+
+- `cast/frog-whole.png` — plump green frog, cream/yellow belly, button eyes, height 1.
+- `cast/frog-parts.png` — six groups: full limbless body, closed-eye discs as paired overlay, inflated throat, folded and stretched hind leg, front leg; ≥48 px gutters. Fit closed-eye discs individually to their actual eye centres.
+- `cast/crab-whole.png` — round red corrugated-card crab, six legs, large and small claw, stalk eyes; height 0.9.
+- `cast/crab-parts.png` — seven groups: shell, open/closed large claw, small claw, leg, stalk eye, wheel valve; ≥47 px gutters. Duplicate legs and stalk, match hinge positions; claw closure is a narrow pinch.
+- `cast/drip-whole.png` — blue layered felt water drop with tiny feet, height 0.7.
+- `cast/drip-parts.png` — five groups: normal, squash, stretch bodies, foot, splash and two droplets; ≥85 px group gutters; align body bottom and swap poses while animating.
+
+Art only, no rig or runtime changes.
