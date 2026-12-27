@@ -1,5 +1,11 @@
 # EERI — versions
 
+## v18.3 — A proper log truck
+
+- **The log truck in 3-3 is a real one.** The painted truck cab, a trailer with
+  steel posts and wooden boards, bark on the logs and a stronger grab. No face
+  drawn on its side.
+
 ## v18.2 — Up and down
 
 The levels go somewhere now: over hills, up cliffs, and indoors.

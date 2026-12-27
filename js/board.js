@@ -9,8 +9,8 @@
 //
 // When the job is done the board gets a green tick, because he will walk past.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=76';
-import { craftBox, craftMat } from './craft.js?v=76';
+import { PAL } from './palette.js?v=77';
+import { craftBox, craftMat } from './craft.js?v=77';
 
 // which picture in the strip, by the level's place in the run
 const PHOTO = { 3: 0, 5: 1, 6: 2, 7: 5, 8: 3, 9: 4 };

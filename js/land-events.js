@@ -1,11 +1,11 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=76';
-import { craftMat, craftBox } from './craft.js?v=76';
-import { grassOver, grassTop } from './paper.js?v=76';
-import { groundPalette } from './ground.js?v=76';
-import { rise, DOOR } from './land-parts.js?v=76';
-import { GROUND, H } from './parts.js?v=76';
+import { PAL, mix } from './palette.js?v=77';
+import { craftMat, craftBox } from './craft.js?v=77';
+import { grassOver, grassTop } from './paper.js?v=77';
+import { groundPalette } from './ground.js?v=77';
+import { rise, DOOR } from './land-parts.js?v=77';
+import { GROUND, H } from './parts.js?v=77';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

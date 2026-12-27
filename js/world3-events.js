@@ -7,9 +7,10 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=76';
-import { PAL, mix } from './palette.js?v=76';
-import { craftMat, craftBox } from './craft.js?v=76';
+import { LORRY } from './world3-parts.js?v=77';
+import { PAL, mix } from './palette.js?v=77';
+import { craftMat, craftBox } from './craft.js?v=77';
+import { bareModel } from './assets.js?v=77';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -153,12 +154,25 @@ export class Stand {
   }
 }
 
+// a block with its corners rubbed round, as on the painted machines
+function block(g, w, h, d, m, x, y, z = 0, r = 0.07) {
+  r = Math.min(r, w / 2.1, h / 2.1, d / 2.1);
+  const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r;
+  s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d - r * 2, bevelThickness: r, bevelSize: r, bevelSegments: 3 }); geo.translate(0, 0, -d / 2 + r);
+  const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o;
+}
+
 // ---- the log lorry -------------------------------------------------------------------
 const log = (g, r, len, x, y, z) => {
   const o = new THREE.Group(); o.position.set(x, y, z); g.add(o);
-  const b = rod(o, r, r * 0.94, len, M(PAL.EARTH[2]), 0, 0); b.rotation.z = FLAT;
-  for (let k = 0; k < 5; k++) { const q = rod(o, r * 1.02, r * 1.02, 0.07, M(PAL.EARTH[1]), (k - 2) * len * 0.19, 0); q.rotation.z = FLAT; }
-  for (const s of [-1, 1]) for (const [q, c, e] of [[0.9, mix(PAL.EARTH[3], PAL.CLOUD, 0.5), 0.02], [0.6, PAL.EARTH[3], 0.03], [0.4, mix(PAL.EARTH[3], PAL.CLOUD, 0.5), 0.04]]) rod(o, r * q, r * q, 0.02, M(c), s * (len / 2 + e), 0).rotation.z = FLAT;
+  const side = (r0, r1, h, m, at) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 20), m); b.position.x = at; b.rotation.z = FLAT; o.add(b); return b; };
+  side(r, r * 0.95, len, M(PAL.EARTH[2], 'flutecoarse'), 0);
+  // the bark has come off in places, and branches have been
+  for (const [k, w] of [[-0.31, 0.5], [0.08, 0.34], [0.36, 0.42]]) side(r * 1.02, r * 1.02, w, M(mix(PAL.EARTH[2], PAL.EARTH[3], 0.55), 'flutecoarse'), k * len);
+  for (const [k, a] of [[-0.18, 0.5], [0.22, -0.4], [0.44, 0.9]]) { const s = rod(o, r * 0.34, r * 0.28, r * 0.9, M(PAL.EARTH[1]), k * len, Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.9 + 0.02); s.rotation.x = a; }
+  const pale = mix(PAL.EARTH[3], PAL.CLOUD, 0.5);
+  for (const s of [-1, 1]) for (const [q, c, e] of [[1.03, PAL.EARTH[1], -0.03], [0.9, pale, 0.02], [0.66, PAL.EARTH[3], 0.03], [0.5, pale, 0.04], [0.22, PAL.EARTH[3], 0.05]]) side(r * q, r * q, 0.05, M(c, 'card'), s * (len / 2 + e));
   return o;
 };
 export class Lorry {
@@ -166,22 +180,41 @@ export class Lorry {
     this.def = def; this.x = def.x0; this.vx = 0; this.t = 0; this.state = 'wait'; this.hw = LORRY.hw; this.n = 0; this.went = 0;
     level.platforms.push(this);
     const g = this.group = new THREE.Group(); g.position.set(this.x, 4, -0.1); scene.add(g);
-    const red = M(PAL.HAZARD), dk = M(PAL.DARK), st = M(PAL.STEEL[1]), ink = M(PAL.INK), pale = M(PAL.CLOUD, 'card'), glass = new THREE.MeshLambertMaterial({ color: '#9fdcf5', emissive: '#9fdcf5', emissiveIntensity: 0.35 });
-    add(g, 9.6, 0.24, 1.3, dk, 0.9, 0.72); add(g, 7, 0.14, 1.5, st, 0, 0.9);
-    for (const x of [-3, -1, 1, 3]) for (const z of [-0.72, 0.72]) add(g, 0.13, 1.15, 0.13, M(PAL.MACHINE), x, 1.4, z);
-    // the cab
-    const c = new THREE.Group(); c.position.set(4.9, 0.6, 0); g.add(c);
-    add(c, 1.7, 2.1, 1.5, red, 0, 1.15); add(c, 1.5, 0.22, 1.56, M(mix(PAL.HAZARD, PAL.INK, 0.25)), 0, 2.28); add(c, 0.5, 0.75, 1.46, red, 1.05, 0.5);
-    add(c, 0.95, 0.75, 1.54, glass, 0.2, 1.6); add(c, 0.09, 0.8, 1.4, glass, 0.86, 1.6);
-    add(c, 0.2, 1.5, 0.2, st, -0.95, 1.9, 0.5); add(c, 0.24, 0.34, 1.3, st, 1.32, 0.18);
-    for (const s of [-1, 1]) { const e = rod(c, 0.17, 0.17, 0.08, new THREE.MeshLambertMaterial({ color: '#fff2b8', emissive: '#ffe08a', emissiveIntensity: 0.7 }), 1.33, 0.6, s * 0.45); e.rotation.z = FLAT; }
-    this.wheels = [-3.2, -2.1, 1.6, 2.7, 5.3].map((x) => { const w = new THREE.Group(); w.position.set(x, 0.42, 0); g.add(w); for (const z of [-0.62, 0.62]) { rod(w, 0.42, 0.42, 0.3, ink, 0, 0, z).rotation.x = FLAT; rod(w, 0.2, 0.2, 0.34, M(PAL.MACHINE), 0, 0, z).rotation.x = FLAT; add(w, 0.08, 0.5, 0.35, pale, 0, 0, z); } return w; });
+    const st = M(PAL.STEEL[1]), ink = M(PAL.INK);
+    // THE TRAILER, cut to match the tractor: round corners, thick timber, nothing thin
+    const yel = M(PAL.MACHINE), navy = M('#2c5d92'), deep = M('#21476f'), plank = [M(PAL.EARTH[3]), M(mix(PAL.EARTH[3], PAL.EARTH[2], 0.4))];
+    block(g, 8.3, 0.3, 0.8, yel, -0.15, 0.62);
+    for (let k = 0; k < 5; k++) block(g, 6.9, 0.13, 0.27, plank[k % 2], 0, 0.93, (k - 2) * 0.29, 0.04);
+    for (const x of [-3.05, -1.02, 1.02, 3.05]) {
+      block(g, 0.3, 0.26, 1.72, navy, x, 0.84);
+      for (const z of [-0.74, 0.74]) { rod(g, 0.085, 0.085, 1.1, st, x, 1.45, z); rod(g, 0.13, 0.13, 0.2, yel, x, 2.02, z); rod(g, 0.14, 0.14, 0.16, deep, x, 1.0, z); }
+    }
+    // the wall that keeps the logs out of the cab
+    block(g, 0.2, 1.25, 1.5, navy, 3.52, 1.55); block(g, 0.26, 0.16, 1.62, yel, 3.52, 2.2); block(g, 0.26, 0.16, 1.62, yel, 3.52, 1.5);
+    // mudguard, tail lamp, and a striped board over the back wheels
+    for (const s of [-1, 1]) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.075, 8, 22, Math.PI * 0.76), yel); m.position.set(-2.7, 0.14, s * 0.66); m.rotation.z = Math.PI * 0.12; m.scale.set(1.04, 0.92, 2.6); g.add(m);
+      block(g, 0.12, 0.26, 0.26, M(PAL.HAZARD, 'card'), -4.32, 0.66, s * 0.27, 0.05);
+      for (let k = 0; k < 5; k++) block(g, 0.26, 0.2, 0.06, k % 2 ? M(PAL.CLOUD, 'card') : M(PAL.HAZARD, 'card'), -0.95 + k * 0.27, 0.62, s * 0.42, 0.03);
+    }
+    // THE TRACTOR is the painted dump truck with the tipper off it
+    this.wheels = [];
+    this.ready = bareModel('pump').then((toy) => {
+      if (!toy) return;
+      const S = 1.36, part = {}; toy.traverse((o) => { part[o.name] ??= o; });
+      part.tipper.removeFromParent();
+      const back = part.wheelR.clone(true);
+      toy.scale.setScalar(S); toy.position.set(4.0, 0, 0); g.add(toy);
+      for (const x of [-3.2, -2.2]) { const w = back.clone(true); w.scale.setScalar(S); w.position.set(x, 0.41, 0); g.add(w); this.wheels.push(w); }
+      this.wheels.push(part.wheelF, part.wheelM, part.wheelR);
+      rod(g, 0.085, 0.085, 1.5, st, 4.45, 1.75, 0.5); rod(g, 0.12, 0.12, 0.12, ink, 4.45, 2.5, 0.5);      // the exhaust
+    });
     // three logs, and where each of them lies until the grab comes for it
     this.logs = [[-0.42, 1.26], [0.42, 1.26], [0, 1.6]].map(([z, y], k) => ({ o: log(scene, 0.33, 6.4, def.x0 - 8.5 + (k - 1) * 0.35, 4.35 + (k === 1 ? 0.6 : 0), -1.5 + k * 0.1), z, y, k: 0 }));
     // the grab: it comes down out of the top of the picture on its cable
     const q = this.grab = new THREE.Group(); q.position.set(def.x0 - 8.5, 15, -0.9); scene.add(q);
-    add(q, 0.12, 16, 0.12, ink, 0, 8.6); add(q, 0.9, 0.5, 0.6, M(PAL.MACHINE), 0, 0.5);
-    this.claws = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 0.25, 0.3, 0); q.add(p); const m = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 8, 16, 2), st); m.rotation.z = s > 0 ? -1 : 2.1; m.position.y = -0.55; p.add(m); return p; });
+    add(q, 0.12, 16, 0.12, ink, 0, 8.6); block(q, 1.0, 0.5, 0.7, yel, 0, 0.55, 0, 0.12); block(q, 0.5, 0.3, 0.5, navy, 0, 0.92); rod(q, 0.2, 0.2, 0.78, ink, 0, 0.42).rotation.x = FLAT;
+    this.claws = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 0.25, 0.3, 0); q.add(p); const m = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.14, 10, 20, 2), st); m.rotation.z = s > 0 ? -1 : 2.1; m.position.y = -0.55; p.add(m); return p; });
   }
 
   top() { return 4 + [1, 1.6, 1.6, LORRY.top][this.n]; }   // on the bed, then on whatever has been laid on it

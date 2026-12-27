@@ -14,8 +14,8 @@
 // hanging off the other.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=76';
-import { craftMat, snugBox } from './craft.js?v=76';
+import { PAL } from './palette.js?v=77';
+import { craftMat, snugBox } from './craft.js?v=77';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const mesh = (parent, geo, c, x = 0, y = 0, z = 0) => {

@@ -10,9 +10,9 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=76';
+import { PAL } from './palette.js?v=77';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { suit } from './suits.js?v=76';
+import { suit } from './suits.js?v=77';
 
 const BASE = new URL('../assets/', import.meta.url);
 
@@ -162,6 +162,16 @@ export function stock(list) {
   if (!list) { shelf = null; return; }
   shelf ||= new Map();
   for (const [name, build, kind = 'models'] of list) if (!shelf.has(kind + name)) shelf.set(kind + name, loadModel(name, build, kind));
+}
+/** A model as it was made, before anybody wears it: for things that borrow a
+ *  machine's parts without being one (the log lorry). Null if it is not there. */
+export async function bareModel(name) {
+  const entry = manifest?.models?.[name];
+  if (entry?.status !== 'live') return null;
+  try {
+    const { scene } = await new GLTFLoader().loadAsync(new URL(entry.file + '?v=' + manifest.v, BASE).href);
+    paintedToy(scene); return scene;
+  } catch (e) { console.warn(`[eeri] ${name}: ${e.message}`); return null; }
 }
 export function getModel(name, buildPlaceholder, kind = 'models') {
   if (!shelf || manifest?.[kind]?.[name]?.status !== 'live') return loadModel(name, buildPlaceholder, kind);
