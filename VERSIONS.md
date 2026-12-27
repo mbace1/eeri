@@ -1,5 +1,22 @@
 # EERI — versions
 
+## v19.4 — Real machines
+
+- **Every machine he drives is new, built from its own drawing**: the digger, the crane, the
+  roller, the pump truck, the washer, the tree feller, the lift, the wheel loader and the lamp
+  truck. They are one toy family: round corners, fat wheels that turn, a face on the glass, and
+  a cab where you can see him sitting.
+- **The tree feller looks like one**: six wheels, a bent green arm, two yellow jaws, rollers,
+  and a big round saw.
+- **The log lorry** is a real one, with a trailer, orange posts, and somebody at the wheel.
+- The lift's arm bends at an elbow, up and over the cab. Nothing slides out of anything.
+- The pump truck fills up behind a round window. The washer carries a jar of water, and he
+  stands on the lid.
+- **They work from arm's length.** The digger and the crane stop in front of the bank and the
+  wall, so you see the bucket bite and the ball hit.
+- **Houses are painted**: a row of card houses in World 1, a pump station in World 2 with round
+  windows, a depot with shutters and warm lamps in World 4.
+
 ## v19.3 — The train
 
 - **A train takes him to the next world.** When a world is done he waves from the cab of a

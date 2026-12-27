@@ -91,8 +91,8 @@ for (const [name, m] of Object.entries(manifest.models)) {
   // solid thing the game spins and bobs whole. Saying so beats exempting it:
   // a prop that quietly grew an animated part would still be caught.
   const skinned = m.rig === 'skinned', prop = m.rig === 'prop';
-  // …and a SUIT is worn: js/suits.js cuts it at its joints and hangs the pieces
-  // on the block machine, which is the one holding the contract
+  // …and a SUIT was worn over the block machine, which held the contract. Every ride is built
+  // from its drawing now (js/toys.js); the old painted bodies stay on file, unused.
   if (m.rig === 'suit') continue;
   if (prop) {
     ok(`prop "${name}" declares no moving parts`,

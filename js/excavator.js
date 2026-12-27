@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=82';
-import { craftMat, craftBox, snugBox } from './craft.js?v=82';
+import { PAL, mix } from './palette.js?v=83';
+import { craftMat, craftBox, snugBox } from './craft.js?v=83';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -191,7 +191,7 @@ export class Excavator {
   // `stir` lifts the arm a little when somebody walks up.
   doze() {
     if (this.kind === 'flattener') { this.boomTarget = 0; this.stickTarget = 0; return; }
-    this.boomTarget = 0.06 + this.stir * (0.2 + Math.sin(this.t * 4) * 0.05);
+    this.boomTarget = (this.kind === 'excavator' ? 0.42 : 0.06) + this.stir * (0.2 + Math.sin(this.t * 4) * 0.05);
     this.stickTarget = -1.35;
   }
 
@@ -230,6 +230,9 @@ export class Excavator {
     const wasFalling = this.vy < -3;
     this.vy -= GRAV * dt;
     const mx = this.level.moveX(this.box(), this.vx * dt);
+    // …and what it is there to knock down it works on from arm's length, so that
+    // the arm is never inside it. `keep` is [the middle, how near] (main.js)
+    if (this.keep) { const [m, r] = this.keep, d = Math.abs(mx.x - m); if (d < r && d < Math.abs(this.x - m)) { mx.x = this.x; this.vx = 0; } }
     // a machine refuses a cliff: if the ground ahead drops away, stop at the lip
     if (this.level.foothill(this.x, mx.x, this.hw + 0.25, this.y)) { mx.x = this.x; this.vx = 0; }
     const ahead = mx.x + Math.sign(this.vx || this.face) * this.hw;
@@ -278,7 +281,7 @@ export class Excavator {
       // boom control: eased, clamped at the real joint limits
       if (controls) {
         const dir = (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0);
-        this.boomTarget = Math.max(0.08, Math.min(0.95, this.boomTarget + dir * 1.1 * dt));
+        this.boomTarget = Math.max(this.kind === 'loader' || this.kind === 'pump' ? 0.08 : 0.45, Math.min(0.95, this.boomTarget + dir * 1.1 * dt));
         this.stickTarget = -1.35 + (0.52 - this.boomTarget) * 0.9;
       }
     }

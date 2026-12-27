@@ -1,5 +1,5 @@
 {
-  "v": 43,
+  "v": 44,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -28,13 +28,13 @@
     },
     "excavator": {
       "file": "3d/ride/excavator.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "crane": {
       "file": "3d/ride/crane.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
@@ -162,7 +162,7 @@
     },
     "cherrypicker": {
       "file": "3d/ride/cherrypicker.glb",
-      "status": "live",
+      "status": "placeholder",
       "_note": "`basket` must COUNTER-ROTATE against `boom` to stay level. That is a code rule, not a rest pose — a basket that tips with its arm is the one thing a child notices instantly, having watched a real one never do it.",
       "nodes": [
         "body",
@@ -200,7 +200,7 @@
     },
     "floodlight": {
       "file": "3d/ride/floodlight.glb",
-      "status": "live",
+      "status": "placeholder",
       "_note": "He stands on the roof, so it needs no seat of its own: js/floodtruck.js adds one. The model looks left and is turned round there. `lamps` tips.",
       "nodes": [
         "body",
@@ -315,25 +315,25 @@
     },
     "skidder": {
       "file": "3d/ride/excavator.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "loader": {
       "file": "3d/ride/forklift.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "pump": {
       "file": "3d/ride/dumptruck.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "flattener": {
       "file": "3d/ride/roller.glb",
-      "status": "live",
+      "status": "placeholder",
       "rig": "suit",
       "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     }

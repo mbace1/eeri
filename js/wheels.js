@@ -1,10 +1,9 @@
-// EERI: ROUND WHEELS. The painted machines came with their wheels as odd-shaped
-// scraps, half tyre and half mudguard, so the moment one turned it came apart
-// (owner, 2026-12-27: "Wheels don't work on the truck"). Each scrap is swapped for
-// a wheel that is really round, with a hub you can see going round.
+// EERI: ROUND WHEELS, crawler belts, and a seat to sit on: what every machine in js/toys.js
+// is put together from. A wheel has a hub you can see going round (owner, 2026-12-27:
+// "Wheels don't work on the truck").
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=82';
-import { craftMat } from './craft.js?v=82';
+import { PAL } from './palette.js?v=83';
+import { craftMat } from './craft.js?v=83';
 
 /** A pair on one axle: `r` round, `d` from outside to outside. */
 export function pair(r, d, hub = PAL.HAZARD) {
@@ -22,48 +21,6 @@ export function pair(r, d, hub = PAL.HAZARD) {
     add(new THREE.CylinderGeometry(r * 0.17, r * 0.17, 0.06, 14), st, 0, 0, out - s * w * 0.06);
   }
   return g;
-}
-
-const HUB = { cherrypicker: PAL.MACHINE, floodlight: PAL.MACHINE, forklift: PAL.CLOUD, loader: PAL.CLOUD, flattener: PAL.MACHINE };
-// What is left of a painted tyre is stuck to the bodywork as well: every dark
-// scrap within reach of an axle is taken off before the round wheel goes on.
-const pictures = new Map();
-function picture(map) {
-  if (!map?.image?.width) return null;
-  if (!pictures.has(map.uuid)) {
-    const c = document.createElement('canvas'), w = c.width = Math.min(512, map.image.width), h = c.height = Math.min(512, map.image.height), g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(map.image, 0, 0, w, h); pictures.set(map.uuid, { w, h, d: g.getImageData(0, 0, w, h).data });
-  }
-  return pictures.get(map.uuid);
-}
-function scrape(mesh, root, axles, r, deep) {
-  const pic = picture(mesh.material.map), geo = mesh.geometry, uv = geo.attributes.uv, P = geo.attributes.position; if (!pic || !uv) return;
-  const to = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld), v = new THREE.Vector3(), ix = geo.index, n = ix ? ix.count : P.count, keep = [];
-  for (let i = 0; i < n; i += 3) {
-    const t = [0, 1, 2].map((k) => (ix ? ix.getX(i + k) : i + k)); let x = 0, y = 0, z = 0, u = 0, w = 0;
-    for (const q of t) { v.fromBufferAttribute(P, q).applyMatrix4(to); x += v.x / 3; y += v.y / 3; z += v.z / 3; u += uv.getX(q) / 3; w += uv.getY(q) / 3; }
-    if (Math.abs(z) > deep && axles.some((a) => Math.hypot(x - a.x, y - a.y) < r * 1.04)) continue;   // it would stand in the wheel
-    if (axles.some((a) => Math.hypot(x - a.x, y - a.y) < r * 1.5) && y < axles[0].y + r * 1.25) {
-      const f = (k) => k - Math.floor(k), p = (Math.floor(f(w) * pic.h) * pic.w + Math.floor(f(u) * pic.w)) * 4;
-      if (Math.max(pic.d[p], pic.d[p + 1], pic.d[p + 2]) < 92) continue;
-    }
-    keep.push(...t);
-  }
-  if (keep.length < n) { mesh.geometry = geo.clone(); mesh.geometry.setIndex(keep); }
-}
-
-/** Every `wheel…` joint of a painted machine gets a round pair in its scrap's
- *  place, all of a size and all standing on the same ground. */
-export function rewheel(root, name) {
-  const all = []; root.updateMatrixWorld(true); root.traverse((o) => { if (/^wheel/.test(o.name) && o.children[0]?.isMesh) all.push(o); });
-  if (!all.length) return;
-  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), at = all.map((o) => o.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv));
-  const r = at.reduce((q, p) => q + p.y, 0) / at.length;
-  const wide = Math.max(...all.map((o) => { const q = new THREE.Box3().setFromObject(o); return q.max.z - q.min.z; })) * 1.04;
-  if (all.length > 1) root.traverse((o) => { if (o.isMesh && /^(body|cab)/.test(o.name)) scrape(o, root, at, r, wide * 0.24); });
-  all.forEach((o, k) => {
-    o.children[0].removeFromParent(); o.position.y += r - at[k].y; o.add(pair(r, wide, HUB[name] || PAL.HAZARD));
-  });
 }
 
 /** A belt round its road wheels, both sides of a machine that crawls. `z` is the

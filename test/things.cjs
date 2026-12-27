@@ -53,7 +53,7 @@ srv.listen(0, async () => {
     return p;
   };
   const only = process.argv[2];
-  for (const w of ['2', '3', '4', '5']) {
+  for (const w of ['2', '3', '4', '5', '6']) {
     const f = path.join(__dirname, `things${w}.cjs`);
     if ((only && only !== w) || !fs.existsSync(f)) continue;
     try { await require(f)({ open, ok }); } catch (e) { ok(`World ${w} ran to the end`, false, e.message); }

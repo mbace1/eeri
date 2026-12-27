@@ -8,12 +8,12 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=82';
-import { craftMat, craftBox, cutMat } from './craft.js?v=82';
-import { getLayerTexture, manifestData } from './assets.js?v=82';
-import { LAYER_RECTS } from './layers.js?v=82';
-import { FolkPuppet } from './folk-cast.js?v=82';
-import { RESIDENTS, piece } from './farm-cast.js?v=82';
+import { PAL, mix } from './palette.js?v=83';
+import { craftMat, craftBox, cutMat } from './craft.js?v=83';
+import { getLayerTexture, manifestData } from './assets.js?v=83';
+import { LAYER_RECTS } from './layers.js?v=83';
+import { FolkPuppet } from './folk-cast.js?v=83';
+import { RESIDENTS, piece } from './farm-cast.js?v=83';
 
 export const LINE = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
 const OF = {

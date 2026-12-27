@@ -8,12 +8,15 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=82';
-import { craftMat } from './craft.js?v=82';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=82';
-import { pair, chair } from './wheels.js?v=82';
+import { PAL } from './palette.js?v=83';
+import { craftMat } from './craft.js?v=83';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=83';
+import { buildExcavatorModel } from './excavator.js?v=83';
+import { buildCraneModel } from './crane.js?v=83';
+import { buildFlattenerModel } from './flattener.js?v=83';
+import { pair, chair, treads } from './wheels.js?v=83';
 
-const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c';
+const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);
 const put = (g, geo, c, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, c.isMaterial ? c : M(c)); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
 
@@ -81,9 +84,12 @@ export function cab(b, n, { back, front, sill, top, c, roof = c, wide = 1, glass
   const mid = (a + e) / 2; can(b, 0.2, 0.09, base, mid, top + h + 0.04);
   put(b, new THREE.CapsuleGeometry(0.14, 0.12, 8, 18), new THREE.MeshLambertMaterial({ color: LAMP, emissive: LAMP, emissiveIntensity: 0.45 }), mid, top + h + 0.18);
   if (!n) return;
+  if (!n.house) { n.beacon.position.set(mid, top + h + 0.2, 0); b.add(n.beacon); return; }
   const f = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.2), new THREE.MeshBasicMaterial({ color: '#ffdc8a', transparent: true, opacity: 0.85, side: THREE.DoubleSide })); f.position.x = 0.2; f.userData.noShadow = true;
   n.beacon.clear(); n.beacon.add(f); n.house.add(n.beacon); n.beacon.position.set(mid, top + h + 0.2 - n.house.position.y, 0);
 }
+/** on tracks: a belt each side, and its shoes go round */
+function belts(made, x0, x1, z, h) { const n = made.nodes, t = treads(n.wheels.parent, x0, x1, z, h, RUB); n.wheels.add(...t.wheels); made.gone = 0; made.cleats = (d) => t.run(made.gone += d); }
 /** where he sits, and the way up to it */
 function seat(n, x, y, c) {
   n.house.add(n.seat); n.seat.position.set(x, y - n.house.position.y, 0); n.step.position.set(x + 0.32, 0.55, 0.72); const o = chair(c); o.position.set(0.04, 0.2, 0.1); n.seat.add(o);
@@ -137,7 +143,7 @@ seat(n, -0.42, 0.98, GOLD);
 // Six fat wheels, a bent green arm, and on the end of it the yellow head: two jaws to hold the
 // tree, two rollers to run it, and under them a saw you can see.
 export function buildFellerModel() {
-  const { made, n, b } = bare(buildSkidderModel()), D = drawing(475, 922, 240), { X, Y } = D, G = '#34713f', DK = '#27552f', YEL = '#f3b71f';
+  const { made, n, b } = bare(buildSkidderModel()), D = drawing(475, 922, 240), { X, Y } = D, G = '#34713f', DK = '#27552f';
   axles(n, D, G, [[205, 780, 140, 1.86], [475, 780, 140, 1.86], [745, 780, 140, 1.86]]);
   D.block(b, 100, 630, 830, 790, 0.7, INK); D.block(b, 78, 588, 372, 645, 1.24, GREY, 0, 0.1);
   D.shape(b, [[90, 592], [88, 478, 0.2], [150, 420, 0.24], [350, 420], [360, 592]], 1.16, G); D.shape(b, [[165, 428], [205, 390], [344, 390], [344, 428]], 0.8, G);
@@ -257,4 +263,134 @@ export function buildLogLorry(g) {
   D.shape(g, [[1208, 560], [1440, 566, 0.14], [1462, 600], [1462, 742], [1208, 742]], 1.26, G); D.block(g, 1384, 655, 1478, 730, 1.44, CREAM); for (const z of [-0.45, 0.45]) D.block(g, 1428, 612, 1470, 650, 0.26, '#fff1cf', z, 0.05);
   cab(g, null, { back: X(1222), front: X(1420), sill: [1.6, 1.6], top: 3.0, c: G, roof: CREAM, wide: 1.12, glass: 2.02, base: CREAM });
   can(g, 0.09, 1.7, '#b9bcc4', 3.92, 2.2, -0.62); return wheels;
+}
+
+// ---- World 1: the digger -------------------------------------------------------------------------
+export function buildDiggerModel() {
+  const { made, n, b } = bare(buildExcavatorModel()), D = drawing(497, 845, 260), { X, Y } = D;
+  belts(made, X(150), X(828), 0.76, 0.82); can(b, 0.62, 0.14, INK, 0, 0.8);
+  D.block(b, 170, 586, 640, 640, 1.26, YEL, 0, 0.07); D.block(b, 170, 440, 410, 592, 1.18, YEL, 0, 0.2); D.shape(b, [[380, 470], [430, 500, 0.1], [640, 500], [640, 592], [380, 592]], 1.18, YEL);
+  D.block(b, 246, 410, 378, 452, 0.66, INK, 0, 0.1); pipe(b, [[X(318), Y(414), 0], [X(318), Y(372), 0], [X(308), Y(352), 0], [X(286), Y(350), 0]], 0.075, INK);
+  for (const z of [-1, 1]) { D.block(b, 232, 470, 340, 516, 0.03, YDK, z * 0.595, 0.05); D.block(b, 206, 540, 370, 552, 0.03, YDK, z * 0.595, 0.03); }
+  cab(b, n, { back: X(398), front: X(672), sill: [1.3, 1.25], top: 3.04, c: YEL, glass: 1.76, base: YEL }); seat(n, -0.02, 0.86, RED);
+
+  made.arm = { x: 0.86, y: 1.12, a: 1.95, b: 1.2 };
+  n.boom.position.set(0.86, 1.12 - n.house.position.y, 0.5); n.stick.position.set(1.95, 0, 0); n.bucket.position.set(1.2, 0, 0);
+  limb(n.boom, [[0, 0], [0.64, 0.38], [1.95, 0]], 0.42, 0.34, YEL); limb(n.stick, [[-0.24, 0.1], [0, 0.04], [1.2, 0]], 0.34, 0.26, YEL);
+  bar(n.boom, [0.72, 0.68], [1.36, 0.46], 0.15, 0.15, YEL); bar(n.boom, [1.3, 0.48], [1.78, 0.32], 0.08, 0.08, ST); bar(n.stick, [0.2, 0.3], [0.78, 0.26], 0.13, 0.13, YEL); bar(n.stick, [0.74, 0.26], [1.12, 0.2], 0.07, 0.07, ST);
+  for (const [o, x, y, r, d] of [[n.boom, 0, 0, 0.26, 0.44], [n.boom, 0.64, 0.38, 0.12, 0.38], [n.boom, 1.95, 0, 0.2, 0.42], [n.stick, 1.2, 0, 0.15, 0.34]]) { pin(o, r, d, YEL, x, y); pin(o, r * 0.6, d + 0.05, YDK, x, y); }
+  // the bucket hangs from its pin, mouth toward him, teeth at the lip
+  const H = new THREE.Group(); H.rotation.z = 1.43; n.bucket.add(H); const K = drawing(1249, 556, 285), P = [[1232, 604], [1300, 588], [1364, 640], [1388, 706], [1350, 784], [1280, 812], [1210, 826]].map(([x, y]) => [K.X(x), K.Y(y)]);
+  limb(H, P, 0.09, 1.02, GREY); K.shape(H, [[1214, 624, 0.1], [1262, 574, 0.12], [1330, 606, 0.12], [1386, 700, 0.2], [1344, 784, 0.12], [1204, 822, 0.04]], 0.07, GREY, 0.5); K.shape(H, [[1214, 624, 0.1], [1262, 574, 0.12], [1330, 606, 0.12], [1386, 700, 0.2], [1344, 784, 0.12], [1204, 822, 0.04]], 0.07, GREY, -0.5);
+  for (const z of [-0.39, -0.13, 0.13, 0.39]) bar(H, [K.X(1218), K.Y(820)], [K.X(1190), K.Y(840)], 0.13, 0.15, '#5d5e65', z);
+  n.boom.rotation.z = 0.5; n.stick.rotation.z = -1.35; n.bucket.rotation.z = -0.6; return made;
+}
+
+// ---- Worlds 1 and 2: the crane with the ball ---------------------------------------------------------
+export function buildBallCraneModel() {
+  const { made, n, b } = bare(buildCraneModel()), D = drawing(586, 990, 266), { X, Y } = D, L = 4.2, drop = 2.65;
+  belts(made, X(200), X(972), 0.78, 0.86); can(b, 0.7, 0.2, YDK, 0, 0.92);
+  D.block(b, 226, 470, 470, 716, 1.18, YEL, 0, 0.18); D.shape(b, [[440, 560], [735, 560], [760, 640, 0.1], [860, 660, 0.12], [860, 716], [440, 716]], 1.14, YEL);
+  can(b, 0.16, 0.06, INK, X(351), Y(466)); pipe(b, [[X(351), Y(468), 0], [X(351), Y(420), 0], [X(338), Y(392), 0], [X(300), Y(388), 0]], 0.105, INK);
+  for (const z of [-1, 1]) for (const y of [541, 577, 613]) D.block(b, 278, y - 9, 408, y + 9, 0.03, YDK, z * 0.595, 0.03);
+  cab(b, n, { back: X(456), front: X(752), sill: [1.6, 1.5], top: 3.26, c: YEL, glass: 1.98, base: YDK }); seat(n, -0.04, 1.06, RED);
+  n.boom.position.set(0.95, 1.55 - n.house.position.y, 0); n.arm.position.set(L, 0, 0);
+  for (const z of [-0.17, 0.17]) {
+    for (const s of [-1, 1]) bar(n.boom, [0.1, s * 0.25], [L - 0.08, s * 0.17], 0.13, 0.13, YEL, z);
+    for (let k = 0; k < 8; k++) { const x = 0.42 + k * 0.45, s = k % 2 ? 1 : -1; bar(n.boom, [x, s * 0.22], [x + 0.42, -s * 0.21], 0.09, 0.09, YDK, z); }
+  }
+  for (const [x, r] of [[0, 0.33], [L, 0.32]]) { pin(n.boom, r, 0.56, YEL, x, 0); pin(n.boom, r * 0.6, 0.62, YDK, x, 0); }
+  n.arm.add(n.ball); n.ball.position.set(0, -drop, 0);
+  for (let i = 0, k = Math.floor((drop - 0.62) / 0.235); i < k; i++) { const o = put(n.arm, new THREE.TorusGeometry(0.11, 0.045, 8, 16), INK, 0, -0.26 - i * 0.235); o.scale.y = 1.4; o.rotation.y = i % 2 ? Math.PI / 2 : 0.25; }
+  put(n.ball, new THREE.SphereGeometry(0.64, 32, 22), '#5f6067'); can(n.ball, 0.17, 0.2, INK, 0, 0.66);
+  made.ballDrop = drop; made.boomLen = L; n.boom.rotation.z = 0.42; return made;
+}
+
+// ---- World 1: the roller -------------------------------------------------------------------------------
+export function buildRollerModel() {
+  const { made, n, b } = bare(buildFlattenerModel()), D = drawing(780, 932, 240), { X, Y } = D, G = '#7f9c33';
+  n.house.add(n.boom); axles(n, D, '#a4a6ad', [[432, 736, 196, 1.62]]);
+  D.block(b, 520, 540, 860, 780, 0.86, YDK); D.shape(b, [[240, 600], [254, 452, 0.4], [306, 386, 0.4], [600, 356], [600, 600]], 1.14, YEL); D.block(b, 216, 556, 300, 632, 1.2, YEL);
+  D.block(b, 570, 530, 940, 606, 1.24, YEL); for (const y of [650, 716]) D.block(b, 640, y, 752, y + 34, 1.2, GOLD, 0, 0.05);
+  for (const z of [-1, 1]) {
+    D.guard(b, 432, 736, 208, 262, 0.5, 2.86, 0.4, YEL, z * 0.6); D.block(b, 822, 652, 1298, 790, 0.14, YEL, z * 0.76, 0.1); pin(b, 0.19, 0.08, ST, X(1060), Y(722), z * 0.85);
+    for (const x of [860, 1262]) for (const y of [682, 762]) pin(b, 0.05, 0.05, YDK, X(x), Y(y), z * 0.83);
+    for (let k = 0; k < 5; k++) D.block(b, 318 + k * 17, 412, 327 + k * 17, 462, 0.03, INK, z * 0.575, 0.02);
+  }
+  D.block(b, 822, 640, 880, 790, 1.5, YEL, 0, 0.08); can(b, 0.11, 0.05, INK, X(492), Y(366)); pipe(b, [[X(492), Y(370), 0], [X(492), Y(310), 0], [X(482), Y(284), 0], [X(462), Y(274), 0]], 0.075, INK);
+  const drum = made.drum = new THREE.Group(), r = 207 / 240; drum.position.set(X(1060), r, 0); drum.userData.r = r; n.wheels.parent.add(drum);
+  pin(drum, r, 1.3, '#85878e', 0, 0); for (const z of [-0.6, 0.6]) pin(drum, r + 0.012, 0.09, ST, 0, 0, z); for (const s of [-1, 1]) { pin(drum, r * 0.84, 0.02, '#6f7178', 0, 0, s * 0.655); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; pin(drum, 0.07, 0.05, ST, Math.cos(a) * r * 0.66, Math.sin(a) * r * 0.66, s * 0.66); } }
+  cab(b, n, { back: X(596), front: X(892), sill: [1.55, 1.55], top: 3.36, c: CREAM, roof: G, wide: 1.02, glass: 2.06, base: G }); seat(n, -0.14, 1.12, GOLD); return made;
+}
+
+// ---- the two trucks he stands on ------------------------------------------------------------------------
+const joints = (...names) => { const root = new THREE.Group(), nodes = {}; for (const k of names) { const g = nodes[k] = new THREE.Group(); g.name = k; root.add(g); } return { root, nodes, live: true }; };
+function truck(made, D, b, P) {                                                               // what they have in common
+  const n = made.nodes; axles(n, D, '#a4a6ad', P.wheels); D.block(b, P.x0 + 40, P.y1 - 60, P.x1 - 40, P.y1, 0.7, INK); D.block(b, P.x0, P.y0, P.x1, P.y1 - 40, 1.1, YEL);
+  D.block(b, P.x0 - 12, P.low, P.x0 + 46, P.low + 78, 1.24, YEL, 0, 0.1); D.block(b, P.x1 - 50, P.low - 8, P.x1 + 20, P.low + 76, 1.24, YEL, 0, 0.1);
+  for (const z of [-1, 1]) for (const [x, y, r] of P.wheels) D.guard(b, x, y, r + 10, r + 54, 0.4, 2.74, 0.42, YEL, z * 0.6);
+}
+
+/** World 3's lift: a short arm that leans back and a long one that reaches over the cab, as
+ *  drawn. js/picker.js says where the basket is; the arm works out how to get there. */
+export function buildLiftTruckModel() {
+  const made = joints('wheels', 'beacon', 'seat', 'step', 'boom', 'stick', 'basket', 'body'), n = made.nodes, D = drawing(732, 978, 219), { X, Y } = D, b = n.body;
+  truck(made, D, b, { x0: 360, x1: 1096, y0: 632, y1: 850, low: 728, wheels: [[512, 843, 135, 1.62], [924, 843, 135, 1.62]] }); D.block(b, 654, 732, 782, 826, 1.2, YEL, 0, 0.1);
+  D.shape(b, [[742, 640], [752, 590], [1060, 590, 0.1], [1090, 640]], 1.08, YEL); cab(b, n, { back: X(770), front: X(1040), sill: [1.7, 1.7], top: 2.44, c: YEL, wide: 0.98, glass: 2.02, base: YEL }); const c = chair(RED); c.position.set(0.72, 0.94, 0); b.add(c);
+  can(b, 0.62, 0.08, INK, X(564), 1.62); can(b, 0.66, 0.26, YEL, X(564), 1.78); for (const z of [-0.34, 0.34]) D.shape(b, [[482, 575], [510, 480, 0.24], [618, 480, 0.24], [650, 575]], 0.16, YEL, z);
+  const A = made.arm = { x: X(564), y: 2.12, a: 3.5, b: 4.6 };
+  n.boom.position.set(A.x, A.y, -0.14); n.boom.add(n.stick); n.stick.position.set(A.a, 0, 0.3);
+  limb(n.boom, [[0, 0], [A.a, 0]], 0.44, 0.27, YEL); limb(n.stick, [[0, 0], [A.b, 0]], 0.36, 0.25, YEL);
+  for (const [o, x, z, d] of [[n.boom, 0, 0.14, 0.92], [n.boom, A.a, 0.15, 0.66], [n.stick, A.b, 0, 0.36]]) pin(o, 0.13, d, ST, x, 0, z);
+  // the basket: his feet are at 0, and the arm has it by a post at its back
+  const q = n.basket, R = '#df3f39', W = 0.68, Z = 0.5; solid(q, rounded([[-W, 0.1], [W, 0.1], [W, -0.2], [-W, -0.2]], 0.1), Z * 2 + 0.1, R);
+  for (const x of [-W + 0.06, 0, W - 0.06]) for (const z of [-Z, Z]) bar(q, [x, 0], [x, 0.76], 0.11, 0.1, R, z);
+  for (const z of [-Z, Z]) bar(q, [-W + 0.04, 0.78], [W - 0.04, 0.78], 0.15, 0.14, R, z); for (const x of [-W + 0.04, W - 0.04]) { const o = put(q, new THREE.CapsuleGeometry(0.075, Z * 2, 6, 12), R, x, 0.78); o.rotation.x = Math.PI / 2; }
+  bar(q, [-0.75, 0], [-0.75, 2.0], 0.2, 0.2, YEL); pin(q, 0.2, 0.3, YEL, -0.75, 2.05); made.grip = [-0.75, 2.05]; return made;
+}
+
+/** World 4's lamp: he stands on the deck behind it, like whoever works the big light in a theatre. */
+export function buildLampTruckModel() {
+  const made = joints('wheels', 'beacon', 'body', 'mast'), n = made.nodes, D = drawing(757, 985, 248), { X } = D, b = n.body, dark = '#4d4e55';
+  truck(made, D, b, { x0: 414, x1: 1094, y0: 690, y1: 880, low: 740, wheels: [[554, 862, 123, 1.5], [928, 862, 123, 1.5]] });
+  D.shape(b, [[420, 712], [430, 622, 0.1], [724, 622, 0.1], [734, 712]], 1.06, YEL); D.shape(b, [[772, 700], [780, 660], [1080, 660, 0.12], [1094, 730]], 1.06, YEL);
+  cab(b, n, { back: X(806), front: X(1040), sill: [1.3, 1.3], top: 2.06, c: YEL, wide: 0.94, glass: 1.68, base: YEL }); const c = chair(RED); c.scale.setScalar(0.8); c.position.set(0.72, 0.66, 0); b.add(c);
+  for (const z of [-0.5, 0.5]) { bar(b, [-1.26, 1.45], [-1.26, 2.2], 0.09, 0.09, RED, z); bar(b, [-1.26, 2.2], [-0.62, 2.2], 0.1, 0.1, RED, z); }                       // …with a rail round him
+  const m = n.mast; can(m, 0.34, 0.2, YEL, -0.2, 1.54); limb(m, [[-0.2, 1.72], [0.12, 2.36]], 0.32, 0.3, YEL); pin(m, 0.2, 0.36, dark, -0.2, 1.72); pin(m, 0.2, 0.36, YEL, 0.12, 2.38); pin(m, 0.11, 0.42, dark, 0.12, 2.38);
+  const at = made.head = [0.34, 3.16]; put(m, new THREE.BoxGeometry(0.34, 0.12, 0.3), dark, at[0] - 0.02, 2.36);
+  const h = n.lamps = new THREE.Group(); h.position.set(at[0], at[1], 0); m.add(h); const R = 0.62, P = [[0.001, -0.44]]; for (let k = 1; k <= 10; k++) { const a = k / 10 * Math.PI / 2; P.push([Math.sin(a) * R, -Math.cos(a) * 0.44]); } P.push([R + 0.03, 0.02], [R + 0.03, 0.26], [R - 0.06, 0.3], [R - 0.06, 0.2]);
+  const cup = craftMat(dark, 'card'); cup.side = THREE.DoubleSide; put(h, new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x, y)), 34), cup).rotation.z = -Math.PI / 2;
+  made.glass = new THREE.MeshBasicMaterial({ color: '#8d8a80', toneMapped: false }); const lens = new THREE.Mesh(new THREE.SphereGeometry(R - 0.06, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), made.glass); lens.scale.y = 0.16; lens.rotation.z = -Math.PI / 2; lens.position.x = 0.22; h.add(lens);
+  for (const s of [-1, 1]) { pin(h, 0.13, 0.12, INK, 0, 0, s * (R + 0.06)); const o = put(h, new THREE.CapsuleGeometry(0.06, R + 0.02, 6, 12), dark, -0.04, -0.36, s * (R + 0.05) * 0.7); o.rotation.x = s * 0.62; } return made;
+}
+
+/** World 2's washer: a jar of water with him on the lid, a reel, and an arm with a rose on the end.
+ *  js/washer.js tips the arm, and knows where the water comes out. */
+export function buildWashTruckModel() {
+  const made = joints('wheels', 'beacon', 'body', 'mast'), n = made.nodes, D = drawing(697, 938, 250), { X, Y } = D, b = n.body, BLUE = '#2582d8', DEEP = '#1b62a8', O = '#f07a20';
+  axles(n, D, GOLD, [[478, 807, 132, 1.7], [921, 807, 132, 1.7]]);
+  D.block(b, 312, 652, 1140, 806, 0.78, INK); D.block(b, 300, 640, 800, 700, 1.24, '#55565d'); D.block(b, 1080, 698, 1200, 800, 1.3, GOLD, 0, 0.14);
+  D.shape(b, [[790, 740], [806, 540], [1130, 540, 0.12], [1166, 580, 0.1], [1174, 740]], 1.12, BLUE);
+  for (const z of [-1, 1]) { D.guard(b, 921, 807, 142, 212, 0.3, 2.84, 0.42, BLUE, z * 0.62); D.guard(b, 478, 807, 142, 182, 0.5, 2.64, 0.42, '#55565d', z * 0.62); }
+  cab(b, n, { back: X(836), front: X(1096), sill: [1.45, 1.45], top: 2.26, c: BLUE, wide: 1.04, glass: 1.84, base: GOLD }); const c = chair(RED); c.scale.setScalar(0.85); c.position.set(1.0, 0.72, 0); b.add(c);
+
+  // the jar, and what is in it; its lid is where he stands
+  const J = new THREE.Group(); J.position.set(-0.86, 1.2, 0); b.add(J); const glass = (o, a) => Object.assign(new THREE.MeshLambertMaterial({ color: o, transparent: true, opacity: a, depthWrite: false }));
+  can(J, 0.72, 0.16, GOLD, 0, 0.05); for (const a of [0.8, 2.34, 3.94, 5.48]) { const o = put(J, new THREE.BoxGeometry(0.34, 0.34, 0.1), GOLD, Math.cos(a) * 0.68, 0.18, Math.sin(a) * 0.68); o.rotation.y = Math.PI / 2 - a; }
+  const water = n.level = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1, 34).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: '#2aaee6' })), box = new THREE.Group(); box.position.y = 0.12; box.scale.y = 0.42; box.add(water); J.add(box);
+  const skin = put(J, new THREE.LatheGeometry([[0.63, 0.1], [0.65, 0.2], [0.65, 0.5], [0.58, 0.66], [0.46, 0.72]].map(([x, y]) => new THREE.Vector2(x, y)), 36), glass('#d9f2ff', 0.34)); skin.castShadow = false;
+  for (const [x, y, r] of [[-0.24, 0.3, 0.05], [0.16, 0.38, 0.045], [0.02, 0.2, 0.06], [0.3, 0.22, 0.035], [-0.1, 0.42, 0.03]]) { const o = new THREE.Mesh(new THREE.CircleGeometry(r, 16), new THREE.MeshBasicMaterial({ color: '#c9f1ff' })); o.position.set(x, y, Math.sqrt(0.61 * 0.61 - x * x) + 0.01); J.add(o); }
+  can(J, 0.52, 0.2, BLUE, 0, 0.8); for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2; put(J, new THREE.CapsuleGeometry(0.035, 0.12, 4, 8), DEEP, Math.cos(a) * 0.52, 0.79, Math.sin(a) * 0.52); }
+
+  // the reel, and the hose off it
+  const R = new THREE.Group(); R.position.set(-1.72, 1.36, 0.2); b.add(R); D.block(b, 270, 618, 470, 662, 1.0, BLUE, 0, 0.05);
+  for (const z of [-0.36, 0.36]) pin(R, 0.42, 0.07, GOLD, 0, 0, z); pin(R, 0.16, 0.86, BLUE, 0, 0); for (let k = 0; k < 4; k++) ring(R, 0.3, 0.075, O, 0, 0, -0.23 + k * 0.15);
+  pipe(b, [[-1.72, 1.06, 0.62], [-1.2, 0.98, 0.78], [-0.4, 1.0, 0.8], [0.06, 1.3, 0.6], [0.16, 2.0, 0.42], [0.3, 2.62, 0.3]], 0.075, O);
+
+  // the post, and the arm that tips on it
+  bar(b, [0.3, 1.0], [0.3, 2.5], 0.36, 0.36, BLUE); can(b, 0.27, 0.2, GOLD, 0.3, 2.42);
+  const g = n.mast; g.position.set(0.3, 2.86, 0); limb(g, [[0, 0], [0.62, 0]], 0.36, 0.3, BLUE); pin(g, 0.29, 0.42, BLUE, 0, 0); pin(g, 0.17, 0.48, GOLD, 0, 0);
+  const rose = new THREE.Group(); rose.rotation.z = -Math.PI / 2; rose.position.x = 0.72; g.add(rose); can(rose, 0.2, 0.16, O, 0, 0); can(rose, 0.17, 0.3, O, 0, 0.2, 0, 0, 0.32); put(rose, new THREE.TorusGeometry(0.31, 0.045, 10, 28), O, 0, 0.37).rotation.x = Math.PI / 2; can(rose, 0.29, 0.03, '#c4560c', 0, 0.37);
+  for (let k = 0; k < 7; k++) { const a = k * Math.PI / 3; put(rose, new THREE.SphereGeometry(0.045, 10, 8), '#ffb06a', k < 6 ? Math.cos(a) * 0.17 : 0, 0.4, k < 6 ? Math.sin(a) * 0.17 : 0); }
+  bar(g, [-0.2, 0], [-0.86, 0.02], 0.1, 0.1, INK); const o = put(g, new THREE.CapsuleGeometry(0.06, 0.5, 6, 12), RED, -0.88, 0.02); o.rotation.x = Math.PI / 2; return made;   // the handle he holds
 }

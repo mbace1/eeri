@@ -8,14 +8,13 @@
 // Same rule as the floodlight: close to a lump, the cannon leans toward it by
 // itself, a little. A child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=82';
-import { craftMat, craftBox } from './craft.js?v=82';
-import { bareModel } from './assets.js?v=82';
-import { Truck } from './picker.js?v=82';
-import { Drops } from './world2-events.js?v=82';
+import { PAL, mix } from './palette.js?v=83';
+import { craftMat } from './craft.js?v=83';
+import { Truck } from './picker.js?v=83';
+import { Drops } from './world2-events.js?v=83';
 
 export const HOSE = { up: 0.85, down: -0.8, speed: 0.95, long: 15.5, fall: 0.022 };
-const S = 1.2, PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;
+const PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;
 const BLUE = '#2f8fc4', DEEP = '#21567f', FOAM = '#e6f8fd', LIGHT = '#7fd0ee';
 const M = (c, k = 'balsa') => craftMat(c, k);
 
@@ -26,57 +25,6 @@ function block(g, w, h, d, m, x, y, z = 0, r = 0.06) {
   s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b);
   const geo = new THREE.ExtrudeGeometry(s, { depth: d - r * 2, bevelThickness: r, bevelSize: r, bevelSegments: 3 }); geo.translate(0, 0, -d / 2 + r);
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o;
-}
-// a round thing lying along x
-const drum = (g, r0, r1, len, m, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 28), m); o.rotation.z = -Math.PI / 2; o.position.set(x, y, z); g.add(o); return o; };
-
-/** The painted cab off the dump truck, and on the back of it a tank, a reel and
- *  a cannon. All in world units: only the borrowed truck is scaled. */
-export async function buildWasherModel() {
-  const root = new THREE.Group(), nodes = {};
-  const joint = (name, x, y, to = root) => { const g = nodes[name] = new THREE.Group(); g.name = name; g.position.set(x, y, 0); to.add(g); return g; };
-  const body = joint('body', 0, 0), wheels = joint('wheels', 0, 0);
-  joint('beacon', 1.15, 2.1);
-  const yel = M(PAL.MACHINE), blue = M(BLUE), deep = M(DEEP), pale = M(PAL.CLOUD), st = M(PAL.STEEL[1]), ink = M(PAL.INK), red = M(PAL.HAZARD);
-
-  const toy = await bareModel('pump');
-  if (toy) {
-    const part = {}; toy.traverse((o) => { part[o.name] ??= o; });
-    part.tipper?.removeFromParent(); toy.scale.setScalar(S); body.add(toy); toy.updateWorldMatrix(true, true);
-    for (const k of ['wheelF', 'wheelM', 'wheelR']) if (part[k]) wheels.attach(part[k]);
-    if (part.beacon) { nodes.beacon.position.set(0, 0, 0); part.beacon.getWorldPosition(nodes.beacon.position); nodes.beacon.updateWorldMatrix(true, true); nodes.beacon.attach(part.beacon); }
-  } else {
-    const box = (w, h, d, c, x, y) => { const b = craftBox(w, h, d, M(c)); b.position.set(x, y, 0); body.add(b); };
-    box(3.6, 0.5, 1.5, PAL.MACHINE, 0, 0.7); box(1.3, 1.4, 1.7, PAL.HAZARD, 1.25, 1.5);
-    for (const x of [-1.1, -0.3, 1.2]) { const w = new THREE.Group(); w.position.set(x, 0.38, 0); wheels.add(w); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.9, 16), ink); t.rotation.x = Math.PI / 2; w.add(t); }
-  }
-
-  // THE TANK, lying in two cradles, with a window to see the water through
-  const T = [-0.78, 1.42], R = 0.62;
-  drum(body, R, R, 2.0, blue, T[0], T[1]);
-  for (const s of [-1, 1]) { drum(body, R, R - 0.12, 0.12, deep, T[0] + 1.06, T[1]).scale.y = s; drum(body, R - 0.12, R, 0.12, deep, T[0] - 1.06, T[1]); }
-  for (const x of [-0.72, 0.72]) { drum(body, R + 0.05, R + 0.05, 0.16, yel, T[0] + x, T[1]); block(body, 0.28, 0.34, 1.3, deep, T[0] + x, 0.85); }
-  block(body, 0.86, 0.44, 0.1, pale, T[0], T[1] + 0.02, R - 0.02, 0.05);
-  const pane = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.28), new THREE.MeshBasicMaterial({ color: DEEP })); pane.position.set(T[0], T[1] + 0.02, R + 0.045); body.add(pane);
-  const level = nodes.level = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.2).translate(0, 0.1, 0), new THREE.MeshBasicMaterial({ color: LIGHT })); level.position.set(T[0], T[1] - 0.12, R + 0.05); body.add(level);
-  // the deck he stands on, and a rail behind him
-  block(body, 1.5, 0.1, 1.0, yel, T[0] - 0.25, T[1] + R + 0.05, 0, 0.04);
-  for (const z of [-0.42]) { for (const x of [-1.68, -0.4]) block(body, 0.08, 0.75, 0.08, yel, x, T[1] + R + 0.42, z, 0.03); block(body, 1.36, 0.08, 0.08, yel, -1.04, T[1] + R + 0.8, z, 0.03); }
-
-  // THE CANNON: a post, a fork, and a brass-nosed barrel that tips in it
-  block(body, 0.3, 1.55, 0.34, deep, PIV[0], PIV[1] - 0.86, 0.1); block(body, 0.55, 0.2, 0.6, yel, PIV[0], PIV[1] - 1.5, 0.1);
-  for (const z of [-0.2, 0.4]) block(body, 0.22, 0.5, 0.1, yel, PIV[0], PIV[1] - 0.12, z, 0.04);
-  const gun = joint('mast', PIV[0], PIV[1], body), brass = M('#e0a12b', 'card');
-  drum(gun, 0.17, 0.15, 1.15, st, 0.14, 0, 0.1); drum(gun, 0.21, 0.21, 0.36, blue, -0.16, 0, 0.1); drum(gun, 0.15, 0.2, 0.2, brass, 0.76, 0, 0.1); drum(gun, 0.21, 0.24, 0.24, brass, 0.96, 0, 0.1); drum(gun, 0.18, 0.18, 0.02, ink, 1.085, 0, 0.1);
-  drum(gun, 0.05, 0.05, 0.7, ink, -0.62, 0.02, 0.1); block(gun, 0.09, 0.09, 0.62, red, -0.94, 0.02, 0.1, 0.04);       // the handle he holds
-  // the hose: out of the tank, once round the reel, and up into the cannon
-  const reel = new THREE.Group(); reel.position.set(0.28, 1.32, 0.66); body.add(reel);
-  for (const [r, w, m, z] of [[0.46, 0.06, yel, -0.12], [0.15, 0.36, red, 0.03]]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 26), m); o.rotation.x = Math.PI / 2; o.position.z = z; reel.add(o); }
-  const rope = M('#2f9e6b', 'card');
-  for (const [r, z] of [[0.3, -0.03], [0.33, 0.06]]) { const o = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 10, 30), rope); o.position.z = z; reel.add(o); }
-  const bend = new THREE.CatmullRomCurve3([[0.28, 1.63, 0.7], [-0.12, 1.78, 0.74], [-0.42, 2.25, 0.62], [-0.3, 2.72, 0.42], [0.06, PIV[1], 0.32]].map((p) => new THREE.Vector3(...p)));
-  body.add(new THREE.Mesh(new THREE.TubeGeometry(bend, 26, 0.075, 10), rope));
-  return { root, nodes };
 }
 
 export class Washer extends Truck {

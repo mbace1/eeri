@@ -8,37 +8,10 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=82';
-import { craftMat, craftBox } from './craft.js?v=82';
-import { Excavator } from './excavator.js?v=82';
-import { PICK } from './parts.js?v=82';
+import { Excavator } from './excavator.js?v=83';
+import { PICK } from './parts.js?v=83';
 
-const S = 1.12, HW = 1.75, BW = 0.62, KID = 1.75;
-const PIV = [-1.09, 1.33], REST = [1.34, 2.11];                 // off the model, in its own units
-const L0 = Math.hypot(REST[0] - PIV[0], REST[1] - PIV[1]), A0 = Math.atan2(REST[1] - PIV[1], REST[0] - PIV[0]);
-const TUBE = 2.3;                                                // one length of what slides out of the arm
-const WIDE = 2.05, TALL = 1.02, GRIP = 0.6;                      // the model's basket holds a cat. This one holds him, and the arm has it by the side
-
-// the same joints in cut card, for when the model has not arrived
-export function buildPickerModel() {
-  const root = new THREE.Group(), body = new THREE.Group(), nodes = { body };
-  body.position.y = 0.45; root.add(body);
-  const box = (g, w, h, d, c, x, y, z = 0) => { const b = craftBox(w, h, d, craftMat(c, 'balsa')); b.position.set(x, y, z); g.add(b); return b; };
-  box(body, 3.1, 0.55, 1.1, PAL.MACHINE, 0, 0.35); box(body, 0.9, 0.9, 1, PAL.MACHINE, 0.95, 0.75); box(body, 0.6, 0.7, 0.7, PAL.MACHINE, -1.09, 0.8);
-  box(body, 0.5, 0.5, 1.02, PAL.CLOUD, 1.05, 0.85);
-  const joint = (name, x, y) => { const g = nodes[name] = new THREE.Group(); g.name = name; g.position.set(x, y, 0); body.add(g); return g; };
-  const boom = joint('boom', PIV[0], PIV[1] - 0.45);
-  const arm = box(boom, L0, 0.3, 0.3, PAL.MACHINE, (REST[0] - PIV[0]) / 2, (REST[1] - PIV[1]) / 2); arm.rotation.z = A0;
-  const basket = joint('basket', REST[0], REST[1] - 0.45);
-  box(basket, 0.6, 0.6, 0.6, PAL.HAZARD, 0, -0.42);
-  joint('seat', 0, 0.6); joint('step', 0.32, 0); joint('beacon', 0, 0.95);
-  const wheels = joint('wheels', 0, -0.12);
-  for (const x of [-1.1, 0, 1.1]) {
-    const w = new THREE.Group(); w.position.x = x; wheels.add(w);
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 1.2, 14), craftMat(PAL.INK, 'card')); t.rotation.x = Math.PI / 2; w.add(t);
-  }
-  return { root, nodes };
-}
+const HW = 1.75, BW = 0.62, KID = 1.75;
 
 // What the two of them share: a small truck that faces right, always, and backs up.
 export class Truck extends Excavator {
@@ -100,25 +73,7 @@ export class Picker extends Truck {
     super(level, x, y, asset);
     this.hw = HW; this.h = 2.2;
     this.up = PICK.low; this.upV = 0; this.pushT = 0;
-    const n = this.n, base = n.body.parent;
-    asset.root.scale.setScalar(S);
-    base.updateWorldMatrix(true, true);
-    base.attach(n.basket);
-    // the basket: stretched to fit him, about its own hinge
-    const cup = new THREE.Group(); while (n.basket.children.length) cup.add(n.basket.children[0]);
-    n.basket.add(cup); n.basket.rotation.set(0, 0, 0); cup.scale.set(WIDE, TALL, WIDE);
-    n.basket.updateWorldMatrix(true, true);
-    const b = new THREE.Box3().setFromObject(cup), o = n.basket.getWorldPosition(new THREE.Vector3());
-    cup.position.x = (o.x - (b.min.x + b.max.x) / 2) / S;        // …and centred on him
-    this.deep = (o.y - b.min.y) / S;                             // hinge to floor, model units
-    // …and what slides out of the arm: two more lengths, each inside the last
-    const slide = new THREE.Group(); slide.rotation.z = A0; n.boom.add(slide);
-    this.tubes = [[0.27, PAL.MACHINE_DK], [0.21, PAL.STEEL[3]], [0.15, PAL.MACHINE_DK]].map(([w, c]) => {
-      const t = craftBox(TUBE, w, w, craftMat(c, 'card')); slide.add(t); return t;
-    });
-    const pin = this.pin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 18), craftMat(PAL.MACHINE, 'card'));
-    pin.rotation.x = Math.PI / 2; slide.add(pin);
-    // he stands on the floor of it, so he is not scaled with the truck
+    const n = this.n; this.grip = asset.grip;                    // where on the basket the arm has hold of it
     n.seat = new THREE.Group(); this.group.add(n.seat);
     this.lay();
   }
@@ -130,12 +85,10 @@ export class Picker extends Truck {
 
   // where the arm has to be for the basket to be where it is
   lay() {
-    const n = this.n, bx = (PICK.ahead - GRIP) / S, by = this.up / S + this.deep;
-    const dx = bx - PIV[0], dy = by - PIV[1], len = Math.hypot(dx, dy), out = Math.max(0, len - L0);
-    n.boom.rotation.z = Math.atan2(dy, dx) - A0;
-    n.basket.position.set(PICK.ahead / S, by, 0);
-    this.tubes.forEach((t, k) => { t.position.x = L0 - TUBE / 2 + out * (k + 1) / this.tubes.length; });   // they share the way out equally, so none can leave the one before it
-    this.pin.position.x = len;
+    const n = this.n, A = this.arm, dx = PICK.ahead + this.grip[0] - A.x, dy = this.up + this.grip[1] - A.y, d = Math.min(A.a + A.b - 0.02, Math.hypot(dx, dy));
+    const at = Math.acos((A.a * A.a + d * d - A.b * A.b) / (2 * A.a * d)), bend = Math.acos((A.a * A.a + A.b * A.b - d * d) / (2 * A.a * A.b)) - Math.PI;
+    n.boom.rotation.z = Math.atan2(dy, dx) + at; n.stick.rotation.z = bend;       // the elbow goes up and back, over the cab
+    n.basket.position.set(PICK.ahead, this.up, 0);
     n.seat.position.set(PICK.ahead + 0.12, this.up + 0.1, 0);
   }
 

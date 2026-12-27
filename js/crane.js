@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=82';
-import { craftMat, craftBox, snugBox } from './craft.js?v=82';
+import { PAL, mix } from './palette.js?v=83';
+import { craftMat, craftBox, snugBox } from './craft.js?v=83';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -135,7 +135,7 @@ export class Crane {
     this.level = level;
     this.group = new THREE.Group();
     this.group.add(asset.root);
-    this.n = asset.nodes;
+    this.n = asset.nodes; this.cleats = asset.cleats;
     this.drop = asset.ballDrop ?? 2.5;
     this.boomLen = asset.boomLen ?? 4.6;
     this.tamed = tamed;
@@ -219,6 +219,9 @@ export class Crane {
     const wasFalling = this.vy < -3;
     this.vy -= GRAV * dt;
     const mx = this.level.moveX(this.box(), this.vx * dt);
+    // …and what it is there to knock down it works on from arm's length, so that
+    // the arm is never inside it. `keep` is [the middle, how near] (main.js)
+    if (this.keep) { const [m, r] = this.keep, d = Math.abs(mx.x - m); if (d < r && d < Math.abs(this.x - m)) { mx.x = this.x; this.vx = 0; } }
     // a machine refuses a cliff — the same rule the excavator obeys
     if (this.level.foothill(this.x, mx.x, this.hw + 0.25, this.y)) { mx.x = this.x; this.vx = 0; }
     const ahead = mx.x + Math.sign(this.vx || this.face) * this.hw;
@@ -277,6 +280,7 @@ export class Crane {
     n.arm.rotation.z = -this.angle - n.boom.rotation.z;
 
     for (const spin of n.wheels.children) spin.rotation.z -= (this.vx * dt) / (spin.userData.r || 0.25);
+    this.cleats?.(this.vx * dt);
 
     this.squashV += (1 - (1 + this.squash)) * 30 * dt - this.squashV * 8 * dt;
     this.squash += this.squashV * dt;
