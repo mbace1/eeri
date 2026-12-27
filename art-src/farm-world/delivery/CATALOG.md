@@ -229,3 +229,18 @@ Nine PNGs completing modular kit group U. Each wall/roof is an opaque RGB 1024×
 - `kits/depot-pieces.png` — closed/half-open roller shutters, warm wide and round windows, hazard stripe post/trim, curved lamp and four-blade fan; eight groups, ≥61 px bbox clearance.
 
 Art only; not yet implemented. Owner has authorized self-QA and batched commits with final review of unmerged PR.
+
+Farm animal pack A02 — artist self-QA, pending final owner review (28 December 2026):
+
+16 new PNGs complete farm animal group A alongside previously approved sheep, piglet and hen. Whole figures are 1024×1024 RGBA, right-facing, normalized to y≈925 alpha baseline with clear padding; authored in-game heights must control relative scale. Parts are 1536×1024 RGBA, eight separated groups: body, three head states, two legs, tail, accessory. All sheets repacked with uniform per-sheet scaling and ≥96 px main group clearance, alpha inspected against contrasting background and appropriate body pin locations checked. Parts are visually matching, not literal disassembly; align head/limb pins and fit leg length/tail orientation to whole character during rigging. For horse overlap mane pieces at neck; for cow position bell separately around neck; duck ripple rings, pig mud droplets and rooster sound streaks each form a single accessory group.
+
+- `animals/cow-whole.png`, `animals/cow-parts.png` — cream/rust felt dairy cow, yellow ear tag, horns, pink muzzle, red strap and brass bell.
+- `animals/pig-whole.png`, `animals/pig-parts.png` — mature brighter pink pig, distinct from pale piglet; dark hoof, curly tail, mud splash.
+- `animals/rooster-whole.png`, `animals/rooster-parts.png` — red/teal rooster, five colorful tail feathers, small three-toed yellow feet, crowing burst.
+- `animals/horse-whole.png`, `animals/horse-parts.png` — chestnut horse, cream yarn mane/tail, blaze, cream socks, red saddle blanket.
+- `animals/goat-whole.png`, `animals/goat-parts.png` — grey goat, dark horns, beard, amber eye, bitten cabbage.
+- `animals/dog-whole.png`, `animals/dog-parts.png` — black/cream shaggy sheepdog, red neckerchief, yellow ball.
+- `animals/duck-whole.png`, `animals/duck-parts.png` — cream duck, green scarf, orange webbed feet and three ripple rings.
+- `animals/cat-whole.png`, `animals/cat-parts.png` — sleepy striped grey cat, cream paws/chest, orange yarn ball.
+
+Self-QA art delivery only; no runtime modifications or rig validation.
