@@ -69,3 +69,9 @@ Approved farmhouse pack V02 (27 December 2026):
 - `scenery/mid-farmhouse.png` — 1536×1280 RGBA, matching closed cream plank two-storey farmhouse with blue door, porch, green ivy, four gingham windows and balcony.
 - `inside/bedroom-things.png` — 1536×1024 RGBA, eight separate cutouts, ≥117 px bounding-box separation: same-frame normal and compressed red quilt bed, bunk bed, open wardrobe, toy tractor, teddy, moon window and edge-on rug. Bed pair identical vertical bounds, widths differ by four pixels; align frame pivots.
 - `farm/yard-things.png` — 1536×1024 RGBA, eight groups (nine components with paired boots), ≥110 px between group bounding boxes; bench, laundry line, postbox, boots, watering can, gate, rose bush and coffee table.
+
+Approved farmhouse people pack V03 (27 December 2026):
+
+- `people/grandma-whole.png` — 1024×1024 RGBA, right-facing standing felt grandmother with grey bun, round glasses, blue dress, cream apron and green boots.
+- `people/grandpa-whole.png` — 1024×1024 RGBA, right-facing standing felt grandfather with straw hat, white moustache, red checked shirt, blue dungarees and brown boots.
+- `people/farmgirl-whole.png` — 1024×1024 RGBA, right-facing standing felt girl with brown braids, straw flower hat, yellow raincoat, blue trousers and red boots. Use girl height 1.5 vs. 1.9 for adults in game.
