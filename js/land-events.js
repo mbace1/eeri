@@ -195,8 +195,8 @@ const KIND = {
         const r = new THREE.Shape(), x = q < 0 ? s.a : s.b; r.moveTo(x - q * 0.4, GROUND - 0.1); r.lineTo(x - q * 0.4, GROUND + hh); r.quadraticCurveTo(x + q * ww * 0.3, GROUND + 0.2, x + q * (ww + d * 0.4), GROUND - 0.1); r.closePath(); slab(g, r, 0.5, M('#c2ada2', 'bark'), -1.55);
       }
       const up = new THREE.Group(); up.position.set(m, y + 2.2, -1.2); g.add(up);
-      leafage(up, w * 0.62, [['capDark', -1.02, -0.3, 1.2, 0.6, -0.55], ['capDark', 1.04, -0.28, 1.2, -0.6, -0.54], ['capMid', -0.98, -0.62, 1, 0.9, -0.52], ['capMid', 1, -0.6, 1, -0.9, -0.51]]);
-      for (const [n, x, yy, r, a] of [['capMid', -0.5, -0.95, 0.52, 0.3], ['cap', 0.5, -1, 0.46, -0.3], ['cap', -0.05, -0.5, 0.5, 0]]) { const o = piece('trees', n, w * r, 0.5, 0.5, w * r * 0.4); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); o.rotation.z = a; g.add(o); }
+      leafage(up, w * 0.6, [[-1.08, -0.4, 1.3, 0.22, -0.6], [1.1, -0.38, 1.3, -0.22, -0.58]]);
+      for (const [n, x, yy, r] of [['oakTop', -0.47, -0.9, 0.44], ['oakTop', 0.47, -0.95, 0.4]]) { const o = piece('trees', n, w * r, 0.5, 0.5); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); g.add(o); }
     },
     inside(g, s) {
       const w = s.b - s.a, m = (s.a + s.b) / 2;

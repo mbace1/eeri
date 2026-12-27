@@ -32,9 +32,9 @@ const ASSET = {
   // World 3's treeline, generated in the art lane and keyed to alpha —
   // layered wool felt lobes on painted balsa, split pins at the boughs. See
   // the note in world3Backdrop for why these replaced code-drawn shapes.
-  treeOak: new URL('../assets/2d/world3_tree_oak_v1.webp', import.meta.url).href,
-  treeSpruce: new URL('../assets/2d/world3_tree_spruce_v1.webp', import.meta.url).href,
-  treeBirch: new URL('../assets/2d/world3_tree_birch_v1.webp', import.meta.url).href,
+  treeOak: new URL('../assets/2d/tree_oak_v2.webp', import.meta.url).href,
+  treeSpruce: new URL('../assets/2d/tree_spruce_v2.webp', import.meta.url).href,
+  treeBirch: new URL('../assets/2d/tree_birch_v2.webp', import.meta.url).href,
   worklamp: new URL('../assets/2d/world4_worklamp_lib_v1.webp', import.meta.url).href,
   reel: new URL('../assets/2d/world4_cable_reel_lib_v1.webp', import.meta.url).href,
   barriers: new URL('../assets/2d/world4_barrier_lamps_lib_v1.webp', import.meta.url).href,

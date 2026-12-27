@@ -13,10 +13,10 @@ export const KITBOX = {
   bale: [8, 8, 403, 409], bigdoor: [568, 425, 275, 230], chimney: [419, 8, 185, 269], door: [400, 425, 160, 235], flowers: [8, 906, 246, 176], gable: [8, 425, 384, 244], gingham: [642, 677, 213, 202], hay: [670, 1090, 162, 168], loft: [840, 1090, 143, 157],
   mud0: [8, 677, 226, 221], mud1: [8, 1272, 250, 125], picEeri: [262, 906, 214, 176], picFish: [484, 906, 214, 176], picRainbow: [450, 1090, 212, 174], picSheep: [8, 1090, 212, 174], picSun: [228, 1090, 214, 174], picTractor: [706, 906, 212, 174], porch: [612, 8, 286, 246], rooster: [242, 677, 171, 218], window: [421, 677, 213, 202],
 };
-// World 3's trees, off art-src/tools/build-trees.py
-export const TREES = { birch: [8, 8, 453, 385], wood: [469, 8, 110, 310], cap: [8, 401, 443, 176], capMid: [459, 401, 443, 176], capDark: [8, 585, 443, 176] };
+// one family of trees, off art-src/tools/build-front2.py
+export const TREES = { birchLog: [8, 1398, 116, 301], birchStump: [502, 1707, 110, 98], birchTop: [576, 808, 430, 389], bush0: [252, 1398, 322, 275], bush1: [582, 1398, 308, 239], bush2: [8, 1707, 260, 185], chips: [276, 1707, 218, 112], oakTop: [8, 8, 906, 792], spruceLog: [132, 1398, 112, 298], spruceStump: [620, 1707, 106, 91], spruceTop: [185, 808, 383, 438], wood: [8, 808, 169, 582] };
 const MOSS = { lump: [8, 8, 162, 265], moss: [178, 8, 276, 248], hang: [462, 8, 156, 234], toad: [626, 8, 161, 168], shelf: [795, 8, 216, 156], drip: [8, 281, 338, 113], leaves: [354, 281, 230, 107], pair: [592, 281, 126, 101] };
-const SHEET = { bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 1024], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+const SHEET = { bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
@@ -35,12 +35,11 @@ export function piece(sheet, name, w, px, py, h) {
   f.userData.noShadow = b.userData.noShadow = true; g.add(b, f); return g;
 }
 
-/** A head of felt leaves, `r` round: caps laid like roof tiles, the lowest at the back.
- *  Gives back every cap with where it hangs, for whoever wants to shake them. */
+/** A head of felt leaves, `r` round: one oak top in front of the others.
+ *  Gives back every one with where it hangs, for whoever wants to shake them. */
 export function leafage(g, r, extra = []) {
-  return [['capDark', 0, -0.62, 1.5, 0, -0.5], ['capDark', -0.72, -0.42, 1.35, 0.42, -0.46], ['capDark', 0.74, -0.4, 1.35, -0.4, -0.45], ['capMid', 0.06, -0.3, 1.5, -0.06, -0.38], ['capMid', -0.66, -0.02, 1.35, 0.36, -0.32], ['capMid', 0.68, 0.02, 1.35, -0.36, -0.31],
-    ['capDark', 0, 0.12, 1.6, 0.04, -0.27], ['cap', -0.36, 0.34, 1.25, 0.22, -0.18], ['cap', 0.4, 0.36, 1.2, -0.24, -0.16], ['cap', 0.02, 0.62, 1.15, 0, -0.08], ...extra].map(([n, x, y, w, a, z], k) => {
-    const o = piece('trees', n, w * r, 0.5, 0.5, w * r * 0.44); o.position.set(x * r, y * r, z); o.rotation.z = a; if (k % 2) o.scale.x = -1; g.add(o); return { one: o, x: x * r, y: y * r, k: 1 + z };
+  return [[-0.62, -0.3, 1.7, 0.16, -0.5], [0.66, -0.26, 1.7, -0.16, -0.46], [0, -0.02, 2.3, 0, -0.2], ...extra].map(([x, y, w, a, z], k) => {
+    const o = piece('trees', 'oakTop', w * r, 0.5, 0.5); o.position.set(x * r, y * r, z); o.rotation.z = a; if (k % 2) o.scale.x = -1; g.add(o); return { one: o, x: x * r, y: y * r, k: 1 + z };
   });
 }
 

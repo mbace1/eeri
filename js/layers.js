@@ -35,7 +35,7 @@ import { placeScenery } from './scenery.js?v=79';
 import { buildArtBuilders, disposeArt } from './artprops.js?v=79';
 import { applyMood, buildLamp, flicker } from './light.js?v=79';
 import { hangings } from './paper.js?v=79';
-import { frontRow } from './front.js?v=79';
+import { frontRow, overhead } from './front.js?v=79';
 import { stepBack } from './quiet.js?v=79';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
@@ -772,7 +772,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
   const fore = hangings(scene, world, FORE_OCC_Z);
-  const front = frontRow(scene, world, FORE_OCC_Z);
+  const front = frontRow(scene, world, FORE_OCC_Z), over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x));
+  over.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
   if (fore) {
     fore.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
   }
@@ -863,7 +864,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     update: (dt) => {
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
-      fore?.update(dt);
+      fore?.update(dt); over.update(dt);
       lampT += dt;
       for (const m of lamps) if (m.userData.flicker) flicker(m, lampT, m.userData.flicker);
     },
@@ -903,7 +904,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
-      scene.remove(front); front.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+      for (const q of [front, over.group]) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
       if (fore) {
         scene.remove(fore.group);
         fore.group.traverse((o) => {

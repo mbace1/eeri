@@ -178,10 +178,10 @@ export const SCENERY = {
     // earth rather than resting on it like a sticker.
     { prop: 'treeSpruce', x: 6,  y: 3.5, h: 8.4 },
     { prop: 'treeOak',    x: 25, y: 3.5, h: 7.0, flip: 1 },
-    { prop: 'treeSpruce', x: 34, y: 3.5, h: 7.6 },
+    { prop: 'treePine',   x: 34, y: 3.5, h: 8.2 },
     { prop: 'treeSpruce', x: 47, y: 3.5, h: 9.0, flip: 1 },
     { prop: 'treeBirch',  x: 59, y: 3.5, h: 7.2 },
-    { prop: 'treeSpruce', x: 71, y: 3.5, h: 7.8, flip: 1 },
+    { prop: 'treePine',   x: 71, y: 3.5, h: 7.8, flip: 1 },
     { prop: 'treeSpruce', x: 84, y: 3.5, h: 8.4 },
     { prop: 'treeOak',    x: 97, y: 3.5, h: 7.4, flip: 1 },
 

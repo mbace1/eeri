@@ -1,5 +1,5 @@
 {
-  "v": 40,
+  "v": 41,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -726,19 +726,39 @@
       "_note": "the barn: corrugated card in rows"
     },
     "trees": {
-      "file": "2d/trees_v1.webp",
+      "file": "2d/trees_v2.webp",
       "status": "live",
-      "_note": "golden birch, felt caps, painted wood, cut from the approved World 3 trees (js/farm-cast.js leafage, js/world3-events.js)"
+      "_note": "one family of trees, whole and in parts, from the approved pictures (js/farm-cast.js leafage, js/world3-events.js)"
     },
     "birchbark": {
-      "file": "2d/birchbark_v1.webp",
+      "file": "2d/birchbark_v2.webp",
       "status": "live",
       "_note": "goes round a trunk"
     },
-    "front": {
-      "file": "2d/front_v2.webp",
+    "front_site": {
+      "file": "2d/front_site_v1.webp",
       "status": "live",
-      "_note": "what stands close to the lens (js/front.js), from approved pictures"
+      "_note": "close to the lens: the foot of the frame and what hangs (js/front.js)"
+    },
+    "front_pipes": {
+      "file": "2d/front_pipes_v1.webp",
+      "status": "live",
+      "_note": "close to the lens: the foot of the frame and what hangs (js/front.js)"
+    },
+    "front_forest": {
+      "file": "2d/front_forest_v1.webp",
+      "status": "live",
+      "_note": "close to the lens: the foot of the frame and what hangs (js/front.js)"
+    },
+    "front_night": {
+      "file": "2d/front_night_v1.webp",
+      "status": "live",
+      "_note": "close to the lens: the foot of the frame and what hangs (js/front.js)"
+    },
+    "front_farm": {
+      "file": "2d/front_farm_v1.webp",
+      "status": "live",
+      "_note": "close to the lens: the foot of the frame and what hangs (js/front.js)"
     },
     "bark": {
       "file": "2d/bark_v1.webp",

@@ -51,9 +51,11 @@ export const ART = {
 
   // World 3 — the felt treeline (v15.55). Generated against the house craft
   // block and keyed with the shared hue-ratio key.
-  treeSpruce:   { file: '2d/world3_tree_spruce_v1.webp', label: 'spruce',        layer: 'near', h: 8.4 },
-  treeOak:      { file: '2d/world3_tree_oak_v1.webp',    label: 'oak',           layer: 'near', h: 7.2 },
-  treeBirch:    { file: '2d/world3_tree_birch_v1.webp',  label: 'birch',         layer: 'near', h: 7.6 },
+  treeSpruce:   { file: '2d/tree_spruce_v2.webp', label: 'spruce',        layer: 'near', h: 8.4 },
+  treeOak:      { file: '2d/tree_oak_v2.webp',    label: 'oak',           layer: 'near', h: 7.2 },
+  treeBirch:    { file: '2d/tree_birch_v2.webp',  label: 'birch',         layer: 'near', h: 7.6 },
+  treePine:     { file: '2d/tree_pine_v2.webp',   label: 'pine',          layer: 'near', h: 8.2 },
+  treeApple:    { file: '2d/tree_apple_v2.webp',  label: 'apple tree',    layer: 'near', h: 6.4 },
   logTunnel:    { file: '2d/world3_log_tunnel_lib_v1.webp',    label: 'log tunnel',    layer: 'play', h: 8.2 },
   stumpClearing:{ file: '2d/world3_stump_clearing_lib_v1.webp', label: 'stump clearing', layer: 'play', h: 7.5 },
   // Forest clearing, same cutout path as the log tunnel and the stump clearing.
