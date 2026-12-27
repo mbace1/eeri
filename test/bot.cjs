@@ -150,7 +150,7 @@ module.exports.BOT = `async (budgetMs) => {
     // INSIDE A HOUSE the door out is upstairs, and "go right" ends at a wall. So
     // look back for the nearest way up that starts on this floor (a ladder, a
     // trampoline, a lift, something that blows) and take it.
-    if (stuck > 70 && !need() && q.grounded) {
+    if (stuck > 70 && (!need() || need().at > q.x + 12) && q.grounded) {
       const d = E.level.def, y0 = q.y;
       const ways = [
         ...(d.ladders || []).map((l) => ({ x: l.c + 0.5, from: l.cy0, top: l.cy1 + 1, climb: true })),

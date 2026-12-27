@@ -128,6 +128,8 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
   };
   const all = { table, pad, x1: extra(0, '18y8phy6b8c', 'the ball'), x2: extra(1, '11ed3e2s1dam', 'the moon'), x3: extra(2, '2t9fscn9st4', 'water'), x4: extra(3, '3vuv9u6zvu8s', 'the snow'),
     x5: extra(4, '1pr4kmp5r8qt', 'the tiny one'), x6: extra(5, '4w0x3q5yx1h', 'the night'), x7: extra(6, '2g2gi7jg4gy', 'the factory'), x8: extra(7, '3yuqsz4tvp8m', 'everything'), digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride'),
+    // up, down and indoors, and one house hard against the next
+    hills: play('1DABCDoGABo', 'hills and houses'), houses: play('3EFoHFEoCoA', 'a row of houses in the woods'),
     // every surprise, next to every kind of neighbour, by day and by night
     surprises: play('1pqsotvulxr', 'the example, which is nearly all surprises'), dark: play('4wsxtpluvqr', 'the dark, and a ride in it'), forest: play('3uuqqsstwvc', 'the same surprise twice running'), water: play('2ttppsswmqu', 'the crane behind the dark') };
   const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));
