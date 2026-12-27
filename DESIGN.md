@@ -1035,3 +1035,22 @@ whole game quickly, so what he asked for moved up and the big finishes moved bac
 the home screen and work offline, or the Godot build can be brought level with
 v16 to v18.2. The first is much less work and gives one game instead of two. It
 would change section 8.6. And music: section 4.2 says sound effects only, for now.
+
+### 8.8 v19.0, and what a week of being played says (2026-12-27)
+
+World 5 opens (5-1), and the owner's notes from playing it with the child decide the
+rest. Kept as rules, because each of them was one fault seen in many places:
+
+- **One family of material a world.** A thing drawn flat next to things made of felt
+  and card reads as unfinished, however nice it is. The giant tree, the falling trees
+  and the forest's decks are now cut from the same pictures as what stands round them.
+- **A vehicle goes somewhere for a reason, and somebody drives it.** The lorry carries
+  the logs to the mill, not away from it.
+- **Machines are read by their wheels, their seat and their tool.** Those three have to
+  be right before any other detail.
+- **Friends stay where they live.** Nobody follows him.
+- **Starting again must never need the workshop.** It is on the title.
+
+Next, in the owner's words: longer levels with some *down time*; nothing sitting inside
+anything else, checked by a script on every level; new characters beside the robot
+workers; then the train from world to world, and the map.

@@ -7,30 +7,29 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=78';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { bareModel } from './assets.js?v=78';
+import { LORRY } from './world3-parts.js?v=79';
+import { buildFriend } from './friends.js?v=79';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox, cutMat } from './craft.js?v=79';
+import { piece, leafage } from './farm-cast.js?v=79';
+import { bareModel } from './assets.js?v=79';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 const rod = (g, r0, r1, h, m, x, y, z = 0) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, 14), m); c.position.set(x, y, z); g.add(c); return c; };
 const FLAT = Math.PI / 2;
 
-// one layer of leaves: a scalloped piece of card, cut out by hand
-function leaf(r, n, m) {
-  const s = new THREE.Shape(), at = (k, q) => [Math.cos(k / n * Math.PI * 2) * q, Math.sin(k / n * Math.PI * 2) * q];
-  s.moveTo(...at(0, r));
-  for (let k = 0; k < n; k++) s.quadraticCurveTo(...at(k + 0.5, r * 1.42), ...at(k + 1, r * (0.94 + (k % 3) * 0.05)));
-  return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: false, curveSegments: 5 }), m);
-}
+// A BIRCH, all of them: white bark and golden felt (owner, 2026-12-27: "the unified style
+// should be better"). Cut from the same picture as the ones that only stand there.
+let barkMat, backMat;
+const birch = () => (barkMat ??= craftMat('#ffffff', 'birchbark')), back = () => (backMat ??= cutMat('trees', { color: '#c9a878' }));
 
 // a whole tree, base at 0 and standing up: trunk, bark, the cut, the crown.
 // `cut` is the side the wedge is taken out of, which is the way it will go.
 function tree(h, r, crown, cut = 1) {
-  const g = new THREE.Group(), bark = M(PAL.EARTH[1]), dark = M(PAL.EARTH[0]), pale = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), red = M(PAL.HAZARD, 'card');
+  const g = new THREE.Group(), bark = birch(), dark = M(PAL.EARTH[0]), pale = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), red = M(PAL.HAZARD, 'card');
   rod(g, r, r * 0.86, h, bark, 0, h / 2);
-  for (let y = 1.1, k = 0; y < h - 0.3; y += 0.85, k++) rod(g, r * 1.05, r * 1.04, 0.09, dark, 0, y + (k % 3) * 0.08);
+  { const u = g.children[0].geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 2, u.getY(i) * h / (r * 13)); }
   // where the saw has been, and the ribbon that says this one is coming down
   rod(g, r * 1.03, r * 1.03, 0.34, pale, 0, 0.42);
   add(g, r * 1.1, 0.16, r * 2.2, M(PAL.INK), cut * r * 0.62, 0.42);
@@ -38,12 +37,8 @@ function tree(h, r, crown, cut = 1) {
   // three stubs, so it is still a tree when it is lying down
   for (const [y, s] of [[0.45, 1], [0.58, -1], [0.7, 1]]) add(g, r * 1.5, 0.16, 0.16, dark, s * r * 1.3, h * y, 0.1, s * 0.5);
   const top = g.userData.top = new THREE.Group(); top.position.y = h + crown * 0.25; g.add(top);
-  const gold = [PAL.MACHINE_DK, PAL.MACHINE, mix(PAL.MACHINE, PAL.CLOUD, 0.28), mix(PAL.MACHINE, PAL.CLOUD, 0.55)].map((c) => M(c, 'felt')), edge = M(mix(PAL.MACHINE_DK, PAL.EARTH[0], 0.55), 'card');
-  for (const [x, y, q, m, z] of [[0, 0, 1, 0, -0.42], [-0.62, -0.28, 0.66, 1, -0.3], [0.6, -0.2, 0.7, 1, -0.28], [0.05, 0.42, 0.68, 2, -0.18], [-0.3, 0.05, 0.42, 3, -0.06], [0.42, 0.24, 0.32, 3, -0.05]]) {
-    const l = leaf(crown * q * 0.74, 9 - m, gold[m]); l.position.set(x * crown, y * crown, z); l.rotation.z = x * 2; top.add(l);
-    // …and the darker card it is glued to, so each layer has an edge
-    const b = leaf(crown * q * 0.74 + 0.07, 9 - m, edge); b.position.set(x * crown + 0.03, y * crown - 0.05, z - 0.05); b.rotation.z = x * 2; top.add(b);
-  }
+  // two heads of leaves, one behind the other: gold, all of them
+  for (const [w, x, y, z, m] of [[2.9, -0.12, 0.1, -0.34, -1], [2.75, 0, -0.1, 0.02, 1]]) { const o = piece('trees', 'birch', w * crown, 0.5, 0.56); o.position.set(x * crown, y * crown, z); o.scale.x = m; o.rotation.z = m < 0 ? 0.16 : 0; if (m < 0) o.children[1].material = back(); top.add(o); }
   return g;
 }
 
@@ -177,7 +172,7 @@ const log = (g, r, len, x, y, z) => {
 };
 export class Lorry {
   constructor(scene, level, def) {
-    this.def = def; this.x = def.x0; this.vx = 0; this.t = 0; this.state = 'wait'; this.hw = LORRY.hw; this.n = 0; this.went = 0;
+    this.scene = scene; this.def = def; this.x = def.x0; this.vx = 0; this.t = 0; this.state = 'wait'; this.hw = LORRY.hw; this.n = 0; this.went = 0;
     level.platforms.push(this);
     const g = this.group = new THREE.Group(); g.position.set(this.x, 4, -0.1); scene.add(g);
     const st = M(PAL.STEEL[1]), ink = M(PAL.INK);
@@ -207,6 +202,7 @@ export class Lorry {
       toy.scale.setScalar(S); toy.position.set(4.0, 0, 0); g.add(toy);
       for (const x of [-3.2, -2.2]) { const w = back.clone(true); w.scale.setScalar(S); w.position.set(x, 0.41, 0); g.add(w); this.wheels.push(w); }
       this.wheels.push(part.wheelF, part.wheelM, part.wheelR);
+      const w = this.driver = buildFriend(4); w.g.scale.setScalar(0.92); w.g.position.set(4.95, 0.98, 0.5); w.g.rotation.y = 0.35; w.legs.forEach((l) => { l.visible = false; }); g.add(w.g);   // …and somebody at the wheel
       rod(g, 0.085, 0.085, 1.5, st, 4.45, 1.75, 0.5); rod(g, 0.12, 0.12, 0.12, ink, 4.45, 2.5, 0.5);      // the exhaust
     });
     // three logs, and where each of them lies until the grab comes for it
@@ -233,6 +229,16 @@ export class Lorry {
     if (u >= 1) { this.k = 0; this.n++; w.audio.thunk(); w.shake(0.5); w.dust('dirt', this.x, 5.2, 0.6); this.group.position.y = 3.9; scene0(this, l); if (this.n === 3) { this.state = 'ready'; w.audio.horn(); } }
   }
 
+  /** At the mill they roll off, one after another, on to the pile at its door. */
+  unload(dt, w) {
+    this.drop = (this.drop ?? -1) + dt / (w.reduced ? 0.4 : 0.6); if (this.drop < 0) return;
+    const l = this.logs[this.n - 1], o = l.o;
+    if (!l.from) { this.scene.attach(o); l.from = o.position.clone(); }
+    const u = Math.min(1, this.drop), k = 3 - this.n, to = [this.x - 0.4 + k * 0.5, 4.35 + (k === 2 ? 0.55 : 0), k === 2 ? -1.9 : -1.55 - k * 0.68];
+    o.position.set(l.from.x + (to[0] - l.from.x) * u, l.from.y + (to[1] - l.from.y) * u * u + Math.sin(u * Math.PI) * 0.5, l.from.z + (to[2] - l.from.z) * u); o.rotation.x = -u * 6;
+    if (u >= 1) { this.n--; this.drop = 0; w.audio.thunk(); w.shake(0.35); w.dust('dirt', to[0], 4.3, 0.6); }
+  }
+
   update(dt, w) {
     this.t += dt; const p = w.player, d = this.def, on = p.carrier === this && !w.riding;
     if (this.state === 'wait' && w.x > d.x0 - 13 && w.x < d.x0 + 12) this.state = 'load';
@@ -244,13 +250,16 @@ export class Lorry {
     const goal = this.state === 'go' ? d.x1 : this.state === 'back' ? d.x0 : this.x, far = goal - this.x, top = this.state === 'go' && !on ? 0 : LORRY.speed;
     this.vx += (Math.max(-top, Math.min(top, far * 2.4)) - this.vx) * Math.min(1, dt * 2.6);
     const dx = this.vx * dt; this.x += dx;
-    if (this.state === 'go' && Math.abs(far) < 0.12) { this.state = 'there'; this.vx = 0; w.audio.clank(); }
+    if (this.state === 'go' && Math.abs(far) < 0.12) { this.state = 'there'; this.vx = 0; this.off = -1.1; w.audio.clank(); w.audio.horn(); }
+    if (this.state === 'there' && this.n) this.unload(dt, w);
+    if (this.driver) { const D = this.driver, wave = this.state === 'ready' || this.state === 'there'; D.arms[1].rotation.z = wave && !w.reduced ? 2.5 + Math.sin(this.t * 9) * 0.4 : 0.5; D.arms[0].rotation.x = -1.1; D.body.position.y = go0(this) && !w.reduced ? Math.sin(this.t * 24) * 0.02 : 0; }
     if (on) { p.x = w.level.moveX(p.box(), dx).x; p.y = this.top(); p.kid.group.position.x = p.x; p.kid.group.position.y = p.y; }
     const g = this.group, go = Math.abs(this.vx) > 0.3; g.position.x = this.x; g.position.y += (4 - g.position.y) * Math.min(1, dt * 9);
     if (go && !w.reduced) { g.position.y += Math.sin(this.t * 31) * 0.007; if (Math.random() < dt * 7) w.dust('dirt', this.x - 4.6, 4.2, 0.5); if ((this.hum = (this.hum || 0) - dt) < 0) { this.hum = 0.3; w.audio.boom(); } }
     for (const q of this.wheels) q.rotation.z -= dx / 0.42;
   }
 }
+const go0 = (l) => Math.abs(l.vx) > 0.3;
 // a log that has been put down belongs to the lorry
 const scene0 = (l, q) => { l.group.attach(q.o); q.o.position.set(0, q.y, q.z); };
 
@@ -397,14 +406,8 @@ export class Crown {
     const g = this.group = new THREE.Group(); g.position.set(def.x, def.y, -1.5); scene.add(g);
     const floor = level.groundTop(def.x, def.y), h = def.y - floor;
     this.trunk = new THREE.Group(); this.trunk.position.set(def.x, floor, -2); scene.add(this.trunk);
-    rod(this.trunk, 0.36, 0.26, h, M(PAL.EARTH[1]), 0, h / 2);
-    for (let y = 0.9, k = 0; y < h - def.r; y += 0.95, k++) rod(this.trunk, 0.37, 0.36, 0.08, M(PAL.EARTH[0]), 0, y + (k % 3) * 0.09);
-    const c = [PAL.GREEN_DK, mix(PAL.GREEN_DK, PAL.GREEN, 0.5), PAL.GREEN, mix(PAL.GREEN, PAL.MACHINE, 0.3)].map((q) => M(q, 'felt')), edge = M(mix(PAL.GREEN_DK, PAL.INK, 0.35), 'card');
-    this.leaves = [[0, 0, 1, 0, -0.42], [-0.66, -0.2, 0.62, 1, -0.3], [0.64, -0.14, 0.66, 1, -0.28], [0.05, 0.42, 0.66, 2, -0.16], [-0.34, 0.12, 0.4, 3, -0.04], [0.44, 0.22, 0.3, 3, -0.03]].map(([x, y, q, m, z]) => {
-      const one = new THREE.Group(); one.position.set(x * def.r, y * def.r, z); one.rotation.z = x * 2; g.add(one);
-      const r = def.r * q * 0.76, b = leaf(r + 0.08, 9 - m, edge); b.position.set(0.02, -0.05, -0.05);
-      one.add(leaf(r, 9 - m, c[m]), b); return { one, x: one.position.x, y: one.position.y, k: 1 + z };
-    });
+    const w = piece('trees', 'wood', 0.95, 0.5, 1, h); this.trunk.add(w);
+    this.leaves = leafage(g, def.r);
     const b = this.bird = new THREE.Group(); b.visible = false; scene.add(b);
     const red = M(PAL.HAZARD, 'felt'), body = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10), red); body.scale.set(1.25, 0.95, 0.9); b.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), red); head.position.set(0.3, 0.2, 0); b.add(head);

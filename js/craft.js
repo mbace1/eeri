@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=78';
-import { PAL } from './palette.js?v=78';
+import { getTexture } from './assets.js?v=79';
+import { PAL } from './palette.js?v=79';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -56,7 +56,7 @@ const DENSITY = {
   // at about the size a stone should be beside a 1.5-tile kid.
   topsoil: 1 / 4.2, strata: 1 / 6.0, flutecoarse: 1 / 5.5,
   packed: 1 / 5.5, gritty: 1 / 4.8,
-  siding: 1 / 3.4, ribs: 1 / 2.5,
+  bark: 1 / 6, siding: 1 / 3.4, ribs: 1 / 2.5, farmwall: 1 / 3.6, farmroof: 1 / 3.6, barnwall: 1 / 3.4, barnroof: 1 / 3.4,
 };
 
 // THE EARTH SECTIONS MIRROR RATHER THAN REPEAT. A photographed section has
@@ -67,7 +67,7 @@ const DENSITY = {
 // on strata and stones, which have no handedness, it is invisible. One flag,
 // against a re-generation that would have to be seamless AND featured, which
 // is close to a contradiction in terms.
-const MIRRORED = new Set(['topsoil', 'strata', 'packed', 'gritty', 'siding', 'ribs', 'timber']);
+const MIRRORED = new Set(['birchbark', 'topsoil', 'strata', 'packed', 'gritty', 'siding', 'ribs', 'timber']);
 
 // …AND THEY NEED THEIR OWN VERTICAL DENSITY, which is the measurement that
 // explained why the first attempt at this changed nothing on screen.
@@ -194,10 +194,12 @@ export function cutMat(name, opts = {}) {
   });
   getTexture(name).then((tex) => {
     if (!tex) { m.visible = false; return; }  // no file: draw nothing, not a white slab
-    m.map = tex; m.needsUpdate = true;
+    for (const o of [m, ...(m.__copies || [])]) { o.map = tex; o.visible = true; o.needsUpdate = true; }
   });
-  return m;
+  m.__copies = []; return m;
 }
+/** the same picture on a material of its own, for something that has to fade */
+export const cutCopy = (m) => { const c = m.clone(); m.__copies?.push(c); return c; };
 
 /**
  * A flat quad wearing a cutout, sized in world units. `repeatX` tiles the

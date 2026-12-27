@@ -23,19 +23,20 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=78';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=79';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=78';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=78';
-import { getLayerTexture } from './assets.js?v=78';
-import { buildGroundworksDressing } from './world1-dressing.js?v=78';
-import { buildPipeworksDressing } from './world2-dressing.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { placeScenery } from './scenery.js?v=78';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=78';
-import { applyMood, buildLamp, flicker } from './light.js?v=78';
-import { hangings } from './paper.js?v=78';
-import { stepBack } from './quiet.js?v=78';
+import { paperLane, dropCatcher } from './stage.js?v=79';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=79';
+import { getLayerTexture } from './assets.js?v=79';
+import { buildGroundworksDressing } from './world1-dressing.js?v=79';
+import { buildPipeworksDressing } from './world2-dressing.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
+import { placeScenery } from './scenery.js?v=79';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=79';
+import { applyMood, buildLamp, flicker } from './light.js?v=79';
+import { hangings } from './paper.js?v=79';
+import { frontRow } from './front.js?v=79';
+import { stepBack } from './quiet.js?v=79';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -657,11 +658,15 @@ function backgroundEvents(scene, world) {
     // pivoted at its OWN bottom edge (the geometry is shifted, not the
     // mesh), sitting at the floodlight's y, so rotating the mesh sweeps
     // the beam through the base rather than around the screen's origin
-    const beam = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.22, 11),
-      M('#ffdb8a', { transparent: true, opacity: 0.4 }),
-    );
-    beam.geometry.translate(0, 5.5, 0);
+    // a real cone of light: thin at the lamp, wide and gone at the far end. It was
+    // a plank (owner, 2026-12-27: "the background spot light thing doesn't work")
+    const c = document.createElement('canvas'), N = 128; c.width = c.height = N;
+    const k2 = c.getContext('2d'), img = k2.createImageData(N, N);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = 1 - y / (N - 1), e = Math.max(0, 1 - Math.abs(x / (N - 1) - 0.5) / (0.03 + 0.44 * v)), o = (y * N + x) * 4; img.data.set([255, 226, 168, 255 * e * e * (3 - 2 * e) * (1 - v) ** 1.3 * 0.75], o); }
+    k2.putImageData(img, 0, 0);
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 14),
+      M('#ffffff', { map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    beam.geometry.translate(0, 7, 0);
     beam.position.set(0, 4.6, 0.01);
     g.add(beam);
     g.position.set(50, 0, LAYER_Z.FAR + 0.25);
@@ -767,6 +772,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
   const fore = hangings(scene, world, FORE_OCC_Z);
+  const front = frontRow(scene, world, FORE_OCC_Z);
   if (fore) {
     fore.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
   }
@@ -897,6 +903,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
+      scene.remove(front); front.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
       if (fore) {
         scene.remove(fore.group);
         fore.group.traverse((o) => {

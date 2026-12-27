@@ -8,14 +8,15 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
-import { Excavator } from './excavator.js?v=78';
-import { PICK } from './parts.js?v=78';
+import { PAL } from './palette.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
+import { Excavator } from './excavator.js?v=79';
+import { PICK } from './parts.js?v=79';
 
 const S = 1.12, HW = 1.75, BW = 0.62, KID = 1.75;
 const PIV = [-1.09, 1.33], REST = [1.34, 2.11];                 // off the model, in its own units
 const L0 = Math.hypot(REST[0] - PIV[0], REST[1] - PIV[1]), A0 = Math.atan2(REST[1] - PIV[1], REST[0] - PIV[0]);
+const TUBE = 2.3;                                                // one length of what slides out of the arm
 const WIDE = 2.05, TALL = 1.02, GRIP = 0.6;                      // the model's basket holds a cat. This one holds him, and the arm has it by the side
 
 // the same joints in cut card, for when the model has not arrived
@@ -61,7 +62,7 @@ export class Truck extends Excavator {
       if (m.hit) { this.blocked = Math.sign(want); this.vx = 0; }
     }
     const nose = this.x + dx + Math.sign(want) * this.hw;
-    if (want && L.groundTop(nose, this.y + 0.5) < this.y - 1.5) { dx = 0; this.vx = 0; }
+    if (want && (L.groundTop(nose, this.y + 0.5) < this.y - 1.5 || L.foothill(this.x, this.x + dx, this.hw + 0.25, this.y))) { dx = 0; this.vx = 0; }
     this.x += dx;
     this.vy -= 30 * dt;
     const my = L.moveY(this.body(), this.vy * dt); this.y = my.y; if (my.hit) this.vy = 0;
@@ -112,8 +113,8 @@ export class Picker extends Truck {
     this.deep = (o.y - b.min.y) / S;                             // hinge to floor, model units
     // …and what slides out of the arm: two more lengths, each inside the last
     const slide = new THREE.Group(); slide.rotation.z = A0; n.boom.add(slide);
-    this.tubes = [[0.25, PAL.MACHINE_DK], [0.17, PAL.STEEL[3]]].map(([w, c]) => {
-      const t = craftBox(1.95, w, w, craftMat(c, 'card')); slide.add(t); return t;
+    this.tubes = [[0.27, PAL.MACHINE_DK], [0.21, PAL.STEEL[3]], [0.15, PAL.MACHINE_DK]].map(([w, c]) => {
+      const t = craftBox(TUBE, w, w, craftMat(c, 'card')); slide.add(t); return t;
     });
     const pin = this.pin = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 18), craftMat(PAL.MACHINE, 'card'));
     pin.rotation.x = Math.PI / 2; slide.add(pin);
@@ -133,8 +134,7 @@ export class Picker extends Truck {
     const dx = bx - PIV[0], dy = by - PIV[1], len = Math.hypot(dx, dy), out = Math.max(0, len - L0);
     n.boom.rotation.z = Math.atan2(dy, dx) - A0;
     n.basket.position.set(PICK.ahead / S, by, 0);
-    this.tubes[0].position.x = L0 - 0.95 + Math.min(out, 1.7);
-    this.tubes[1].position.x = Math.max(L0 - 0.95, len - 0.97);
+    this.tubes.forEach((t, k) => { t.position.x = L0 - TUBE / 2 + out * (k + 1) / this.tubes.length; });   // they share the way out equally, so none can leave the one before it
     this.pin.position.x = len;
     n.seat.position.set(PICK.ahead + 0.12, this.up + 0.1, 0);
   }

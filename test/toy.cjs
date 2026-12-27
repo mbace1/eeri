@@ -49,7 +49,7 @@ const errs = [];
     await tap(p, 'action');
     ok('whistling brings it out', await until(p, () => window.__eeri.debug.friends()[0].state === 'out'));
     ok('…says so in Finnish', await until(p, () => /UUSI KAVERI/.test(document.getElementById('banner')?.textContent || '')));
-    ok('…and the scenery hops', await until(p, () => { window.__eeri.debug.throwBall(); return window.__eeri.debug.jigging() > 0; }));
+    ok('…and the scenery hops', await until(p, () => { const D = window.__eeri.debug; window.__hop = (window.__hop ?? 0) + 1; if (window.__hop % 14 === 0) D.setPos(window.__eeri.player.x + 3, 4.2); D.throwBall(); return D.jigging() > 0; }));
     ok('…and only that one came', await p.evaluate(() => window.__eeri.debug.friends().filter((f) => f.state === 'out').length) === 1);
     ok('the HUD names the level in Finnish', /KAIVUUTYÖT/.test(await p.evaluate(() => document.getElementById('site').textContent)));
     // a golden bolt, for the save
@@ -80,22 +80,37 @@ const errs = [];
     ok('a controller can press START', await until(p, () => !window.__eeri.debug.titled()));
     ok('and it opens where he stopped', await p.evaluate(() => window.__eeri.site()) === 3);
     await tap(p, 'menu');
-    ok('the map has every level', await until(p, () => document.querySelectorAll('#menuLevels button').length === 12));
+    ok('the map has every level', await until(p, () => document.querySelectorAll('#menuLevels button').length === 13));
+    ok('…and says which version it is, the one VERSIONS.md starts with', await p.evaluate(() => document.querySelector('#menu .ver').textContent) === 'EERI ' + /## (v[\d.]+)/.exec(require('fs').readFileSync(require('path').join(__dirname, '../VERSIONS.md'), 'utf8'))[1]);
     const m = await p.evaluate(() => { const e = document.querySelector('#menuLevels button'); return { t: e.textContent, s: e.querySelectorAll('.s.on').length, f: e.querySelectorAll('.p.on').length, d: e.classList.contains('done') }; });
     ok('…with its name, bolts and friends on it', /KAIVUUTYÖT/.test(m.t) && m.s === 1 && m.f === 2 && m.d, JSON.stringify(m));
     ok('every ticket clears 44px', await p.evaluate(() => [...document.querySelectorAll('#menu button')].every((e) => e.getBoundingClientRect().height >= 44)));
     await p.context().close();
   };
 
+  // THE MOON: it hangs where it hangs. It used to jump when he did
+  const moon = async () => {
+    const p = await open('?skip#oma-11ed3e2s1dam', {}, { v: 1, at: 0, seen: true, ended: false, lv: {}, plans: [] });
+    const at = () => p.evaluate(() => { const s = window.__eeri.scene.getObjectByName('rule:moon'); return { on: s.visible, y: s.position.y, x: s.children[0].position.x, py: window.__eeri.player.y, px: window.__eeri.player.x }; });
+    await p.waitForTimeout(600); const a = await at();
+    await p.evaluate(() => window.__eeri.debug.press('jump')); await until(p, (y) => window.__eeri.player.y > y + 1.2, a.py); const b = await at();
+    await p.evaluate(() => window.__eeri.debug.release('jump'));
+    ok('the moon stays up there when he jumps', a.on && b.py > a.py + 1 && Math.abs(b.y - a.y) < 0.01, JSON.stringify([a, b]));
+    await p.evaluate(() => window.__eeri.debug.press('right')); await until(p, (x) => window.__eeri.player.x > x + 2, a.px); const c = await at();
+    await p.evaluate(() => window.__eeri.debug.release('right'));
+    ok('…and he runs along under it', Math.abs(((c.x - a.x) % 48)) < 0.01, JSON.stringify([a, c]));
+    await p.context().close();
+  };
+
   const end = async () => {
-    const p = await open('?skip#eeri-4-3', {}, { v: 1, at: 11, seen: true, ended: false, lv: { 9: { b: 1, g: [0, 1, 2], f: [0, 2], done: true } }, plans: [] });
+    const p = await open('?skip#eeri-5-1', {}, { v: 1, at: 12, seen: true, ended: false, lv: { 12: { b: 1, g: [0, 1, 2], f: [0, 2], done: true } }, plans: [] });
     await p.evaluate(() => { const e = window.__eeri, f = e.level.def.flag; e.debug.setPos(f.x - 3, f.y + 0.2); });
     await until(p, () => window.__eeri.debug.flag().phase >= 2);
     await p.evaluate(() => window.__eeri.debug.press('right'));
     ok('the last gate can be walked out of', await until(p, () => window.__eeri.debug.cleared(), null, 60000));
     await p.evaluate(() => window.__eeri.debug.release('right'));
     const card = await p.evaluate(() => document.getElementById('clear')?.textContent || '');
-    ok('the building is named in Finnish', /varikko — 3\/9/.test(card), card);
+    ok('the building is named in Finnish', /lato — 3\/3/.test(card), card);
     ok('and then the game ENDS', await until(p, () => window.__eeri.debug.ending() && !!document.getElementById('finale')));
     ok('the button is big enough for a thumb', await p.evaluate(() => document.getElementById('finaleMore').getBoundingClientRect().height) >= 44);
     await p.evaluate(() => document.getElementById('finaleMore').click());
@@ -106,7 +121,7 @@ const errs = [];
     await p.context().close();
   };
 
-  await Promise.all((process.argv[2] === "help" ? [help()] : [help(), toy(), title(), end()]).map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
+  await Promise.all((process.argv[2] === "help" ? [help()] : process.argv[2] === "moon" ? [moon()] : [help(), toy(), title(), end(), moon()]).map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
   ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed`);

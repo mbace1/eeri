@@ -18,15 +18,15 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=78';
+import { hill, boltHill, indoors } from './land-parts.js?v=79';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=78';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=78';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=78';
+} from './parts.js?v=79';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=79';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=79';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -233,14 +233,19 @@ export const WORLD34_ROOMS = [
       timber(82, 88, 5.6),
       boltRun(6, 82, 87),
 
-      // 5 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
-      // him up to the loft; and outside, the lorry is waiting for its logs
-      indoors('mill', 95, 117, 13, { way: [GROUND, 9] }),
-      belt(98, 104, GROUND - 1, 1), hazard(102, 'saw'), boltRun(5, 97, 99),
-      chips(108.5, 9), girderBeam(110, 116, 8), boltRun(10, 111, 115),
-      robot(111, 115, 'hopper', 9),
-      lorry(130, 150), boltRun(7, 136, 147),
-      golden(8, [141]),
+      // 5 · THE LOG LORRY ── the trees that came down go on it, somebody drives,
+      // and he rides the logs to the mill (owner, 2026-12-27: "the truck should be
+      // bringing logs to the saw mill")
+      crates(92, 4),
+      lorry(103, 122), boltRun(7, 108, 119),
+      golden(8, [113]),
+
+      // 6 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
+      // him up to the loft
+      indoors('mill', 131, 153, 13, { way: [GROUND, 9] }),
+      belt(134, 140, GROUND - 1, 1), hazard(138, 'saw'), boltRun(5, 133, 135),
+      chips(144.5, 9), girderBeam(146, 152, 8), boltRun(10, 147, 151),
+      robot(147, 151, 'hopper', 9),
       flagAt(158, true),
       exitAt(161.5),
 
@@ -248,8 +253,8 @@ export const WORLD34_ROOMS = [
       shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
       shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
       shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 13 }),
-      shot(92, 118, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
-      shot(118, 165, { z: 42, y: 3.6, lead: 3.4, minW: 13 }),
+      shot(92, 129, { z: 42, y: 3.6, lead: 3.4, minW: 13 }),
+      shot(129, 165, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
     ],
   },
 

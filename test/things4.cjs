@@ -6,16 +6,6 @@ module.exports = async ({ open, ok }) => {
     window.B = () => S().more.filter((e) => e.type === 'Button');
     window.at = (x) => L().now[Math.floor(x / 2)];
     window.lamps = () => { const out = []; __eeri.scene.children.forEach((o) => { if (o.name === 'lamp' && o.position.z < 0) out.push(+(o.userData.i0 ?? o.material.opacity).toFixed(3)); if (o.userData.flood) out.push(+(o.userData.flood.on ?? 1).toFixed(2)); }); return out.join(' '); };
-    // right, with a jump whenever something is in the way or missing, until()
-    window.go = (frames, until) => {
-      let n = 0;
-      while (n < frames && !(until && until())) {
-        const gap = __eeri.level.groundTop(P.x + 1, P.y + 0.1) < P.y - 0.5;
-        if (P.grounded && (Math.abs(P.vx) < 1 || gap)) n += play(['right', 'jump'], 26, until); else n += play(['right'], 2, until);
-      }
-      return n;
-    };
-    window.site = async (i) => { __eeri.debug.goSite(i); for (let k = 0; k < 400 && (__eeri.site() !== i || __eeri.debug.transitioning()); k++) { play([], 4); await new Promise((r) => setTimeout(r, 15)); } play([], 20); };
   };
 
   for (const [name, opt] of [['', {}], [' (reduced motion)', { reducedMotion: 'reduce' }]]) {

@@ -1,11 +1,12 @@
 // EERI: what happens on its own in Worlds 2 to 4, one file a world.
 // A part (js/world?-parts.js, which knows no three.js) carries
 // `event: { type, … }`; the class of that name here is what stands in the set.
-import { WORLD2 } from './world2-events.js?v=78';
-import { WORLD3 } from './world3-events.js?v=78';
-import { PLAY } from './play-events.js?v=78';
-import { WORLD4 } from './world4-events.js?v=78';
-import { WASH } from './washer.js?v=78';
-import { LAND } from './land-events.js?v=78';
+import { WORLD2 } from './world2-events.js?v=79';
+import { WORLD3 } from './world3-events.js?v=79';
+import { PLAY } from './play-events.js?v=79';
+import { WORLD4 } from './world4-events.js?v=79';
+import { WASH } from './washer.js?v=79';
+import { FARM } from './farm-events.js?v=79';
+import { LAND } from './land-events.js?v=79';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM };

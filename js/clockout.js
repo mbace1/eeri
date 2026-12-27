@@ -28,8 +28,8 @@
 // always a plausible object rather than nine floating cubes.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat, craftBox } from './craft.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, craftBox } from './craft.js?v=79';
 
 // Each world was working on something different, and the difference is in the
 // proportions and the fill, never in the part COUNT — nine bolts is nine
@@ -47,6 +47,7 @@ export const BUILDING = {
   groundworks: { name: 'the tower', body: '#cbb8a0', w: 2.0, h: 1.5, roof: 'flat' },
   pipeworks:   { name: 'the pumphouse', body: '#9fb0bc', w: 2.4, h: 1.25, roof: 'flat' },
   grove:       { name: 'the lodge', body: '#a8794c', w: 2.3, h: 1.3, roof: 'pitch' },
+  farm:        { name: 'the barn', body: '#dd4f3f', w: 2.4, h: 1.3, roof: 'pitch' },
   nightshift:  { name: 'the depot', body: '#8e97a6', w: 2.5, h: 1.2, roof: 'flat' },
 };
 
@@ -55,9 +56,11 @@ export const PARTS = 9;          // three levels x three golden bolts
 // `found` is 0..9. Anything above PARTS is clamped rather than trusted: the
 // count is summed across three levels and a replayed level must not be able
 // to build a tenth storey.
-export function buildWorldBuilding(world, found) {
+// `of` is how many there are to find: a world with one level open so far builds
+// its whole house out of that level's three.
+export function buildWorldBuilding(world, found, of = PARTS) {
   const spec = BUILDING[world] || BUILDING.groundworks;
-  const got = Math.max(0, Math.min(PARTS, Math.round(found)));
+  const got = Math.max(0, Math.min(PARTS, Math.round(found * PARTS / of)));
   const root = new THREE.Group();
   const body = craftMat(spec.body, 'card');
   const dark = craftMat(mix(spec.body, PAL.INK, 0.34), 'card');
@@ -118,5 +121,5 @@ export function buildWorldBuilding(world, found) {
     }
   }
 
-  return { root, name: spec.name, got, parts: PARTS };
+  return { root, name: spec.name, got: Math.round(got * of / PARTS), parts: of };
 }

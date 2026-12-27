@@ -14,8 +14,9 @@
 // hanging off the other.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=78';
-import { craftMat, snugBox } from './craft.js?v=78';
+import { PAL } from './palette.js?v=79';
+import { craftMat, snugBox } from './craft.js?v=79';
+import { treads, chair, pair } from './wheels.js?v=79';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const mesh = (parent, geo, c, x = 0, y = 0, z = 0) => {
@@ -92,14 +93,12 @@ function fitting(made, gltf, S, cx) {
     n.wheels.position.set(0, 0, 0);
     for (const w of list) { const p = part(w), y = at(w).y; wear(w, n.wheels); p.userData.r = y * S; }
   };
-  /** On tracks the wheels and the belt are one piece, so they do not turn. What
-   *  moves is the belt: a row of cleats running along the ground side of it. */
-  const crawl = (x0, x1, z) => {
-    n.wheels.clear(); wear('tracks', n.wheels.parent);
-    const all = [], step = 0.34, L = x1 - x0, k = Math.round(L / step);
-    for (const s of [1, -1]) for (let i = 0; i < k; i++) all.push([mesh(n.wheels.parent, snugBox(0.13, 0.09, 0.2), PAL.STEEL[1], 0, 0.045, s * z), i * L / k]);
-    made.cleats = (d) => { made.gone = ((made.gone || 0) + d) % L; for (const [m, at] of all) m.position.x = x1 - ((at + made.gone + L * 2) % L); };
-    made.cleats(0);
+  /** On tracks: the painted belt was a scrap with wheels stuck to it, so a real
+   *  one is built in its place, and the shoes go round (js/wheels.js). */
+  const crawl = (x0, x1, z, h) => {
+    n.wheels.clear(); n.wheels.position.set(0, 0, 0); part('tracks')?.removeFromParent();
+    const t = treads(n.wheels.parent, x0, x1, z, h); n.wheels.add(...t.wheels); made.gone = 0;
+    made.cleats = (d) => t.run(made.gone += d);
   };
   /** The lamp's turning light, which goes out when somebody is driving. */
   const flash = (name) => {
@@ -114,13 +113,14 @@ function fitting(made, gltf, S, cx) {
   const seat = (x, y, z = 0) => {
     let o = n.seat; n.house.add(o); o.position.set(x, y - n.house.position.y, z);
     n.step.position.set(x + 0.1, 0.55, 0.72);
+    const c = chair(); c.position.set(0.04, 0.2, 0.16); o.add(c);
   };
   return { n, part, at, wear, hang, roll, crawl, flash, seat, S };
 }
 
 // ---- the diggers -----------------------------------------------------------
 const PIN = [0.86, 1.12], BOOM = 1.95, STICK = 1.2;                   // the arm the game bends
-function digger(made, gltf) {
+function digger(made, gltf, on = 'tracks') {
   const f = fitting(made, gltf, 1.92, -0.8), { n } = f;
   // the pins come off the model before anything is moved
   const A = { boom: f.at('boom'), stick: f.at('stick'), bucket: f.at('bucket') };
@@ -133,9 +133,9 @@ function digger(made, gltf) {
   };
   length(boom, A.boom, A.stick, n.boom, BOOM); length(stick, A.stick, A.bucket, n.stick, STICK);
   n.boom.position.set(PIN[0], PIN[1] - n.house.position.y, 0.42); n.stick.position.x = BOOM; n.bucket.position.x = STICK;
-  f.crawl(-1.0, 1.0, 0.98);
+  if (on === 'tracks') f.crawl(-1.28, 1.22, 0.76, 0.84); else f.part('tracks').removeFromParent();
   f.wear('beacon', n.house); f.flash('beacon'); f.wear('house', n.house);
-  f.seat(-0.72, 1.86);
+  f.seat(-0.62, 1.36);
   made.arm = { x: PIN[0], y: PIN[1], a: BOOM, b: STICK };
   return { f, bucket };
 }
@@ -144,24 +144,29 @@ const SUIT = {
     const { bucket } = digger(made, gltf), g = new THREE.Group();
     g.rotation.z = 1.75; g.scale.setScalar(1.92); bucket.position.set(0, 0, 0); g.add(bucket); made.nodes.bucket.add(g);
   },
-  // World 3's: the same machine in forest green, with a claw where the scoop was
+  // World 3's: the TREE FELLER, off its approved painting (owner, 2026-12-27: "tree
+  // felling machine doesn't look like it should"). Dark green, six fat wheels, and on
+  // the arm a yellow head: two jaws to hold the tree, two rollers to run it, a saw.
   skidder(made, gltf) {
-    repaint(gltf, 0.3, 0.6, 0.86);
-    const n = made.nodes; digger(made, gltf);
-    const claw = new THREE.Group(); claw.rotation.z = 1.43; n.bucket.add(claw);
-    roundBar(claw, 0.17, 0.5, PAL.STEEL[0], 0, 0, 0); roundBar(claw, 0.11, 0.34, PAL.DARK, 0, -0.18, 0, 'y');
+    repaint(gltf, 0.385, 0.72, 0.56);
+    const n = made.nodes, green = '#2f6b46'; digger(made, gltf, 'wheels');
+    n.wheels.clear(); n.wheels.position.set(0, 0, 0);
+    for (const x of [-1.16, 0.02, 1.2]) { const w = new THREE.Group(); w.position.set(x, 0.52, 0); w.userData.r = 0.52; w.add(pair(0.52, 2.1, green)); n.wheels.add(w); }
+    const under = n.wheels.parent; mesh(under, snugBox(2.7, 0.34, 1.15), PAL.STEEL[0], 0, 0.72, 0);
+    const claw = new THREE.Group(); claw.rotation.z = 1.43; n.bucket.add(claw); const yel = PAL.MACHINE, blk = '#2b2a30';
+    roundBar(claw, 0.16, 0.5, green, 0, 0, 0); roundBar(claw, 0.15, 0.2, yel, 0, -0.16, 0, 'y'); roundBar(claw, 0.25, 0.12, yel, 0, -0.27, 0, 'y');
+    mesh(claw, snugBox(0.86, 0.2, 0.5), yel, 0, -0.4, 0); mesh(claw, snugBox(0.1, 0.5, 0.16), yel, 0, -0.68, 0);
+    for (const s of [-1, 1]) { roundBar(claw, 0.17, 0.27, blk, s * 0.2, -0.68, 0, 'x'); for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2, r = mesh(claw, snugBox(0.27, 0.05, 0.06), blk, s * 0.2, -0.68 + Math.cos(a) * 0.175, Math.sin(a) * 0.175); r.rotation.x = a; } }
+    roundBar(claw, 0.33, 0.12, yel, 0, -0.96, 0, 'y');
     made.jaws = [1, -1].map((s) => {
-      const j = new THREE.Group(); j.position.set(s * 0.09, -0.3, 0); claw.add(j);
-      for (const z of [-0.17, 0.17]) {                                // two fingers, bent like fingers
-        const t = mesh(j, new THREE.TorusGeometry(0.34, 0.066, 8, 14, 2.1), PAL.STEEL[1], 0, -0.3, z);
-        t.rotation.z = s > 0 ? -0.75 : 1.8;
-      }
-      roundBar(j, 0.05, 0.5, PAL.DARK, s * 0.26, -0.12, 0); return j;
+      const j = new THREE.Group(); j.position.set(s * 0.42, -0.42, 0); claw.add(j); roundBar(j, 0.13, 0.54, yel, 0, 0, 0); roundBar(j, 0.06, 0.58, green, 0, 0, 0);
+      const c = new THREE.Shape(); c.moveTo(-0.08, 0.04); c.quadraticCurveTo(0.5, -0.12, 0.3, -0.72); c.quadraticCurveTo(0.2, -0.95, -0.06, -1.02); c.quadraticCurveTo(0.2, -0.56, 0.02, -0.3); c.quadraticCurveTo(-0.02, -0.16, -0.08, 0.04);
+      const f = mesh(j, new THREE.ExtrudeGeometry(c, { depth: 0.26, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2, curveSegments: 10 }), yel, 0, 0, -0.13); if (s < 0) { f.scale.x = -1; f.material.side = THREE.DoubleSide; }
+      return j;
     });
-    // …and the saw at the root of the fingers: it cuts trees, first of all (v18.2)
-    const saw = made.saw = new THREE.Group(); saw.position.set(0, -0.26, 0); claw.add(saw);
-    mesh(saw, new THREE.CylinderGeometry(0.5, 0.5, 0.05, 28), PAL.STEEL[3]); mesh(saw, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), PAL.HAZARD);
-    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, t = mesh(saw, new THREE.ConeGeometry(0.08, 0.17, 4), PAL.STEEL[2], Math.cos(a) * 0.53, 0, Math.sin(a) * 0.53); t.rotation.set(Math.PI / 2, 0, -a - 0.9); }
+    const saw = made.saw = new THREE.Group(); saw.position.set(0, -1.06, 0); claw.add(saw);
+    mesh(saw, new THREE.CylinderGeometry(0.46, 0.46, 0.05, 28), PAL.STEEL[3]); mesh(saw, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), PAL.HAZARD);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, t = mesh(saw, new THREE.ConeGeometry(0.08, 0.17, 4), PAL.STEEL[2], Math.cos(a) * 0.49, 0, Math.sin(a) * 0.49); t.rotation.set(Math.PI / 2, 0, -a - 0.9); }
   },
 
   // ---- the crane ----------------------------------------------------------
@@ -170,9 +175,9 @@ const SUIT = {
     f.part('ball').removeFromParent();
     f.hang('boom', 'arm', n.boom, L); f.part('arm')?.removeFromParent();
     n.boom.position.set(0.42, 2.0 - n.house.position.y, 0); n.arm.position.set(L, 0, 0);
-    f.crawl(-1.15, 1.15, 1.0);
+    f.crawl(-1.4, 1.36, 0.78, 0.8);
     f.wear('beacon', n.house); f.flash('beacon'); f.wear('house', n.house);
-    f.seat(-0.78, 2.0);
+    f.seat(-0.78, 1.48);
     // the ball: big, round, and striped, so you can see it turn on its chain
     n.arm.add(n.ball); n.ball.position.set(0, -drop, 0);
     for (let i = 0, k = Math.floor((drop - 0.6) / 0.17); i < k; i++) {
@@ -194,7 +199,7 @@ const SUIT = {
     const drum = f.wear('drum', made.root); n.wheels.parent.add(drum);
     f.roll(['wheelR']); drum.userData.r = f.at('drum').y; made.drum = drum;
     f.wear('beacon', n.house); f.flash('beacon'); f.wear('body', n.house);
-    f.seat(-0.92, 1.3);
+    f.seat(-0.85, 0.98);
   },
 
   // ---- the pump: a little red tanker ---------------------------------------
@@ -243,7 +248,7 @@ const SUIT = {
     const bell = mesh(cup, new THREE.CylinderGeometry(0.17, 0.36, 0.42, 20, 1, true), PAL.MACHINE, 0.14, 0, 0); bell.rotation.z = Math.PI / 2; bell.material.side = THREE.DoubleSide;
     const lip = mesh(cup, new THREE.TorusGeometry(0.36, 0.055, 8, 22), PAL.HAZARD, 0.36, 0, 0); lip.rotation.y = Math.PI / 2;
     n.boom.rotation.z = 0.5; n.stick.rotation.z = -1.5; n.bucket.rotation.z = -0.4;
-    f.seat(-0.75, 1.86);
+    f.seat(-0.7, 1.32);
   },
 
   // ---- the loader: a fork truck with a great big scoop -----------------------
@@ -268,7 +273,7 @@ const SUIT = {
     for (const z of [-0.77, 0.73]) mesh(n.bucket, new THREE.ExtrudeGeometry(e, { depth: 0.04, bevelEnabled: false }), PAL.STEEL[2], 0, 0, z);
     for (const z of [-0.6, -0.3, 0, 0.3, 0.6]) mesh(n.bucket, new THREE.ConeGeometry(0.075, 0.24, 4), PAL.MACHINE, 0.9, -0.33, z).rotation.z = -Math.PI / 2;
     n.boom.rotation.z = 0.24; n.stick.rotation.z = -0.9; n.bucket.rotation.z = 0.5;
-    f.seat(-0.95, 1.34);
+    f.seat(-0.95, 0.98);
   },
 };
 

@@ -16,6 +16,7 @@ const GRASS = {
   groundworks: ['#2f8f3e', '#48b24a', '#77d058', ['#fff6dc', '#ffd23c', '#ff8f6b']],
   pipeworks:   ['#1f8a72', '#34ab86', '#66d0a0', ['#fff6dc', '#7fd6f5', '#ffd23c']],
   grove:       ['#35792c', '#559f35', '#8fc94a', ['#fff6dc', '#ff9ec4', '#ffd23c']],
+  farm:        ['#3f9a3a', '#62bf45', '#9be05e', ['#fff6dc', '#ffd23c', '#ff6f61']],
   nightshift:  ['#1c5a62', '#2a7a74', '#46a089', ['#cfe6ff', '#ffd98a', '#cfe6ff']],
 };
 export const grassTop = (world) => (GRASS[world] || GRASS.groundworks)[1];
@@ -84,31 +85,17 @@ const cut = (g, colour, path, rim = 0.05) => {
 };
 const star = (x, y, q, inner = 0.48, n = 5) => (p) => { for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? q * inner : q; p[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * d, y + Math.sin(a) * d); } p.closePath(); };
 const puff = (...c) => (p) => { for (const [x, y, q] of c) { p.moveTo(x + q, y); p.arc(x, y, q, 0, 7); } };
-const HANG = {
-  cloud: [2.6, 1.4, (g) => { cut(g, '#dcefff', puff([0.62, 0.86, 0.36], [1.28, 0.62, 0.5], [1.95, 0.84, 0.4], [1.3, 0.95, 0.36]), 0); cut(g, '#ffffff', puff([0.74, 0.92, 0.28], [1.3, 0.76, 0.38], [1.84, 0.92, 0.29]), 0); }],
-  sun: [1.8, 1.8, (g) => { cut(g, '#ff9f2e', star(0.9, 0.9, 0.82, 0.74, 12)); cut(g, '#ffd23c', puff([0.9, 0.9, 0.5])); g.fillStyle = '#8a4a1a'; for (const x of [0.74, 1.06]) { g.beginPath(); g.ellipse(x, 0.84, 0.045, 0.075, 0, 0, 7); g.fill(); } g.strokeStyle = '#8a4a1a'; g.lineWidth = 0.045; g.beginPath(); g.arc(0.9, 0.93, 0.17, 0.4, 2.74); g.stroke(); }],
-  plane: [2.2, 1.3, (g) => { cut(g, '#e8473f', (p) => { p.moveTo(0.15, 0.62); p.lineTo(2.05, 0.2); p.lineTo(0.85, 0.82); p.closePath(); }); cut(g, '#b52f2c', (p) => { p.moveTo(0.85, 0.82); p.lineTo(2.05, 0.2); p.lineTo(0.95, 1.18); p.closePath(); }); cut(g, '#ff7a68', (p) => { p.moveTo(0.98, 0.82); p.lineTo(2.05, 0.2); p.lineTo(1.5, 1.05); p.closePath(); }); }],
-  drop: [1.1, 1.5, (g) => { cut(g, '#2f9fdc', (p) => { p.moveTo(0.55, 0.1); p.bezierCurveTo(0.72, 0.5, 1.0, 0.72, 1.0, 1.0); p.arc(0.55, 1.0, 0.45, 0, Math.PI); p.bezierCurveTo(0.1, 0.72, 0.38, 0.5, 0.55, 0.1); }); g.fillStyle = '#bdeaff'; g.beginPath(); g.ellipse(0.38, 0.98, 0.08, 0.17, 0.3, 0, 7); g.fill(); }],
-  fish: [2.0, 1.2, (g) => { cut(g, '#ff7f3f', (p) => { p.moveTo(1.4, 0.6); p.lineTo(1.9, 0.2); p.lineTo(1.82, 1.02); p.closePath(); }); cut(g, '#ffa63d', (p) => p.ellipse(0.85, 0.6, 0.72, 0.42, 0, 0, 7)); cut(g, '#fff4dc', (p) => p.roundRect(0.72, 0.2, 0.16, 0.8, 0.08), 0); g.fillStyle = '#2a2018'; g.beginPath(); g.arc(0.42, 0.52, 0.065, 0, 7); g.fill(); }],
-  leaf: [1.3, 1.6, (g) => { cut(g, '#ff9b34', (p) => { p.moveTo(0.65, 0.08); p.bezierCurveTo(1.35, 0.5, 1.25, 1.2, 0.65, 1.5); p.bezierCurveTo(0.05, 1.2, -0.05, 0.5, 0.65, 0.08); }); g.strokeStyle = '#c4601c'; g.lineWidth = 0.045; g.beginPath(); g.moveTo(0.65, 0.2); g.lineTo(0.65, 1.42); for (const y of [0.55, 0.82, 1.08]) { g.moveTo(0.65, y + 0.14); g.lineTo(0.35, y - 0.04); g.moveTo(0.65, y + 0.14); g.lineTo(0.95, y - 0.04); } g.stroke(); }],
-  green: [1.3, 1.6, (g) => { cut(g, '#7cc63e', (p) => { p.moveTo(0.65, 0.08); p.bezierCurveTo(1.35, 0.5, 1.25, 1.2, 0.65, 1.5); p.bezierCurveTo(0.05, 1.2, -0.05, 0.5, 0.65, 0.08); }); g.strokeStyle = '#4a8a26'; g.lineWidth = 0.045; g.beginPath(); g.moveTo(0.65, 0.2); g.lineTo(0.65, 1.42); g.stroke(); }],
-  bird: [2.1, 1.4, (g) => { cut(g, '#3fa7e0', (p) => { p.moveTo(0.2, 0.72); p.bezierCurveTo(0.5, 0.35, 1.1, 0.45, 1.3, 0.75); p.lineTo(1.95, 0.5); p.lineTo(1.7, 1.0); p.bezierCurveTo(1.2, 1.35, 0.5, 1.2, 0.2, 0.72); }); cut(g, '#8fd4f7', (p) => { p.moveTo(0.75, 0.75); p.lineTo(1.1, 0.08); p.lineTo(1.35, 0.8); p.closePath(); }); g.fillStyle = '#ffb01f'; g.beginPath(); g.moveTo(0.24, 0.66); g.lineTo(0.02, 0.76); g.lineTo(0.26, 0.82); g.fill(); g.fillStyle = '#2a2018'; g.beginPath(); g.arc(0.46, 0.7, 0.05, 0, 7); g.fill(); }],
-  star: [1.4, 1.4, (g) => { cut(g, '#ffd98a', star(0.7, 0.74, 0.62)); }],
-  moon: [1.7, 1.8, (g) => { cut(g, '#fff0c2', (p) => { p.arc(0.85, 0.9, 0.72, -1.05, 3.5); p.quadraticCurveTo(0.95, 1.2, 1.21, 0.28); p.closePath(); }); g.strokeStyle = '#b08a4a'; g.lineWidth = 0.05; g.beginPath(); g.arc(0.72, 1.12, 0.09, 0.2, 2.9); g.stroke(); }],
-};
-const SETS = {
-  groundworks: ['cloud', 'sun', 'cloud', 'plane', 'cloud'],
-  pipeworks: ['drop', 'cloud', 'drop', 'fish', 'drop', 'cloud'],
-  grove: ['green', 'leaf', 'bird', 'green', 'leaf'],
-  nightshift: ['star', 'star', 'moon', 'star'],
-};
+// Only the sun. The clouds, birds, drops and stars that hung with it are gone
+// (owner, 2026-12-27: "these aren't it… sun is ok"); js/front.js has what replaced them.
+const SUN = [1.8, 1.8, (g) => { cut(g, '#ff9f2e', star(0.9, 0.9, 0.82, 0.74, 12)); cut(g, '#ffd23c', puff([0.9, 0.9, 0.5])); g.fillStyle = '#8a4a1a'; for (const x of [0.74, 1.06]) { g.beginPath(); g.ellipse(x, 0.84, 0.045, 0.075, 0, 0, 7); g.fill(); } g.strokeStyle = '#8a4a1a'; g.lineWidth = 0.045; g.beginPath(); g.arc(0.9, 0.93, 0.17, 0.4, 2.74); g.stroke(); }];
 
-/** Paper things on strings, in front of the set and above his head. */
+/** The paper sun on its string, now and then, in the worlds that are out of doors. */
 export function hangings(scene, world, z, w = 165) {
-  const g = new THREE.Group(), set = SETS[world] || SETS.groundworks, q = rnd(world.length * 131 + 5), hung = [];
-  const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#6f7fa8' : '#f4efe2', transparent: true });
-  for (let x = 6, i = 0; x < w + 10; x += 5.2 + q() * 5.4, i++) {
-    const name = set[i % set.length], [cw, ch, draw] = HANG[name], key = `hang:${name}`;
+  if (world !== 'groundworks' && world !== 'farm') return null;
+  const g = new THREE.Group(), q = rnd(world.length * 131 + 5), hung = [];
+  const cord = new THREE.MeshBasicMaterial({ color: '#f4efe2', transparent: true });
+  for (let x = 11, i = 0; x < w + 10; x += 36 + q() * 12, i++) {
+    const [cw, ch, draw] = SUN, key = 'hang:sun';
     if (!cache.has(key)) {
       const c = document.createElement('canvas'); c.width = cw * PX; c.height = ch * PX; const k = c.getContext('2d'); k.scale(PX, PX); k.lineJoin = k.lineCap = 'round'; draw(k);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; cache.set(key, t);
@@ -118,7 +105,7 @@ export function hangings(scene, world, z, w = 165) {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.035, top - y - ch / 2 + 0.2), cord);
     s.position.y = (y + ch / 2 - 0.2 - top) / 2; m.position.y = y - top; m.renderOrder = z + 0.02; s.renderOrder = z + 0.01;
     m.userData.noShadow = s.userData.noShadow = true;
-    one.add(s, m); one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; g.add(one); hung.push([one, m, q() * 6, 0.35 + q() * 0.3]);
+    one.add(s, m); one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, m, q() * 6, 0.35 + q() * 0.3]);
   }
   scene.add(g);
   let t = 0;

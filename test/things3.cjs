@@ -125,6 +125,13 @@ module.exports = async ({ open, ok }) => {
       out.x = P.x; out.low = low; out.hit = S().more.some((q) => q.hit); return out;
     });
     ok('at the end: trees behind, the giant in front, and he runs out over it' + tag, e.x > 89.5 && e.low > 3.9 && !e.hit, J(e));
+    const l = await p.evaluate(() => {
+      const out = {}, L = () => S().more.find((e) => e.is === 'lorry');
+      at(99); out.load = play([], 900, () => L().state === 'ready'); out.full = L().logs; out.stay = L().x;
+      at(103, 7); out.go = play([], 900, () => L().state === 'there'); out.x = L().x; out.on = P.y; play([], 400, () => !L().logs); out.left = L().logs;
+      out.off = play(['right'], 300, () => P.x > 134); out.end = P.x; return out;
+    });
+    ok('the lorry waits for him, brings the logs to the mill, and leaves them there' + tag, l.full === 3 && l.stay === 103 && Math.abs(l.x - 122) < 0.3 && l.on > 5 && l.left === 0 && l.end > 133.9, J(l));
     await p.context().close();
   }
 };

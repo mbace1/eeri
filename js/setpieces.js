@@ -12,8 +12,8 @@
 // toward the sky by its depth, stands behind the painted fence line, and
 // never shares a screen with the one you are meant to climb into. Small site
 // kit (a generator, a cable drum) can be as bright as it likes.
-import { PAL } from './palette.js?v=78';
-import { lampTexture } from './light.js?v=78';
+import { PAL } from './palette.js?v=79';
+import { lampTexture } from './light.js?v=79';
 
 // name → what an editor calls it, its height in tiles, and how far back
 export const KIT = {
@@ -74,9 +74,9 @@ function beam(THREE, row) {
   const shaft = glow(7.6, top + 0.6, cone(THREE), 0.95);
   shaft.geometry.translate(0, -(top + 0.6) / 2, 0);             // hung from the lamp
   shaft.rotation.z = dir * 0.42;
-  const hot = glow(4.2, 3.4, lampTexture(THREE), 0.5);
-  hot.material.color.set('#ffe9bd');
-  g.add(shaft, hot);
+  // one glow on each panel, not one in the gap between them
+  for (const x of [-0.5, 0.5]) { const hot = glow(2.9, 2.6, lampTexture(THREE), 0.42); hot.material.color.set('#ffe9bd'); hot.position.set(x, x * dir * 0.1, 0); g.add(hot); }
+  g.add(shaft);
   g.position.set(0, top, 0);
   const turn = new THREE.Group();
   turn.name = 'beam'; turn.rotation.y = -(row.rot ?? 0); turn.add(g); g.position.z = 0.5;

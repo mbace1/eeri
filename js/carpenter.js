@@ -9,12 +9,13 @@
 // so nothing goes on the stage until done(): then everything made of one material is
 // one mesh, each piece carrying its own colour.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=78';
-import { craftMat } from './craft.js?v=78';
+import { PAL, mix } from './palette.js?v=79';
+import { craftMat, cutMat } from './craft.js?v=79';
+import { pieceGeo } from './farm-cast.js?v=79';
 
 const TAU = Math.PI * 2, PIN = '#d6a93c';
 // how much of the world one copy of each picture covers: [across, up]
-const SIZE = { siding: [3.4, 3.6], ribs: [2.5, 1.9], cardedge: [0.9, 0.22] };
+const SIZE = { siding: [3.4, 3.6], ribs: [2.5, 1.9], cardedge: [0.9, 0.22], farmwall: [3.6, 3.6], farmroof: [3.6, 3.6], barnwall: [3.4, 3.4], barnroof: [3.4, 3.4] };
 const jig = (n) => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); };   // the same house every time
 
 export function carpenter() {
@@ -129,21 +130,23 @@ export function carpenter() {
       return X;
     },
     /** A real roof: it leans back, in rows, each lying over the one below it. */
-    roof(a, b, y, { c, rise = 3, run = 1.7, z = 1.2, rows = 3, hip = 1.4, trim = PAL.CLOUD, over = 0.55 } = {}) {
-      const L = Math.hypot(rise, run), lean = -Math.atan2(run, rise), A = a - over, B = b + over, f = tile('ribs'), each = L / rows;
+    roof(a, b, y, { c, rise = 3, run = 1.7, z = 1.2, rows = 3, hip = 1.4, trim = PAL.CLOUD, over = 0.55, tex = 'ribs' } = {}) {
+      const L = Math.hypot(rise, run), lean = -Math.atan2(run, rise), A = a - over, B = b + over, f = tile(tex), each = L / rows;
       for (let k = 0; k < rows; k++) {
         const q0 = k / rows, q1 = Math.min(1, (k + 1.12) / rows), s = new THREE.Shape(), Y0 = q0 * L, Y1 = q1 * L;
         s.moveTo(A + hip * q0 - 0.06, 0); s.lineTo(B - hip * q0 + 0.06, 0); s.lineTo(B - hip * q1, Y1 - Y0); s.lineTo(A + hip * q1, Y1 - Y0); s.closePath();
         const g = wrap(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: false }), f), up = 0.07 * (rows - k) * 0 + 0.07;
-        put(g, 'ribs', mix(c, k % 2 ? '#ffffff' : '#000000', 0.07), 0, y + q0 * rise + up * 0.4 * k, z - q0 * run + up * k * 0.6, 0, lean);
+        put(g, tex, mix(c, k % 2 ? '#ffffff' : '#000000', 0.07), 0, y + q0 * rise + up * 0.4 * k, z - q0 * run + up * k * 0.6, 0, lean);
         K.edge(A + hip * q0 - 0.06, B - hip * q0 + 0.06, y + q0 * rise + 0.04 + up * 0.4 * k, { z: z - q0 * run + 0.1 + up * k * 0.6, t: 0.15 });
       }
       // what it lies on, so that it is a house from the side as well
       const t = new THREE.Shape(); t.moveTo(a, y); t.lineTo(b, y); t.lineTo(b - hip, y + rise - 0.1); t.lineTo(a + hip, y + rise - 0.1); t.closePath();
-      put(wrap(new THREE.ExtrudeGeometry(t, { depth: 0.5, bevelEnabled: false }), f), 'ribs', mix(c, '#000000', 0.3), 0, 0, z - run - 0.62);
+      put(wrap(new THREE.ExtrudeGeometry(t, { depth: 0.5, bevelEnabled: false }), f), tex, mix(c, '#000000', 0.3), 0, 0, z - run - 0.62);
       K.beam(A + hip - 0.1, y + rise + 0.06, B - hip + 0.1, y + rise + 0.06, { t: 0.32, d: 0.4, z: z - run, c: trim, pins: 2 });
       K.beam(A, y - 0.16, B, y - 0.16, { t: 0.4, d: 0.2, z: z + 0.02, c: trim, pins: 2 }); K.edge(A, B, y - 0.4, { z: z - 0.02, t: 0.13 });
     },
+    /** a painted piece of the farm's building kit (js/farm-cast.js), `w` wide, its middle at x, y */
+    piece(name, w, x, y, z, rz = 0) { put(pieceGeo('farm_kit', name, w), 'cut:farm_kit', '#ffffff', x, y, z, rz); },
     /** a log with its end to us */
     log(x, y, z, r) { const q = new THREE.CylinderGeometry(r, r, 0.7, 20); q.rotateX(Math.PI / 2); put(q, 'balsa', '#7a4f33', x, y, z - 0.3); K.dot(r * 0.86, '#f2d5a0', x, y, z + 0.04); K.dot(r * 0.62, '#dfb478', x, y, z + 0.05); K.dot(r * 0.46, '#f2d5a0', x, y, z + 0.06); K.dot(r * 0.16, '#c9945a', x, y, z + 0.07, 0, 12); },
     /** a chimney of thick card bricks */
@@ -157,7 +160,7 @@ export function carpenter() {
       const made = [];
       for (const h of heaps.values()) {
         const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(h.p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(h.n, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(h.u, 2)); q.setAttribute('color', new THREE.Float32BufferAttribute(h.c, 3));
-        const m = h.lit ? new THREE.MeshBasicMaterial({ vertexColors: true }) : craftMat('#ffffff', h.tex === 'bare' ? null : h.tex, { vertexColors: true });
+        const m = h.tex.startsWith('cut:') ? cutMat(h.tex.slice(4), { vertexColors: true }) : h.lit ? new THREE.MeshBasicMaterial({ vertexColors: true }) : craftMat('#ffffff', h.tex === 'bare' ? null : h.tex, { vertexColors: true });
         const o = new THREE.Mesh(q, m); g.add(o); made.push(o);
       }
       heaps.clear(); return made;

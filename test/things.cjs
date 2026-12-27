@@ -27,6 +27,16 @@ srv.listen(0, async () => {
         WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) real.apply(this, a); };
       }
       window.own = () => { at = now(); };
+      // right, with a jump whenever something is in the way or missing, until()
+      window.go = (frames, until) => {
+        let n = 0;
+        while (n < frames && !(until && until())) {
+          const gap = __eeri.level.groundTop(P.x + 1, P.y + 0.1) < P.y - 0.5;
+          if (P.grounded && (Math.abs(P.vx) < 1 || gap)) n += play(['right', 'jump'], 26, until); else n += play(['right'], 2, until);
+        }
+        return n;
+      };
+      window.site = async (i) => { __eeri.debug.goSite(i); for (let k = 0; k < 400 && (__eeri.site() !== i || __eeri.debug.transitioning()); k++) { play([], 4); await new Promise((r) => setTimeout(r, 15)); } play([], 20); };
       window.play = (keys, frames, until) => {
         const D = window.__eeri.debug;
         keys.forEach((k) => D.press(k));
@@ -43,7 +53,7 @@ srv.listen(0, async () => {
     return p;
   };
   const only = process.argv[2];
-  for (const w of ['2', '3', '4']) {
+  for (const w of ['2', '3', '4', '5']) {
     const f = path.join(__dirname, `things${w}.cjs`);
     if ((only && only !== w) || !fs.existsSync(f)) continue;
     try { await require(f)({ open, ok }); } catch (e) { ok(`World ${w} ran to the end`, false, e.message); }

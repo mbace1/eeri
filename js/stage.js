@@ -38,6 +38,7 @@ const LIGHT = {
   groundworks: ['#ffeccb', 3.1, '#d6e6fa', '#c9a27c', 1.55],
   pipeworks:   ['#f6f2e6', 2.5, '#d3e0ee', '#9c948a', 1.55],
   grove:       ['#ffe6b4', 2.6, '#cfe4d6', '#8c8660', 1.45],
+  farm:        ['#fff0cc', 3.0, '#d8e8fa', '#cfae78', 1.55],
   nightshift:  ['#b8cdf6', 1.15, '#93a9d2', '#4c4c60', 1.35],
 };
 
@@ -181,6 +182,7 @@ const COLOUR = {
   groundworks: { near: [1.75, 0], mid: [1.6, 0], far: [1.25, 0.18], skyline: [1, 0.5], sky: '#7cc1ee' },
   pipeworks:   { near: [1.75, 0],  mid: [1.6, 0.02], far: [1.3, 0.2], skyline: [1.1, 0.45], sky: '#79c8ee' },
   grove:       { near: [1.4, 0.03], mid: [1.4, 0.04], far: [1.35, 0.1], skyline: [1.25, 0.2], sky: '#9adbd2' },
+  farm:        { near: [1.12, 0], mid: [1.1, 0.02], far: [1.08, 0.08], skyline: [1.05, 0.18], sky: '#8fd0f2' },
   nightshift:  { near: [1.3, 0.08],  mid: [1.25, 0.06], far: [1, 0], skyline: [1, 0], sky: '#101830' },
 };
 

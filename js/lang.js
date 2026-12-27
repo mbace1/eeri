@@ -23,6 +23,9 @@
 // native read. Treat these strings as a draft until somebody reads them.
 
 const KEY = 'eeriLang';
+// which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
+export const VERSION = 'v19.0';
+
 export const LANGS = ['fi', 'en', 'ja'];
 
 export const STRINGS = {
@@ -34,7 +37,7 @@ export const STRINGS = {
     p_boxes: 'BOXES', p_trap: 'OOPS!', p_boards: 'BOARDS', p_geyser: 'WHOOSH', p_raft: 'RAFT', p_timber: 'TIMBER', p_trees: 'TREES', p_dark: 'DARK', p_bulbs: 'LAMPS', p_throw: 'THROW', p_bowl: 'BOWLING', p_drum: 'DRUM', p_lifttruck: 'LIFT', p_lamp: 'BIG LAMP', p_flattener: 'SQUASHER', p_bucket: 'SNAPPER', p_crab: 'CRAB', p_hoist: 'HOIST', p_loose: 'WOBBLY', p_pipe: 'PIPE', p_stones: 'PONDS',
     shelf0: 'things that happen', shelf1: 'machines and robots', shelf2: 'hills and houses', shelf3: 'ways to go', r_moon: 'moon jumping', r_snow: 'snow', r_tiny: 'tiny Eeri', dice: 'surprise me', extras: 'MORE SITES',
     padHelp: 'CONTROLLER', padMove: 'RUN · CLIMB', padJump: 'JUMP · DO THE JOB', padAct: 'THROW · GET IN', padMenu: 'MENU', padPair: 'To connect a DualSense: hold CREATE and PS together until the light blinks, then choose it in Bluetooth.', ok: 'OK',
-    cont: 'CARRY ON',
+    cont: 'CARRY ON', again: 'FROM THE START', levels: 'PICK A LEVEL',
     hToss: 'Ⓑ  THROW!',
     friend: 'A NEW FRIEND!',
     goldBolt: 'GOLDEN BOLT!',
@@ -45,8 +48,8 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'GROUNDWORKS', n1: 'THE SCAFFOLD', n2: 'THE HIGH WALL', n3: 'THE WET TRENCH',
     n4: 'THE PIPE RUN', n5: 'THE PUMPHOUSE', n6: 'THE CUT BANK', n7: 'THE TIMBER LIFT',
-    n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS',
-    b0: 'the tower', b1: 'the pumphouse', b2: 'the lodge', b3: 'the depot',
+    n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS', n12: 'THE FARM',
+    b0: 'the tower', b1: 'the pumphouse', b2: 'the lodge', b3: 'the depot', b4: 'the barn',
     mResume: 'carry on',
     mRestart: 'start this bit again',
     mHome: 'back to the arcade',
@@ -118,7 +121,7 @@ export const STRINGS = {
     p_boxes: 'LAATIKOT', p_trap: 'HUPS!', p_boards: 'LAUDAT', p_geyser: 'SUIHKU', p_raft: 'LAUTTA', p_timber: 'PUU', p_trees: 'METSÄ', p_dark: 'PIMEÄ', p_bulbs: 'LAMPUT', p_throw: 'HEITTO', p_bowl: 'KEILAUS', p_drum: 'RUMPU', p_lifttruck: 'NOSTIN', p_lamp: 'VALO', p_flattener: 'JYRÄ', p_bucket: 'NAPSU', p_crab: 'RAPU', p_hoist: 'HISSI', p_loose: 'HUOJU', p_pipe: 'PUTKI', p_stones: 'LAMMET',
     shelf0: 'mitä tapahtuu', shelf1: 'koneet ja robotit', shelf2: 'mäet ja talot', shelf3: 'reitit', r_moon: 'kuuhyppy', r_snow: 'lumi', r_tiny: 'pikku-Eeri', dice: 'yllätä minut', extras: 'LISÄÄ TYÖMAITA',
     padHelp: 'OHJAIN', padMove: 'JUOKSE · KIIPEÄ', padJump: 'HYPPÄÄ · TEE TYÖ', padAct: 'HEITÄ · KYYTIIN', padMenu: 'VALIKKO', padPair: 'DualSensen yhdistäminen: pidä CREATE ja PS yhtä aikaa pohjassa, kunnes valo vilkkuu. Valitse ohjain Bluetooth-asetuksista.', ok: 'OK',
-    cont: 'JATKA',
+    cont: 'JATKA', again: 'ALUSTA', levels: 'VALITSE TASO',
     hToss: 'Ⓑ  HEITÄ!',
     friend: 'UUSI KAVERI!',
     goldBolt: 'KULTAPULTTI!',
@@ -129,8 +132,8 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'KAIVUUTYÖT', n1: 'TELINEET', n2: 'KORKEA MUURI', n3: 'MÄRKÄ OJA',
     n4: 'PUTKIREITTI', n5: 'PUMPPAAMO', n6: 'JYRKKÄ RINNE', n7: 'TUKKIEN NOSTO',
-    n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT',
-    b0: 'torni', b1: 'pumppaamo', b2: 'maja', b3: 'varikko',
+    n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT', n12: 'MAATILA',
+    b0: 'torni', b1: 'pumppaamo', b2: 'maja', b3: 'varikko', b4: 'lato',
     mResume: 'jatka',
     mRestart: 'aloita tämä kohta alusta',
     mHome: 'takaisin pelihalliin',
@@ -195,7 +198,7 @@ export const STRINGS = {
     p_boxes: 'はこ', p_trap: 'おっと', p_boards: 'いた', p_geyser: 'ふんすい', p_raft: 'いかだ', p_timber: 'まるた', p_trees: 'もり', p_dark: 'まっくら', p_bulbs: 'でんき', p_throw: 'なげる', p_bowl: 'ボウリング', p_drum: 'たいこ', p_lifttruck: 'リフト', p_lamp: 'ライト', p_flattener: 'ぺたんこ', p_bucket: 'パックン', p_crab: 'カニ', p_hoist: 'エレベーター', p_loose: 'ぐらぐら', p_pipe: 'どかん', p_stones: 'いけ',
     shelf0: 'おこること', shelf1: 'きかいと ロボット', shelf2: 'おかと いえ', shelf3: 'みち', r_moon: 'つきの ジャンプ', r_snow: 'ゆき', r_tiny: 'ちいさい エーリ', dice: 'おまかせ', extras: 'もっと 現場',
     padHelp: 'コントローラー', padMove: 'はしる・のぼる', padJump: 'ジャンプ・しごと', padAct: 'なげる・のる', padMenu: 'メニュー', padPair: 'DualSenseの つなぎかた：CREATEと PSボタンを ひかりが てんめつするまで おして、Bluetoothで えらぶ。', ok: 'OK',
-    cont: 'つづける',
+    cont: 'つづける', again: 'さいしょから', levels: 'レベルをえらぶ',
     hToss: 'Ⓑ  なげよう！',
     friend: 'あたらしい ともだち！',
     goldBolt: 'きんの ボルト！',
@@ -206,8 +209,8 @@ export const STRINGS = {
     // the twelve levels and the four buildings, in campaign order
     n0: 'つちほり', n1: 'あしば', n2: 'たかい かべ', n3: 'みずびたしの みぞ',
     n4: 'パイプの みち', n5: 'ポンプごや', n6: 'けわしい がけ', n7: 'まるたはこび',
-    n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり',
-    b0: 'とう', b1: 'ポンプごや', b2: 'やまごや', b3: 'しゃこ',
+    n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり', n12: 'ぼくじょう',
+    b0: 'とう', b1: 'ポンプごや', b2: 'やまごや', b3: 'しゃこ', b4: 'なや',
     mResume: 'つづける',
     mRestart: 'ここからやりなおす',
     mHome: 'アーケードにもどる',

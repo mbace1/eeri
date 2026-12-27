@@ -44,7 +44,7 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .shelves button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
     ok('and none of it is off the glass', off === 0, String(off));
     const shelves = await p.evaluate(() => [0, 1, 2, 3].map((k) => { document.querySelector(`#maker .shelf[data-k="${k}"]`).click(); const s = [...document.querySelectorAll('#maker .tray span')]; return { n: s.filter((e) => e.textContent && !/^p_/.test(e.textContent)).length, cut: s.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }));
-    ok('four shelves of cards, each with a word', shelves.map((s) => s.n).join() === '12,12,8,12', JSON.stringify(shelves));
+    ok('four shelves of cards, each with a word', shelves.map((s) => s.n).join() === '12,12,9,12', JSON.stringify(shelves));
     ok('no card word is cut off', shelves.every((s) => !s.cut.length), JSON.stringify(shelves));
     // …and on an upright iPad, a small phone, and a low one held sideways
     for (const [width, height] of [[768, 1024], [375, 667], [667, 375], [740, 360]]) {
@@ -84,11 +84,11 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('his second site starts empty', await code(p) === '1oooooooooo');
     ok('nothing here counted as playing the campaign', await p.evaluate(() => { const s = JSON.parse(localStorage.eeriSave); return !Object.values(s.lv).some((l) => l.done || l.g.length || l.f.length); }));
     await p.goto('about:blank'); await p.goto(base + '?skip'); await until(p, () => window.__eeri && !document.getElementById('boot'));
-    ok('close it and come back: the campaign is where he left it', await p.evaluate(() => window.__eeri.site()) < 12);
+    ok('close it and come back: the campaign is where he left it', await p.evaluate(() => window.__eeri.site()) < 13);
     await p.evaluate(() => window.__eeri.debug.maker.open(0)); await ready(p);
     ok('…and so is his site', await code(p) === mine, await code(p));
     await p.tap('#makerSwipe .exit');
-    ok('the cross goes back to the game', await until(p, () => window.__eeri.site() < 12 && !window.__eeri.debug.transitioning() && !document.getElementById('maker')));
+    ok('the cross goes back to the game', await until(p, () => window.__eeri.site() < 13 && !window.__eeri.debug.transitioning() && !document.getElementById('maker')));
   };
 
   const pad = async () => {
