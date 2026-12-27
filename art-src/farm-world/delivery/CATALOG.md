@@ -213,3 +213,19 @@ Machine reference pack F02/R — artist self-QA, pending final owner review (27 
 - `machines/roller-side.png` — side reference matching existing approved `art-src/machines/roller.png`, centered drum axle/guard and cream cab with green roof.
 
 No new geometry, rigs, gameplay integration, or changes to original machine pictures. Owner authorized self-QA commits for final review; PR remains unmerged.
+
+Building kits U04–U06 — artist self-QA, pending final owner review (27 December 2026):
+
+Nine PNGs completing modular kit group U. Each wall/roof is an opaque RGB 1024×1024 material crop, straight-on and phase-aligned; reviewed in a 2×2 repeat (visually continuous at intended scale; organic paper grain and some subtle motif differences across seams remain). Each pieces sheet is 1536×1024 RGBA, eight separate cutouts, alpha checked on contrasting background. Extract by alpha bounds, keep authored 2.6 door/1.6 window heights, align door state frame anchors.
+
+- `kits/cardhouse-wall.png` — staggered yellow card bricks with cream mortar.
+- `kits/cardhouse-roof.png` — overlapping blue felt round-ended shingles.
+- `kits/cardhouse-pieces.png` — red closed/open doors, white blue-pane flower-box window, round attic window with little gable, brick corner post, white scalloped trim, red chimney, balcony; eight groups, ≥72 px bbox clearance.
+- `kits/station-wall.png` — teal square cardboard tiles with cream grout.
+- `kits/station-roof.png` — copper-orange corrugated upright ribbed roof material.
+- `kits/station-pieces.png` — closed/open valve doors, blue porthole, arched window, corner pipes, orange chimney, needle dial, corrected brass-bolt strip; eight groups, ≥100 px bbox clearance.
+- `kits/depot-wall.png` — deep navy corrugated upright card sheets.
+- `kits/depot-roof.png` — blue-grey overlapping ribbed shingles.
+- `kits/depot-pieces.png` — closed/half-open roller shutters, warm wide and round windows, hazard stripe post/trim, curved lamp and four-blade fan; eight groups, ≥61 px bbox clearance.
+
+Art only; not yet implemented. Owner has authorized self-QA and batched commits with final review of unmerged PR.
