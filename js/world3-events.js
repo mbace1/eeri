@@ -169,14 +169,12 @@ export class Lorry {
     const red = M(PAL.HAZARD), dk = M(PAL.DARK), st = M(PAL.STEEL[1]), ink = M(PAL.INK), pale = M(PAL.CLOUD, 'card'), glass = new THREE.MeshLambertMaterial({ color: '#9fdcf5', emissive: '#9fdcf5', emissiveIntensity: 0.35 });
     add(g, 9.6, 0.24, 1.3, dk, 0.9, 0.72); add(g, 7, 0.14, 1.5, st, 0, 0.9);
     for (const x of [-3, -1, 1, 3]) for (const z of [-0.72, 0.72]) add(g, 0.13, 1.15, 0.13, M(PAL.MACHINE), x, 1.4, z);
-    // the cab, and it is pleased to see him
+    // the cab
     const c = new THREE.Group(); c.position.set(4.9, 0.6, 0); g.add(c);
     add(c, 1.7, 2.1, 1.5, red, 0, 1.15); add(c, 1.5, 0.22, 1.56, M(mix(PAL.HAZARD, PAL.INK, 0.25)), 0, 2.28); add(c, 0.5, 0.75, 1.46, red, 1.05, 0.5);
     add(c, 0.95, 0.75, 1.54, glass, 0.2, 1.6); add(c, 0.09, 0.8, 1.4, glass, 0.86, 1.6);
     add(c, 0.2, 1.5, 0.2, st, -0.95, 1.9, 0.5); add(c, 0.24, 0.34, 1.3, st, 1.32, 0.18);
     for (const s of [-1, 1]) { const e = rod(c, 0.17, 0.17, 0.08, new THREE.MeshLambertMaterial({ color: '#fff2b8', emissive: '#ffe08a', emissiveIntensity: 0.7 }), 1.33, 0.6, s * 0.45); e.rotation.z = FLAT; }
-    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, 8, 18, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0.1, 0.82, 0.78); c.add(smile);
-    for (const x of [-0.25, 0.45]) rod(c, 0.09, 0.09, 0.03, ink, x, 1.02, 0.77).rotation.x = FLAT;
     this.wheels = [-3.2, -2.1, 1.6, 2.7, 5.3].map((x) => { const w = new THREE.Group(); w.position.set(x, 0.42, 0); g.add(w); for (const z of [-0.62, 0.62]) { rod(w, 0.42, 0.42, 0.3, ink, 0, 0, z).rotation.x = FLAT; rod(w, 0.2, 0.2, 0.34, M(PAL.MACHINE), 0, 0, z).rotation.x = FLAT; add(w, 0.08, 0.5, 0.35, pale, 0, 0, z); } return w; });
     // three logs, and where each of them lies until the grab comes for it
     this.logs = [[-0.42, 1.26], [0.42, 1.26], [0, 1.6]].map(([z, y], k) => ({ o: log(scene, 0.33, 6.4, def.x0 - 8.5 + (k - 1) * 0.35, 4.35 + (k === 1 ? 0.6 : 0), -1.5 + k * 0.1), z, y, k: 0 }));
