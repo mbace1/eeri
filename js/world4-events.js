@@ -228,7 +228,7 @@ export class Lights {
     this.torch.x = him.x - 1.2; this.torch.on = dark > 0.02 ? Math.max(0.85 * here, 0.7 * dark) : 0;      // on for as long as any lamp is out
     // no button hints while he is busy being in the dark, unless the machine is right there
     // (and none while the lamps are going, or while he is running)
-    this.hush = !w.riding && (!!this.chase || this.queue.some((q) => !q.on) || (this.def.dark || here > 0.5) && !(w.exc && Math.abs(w.exc.x - w.x) < 11));
+    this.hush = !w.riding && (!!this.chase || this.queue.some((q) => !q.on) && !(w.exc && Math.abs(w.exc.x - w.x) < 4) || (this.def.dark || here > 0.5) && !(w.exc && Math.abs(w.exc.x - w.x) < 11));
 
     // eyes: they open in the dark, they follow him, and they blink
     const look = (e, ex, ey, open, near) => {
