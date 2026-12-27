@@ -9,54 +9,54 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=75';
-import { Input } from './input.js?v=75';
-import { Level, ROOMS, LAB } from './level.js?v=75';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=76';
+import { Input } from './input.js?v=76';
+import { Level, ROOMS, LAB } from './level.js?v=76';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=75';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=75';
-import { Camera } from './camera.js?v=75';
-import { buildKidModel, Kid, Player } from './kid.js?v=75';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=75';
-import { buildCraneModel, Crane } from './crane.js?v=75';
-import { Cue } from './cue.js?v=75';
-import { Stage } from './stage.js?v=75';
-import { Magic } from './magic.js?v=75';
-import { Magical } from './rules.js?v=75';
-import { Ball } from './ball.js?v=75';
-import { Buried } from './buried.js?v=75';
-import { EVENTS } from './world-events.js?v=75';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=75';
-import { Nap } from './sleep.js?v=75';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=75';
-import { buildPickerModel, Picker } from './picker.js?v=75';
-import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=75';
-import { buildFlattenerModel } from './flattener.js?v=75';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=75';
-import { Hoist } from './hoist.js?v=75';
-import { Plank } from './plank.js?v=75';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=75';
-import { WreckingBall } from './hazards.js?v=75';
-import { AudioKit } from './audio.js?v=75';
-import { goldStar } from './gizmos.js?v=75';
-import { buildBoard } from './board.js?v=75';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=75';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=75';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=75';
-import { FXPool, attach as attachFX } from './fx.js?v=75';
-import { t as tr } from './lang.js?v=75';
-import { showIntro } from './intro.js?v=75';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=75';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=75';
-import { save } from './save.js?v=75';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=75';
-import { Doodles } from './doodles.js?v=75';
-import { padCard, padCardOpen } from './padcard.js?v=75';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=75';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=75';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=75';
+} from './pieces.js?v=76';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=76';
+import { Camera } from './camera.js?v=76';
+import { buildKidModel, Kid, Player } from './kid.js?v=76';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=76';
+import { buildCraneModel, Crane } from './crane.js?v=76';
+import { Cue } from './cue.js?v=76';
+import { Stage } from './stage.js?v=76';
+import { Magic } from './magic.js?v=76';
+import { Magical } from './rules.js?v=76';
+import { Ball } from './ball.js?v=76';
+import { Buried } from './buried.js?v=76';
+import { EVENTS } from './world-events.js?v=76';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=76';
+import { Nap } from './sleep.js?v=76';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=76';
+import { buildPickerModel, Picker } from './picker.js?v=76';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=76';
+import { buildFlattenerModel } from './flattener.js?v=76';
+import { Robot, SawBench, SteamVent, loadRobotAsset } from './robots.js?v=76';
+import { Hoist } from './hoist.js?v=76';
+import { Plank } from './plank.js?v=76';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=76';
+import { WreckingBall } from './hazards.js?v=76';
+import { AudioKit } from './audio.js?v=76';
+import { goldStar } from './gizmos.js?v=76';
+import { buildBoard } from './board.js?v=76';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=76';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=76';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=76';
+import { FXPool, attach as attachFX } from './fx.js?v=76';
+import { t as tr } from './lang.js?v=76';
+import { showIntro } from './intro.js?v=76';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=76';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=76';
+import { save } from './save.js?v=76';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=76';
+import { Doodles } from './doodles.js?v=76';
+import { padCard, padCardOpen } from './padcard.js?v=76';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=76';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=76';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=76';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -463,8 +463,7 @@ async function boot() {
     const events = [...def.crates.map((c) => new Crates(group, c)), ...lids, ...drums, ...towers,
       ...def.loose.map((l) => new Loose(group, level, l)), ...def.dominoes.map((d) => new Dominoes(group, d)), ...def.runaways.map((q) => new Runaway(group, q)),
       ...def.events.map((e) => new EVENTS[e.type](group, level, e))];
-    const vents = def.hazards.filter((h) => h.type === 'steam')
-      .map((h) => new SteamVent(group, level, h.x));
+    const vents = def.hazards.map((h) => (h.type === 'saw' ? new SawBench(group, level, h.x) : new SteamVent(group, level, h.x)));
 
     // THE MACHINE. One per room, and it is the room's own — a crane where a
     // crane is the answer. It starts UNMANNED either way: beacon turning,
@@ -774,6 +773,7 @@ async function boot() {
     if (d.lift && (mode === 'riding' || player.x < d.lift.c0)) return over(d.lift.c0 + 0.6, d.lift.top + 0.6);
     // over the truck, not over the flower: it is the flower he has to see
     if (exc?.lights && exc.want) return over(exc.lamp().x + 0.6, exc.lamp().y + 2);
+    const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
     if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
     return null;
@@ -1185,7 +1185,7 @@ async function boot() {
     debug: {
       press: (n) => input.press(n),
       release: (n) => input.release(n),
-      setPos: (x, y) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; },
+      setPos: (x, y, cut) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
       // what has happened so far, of the things that happen (js/events.js)
       events: () => {
@@ -1671,7 +1671,7 @@ async function boot() {
       // and not as clear"). It was ▼, held, which is neither a button nor a dig.
       // Now ◀ ▶ drives and Ⓐ works: one press is one whole bite, one swing, one
       // pull of the pump. Holding it, or ▼ as before, just keeps on going.
-      const WORK = { dig: 0.47, smash: 0.1, drain: 0.84, sling: 1.15, seat: 0.56 }[cue.id];
+      const WORK = { dig: 0.47, fell: 0.47, smash: 0.1, drain: 0.84, sling: 1.15, seat: 0.56 }[cue.id];
       if (WORK && input.take('jump')) workT = Math.min(workT + WORK, WORK * 2);
       const works = input.down.down || (!!WORK && input.down.jump) || workT > 0;
       exc.update(dt, {
@@ -1766,6 +1766,18 @@ async function boot() {
         if (near) rideHint = 'dig';
       }
 
+      // THE FELLING. The same press as the dig, at the foot of a tree: the grab takes
+      // hold of it, the saw goes through, and down it comes (js/world3-events.js).
+      const wood = site.events.find((e) => e.fell);
+      if (wood) {
+        const f = wood.fell, off = (f.x - exc.x) * exc.face, near = off > 0.5 && off < 4.4;
+        exc.digging = works && near; exc.sawing = exc.digging;
+        exc.mark = { x: f.x - exc.face * 0.35, y: f.y };
+        if (exc.digging && (hydroT -= dt) < 0) { hydroT = 0.12; audio._noise(0.12, 0.07, 2600, 3); magic.toot(f.x, 4.7, 3, 0.5); }
+        if (exc.digging && exc.bit) { wood.bite(say); audio.splat(); cam.punch(f.big ? 1.2 : 0.8); }
+        rideHint = near ? 'fell' : 'ride';
+      } else if (!site.bank || site.bank.cleared) { if (exc.sawing) exc.digging = exc.sawing = false; }
+
       // THE DRAIN (DESIGN §6.6, §8.4): World 2's own verb. Same GESTURE as
       // the dig — park at it and hold ▼ — and deliberately so: §8.4's whole
       // point is that the machines we already have get "easy puzzles… one
@@ -1844,7 +1856,7 @@ async function boot() {
 
       // the job is done: say how to get out, over the cab, and only then
       const jobNow = jobAt();
-      if (!jobNow && (site.bank || site.wall || site.sheet || site.flooded || site.girder || exc.lights)) {
+      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights)) {
         // …unless there is still a row of boards in front of him to push over
         const row = site.events.find((e) => e instanceof Dominoes && !e.gone && e.def.x > exc.x);
         cue.set(row ? 'ride' : 'hop', over(exc.x, exc.y + exc.h + 0.9));

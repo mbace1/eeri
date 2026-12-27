@@ -171,7 +171,7 @@ function forestSite(THREE, scene, site) {
   scene.add(root);
   world3Backdrop(THREE, root);
   // more earth under the earth: an upright phone sees that far down
-  panel(THREE, root, 48, -17, 180, 21, 0x3d3428, 5.6);
+  panel(THREE, root, 72, -17, 260, 21, 0x3d3428, 5.6);
 
   if (site === 6) { // 3-1 THE CUT BANK — springy/root floor
     // Big early hollow establishes the forest immediately, then the level opens
@@ -208,8 +208,8 @@ function forestSite(THREE, scene, site) {
 
 function nightBase(THREE, root) {
   // tall and wide enough that no phone sees where it stops
-  panel(THREE, root, 48, 24.5, 220, 51, 0x14263c, -1.72);
-  panel(THREE, root, 48, 4.1, 124, 3.0, 0x101b28, -1.62);
+  panel(THREE, root, 72, 24.5, 280, 51, 0x14263c, -1.72);
+  panel(THREE, root, 72, 4.1, 210, 3.0, 0x101b28, -1.62);
 }
 
 function loadingDock(_THREE, _root, _opts = {}) {
@@ -297,7 +297,7 @@ function eveningSite(THREE, scene, site) {
   } else { // 4-3 LAST LIGHTS — gantry owns the finale
     loadingDock(THREE, root, { x0: 2, width: 90, blue: true, bays: 3 });
     // Quiet the warehouse and leave a darker visual runway to the machine.
-    panel(THREE, root, 48, 26.25, 220, 47.5, 0x0f1f30, -0.72, 0.46);
+    panel(THREE, root, 72, 26.25, 280, 47.5, 0x0f1f30, -0.72, 0.46);
     dockSlab(THREE, root, 18, 3.9, 13.0, -0.58);
     dockSlab(THREE, root, 36, 3.9, 11.0, -0.58);
     gantry(THREE, root);

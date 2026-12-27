@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=75';
-import { craftMat, craftBox, snugBox } from './craft.js?v=75';
+import { PAL, mix } from './palette.js?v=76';
+import { craftMat, craftBox, snugBox } from './craft.js?v=76';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -352,6 +352,7 @@ export class Excavator {
     const S = this.suit;
     if (S.cleats) S.cleats(this.vx * dt);
     if (S.drum) S.drum.rotation.z -= (this.vx * dt) / S.drum.userData.r;
+    if (S.saw) { this.whirl = (this.whirl || 0) + ((this.sawing ? 26 : 0) - (this.whirl || 0)) * Math.min(1, 5 * dt); S.saw.rotation.y += this.whirl * dt; }
     if (S.jaws) {                                         // open on the way in, shut on the bite
       const k = this.digging ? this.strokeT % 1 : 0, open = this.digging ? (k > 0.2 && k < 0.56 ? 0.6 : -0.12) : 0.12;
       this.jaw = (this.jaw ?? 0) + (open - (this.jaw ?? 0)) * Math.min(1, 16 * dt);

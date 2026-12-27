@@ -5,27 +5,64 @@
 // `crosses(obstacle)` (true if it is the way over that one),
 // `reaches(cy, col)` (true if it throws him past there) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=75';
+import { GROUND, H, WALL_CHAR } from './parts.js?v=76';
+import { spout } from './world2-parts.js?v=76';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.
 // `near` is how far off he is when it goes. With `sticks` it stops half way and
 // hangs there, and comes down the rest of the way when he walks up to it.
+// `sticks: 'saw'` is a whole tree, and it stays up until the machine has been at it.
 export const timber = (c0, c1, near = 7, sticks = false) => ({
   kind: 'timber', c0, c1,
   stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
   pit: { c0, c1, backX: c0 - 3 },
-  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: null, tree: true },
+  obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: sticks === 'saw' ? 'fell' : null, tree: true },
   blocksMachine: true,
   event: {
     type: 'timber', c0, c1, near, sticks,
     asks: [c0 - near, c0],
     busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 5 },
     finished: (g) => { for (let c = c0; c <= c1; c++) g[H - 1 - (GROUND - 1)][c] = 'G'; },
-    crosses: (o) => !!o.tree && o.at === c0,
+    crosses: (o) => sticks !== 'saw' && !!o.tree && o.at === c0,
     check: (r, solidAt, note) => {
       for (let c = c0 - 4; c < c0; c++) if (!solidAt(c, GROUND - 1)) return note(`the big tree at x=${c0} needs four tiles of floor in front of it, and there is none at x=${c}`);
       if (!solidAt(c1 + 1, GROUND - 1)) note(`the big tree at x=${c0} falls on nothing at x=${c1 + 1}`);
+    },
+  },
+});
+
+// TREES IN THE WAY, for the machine to cut. Each is a wall five high until the saw
+// has been through it, and then it lies down out of the way behind the path.
+export const stand = (...xs) => ({
+  kind: 'stand', xs,
+  stamp: (g) => { for (const x of xs) for (let cy = GROUND; cy < GROUND + 5; cy++) g[H - 1 - cy][x] = WALL_CHAR; },
+  obstacle: { at: xs[0], kind: 'step', size: 5, clears: 'fell' },
+  event: {
+    type: 'stand', xs, asks: xs, busy: { x: (xs[0] + xs[xs.length - 1]) / 2, r: (xs[xs.length - 1] - xs[0]) / 2 + 5 },
+    finished: (g) => { for (const x of xs) for (let cy = GROUND; cy < GROUND + 5; cy++) g[H - 1 - cy][x] = ' '; },
+    check: (r, solidAt, note) => { for (const x of xs) if (!solidAt(x, GROUND - 1)) note(`the tree at x=${x} grows out of nothing`); },
+  },
+});
+
+// THE CHIPPER. Logs go in at the top, and what comes out of the funnel is a
+// fountain of chips strong enough to stand on. The burst lid's own rules
+// (js/world2-parts.js) with wood in it.
+export const chips = (x, to, cy = GROUND) => { const s = spout(x, to, cy); return { ...s, kind: 'chips', event: { ...s.event, wood: true } }; };
+
+// THE LOG LORRY. The grab loads it as he comes, he jumps up on the logs, and it
+// takes him along to `x1`. `x0` is where the middle of the load stands.
+export const LORRY = { top: 1.9, hw: 3.4, speed: 6.5 };
+export const lorry = (x0, x1) => ({
+  kind: 'lorry', x0, x1,
+  event: {
+    type: 'lorry', x0, x1, asks: [x0 - 4, x0, ...Array.from({ length: Math.max(0, Math.floor((x1 - x0) / 9)) }, (_, k) => x0 + 9 * (k + 1))], busy: { x: x0, r: 7 },
+    reaches: (cy, c) => c >= x0 - LORRY.hw && c <= x1 + LORRY.hw && cy >= GROUND && cy <= GROUND + LORRY.top + 3,
+    check: (r, solidAt, note) => {
+      for (let c = Math.floor(x0 - 5); c < x1 + 6; c++) {
+        if (!solidAt(c, GROUND - 1)) return note(`the lorry at x=${x0} has no road at x=${c}`);
+        for (let cy = GROUND; cy < GROUND + 5; cy++) if (solidAt(c, cy)) return note(`something at (${c}, ${cy}) is in the lorry's way`);
+      }
     },
   },
 });

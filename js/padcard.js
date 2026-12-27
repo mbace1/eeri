@@ -1,7 +1,7 @@
 // EERI: THE CONTROLLER, AS A PICTURE. Shown once on the front page when a pad is
 // first touched, and from the menu whenever anybody wants it. Four things are
 // pointed at, because four things do something.
-import { t } from './lang.js?v=75';
+import { t } from './lang.js?v=76';
 
 const CSS = `
 #padCard { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(12,9,6,0.72); font-family: system-ui, sans-serif; }

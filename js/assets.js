@@ -10,9 +10,9 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=75';
+import { PAL } from './palette.js?v=76';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { suit } from './suits.js?v=75';
+import { suit } from './suits.js?v=76';
 
 const BASE = new URL('../assets/', import.meta.url);
 

@@ -8,8 +8,8 @@
 // Everything is a tap. Nothing is dragged into place, nothing needs reading,
 // nothing asks "are you sure": the arrow in the corner takes back the last
 // thing, as many times as he likes.
-import { t } from './lang.js?v=75';
-import { BAYS, EXTRA_AT, ORDER, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=75';
+import { t } from './lang.js?v=76';
+import { BAYS, EXTRA_AT, ORDER, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=76';
 
 const CARDS = new URL('../assets/2d/maker_cards_v3.webp', import.meta.url).href;
 const COLS = 6, ROWS = 6;

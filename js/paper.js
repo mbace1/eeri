@@ -68,6 +68,14 @@ export function grass(world, x0, x1, y, z) {
   return m;
 }
 
+/** …and over a hill: the same grass, laid along `at(x)`. */
+export function grassOver(world, x0, x1, at, z) {
+  const n = Math.max(2, Math.round((x1 - x0) / 0.35)), geo = new THREE.PlaneGeometry(x1 - x0, TALL, n, 1), p = geo.attributes.position, uv = geo.attributes.uv, mx = (x0 + x1) / 2;
+  for (let k = 0; k < p.count; k++) { const x = mx + p.getX(k); p.setY(k, p.getY(k) + at(x) - 0.22 + TALL / 2); uv.setX(k, x / SPAN); }
+  const m = new THREE.Mesh(geo, grassSheet(world)); m.position.set(mx, 0, z); m.userData.noShadow = true; m.frustumCulled = false;
+  return m;
+}
+
 // ---- what hangs ------------------------------------------------------------
 const cut = (g, colour, path, rim = 0.05) => {
   const p = new Path2D(); path(p);
@@ -96,7 +104,7 @@ const SETS = {
 };
 
 /** Paper things on strings, in front of the set and above his head. */
-export function hangings(scene, world, z, w = 96) {
+export function hangings(scene, world, z, w = 165) {
   const g = new THREE.Group(), set = SETS[world] || SETS.groundworks, q = rnd(world.length * 131 + 5), hung = [];
   const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#6f7fa8' : '#f4efe2', transparent: true });
   for (let x = 6, i = 0; x < w + 10; x += 5.2 + q() * 5.4, i++) {

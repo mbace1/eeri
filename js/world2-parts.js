@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H, W, chasm, deep } from './parts.js?v=75';
+import { GROUND, H, chasm, deep } from './parts.js?v=76';
 
 const cut = (g, cy0, cy1, c0, c1, ch) => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 const mid = (a, b, r) => ({ x: (a + b + 1) / 2, r: (b - a) / 2 + r });
@@ -55,7 +55,7 @@ export const wave = (x0, at, x1, tank = false) => ({
     asks: Array.from({ length: Math.ceil((x1 - at) / 8) }, (_, k) => at + k * 8),
     check: (r, solidAt, note) => {
       if (x0 > at - 1) note(`the wave at x=${x0} has to start behind him, not at ${at}`);
-      if (x1 > W - 4) note(`the wave from x=${x0} runs out of the room`);
+      if (x1 > r.w - 4) note(`the wave from x=${x0} runs out of the room`);
       for (let c = Math.floor(x0); c <= x1 + 2; c++) for (let cy = GROUND; cy < GROUND + 5; cy++) if (solidAt(c, cy) && !(r.wall && c <= r.wall.c1)) { note(`the wave from x=${x0} runs into something at (${c}, ${cy})`); return; }
       if (r.pits.some((p) => p.c0 <= x1 + 2 && p.c1 >= x1 - 2)) note(`the wave from x=${x0} puts him down in a hole`);
     },

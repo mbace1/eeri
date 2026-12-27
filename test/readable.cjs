@@ -63,7 +63,7 @@ srv.listen(0, '127.0.0.1', async () => {
         if (o.isMesh && g?.height === 1.16) {
           const y = Math.round(e[13] - 0.38);
           for (let x = e[12] - g.width / 2 + 0.7; y >= 1 && x < e[12] + g.width / 2 - 0.7; x += 0.5) {
-            if (x > 0 && x < 96 && !E.player.level.solidCell(Math.floor(x), y)) { lids.push([Math.floor(x), y]); break; }
+            if (x > 0 && x < E.player.level.w && !E.player.level.solidCell(Math.floor(x), y)) { lids.push([Math.floor(x), y]); break; }
           }
         }
       });

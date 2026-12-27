@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=75';
-import { EARTH_FOR } from './ground.js?v=75';
-import { grass, grassTop } from './paper.js?v=75';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=75';
+import { PAL, mix } from './palette.js?v=76';
+import { EARTH_FOR } from './ground.js?v=76';
+import { grass, grassTop } from './paper.js?v=76';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=76';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=75';
-import { ROOMS, LAB } from './rooms.js?v=75';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=75';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=76';
+import { ROOMS, LAB } from './rooms.js?v=76';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=76';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -50,7 +50,7 @@ export class Level {
     this.room = room;
     this.world = EARTH_FOR[world] ? world : 'groundworks';
     this.def = compile(room);        // fresh grid every time — see above
-    this.w = W; this.h = H;
+    this.w = this.def.w; this.h = H;
     this.map = this.def.grid;
     this.boltCells = this.def.bolts.map(([r, c]) => ({ x: c + 0.5, y: (H - 1 - r) + 0.5 }));
     // THE NON-TILE FLOORS. Empty in every room that has none, which is all
@@ -58,6 +58,7 @@ export class Level {
     // platform pass walks it every frame and a room without the field would
     // throw on its first step. main.js fills it once the hoists are built.
     this.platforms = [];
+    this.hills = [];         // floors with a slope to them (js/land-events.js)
   }
 
   /** Make room in the earth for something bigger (js/doodles.js). */
@@ -66,7 +67,7 @@ export class Level {
   }
 
   solidCell(c, cy) {
-    if (c < 0 || c >= W) return true;          // the world has ends
+    if (c < 0 || c >= this.w) return true;          // the world has ends
     if (cy < 0) return true;
     if (cy >= H) return false;
     return SOLID_CHARS.includes(this.map[H - 1 - cy][c]);
@@ -89,7 +90,7 @@ export class Level {
   // chest, so standing at the foot of one is enough to start.
   climbable(x, y) {
     const c = Math.floor(x);
-    if (c < 0 || c >= W) return false;
+    if (c < 0 || c >= this.w) return false;
     for (const sy of [y + 0.1, y + 0.8]) {
       const cy = Math.floor(sy);
       if (cy >= 0 && cy < H && this.map[H - 1 - cy][c] === CLIMB_CHAR) return true;
@@ -102,7 +103,7 @@ export class Level {
   // a tile and he looked like he was holding air beside the rungs.
   ladderAt(x, y) {
     const c = Math.floor(x);
-    if (c < 0 || c >= W) return null;
+    if (c < 0 || c >= this.w) return null;
     for (const sy of [y + 0.1, y + 0.8]) {
       const cy = Math.floor(sy);
       if (cy >= 0 && cy < H && this.map[H - 1 - cy][c] === CLIMB_CHAR) return { c };
@@ -117,7 +118,7 @@ export class Level {
   // needs an entity — only the character under the boot.
   underfoot(x, y) {
     const c = Math.floor(x), cy = Math.floor(y - 0.05);
-    if (c < 0 || c >= W || cy < 0 || cy >= H) return ' ';
+    if (c < 0 || c >= this.w || cy < 0 || cy >= H) return ' ';
     return this.map[H - 1 - cy][c];
   }
 
@@ -218,10 +219,12 @@ export class Level {
   // ground, and the mount/dismount landing check.
   groundTop(x, yFrom) {
     const c = Math.floor(x);
+    let top = -4;
+    for (const h of this.hills) if (h.overlaps(x, 0)) { const y = h.top(x); if (y <= yFrom + 0.7) top = Math.max(top, y); }
     for (let cy = Math.floor(yFrom - EPS); cy >= 0; cy--) {
-      if (this.solidCell(c, cy)) return cy + 1;
+      if (this.solidCell(c, cy)) return Math.max(top, cy + 1);
     }
-    return -4; // over a pit: below the world
+    return top; // over a pit: below the world
   }
 
   // ---- dressing: shallow 3D slabs wearing the flat-colour read -----------
@@ -346,11 +349,11 @@ export class Level {
     ];
     const DEEP_MAT = ['packed', 'packed', 'gritty'];
     DEEP.forEach((b, i) => {
-      box(136, b.y1 - b.y0, 1.6, dirtMat(b.c, DEEP_MAT[i]), 48, (b.y0 + b.y1) / 2, 0);
+      box(this.w + 40, b.y1 - b.y0, 1.6, dirtMat(b.c, DEEP_MAT[i]), this.w / 2, (b.y0 + b.y1) / 2, 0);
     });
     // …and a back wall behind the ground band, darker than any face, so a
     // pit reads as a hole receding rather than a notch cut in a wall
-    box(136, 5.98, 0.1, mat.back, 48, 1, -0.9);   // …down past the pit's floor, or the sky shows under it
+    box(this.w + 40, 5.98, 0.1, mat.back, this.w / 2, 1, -0.9);   // …down past the pit's floor, or the sky shows under it
 
     // THE TABLETOP (js/stage.js). The ground used to stop dead a hand behind
     // the grass, so the painted lanes stood on nothing and there was nowhere
@@ -359,12 +362,12 @@ export class Level {
     // the EYE only; the map has no idea it is there, and it lies behind the
     // back wall so a pit is still a dark hole.
     const DEPTH = 5.4;
-    const deck = new THREE.Mesh(new THREE.PlaneGeometry(136, DEPTH),
+    const deck = new THREE.Mesh(new THREE.PlaneGeometry(this.w + 40, DEPTH),
       craftMat(mix(mix(STRATA[3], PAL.EARTH[3], 0.7), PAL.CLOUD, 0.22), 'card'));
     const duv = deck.geometry.attributes.uv;
-    for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * 136 / 5, duv.getY(i) * DEPTH / 5);
+    for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * (this.w + 40) / 5, duv.getY(i) * DEPTH / 5);
     deck.rotation.x = -Math.PI / 2;
-    deck.position.set(48, 3.985, -0.84 - DEPTH / 2);
+    deck.position.set(this.w / 2, 3.985, -0.84 - DEPTH / 2);
     deck.name = 'tabletop';
     group.add(deck);
 
@@ -442,14 +445,14 @@ export class Level {
     // card the tear belongs to.
     let edgeN = 0;
     const edgeAt = (y, colour, tall = EDGE_H) => {
-      const w = 136;
+      const w = this.w + 40;
       const i = edgeN++;
       // lifted a little toward the sky tone: the strip multiplies, so at
       // the band's own colour it could only darken, and the night shift's
       // earth went to black. A tear catches the light; it is not a shadow.
-      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: this.world === 'nightshift'
+      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length] * w / 136, mirror: true, color: this.world === 'nightshift'
         ? mix(colour, PAL.SKY_PALE, 0.22) : mix(colour, PAL.CLOUD, 0.3) });
-      const mid = 48 + OFFS[i % OFFS.length];
+      const mid = this.w / 2 + OFFS[i % OFFS.length];
       // …AND NEVER ACROSS A HOLE. One strip used to run the whole room, so
       // every pit had four sheets of card drawn over it and only the top
       // sliver looked open: a gap that kills you, painted as solid ground.
@@ -457,12 +460,12 @@ export class Level {
       const runs = [];
       if (y < 0) runs.push([mid - w / 2, mid + w / 2]);
       else {
-        for (let c = 0; c < W; c++) {
+        for (let c = 0; c < this.w; c++) {
           if (!this.solidCell(c, y)) continue;
           let e = c;
-          while (e + 1 < W && this.solidCell(e + 1, y)) e++;
+          while (e + 1 < this.w && this.solidCell(e + 1, y)) e++;
           // held back from a cut end, so its fluted edge shows
-          runs.push([c === 0 ? -20 : c + 0.36, e === W - 1 ? 116 : e + 0.64]);
+          runs.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? this.w + 20 : e + 0.64]);
           c = e;
         }
       }
@@ -513,7 +516,7 @@ export class Level {
     let placed = 0;
     for (let i = 0; i < 90 && placed < 40; i++) {
       const f = bag[(rnd() * bag.length) | 0];
-      const x = rnd() * 140 - 21;
+      const x = rnd() * (this.w + 44) - 21;
       // IN THE VISIBLE BAND. The first cut ran y from −0.5 down to −8, which
       // is almost entirely below the bottom of the frame — forty-six cutouts
       // loaded, lit and rendered where nobody would ever see one. Biased
@@ -539,17 +542,17 @@ export class Level {
     // merge horizontal runs per row so the slab count stays sane
     for (let r = 0; r < H; r++) {
       let c = 0;
-      while (c < W) {
+      while (c < this.w) {
         const ch = this.map[r][c];
         // a bank, a wall and a sheet are PIECES — they carry their own
         // states and are built by pieces.js, so the tile painter leaves
         // their cells alone
-        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F' || ch === 'L') { c++; continue; }
+        if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F' || ch === 'L' || ch === 'W') { c++; continue; }
         let e = c;
         // a tunnel's floor has air over it and the earth beside it has not
         const open = (k) => r > 0 && this.map[r - 1][k] === ' ';
         const cut = this.def.tunnels.length && ch === '#';
-        while (e + 1 < W && this.map[r][e + 1] === ch && (!cut || open(e + 1) === open(c))) e++;
+        while (e + 1 < this.w && this.map[r][e + 1] === ch && (!cut || open(e + 1) === open(c))) e++;
         const cy = H - 1 - r;
         const cx = (c + e + 1) / 2, w = e - c + 1;
         if (ch === '#') {
@@ -619,7 +622,7 @@ export class Level {
             box(0.06, 1, 1.66, mat.cutDk, x + inward * 0.19, cy + 0.5, 0);
           };
           if (c > 0 && this.map[r][c - 1] === ' ' && cy >= 1) cutEdge(c + 0.172, 1);
-          if (e < W - 1 && this.map[r][e + 1] === ' ' && cy >= 1) {
+          if (e < this.w - 1 && this.map[r][e + 1] === ' ' && cy >= 1) {
             cutEdge(e + 0.828, -1);
             // the painted shadow at the foot of the right-hand face, on the
             // floor it stands on — only where there IS a floor there

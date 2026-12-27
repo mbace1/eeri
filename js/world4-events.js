@@ -14,16 +14,16 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=75';
-import { craftMat, craftBox } from './craft.js?v=75';
-import { buildLamp } from './light.js?v=75';
-import { arrowCard } from './gizmos.js?v=75';
+import { PAL, mix } from './palette.js?v=76';
+import { craftMat, craftBox } from './craft.js?v=76';
+import { buildLamp } from './light.js?v=76';
+import { arrowCard } from './gizmos.js?v=76';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 const flat = (color, more = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, ...more });
 
-const CELL = 2, N = 48, LAMP = 8, BEAT = 0.55, HEEL = 4;      // cells of light, lamps, and the gap between two of them changing
+const CELL = 2, N = 88, LAMP = 8, BEAT = 0.55, HEEL = 4;      // cells of light, lamps, and the gap between two of them changing
 const WARM = '#ffd592';
 const lamp = (k) => k * LAMP + LAMP / 2;             // where lamp k hangs
 
@@ -45,17 +45,17 @@ const shader = (uniforms, body) => new THREE.ShaderMaterial({ uniforms, vertexSh
 export class Lights {
   constructor(scene, level, def) {
     this.group = scene; this.level = level; this.def = def; this.cut = false; this.chase = null; this.t = 0; this.clock = 0;
-    const L = Math.ceil(96 / LAMP);
+    const L = Math.ceil(level.w / LAMP);
     this.on = Array(L).fill(!def.dark); this.queue = []; this.spots = new Map();
     this.now = new Float32Array(N).fill(def.dark ? 0 : 1);
     const u = this.u = { uB: { value: this.now }, uHim: { value: new THREE.Vector3(4, 5, 4) }, uBeam: { value: new THREE.Vector4(0, 0, 0, 0) } };
 
     const sheet = (z, order, body) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(150, 46), shader(u, `
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(level.w + 54, 46), shader(u, `
         float d = length( ( vAt - uHim.xy ) * vec2( 0.86, 1.0 ) );
         float open = max( lit(), 1.0 - smoothstep( uHim.z * 0.55, uHim.z * 1.45, d ) ); open = max( open, beam() );
         ${body}`));
-      m.position.set(48, 10, z); m.renderOrder = order; m.userData.noShadow = m.userData.staged = true; m.name = 'dark'; m.visible = false;
+      m.position.set(level.w / 2, 10, z); m.renderOrder = order; m.userData.noShadow = m.userData.staged = true; m.name = 'dark'; m.visible = false;
       scene.add(m); return m;
     };
     this.sheets = [
@@ -69,12 +69,12 @@ export class Lights {
       at.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0);
       for (let k = 0; k < 6; k++) hue.push(...c);
     };
-    const pale = [1, 0.86, 0.4], red = [1, 0.34, 0.24], tape = (c, cy) => c >= 0 && c < 96 && '#=GFCc'.includes(level.map[17 - cy][c]);
-    for (let cy = 0; cy < 17; cy++) for (let c = 0; c < 96; c++) {
+    const pale = [1, 0.86, 0.4], red = [1, 0.34, 0.24], tape = (c, cy) => c >= 0 && c < level.w && '#=GFCc'.includes(level.map[17 - cy][c]);
+    for (let cy = 0; cy < 17; cy++) for (let c = 0; c < level.w; c++) {
       if (!tape(c, cy) || ' ' !== level.map[16 - cy][c] && level.map[16 - cy][c] !== 'L' && level.map[16 - cy][c] !== 'H') continue;
       const y = cy + 1;
       quad(c + 0.12, y - 0.17, c + 0.88, y - 0.05, pale);
-      for (const s of [-1, 1]) if (c + s >= 0 && c + s < 96 && level.map[17 - cy][c + s] === ' ' && level.map[17][c + s] === ' ') { const x = c + 0.5 + s * 0.42; quad(x - 0.08, y - 0.75, x + 0.08, y - 0.2, red); }
+      for (const s of [-1, 1]) if (c + s >= 0 && c + s < level.w && level.map[17 - cy][c + s] === ' ' && level.map[17][c + s] === ' ') { const x = c + 0.5 + s * 0.42; quad(x - 0.08, y - 0.75, x + 0.08, y - 0.2, red); }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); geo.setAttribute('hue', new THREE.Float32BufferAttribute(hue, 3));
@@ -162,7 +162,7 @@ export class Lights {
   }
 
   // ---- and back, from where he is standing, outwards
-  back(w, [x0, x1] = [0, 96]) {
+  back(w, [x0, x1] = [0, 1e3]) {
     const mid = Math.floor(w.x / LAMP);
     this.queue = this.queue.filter((q) => lamp(q.k) < x0 || lamp(q.k) > x1);
     const c = this.chase;                              // the one the dark is halfway past turns round at once

@@ -13,11 +13,11 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet,
-} from './parts.js?v=75';
-import { fills, spout, pond } from './world2-parts.js?v=75';
-import { timber, topple, cliff } from './world3-parts.js?v=75';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=75';
-import { toss } from './play-parts.js?v=75';
+} from './parts.js?v=76';
+import { fills, spout, pond } from './world2-parts.js?v=76';
+import { timber, topple, cliff } from './world3-parts.js?v=76';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=76';
+import { toss } from './play-parts.js?v=76';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';

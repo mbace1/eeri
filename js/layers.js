@@ -23,19 +23,19 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=75';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=76';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=75';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=75';
-import { getLayerTexture } from './assets.js?v=75';
-import { buildGroundworksDressing } from './world1-dressing.js?v=75';
-import { buildPipeworksDressing } from './world2-dressing.js?v=75';
-import { craftMat, craftBox } from './craft.js?v=75';
-import { placeScenery } from './scenery.js?v=75';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=75';
-import { applyMood, buildLamp, flicker } from './light.js?v=75';
-import { hangings } from './paper.js?v=75';
-import { stepBack } from './quiet.js?v=75';
+import { paperLane, dropCatcher } from './stage.js?v=76';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=76';
+import { getLayerTexture } from './assets.js?v=76';
+import { buildGroundworksDressing } from './world1-dressing.js?v=76';
+import { buildPipeworksDressing } from './world2-dressing.js?v=76';
+import { craftMat, craftBox } from './craft.js?v=76';
+import { placeScenery } from './scenery.js?v=76';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=76';
+import { applyMood, buildLamp, flicker } from './light.js?v=76';
+import { hangings } from './paper.js?v=76';
+import { stepBack } from './quiet.js?v=76';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -755,7 +755,13 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     mounted.push(...planes);
     const clear = paperLane(scene, name, planes, rect, world);
     glass.push(...clear);
-    if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear] });
+    // THE SET GOES ON. The levels are half as long again as the sheets were painted
+    // for (v18.2), so each one is hung a second time, turned over, edge to edge with
+    // itself: a mirrored join is a join nobody sees.
+    const again = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.scale.x *= -1; q.position.x = 2 * rect.x1 - m.position.x; m.parent.add(q); return q; };
+    const more = planes.map(again), moreClear = clear.map(again);
+    mounted.push(...more); glass.push(...moreClear);
+    if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear, ...more, ...moreClear] });
   }
   const events = backgroundEvents(scene, world);
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the

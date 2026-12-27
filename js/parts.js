@@ -20,6 +20,7 @@
 // DOM — so `test/rooms.mjs` can prove every room navigable in plain Node,
 // the way gameoflife proves its aqueducts in `check_levels.mjs`.
 
+// 96 wide unless the room says otherwise (`w:`): the campaign's are longer.
 export const W = 96, H = 18;
 export const GROUND = 4;          // top of the ground band, in tiles
 
@@ -86,7 +87,7 @@ export const PICK = { ahead: 2.6, low: 0.5, high: 7.6, speed: 2.9, top: 3.3 };
 // what a ride's own job costs, in seconds: the mount and dismount moves, and
 // then the work itself — a dug row, a slung span, a swing of the ball, a
 // flattened pass of the drum
-export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3 };
+export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, fell: 1.4, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3 };
 
 // THE TELEGRAPH FLOOR (DESIGN §4.1, the owner's, and it is about a
 // six-year-old): "telegraph ≥ 1.0 s before anything can touch you". A rule
@@ -131,7 +132,7 @@ export const MACHINE_REACH = {
   // stretch or lifted you up a face would be a NEW MECHANIC and wants its
   // own room rules, not a model swap. The arms differ because the shapes do:
   // a grapple drags from close in, a loader's blade reaches out front.
-  skidder: { verbs: ['dig', 'span'], arm: 2.3 },
+  skidder: { verbs: ['dig', 'span', 'fell'], arm: 2.3 },
   loader: { verbs: ['dig', 'span'], arm: 2.9 },
   // WORLD 2. The pump lowers a flooded trench the way the bucket lowers a
   // bank — a row at a time, so it reads. The pipe-layer needs NO new verb:
@@ -181,8 +182,11 @@ export const TILES = {
   // the climb verb holds you on it. A solid ladder is a wall with a picture
   // of a ladder on it.
   ladder: { ch: 'H', solid: false },
+  // the wall of a house: whoever built the house draws it (js/land-events.js)
+  wall: solid('W'),
 };
-export const SOLID_CHARS = '#=GBKFLCcT~';
+export const SOLID_CHARS = '#=GBKFLCcT~W';
+export const WALL_CHAR = 'W';
 export const BELT_CHARS = 'Cc';
 export const TARP_CHAR = 'T';
 export const WATER_CHAR = '~';
@@ -207,7 +211,7 @@ export const CLIMB_CHAR = 'H';
 
 const rows = (grid, r0, r1, c0, c1, ch) => {
   for (let r = r0; r <= r1; r++) {
-    for (let c = Math.max(0, c0); c <= Math.min(W - 1, c1); c++) grid[r][c] = ch;
+    for (let c = Math.max(0, c0); c <= Math.min(grid[0].length - 1, c1); c++) grid[r][c] = ch;
   }
 };
 // tile row cy (0 = bottom) is grid row H-1-cy
@@ -215,7 +219,7 @@ const rowOf = (cy) => H - 1 - cy;
 
 export const ground = () => ({
   kind: 'ground',
-  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, 0, W - 1, '#'),
+  stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, 0, g[0].length - 1, '#'),
 });
 
 // A step up. Two tiles or less and the kid takes it; more and it is a wall
@@ -618,10 +622,12 @@ export const shot = (x0, x1, framing) => ({ kind: 'shot', shot: { x0, x1, ...fra
 // that knows how a part becomes tiles, so a part cannot disagree with itself
 // the way a hand-drawn grid and a separate `pits` array could.
 
+export const widthOf = (room) => room?.w || 96;
 export function compile(room) {
+  const W = widthOf(room);
   const grid = Array.from({ length: H }, () => new Array(W).fill(' '));
   const out = {
-    name: room.name,
+    name: room.name, w: W,
     idea: room.idea || null,
     // a part helper may hand back SEVERAL parts (a scaffold is a ladder and
     // the deck it serves), so the list is flattened once, here
@@ -708,9 +714,9 @@ export function compile(room) {
 // and reports the first thing that stops you — with the numbers, so the fix
 // is obvious rather than a guess.
 
-// The level's own counts (DESIGN §4.2). `x/100` is the level's completion
+// The level's own counts (DESIGN §4.2; 120 since the levels got longer, v18.2). `x/120` is the level's completion
 // figure, so a level with 97 bolts in it is a level whose HUD lies.
-export const LEVEL = { bolts: 100, golden: 3 };
+export const LEVEL = { bolts: 120, golden: 3 };
 
 // How far above a standable surface a bolt can hang and still be taken: the
 // jump apex (2.65) plus the collect radius, minus a margin, in tiles.
@@ -745,7 +751,7 @@ function finishedGrid(r) {
 
 // the surface height of the first solid at or below cy in column c, or null
 function surfaceBelow(g, c, cy) {
-  if (c < 0 || c >= W) return null;
+  if (c < 0 || c >= g[0].length) return null;
   for (let k = Math.min(cy, H - 1); k >= 0; k--) {
     if (SOLID_CHARS.includes(g[H - 1 - k][c])) return k + 1;
   }
@@ -827,7 +833,7 @@ export function deadAir(room) {
     if (g > worst) { worst = g; where = prev; }
     prev = x;
   }
-  const end = r.finish?.x ?? r.exit?.x ?? W;
+  const end = r.finish?.x ?? r.exit?.x ?? r.w;
   if (clear(prev, end) > worst) { worst = clear(prev, end); where = prev; }
   return { worst: +worst.toFixed(1), where: Math.round(where), asks: at.length };
 }
@@ -874,6 +880,7 @@ function rideTime(r) {
   if (job.clears === 'dig') work = (job.size || 1) * RIDE.dig;
   else if (job.clears === 'span') work = RIDE.sling + RIDE.seat
     + (r.girder ? Math.abs(r.girder.seat.x0 - r.girder.stackX) / speed : 0);
+  else if (job.clears === 'fell') work = 3 * RIDE.fell;
   else if (job.clears === 'smash') work = 2 * RIDE.swing;
   else if (job.clears === 'drain') work = (job.size || 1) * RIDE.drain;
   else if (job.clears === 'flatten') work = (job.size || 1) * RIDE.flatten;
@@ -888,7 +895,7 @@ function rideTime(r) {
 }
 
 export function check(room) {
-  const r = compile(room);
+  const r = compile(room), W = r.w;
   const problems = [];
   const note = (s) => problems.push(s);
 
@@ -1005,7 +1012,7 @@ export function check(room) {
   // the back half, and you board before you arrive at it
   for (const o of r.obstacles) {
     if (!o.clears) continue;
-    if (o.at < W * 0.45) {
+    if (o.at < Math.min(W, 96) * 0.45) {
       note(`${r.name}: the ride's payoff (the ${o.kind} at x=${o.at}) is in the first `
         + `${Math.round((o.at / W) * 100)}% of the room — a ride is beat 3–4, not the way in`);
     }

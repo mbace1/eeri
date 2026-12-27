@@ -14,8 +14,8 @@
 // hanging off the other.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=75';
-import { craftMat, snugBox } from './craft.js?v=75';
+import { PAL } from './palette.js?v=76';
+import { craftMat, snugBox } from './craft.js?v=76';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const mesh = (parent, geo, c, x = 0, y = 0, z = 0) => {
@@ -158,6 +158,10 @@ const SUIT = {
       }
       roundBar(j, 0.05, 0.5, PAL.DARK, s * 0.26, -0.12, 0); return j;
     });
+    // …and the saw at the root of the fingers: it cuts trees, first of all (v18.2)
+    const saw = made.saw = new THREE.Group(); saw.position.set(0, -0.26, 0); claw.add(saw);
+    mesh(saw, new THREE.CylinderGeometry(0.5, 0.5, 0.05, 28), PAL.STEEL[3]); mesh(saw, new THREE.CylinderGeometry(0.2, 0.2, 0.08, 18), PAL.HAZARD);
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, t = mesh(saw, new THREE.ConeGeometry(0.08, 0.17, 4), PAL.STEEL[2], Math.cos(a) * 0.53, 0, Math.sin(a) * 0.53); t.rotation.set(Math.PI / 2, 0, -a - 0.9); }
   },
 
   // ---- the crane ----------------------------------------------------------

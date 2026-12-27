@@ -41,9 +41,9 @@
 // token per module or its state splits" trap that twice unplugged 2.7 MB
 // of layer art, wearing a different hat: here it did not break the report,
 // it made the report right for the wrong reason.
-import { ROOMS } from '../js/rooms.js?v=75';
-import { compile, estimate, deadAir, DEAD_AIR, LEVEL, W } from '../js/parts.js?v=75';
-import { labelOf } from '../js/levelid.js?v=75';
+import { ROOMS } from '../js/rooms.js?v=76';
+import { compile, estimate, deadAir, DEAD_AIR, LEVEL } from '../js/parts.js?v=76';
+import { labelOf } from '../js/levelid.js?v=76';
 
 // ---- the vocabulary ------------------------------------------------------
 // What a level SAYS, as a set of words. Deliberately coarser than the parts
@@ -73,7 +73,7 @@ for (let i = 0; i < ROOMS.length; i++) {
   const r = compile(room);
   const d = deadAir(room);
   const e = estimate(room);
-  const len = Math.max(1, (r.finish?.x ?? W) - r.spawn.kid.x);
+  const len = Math.max(1, (r.finish?.x ?? r.w) - r.spawn.kid.x);
   const w = words(r);
   const fresh = [...w].filter((k) => !seen.has(k));
   for (const k of w) seen.add(k);

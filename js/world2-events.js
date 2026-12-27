@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=75';
-import { craftMat, craftBox } from './craft.js?v=75';
+import { PAL } from './palette.js?v=76';
+import { craftMat, craftBox } from './craft.js?v=76';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -19,6 +19,8 @@ const near = (v, to, by) => (v < to ? Math.min(to, v + by) : Math.max(to, v - by
 // the same blue card as the pump's trench (Flood, js/pieces.js): blue is deep
 const FOAM = '#d8f4fa', BLUE = ['#45b4dc', '#2f8fc4', '#2272a8'];
 const wet = (c) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.22, side: THREE.DoubleSide });
+// …and the same thing made of wood chips, out of the sawmill's chipper
+const WOOD = ['#ffe9bd', '#f2b96a', '#d98a4a'];
 const cut = (g, shape, c, z) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 6), wet(c)); m.position.z = z; g.add(m); return m; };
 // a sheet of card, waves cut along the top, `top(k)` high from left (0) to right (1)
 const sheet = (x0, x1, foot, step, high, top) => {
@@ -33,9 +35,9 @@ const rush = (w, k = 1) => w.audio._noise(0.5, 0.13 * k, 620, 0.5);
 
 // ---- drops: round bits of card, thrown up and gone ----------------------------
 class Drops {
-  constructor(scene, floor, n) {
+  constructor(scene, floor, n, wood = false) {
     this.floor = floor;
-    const geo = new THREE.CircleGeometry(0.13, 10), mats = [FOAM, BLUE[0], BLUE[1]].map(wet);
+    const geo = wood ? new THREE.PlaneGeometry(0.3, 0.17) : new THREE.CircleGeometry(0.13, 10), mats = (wood ? WOOD : [FOAM, BLUE[0], BLUE[1]]).map(wet);
     this.list = Array.from({ length: n }, (_, k) => { const m = new THREE.Mesh(geo, mats[k % 3]); m.visible = false; scene.add(m); return { m, vx: 0, vy: 0, t: 9 }; });
     this.k = 0;
   }
@@ -195,13 +197,14 @@ export class Spout {
       for (let q = n - 1; q >= 0; q--) s.quadraticCurveTo(half - 0.2 * (q % 2 ? 1 : -1), (q + 0.5) * H / n, half, q * H / n);
       s.closePath(); return s;
     };
-    this.cards = [cut(c, side(0.78), FOAM, -0.12), cut(c, side(0.6), BLUE[0], -0.06), cut(c, side(0.3), BLUE[1], 0)]; this.H = H;
+    const [c0, c1, c2] = def.wood ? WOOD : [FOAM, BLUE[0], BLUE[1]];
+    this.cards = [cut(c, side(0.78), c0, -0.12), cut(c, side(0.6), c1, -0.06), cut(c, side(0.3), c2, 0)]; this.H = H;
     this.crown = new THREE.Group(); scene.add(this.crown); this.crown.visible = false;
-    for (const s of [-1, 1]) for (const [k, col] of [[1.25, FOAM], [0.95, BLUE[0]]]) {
+    for (const s of [-1, 1]) for (const [k, col] of [[1.25, c0], [0.95, c1]]) {
       const a = new THREE.Shape(); a.moveTo(0, -0.5); a.quadraticCurveTo(s * 0.5 * k, 0.55 * k, s * 1.05 * k, 0.2); a.quadraticCurveTo(s * 1.5 * k, -0.1, s * 1.3 * k, -0.75 * k); a.quadraticCurveTo(s * 0.95 * k, -0.1, s * 0.5, -0.6); a.closePath();
       cut(this.crown, a, col, k > 1 ? 0.5 : 0.56);
     }
-    this.drops = new Drops(scene, def.cy, 22);
+    this.drops = new Drops(scene, def.cy, 22, def.wood);
   }
 
   top() { return this.y; }

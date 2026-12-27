@@ -32,10 +32,10 @@
 // and the danger read off the same number and cannot disagree.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=75';
-import { craftMat, craftBox, outlineShell } from './craft.js?v=75';
-import { CLOCK } from './parts.js?v=75';
-import { getModel } from './assets.js?v=75';
+import { PAL, mix } from './palette.js?v=76';
+import { craftMat, craftBox, outlineShell } from './craft.js?v=76';
+import { CLOCK } from './parts.js?v=76';
+import { getModel } from './assets.js?v=76';
 
 // The telegraph clock is DESIGN §4.1's, and it lives in parts.js so the room
 // prover can hold it to the 1.0s floor — these three were all under it.
@@ -568,6 +568,30 @@ export class Robot {
 // a rhythm to walk through rather than a surprise.
 
 const VENT_CYCLE = CLOCK.vent.cycle, VENT_WARN = CLOCK.vent.warn, VENT_BLOW = CLOCK.vent.blow;
+
+// A SAW IN THE FLOOR, on the chimney's own clock: its teeth come up and rattle for
+// a second before the rest of it does.
+export class SawBench {
+  constructor(scene, level, x) {
+    this.x = x; this.y = level.groundTop(x, 8); this.t = (x * 0.77) % VENT_CYCLE; this.up = 0;
+    const M = (c) => craftMat(c, 'balsa'), g = this.group = new THREE.Group(); g.position.set(x, this.y, 0); scene.add(g);
+    for (const z of [-0.5, 0.5]) { const b = craftBox(2.3, 0.1, 0.72, M(PAL.MACHINE)); b.position.set(0, 0.05, z * 0.92); g.add(b); }
+    for (let i = 0; i < 5; i++) { const s = craftBox(0.2, 0.11, 0.74, M(PAL.INK)); s.position.set(-0.92 + i * 0.46, 0.052, 0.46); g.add(s); }
+    const w = this.wheel = new THREE.Group(); g.add(w); const s = new THREE.Shape(), n = 16, r = 0.95;
+    for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 0.75) / n * 6.2832; s[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r * 0.84, Math.sin(a) * r * 0.84); s.lineTo(Math.cos(b) * r, Math.sin(b) * r); }
+    const disc = (geo, c, z) => { const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: c })); m.position.z = z; w.add(m); return m; };
+    disc(new THREE.ShapeGeometry(s), PAL.STEEL[3], 0.02); disc(new THREE.CircleGeometry(0.5, 24), PAL.STEEL[2], 0.03); disc(new THREE.CircleGeometry(0.24, 20), PAL.HAZARD, 0.04); disc(new THREE.PlaneGeometry(0.12, 0.4), PAL.CLOUD, 0.045).position.x = 0.36;
+  }
+  get blowing() { const k = this.t % VENT_CYCLE; return k > VENT_WARN && k < VENT_WARN + VENT_BLOW + 0.25; }
+  get warning() { return (this.t % VENT_CYCLE) <= VENT_WARN; }
+  update(dt, reduced) {
+    this.t += dt; const to = this.blowing ? 1 : this.warning ? 0.2 : 0;
+    this.up += (to - this.up) * Math.min(1, dt * (this.blowing ? 14 : 7));
+    this.wheel.rotation.z -= dt * (reduced ? 1 : this.up > 0.1 ? 11 : 0);
+    this.wheel.position.set(!reduced && this.warning ? Math.sin(this.t * 50) * 0.02 : 0, -0.93 + this.up * 1.35, 0); this.wheel.visible = this.up > 0.02;
+  }
+  hits(x, y, hw, h) { return this.up > 0.55 && Math.abs(x - this.x) < 0.62 + hw && y < this.y + 0.2 + this.up * 0.95; }
+}
 
 export class SteamVent {
   constructor(scene, level, x) {

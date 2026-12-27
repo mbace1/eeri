@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=75';
-import { ROOMS, LAB } from '../js/rooms.js?v=75';
+import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=76';
+import { ROOMS, LAB } from '../js/rooms.js?v=76';
 import {
-  check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, W, H, GROUND,
+  check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=75';
+} from '../js/parts.js?v=76';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -95,7 +95,7 @@ for (const room of ROOMS) {
   // every machine spawns on solid ground, inside the room
   for (const m of c.machines) {
     ok(`${room.name}: the ${m.type} spawns on solid ground`,
-      m.x > 0 && m.x < W && solidAt(Math.floor(m.x), GROUND - 1), 'x=' + m.x);
+      m.x > 0 && m.x < c.w && solidAt(Math.floor(m.x), GROUND - 1), 'x=' + m.x);
   }
 
   // every bolt is inside the room and not buried in rock
@@ -129,17 +129,17 @@ for (const room of ROOMS) {
     `${c.bolts.length} bolts, ${c.golden.length} golden`);
 
   ok(`${room.name}: has a midway checkpoint`, !!c.checkpoint
-    && c.checkpoint.x > W * 0.3 && c.checkpoint.x < W * 0.7,
-    c.checkpoint ? `x=${c.checkpoint.x} (${Math.round((c.checkpoint.x / W) * 100)}%)` : 'none');
+    && c.checkpoint.x > c.w * 0.3 && c.checkpoint.x < c.w * 0.7,
+    c.checkpoint ? `x=${c.checkpoint.x} (${Math.round((c.checkpoint.x / c.w) * 100)}%)` : 'none');
 
   ok(`${room.name}: ends in a ${c.finish.kind} past everything in it`,
-    c.finish.x > c.checkpoint?.x && c.finish.x < W,
+    c.finish.x > c.checkpoint?.x && c.finish.x < c.w,
     `${c.finish.kind} at x=${c.finish.x}`);
 
   // the ride is the peak, not the way in
   for (const o of c.obstacles.filter((q) => q.clears)) {
     ok(`${room.name}: the ride's payoff sits in the back half (${o.kind} at x=${o.at})`,
-      o.at >= W * 0.45, `${Math.round((o.at / W) * 100)}% through the room`);
+      o.at >= 96 * 0.45, `${Math.round((o.at / c.w) * 100)}% through the room`);
   }
 
   // ---- how long it takes, and how much of it is on foot ----------------

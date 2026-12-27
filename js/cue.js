@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=75';
+import { GLYPHS } from './glyphs.js?v=76';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -36,6 +36,9 @@ const PIC = {
   dig: () => svg(`<g opacity="0.55"><path d="M9 21 13 12l4-2 5 11z"/></g>
     <path d="M2 5 9 3l5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
     <path d="M10 8h7l-1.5 6H11z"/>`),
+  // a tree, and the saw that is going through the foot of it
+  fell: () => svg(`<g transform="rotate(16 16 20)"><path d="M14.500 10h3v11h-3z"/><path d="M16 0 23 11H9z"/></g><circle cx="7" cy="17.500" r="4.600"/>
+    <path d="M7 11.500v2M1 17.500h2M3 13l1.400 1.400M3 22l1.400-1.400M11 13l-1.400 1.400" stroke="currentColor" stroke-width="2"/>`),
   // the drum on a buckled sheet
   flatten: () => svg(`<g opacity="0.55"><path d="M12 21l2-6 2 3 2-5 2 4 2-2v6z"/></g>
     <circle cx="8" cy="14.5" r="6"/><path d="M8 14.5 5 5H1" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -77,6 +80,7 @@ const SHOW = {
   near:      { pic: ['ride'], call: ['tA'] },
   ride:      { pic: ['machine'], call: ['tR'] },
   dig:       { pic: ['dig'], call: ['tJ'] },
+  fell:      { pic: ['fell'], call: ['tJ'] },
   flatten:   { pic: ['flatten'], call: ['tR'] },
   drain:     { pic: ['pump'], call: ['tJ'] },
   sling:     { pic: ['lift'], call: ['tJ'] },

@@ -7,8 +7,9 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=75';
-import { craftMat, craftBox } from './craft.js?v=75';
+import { LORRY } from './world3-parts.js?v=76';
+import { PAL, mix } from './palette.js?v=76';
+import { craftMat, craftBox } from './craft.js?v=76';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -63,6 +64,16 @@ export class Timber {
 
   debug() { return { is: 'timber', c0: this.def.c0, state: this.state }; }
 
+  // A WHOLE ONE, and it waits for the machine: three bites, and it leans further
+  // with each (main.js asks `fell` where the next cut goes).
+  get fell() { return this.def.sticks === 'saw' && this.state === 'up' ? { x: this.x0, y: 5, big: true } : null; }
+  sway(dt) { const to = (this.cuts || 0) * 0.035; this.v += ((to - this.a) * 60 - this.v * 5) * dt; this.a += this.v * dt; this.group.rotation.z = -this.a; }
+  bite(w) {
+    this.cuts = (this.cuts || 0) + 1; this.v += 0.5; w.dust('dirt', this.x0, 4.6, 1); w.paper(this.x0, 5, 26, 0.7);
+    if (this.cuts < 3) { w.audio.stomp(); return; }
+    this.state = 'going'; this.freed = true; this.v = 0.5; this.a = Math.max(0.08, this.a); w.audio.warn(); w.shake(0.8);
+  }
+
   // stuck half way, straining. His step at the lip is what frees it
   stuck(dt, far, w) {
     if ((this.creak -= dt) < 0) { this.creak = 0.7; this.v += 0.3; w.audio.boom(); w.dust('dirt', this.x0, 4.3, 0.3); }
@@ -73,6 +84,7 @@ export class Timber {
   update(dt, w) {
     if (this.state === 'down') return;
     this.t += dt;
+    if (this.def.sticks === 'saw' && this.state === 'up') { this.sway(dt); return; }
     const g = this.group, far = this.def.c0 - w.x;
     if (this.state === 'up') {
       if (far < this.def.near + 5 && far > -20) { this.state = 'groan'; w.audio.clank(); }
@@ -105,6 +117,109 @@ export class Timber {
     g.rotation.z = -this.a;
   }
 }
+
+// ---- the ones in the way ---------------------------------------------------------
+export class Stand {
+  constructor(scene, level, def) {
+    this.def = def; this.level = level;
+    this.list = def.xs.map((c, k) => {
+      const h = 5.2 + (k % 2) * 0.5, g = tree(h, 0.36, 1.25 + (k % 2) * 0.15); g.position.set(c + 0.5, 4, -0.1); scene.add(g);
+      const s = new THREE.Group(); s.position.set(c + 0.5, 4, -0.1); s.visible = false; scene.add(s); rod(s, 0.44, 0.38, 0.22, M(PAL.EARTH[1]), 0, 0.11); rod(s, 0.33, 0.33, 0.03, M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), 0, 0.235);
+      return { c, x: c + 0.5, h, g, s, a: 0, v: 0, cut: false };
+    });
+  }
+
+  get fell() { const t = this.list.find((q) => !q.cut); return t ? { x: t.x, y: 5 } : null; }
+  bite(w) {
+    const t = this.list.find((q) => !q.cut); if (!t) return;
+    t.cut = true; t.v = 0.9; t.s.visible = true; this.level.clearRow(t.c, t.c, 4); for (let cy = 5; cy < 9; cy++) this.level.clearRow(t.c, t.c, cy);
+    w.audio.warn(); w.dust('dirt', t.x, 4.6, 1); w.paper(t.x, 5, 30, 0.8);
+  }
+
+  debug() { return { is: 'stand', left: this.list.filter((q) => !q.cut).length }; }
+  update(dt, w) {
+    for (const t of this.list) {
+      if (!t.cut || t.done) { if (!t.cut && !w.reduced) t.g.rotation.z = Math.sin((t.t = (t.t || t.c) + dt) * 1.3) * 0.008; continue; }
+      t.v += Math.sin(Math.max(0.14, t.a)) * 12 * dt; t.a += t.v * dt;
+      if (t.a >= FLAT - 0.03) {
+        t.a = FLAT - 0.03;
+        if (!t.land) { t.land = true; w.audio.thunk(); w.shake(1.1); w.magic.nudge(t.x + t.h, 5, 0.8); w.dust('dirt', t.x + t.h - 1, 4.2, 1); w.paper(t.x + t.h, 5, 60, 1); }
+        if (t.v > 1.4) t.v *= -0.2; else t.done = true;
+      }
+      const k = Math.min(1, t.a / FLAT); t.g.rotation.z = -t.a; t.g.position.set(t.x + k * 0.5, 4 + 0.36 * k, -0.1 - 1.3 * k);   // down, and behind the path
+    }
+  }
+}
+
+// ---- the log lorry -------------------------------------------------------------------
+const log = (g, r, len, x, y, z) => {
+  const o = new THREE.Group(); o.position.set(x, y, z); g.add(o);
+  const b = rod(o, r, r * 0.94, len, M(PAL.EARTH[2]), 0, 0); b.rotation.z = FLAT;
+  for (let k = 0; k < 5; k++) { const q = rod(o, r * 1.02, r * 1.02, 0.07, M(PAL.EARTH[1]), (k - 2) * len * 0.19, 0); q.rotation.z = FLAT; }
+  for (const s of [-1, 1]) for (const [q, c, e] of [[0.9, mix(PAL.EARTH[3], PAL.CLOUD, 0.5), 0.02], [0.6, PAL.EARTH[3], 0.03], [0.4, mix(PAL.EARTH[3], PAL.CLOUD, 0.5), 0.04]]) rod(o, r * q, r * q, 0.02, M(c), s * (len / 2 + e), 0).rotation.z = FLAT;
+  return o;
+};
+export class Lorry {
+  constructor(scene, level, def) {
+    this.def = def; this.x = def.x0; this.vx = 0; this.t = 0; this.state = 'wait'; this.hw = LORRY.hw; this.n = 0; this.went = 0;
+    level.platforms.push(this);
+    const g = this.group = new THREE.Group(); g.position.set(this.x, 4, -0.1); scene.add(g);
+    const red = M(PAL.HAZARD), dk = M(PAL.DARK), st = M(PAL.STEEL[1]), ink = M(PAL.INK), pale = M(PAL.CLOUD, 'card'), glass = new THREE.MeshLambertMaterial({ color: '#9fdcf5', emissive: '#9fdcf5', emissiveIntensity: 0.35 });
+    add(g, 9.6, 0.24, 1.3, dk, 0.9, 0.72); add(g, 7, 0.14, 1.5, st, 0, 0.9);
+    for (const x of [-3, -1, 1, 3]) for (const z of [-0.72, 0.72]) add(g, 0.13, 1.15, 0.13, M(PAL.MACHINE), x, 1.4, z);
+    // the cab, and it is pleased to see him
+    const c = new THREE.Group(); c.position.set(4.9, 0.6, 0); g.add(c);
+    add(c, 1.7, 2.1, 1.5, red, 0, 1.15); add(c, 1.5, 0.22, 1.56, M(mix(PAL.HAZARD, PAL.INK, 0.25)), 0, 2.28); add(c, 0.5, 0.75, 1.46, red, 1.05, 0.5);
+    add(c, 0.95, 0.75, 1.54, glass, 0.2, 1.6); add(c, 0.09, 0.8, 1.4, glass, 0.86, 1.6);
+    add(c, 0.2, 1.5, 0.2, st, -0.95, 1.9, 0.5); add(c, 0.24, 0.34, 1.3, st, 1.32, 0.18);
+    for (const s of [-1, 1]) { const e = rod(c, 0.17, 0.17, 0.08, new THREE.MeshLambertMaterial({ color: '#fff2b8', emissive: '#ffe08a', emissiveIntensity: 0.7 }), 1.33, 0.6, s * 0.45); e.rotation.z = FLAT; }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.05, 8, 18, Math.PI), ink); smile.rotation.z = Math.PI; smile.position.set(0.1, 0.82, 0.78); c.add(smile);
+    for (const x of [-0.25, 0.45]) rod(c, 0.09, 0.09, 0.03, ink, x, 1.02, 0.77).rotation.x = FLAT;
+    this.wheels = [-3.2, -2.1, 1.6, 2.7, 5.3].map((x) => { const w = new THREE.Group(); w.position.set(x, 0.42, 0); g.add(w); for (const z of [-0.62, 0.62]) { rod(w, 0.42, 0.42, 0.3, ink, 0, 0, z).rotation.x = FLAT; rod(w, 0.2, 0.2, 0.34, M(PAL.MACHINE), 0, 0, z).rotation.x = FLAT; add(w, 0.08, 0.5, 0.35, pale, 0, 0, z); } return w; });
+    // three logs, and where each of them lies until the grab comes for it
+    this.logs = [[-0.42, 1.26], [0.42, 1.26], [0, 1.6]].map(([z, y], k) => ({ o: log(scene, 0.33, 6.4, def.x0 - 8.5 + (k - 1) * 0.35, 4.35 + (k === 1 ? 0.6 : 0), -1.5 + k * 0.1), z, y, k: 0 }));
+    // the grab: it comes down out of the top of the picture on its cable
+    const q = this.grab = new THREE.Group(); q.position.set(def.x0 - 8.5, 15, -0.9); scene.add(q);
+    add(q, 0.12, 16, 0.12, ink, 0, 8.6); add(q, 0.9, 0.5, 0.6, M(PAL.MACHINE), 0, 0.5);
+    this.claws = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * 0.25, 0.3, 0); q.add(p); const m = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.1, 8, 16, 2), st); m.rotation.z = s > 0 ? -1 : 2.1; m.position.y = -0.55; p.add(m); return p; });
+  }
+
+  top() { return 4 + (this.n < 3 ? 1 : LORRY.top); }
+  overlaps(x, hw) { return Math.abs(x - this.x) < this.hw + hw; }
+  debug() { return { is: 'lorry', state: this.state, x: +this.x.toFixed(1), logs: this.n }; }
+
+  load(dt, w) {
+    // one log at a time: down, shut, up and over, and gently into the cradle
+    const l = this.logs[this.n], q = this.grab, was = this.k ?? 0; this.k = was + dt / (w.reduced ? 0.7 : 1.05);
+    const u = this.k, X0 = this.def.x0 - 8.5, X1 = this.x, S = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t)) ** 2 * (3 - 2 * Math.max(0, Math.min(1, t)));
+    const rest = l.o.userData.at ||= l.o.position.clone(), held = u > 0.28, y = u < 0.28 ? S(11, rest.y, u / 0.28) : u < 0.6 ? S(rest.y, 9.2, (u - 0.28) / 0.32) : S(9.2, 4 + l.y, (u - 0.72) / 0.28);
+    const x = S(X0, X1, (u - 0.42) / 0.34), z = S(rest.z, l.z, (u - 0.42) / 0.34);
+    q.position.set(x, y + 0.4, z); this.claws[0].rotation.z = held ? 0.1 : -0.5; this.claws[1].rotation.z = held ? -0.1 : 0.5;
+    if (held) l.o.position.set(x, y, z);
+    if (was < 0.28 && held) w.audio.clank();
+    if (u >= 1) { this.k = 0; this.n++; w.audio.thunk(); w.shake(0.5); w.dust('dirt', this.x, 5.2, 0.6); this.group.position.y = 3.9; scene0(this, l); if (this.n === 3) { this.state = 'ready'; w.audio.horn(); } }
+  }
+
+  update(dt, w) {
+    this.t += dt; const p = w.player, d = this.def, on = p.carrier === this && !w.riding;
+    if (this.state === 'wait' && w.x > d.x0 - 13 && w.x < d.x0 + 12) this.state = 'load';
+    if (this.state === 'load') this.load(dt, w); else this.grab.position.y += (17 - this.grab.position.y) * Math.min(1, dt * 1.2);
+    if (this.state === 'ready' && on) { this.state = 'go'; w.audio.horn(); }
+    if (this.state === 'back' && Math.abs(this.x - d.x0) < 0.1) this.state = 'ready';
+    // off it on the way: it stops, and comes back for him
+    if (this.state === 'go' && !on) { this.off = (this.off || 0) + dt; if (this.off > 2.2 && w.x < this.x - 5) this.state = 'back'; } else this.off = 0;
+    const goal = this.state === 'go' ? d.x1 : this.state === 'back' ? d.x0 : this.x, far = goal - this.x, top = this.state === 'go' && !on ? 0 : LORRY.speed;
+    this.vx += (Math.max(-top, Math.min(top, far * 2.4)) - this.vx) * Math.min(1, dt * 2.6);
+    const dx = this.vx * dt; this.x += dx;
+    if (this.state === 'go' && Math.abs(far) < 0.12) { this.state = 'there'; this.vx = 0; w.audio.clank(); }
+    if (on) { p.x = w.level.moveX(p.box(), dx).x; p.y = this.top(); p.kid.group.position.x = p.x; p.kid.group.position.y = p.y; }
+    const g = this.group, go = Math.abs(this.vx) > 0.3; g.position.x = this.x; g.position.y += (4 - g.position.y) * Math.min(1, dt * 9);
+    if (go && !w.reduced) { g.position.y += Math.sin(this.t * 31) * 0.007; if (Math.random() < dt * 7) w.dust('dirt', this.x - 4.6, 4.2, 0.5); if ((this.hum = (this.hum || 0) - dt) < 0) { this.hum = 0.3; w.audio.boom(); } }
+    for (const q of this.wheels) q.rotation.z -= dx / 0.42;
+  }
+}
+// a log that has been put down belongs to the lorry
+const scene0 = (l, q) => { l.group.attach(q.o); q.o.position.set(0, q.y, q.z); };
 
 // ---- the row at his heels -----------------------------------------------------
 export class Topple {
@@ -291,4 +406,4 @@ export class Crown {
   }
 }
 
-export const WORLD3 = { timber: Timber, topple: Topple, catapult: Catapult, crown: Crown };
+export const WORLD3 = { timber: Timber, topple: Topple, catapult: Catapult, crown: Crown, stand: Stand, lorry: Lorry };

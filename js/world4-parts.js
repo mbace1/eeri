@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=75';
+import { GROUND, H } from './parts.js?v=76';
 
 const row = (g, cy, c0, c1, ch) => { for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 
@@ -19,7 +19,7 @@ export const lights = ({ cut = null, dark = false, eyes = [] } = {}) => ({
 // The big red button. It is two tiles wide and one high and it stands in the
 // way, so he jumps on it. `to` is the stretch of level that lights up;
 // `chase` sets the dark running after him from behind.
-export const button = (c, to = [0, 96], { cy = GROUND, chase = false } = {}) => ({
+export const button = (c, to = [0, 1e3], { cy = GROUND, chase = false } = {}) => ({
   kind: 'button', c0: c, c1: c + 1, cy,
   stamp: (g) => row(g, cy, c, c + 1, 'L'),
   event: {
