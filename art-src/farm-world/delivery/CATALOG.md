@@ -139,3 +139,16 @@ Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA, right-faci
 - `cast/drip-parts.png` — five groups: normal, squash, stretch bodies, foot, splash and two droplets; ≥85 px group gutters; align body bottom and swap poses while animating.
 
 Art only, no rig or runtime changes.
+
+Approved character pack Z03 — forest (27 December 2026):
+
+Whole cutouts 1024×1024 RGBA, matching parts sheets 1536×1024 RGBA. All sheet groups have at least 60 px bbox clearance. Scale by authored height, align hinges, fit to whole cutouts; matching designs rather than pixel-identical separations.
+
+- `cast/hedgehog-whole.png` — layered folded brown spikes, cream felt face, red berry, height 0.8.
+- `cast/hedgehog-parts.png` — six groups: limbless body, head, front leg, back leg, curled ball, red berry. Duplicate legs; set neck pivot beneath shoulder spikes.
+- `cast/owl-whole.png` — round grey/cream felt owl with yellow eyes and scalloped wing, height 1.1.
+- `cast/owl-parts.png` — six groups: body with feet, front and right-facing awake heads, sleeping head, wing, pine cone. Align neck pin for head swaps.
+- `cast/beaver-whole.png` — orange vest, incisors, cross-hatched tail, carried balsa plank, height 1.1.
+- `cast/beaver-parts.png` — seven groups: torso, awake and smiling closed-eye heads, one arm, one leg, tail, plank. Fit tail to rear of torso and duplicate limbs.
+
+Art only; not yet rigged or implemented.
