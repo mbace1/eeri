@@ -521,7 +521,7 @@ async function boot() {
     // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
     // first machine a player ever meets is something you wake, not dodge.
     let nap = null;
-    if (machine && (i < 3 || i === OWN || machine.perch || machine.kind === 'combine')) {   // nothing on that one swings
+    if (machine && (i < 3 || i === OWN || worldOf(i) === 'farm' || machine.perch || machine.kind === 'combine')) {   // nothing on that one swings
       machine.asleep = true;
       nap = new Nap(machine, REDUCED);
       group.add(nap.group);
