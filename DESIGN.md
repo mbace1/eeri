@@ -1017,6 +1017,17 @@ every one of them, and what they show goes first.
 | **18.2 His own world** | he makes a world, not a level | three of his sites in a row with a name, a flag and a building at the end; the two new machines as cards; the whole world sent as one link | two children play each other's worlds |
 | **19.0 Ready to ship** | the whole game on the iPad | the current game on the iPad, working with no network; a small tune per world if the owner lifts "no music yet"; title, icon, trailer | played start to finish on a real iPad with a controller |
 
+**Changed 2026-12-27, after the owner played 18.0 with the child.** He finished the
+whole game quickly, so what he asked for moved up and the big finishes moved back.
+
+| version | goal | what is in it |
+|---|---|---|
+| **18.1 The ball** (built) | everything he does is something he can see | the ball instead of the whistle, one-press digging with finds, friends that follow, better machines, 36 cards, rules, dice, eight extra sites, the controller card |
+| **18.2 Up and down** | levels that are longer and go somewhere | hills, climbs, drops, rooms inside; World 3 gets a machine that fells trees, a giant tree to go into and a sawmill |
+| **18.3 Sounds** | everything sounds like what it is | new sounds for the machines, the ground he runs on and every surprise |
+| **18.4 The train** | the worlds are one place | a train carries him and his cargo from world to world, over a map of what he has built |
+| **19.0 The farm** | a fifth world | the art is ordered in a pull request of its own (`art-src/farm-world`) |
+
 **Two owner calls inside it.** The iPad: this version of the game can be put on
 the home screen and work offline, or the Godot build can be brought level with
 v16 to v18.2. The first is much less work and gives one game instead of two. It

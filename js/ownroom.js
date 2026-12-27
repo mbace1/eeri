@@ -12,11 +12,12 @@
 import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
-  boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes,
-} from './parts.js?v=74';
-import { fills, spout } from './world2-parts.js?v=74';
-import { timber, topple } from './world3-parts.js?v=74';
-import { lights, button, bulbs } from './world4-parts.js?v=74';
+  GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet,
+} from './parts.js?v=75';
+import { fills, spout, pond } from './world2-parts.js?v=75';
+import { timber, topple, cliff } from './world3-parts.js?v=75';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=75';
+import { toss } from './play-parts.js?v=75';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -33,6 +34,7 @@ const DIGGER = ['excavator', 'excavator', 'skidder', 'loader'];
 // `one` marks what a level can only hold one of: one thing to ride, one ball,
 // one power cut.
 // The letters are in links people have been sent. Never reuse one.
+const stone = (c, back) => { const p = pond(c, c + 1); return { ...p, pit: { ...p.pit, backX: back } }; };
 export const PIECES = {
   a: { id: 'bolts', make: (s) => [boltRun(5, s + 1, s + 6), boltRun(6, s + 2, s + 5)] },
   b: { id: 'steps', make: (s) => [mound(s + 1, s + 6, 1), mound(s + 2, s + 5, 2), boltRun(7, s + 2, s + 5)] },
@@ -61,20 +63,39 @@ export const PIECES = {
   v: { id: 'trees', make: (s) => [topple(s + 1, 4, 1.8), boltRun(5, s + 1, s + 6)] },
   w: { id: 'dark', one: 'dark', make: (s) => [lights({ cut: s + 0.6, eyes: [s + 2.6] }), button(s + 5), boltRun(6, s + 1, s + 4)] },
   x: { id: 'bulbs', make: (s) => [bulbs(s + 0.6, s + 7.4, 7.6), boltRun(5, s + 1, s + 6)] },
+  // …and the second dozen (v18.1). The letters ran out, so these are figures
+  y: { id: 'throw', make: (s) => [toss(s + 5, 6.4, s + 3, s + 6), boltRun(5, s + 3, s + 6), boltRun(6, s + 4, s + 5)] },
+  8: { id: 'bowl', make: (s) => [crates(s + 2.4, 2), crates(s + 5.4, 3), boltRun(5, s + 1, s + 6)] },
+  4: { id: 'drum', make: (s) => [lid(s + 1, s + 2, true), tunnel(s + 3, s + 6, 3), tarp(s + 5, s + 6, 0), boltRun(1, s + 2, s + 4), boltCol(s + 6, 2, 6)] },
+  z: { id: 'lifttruck', one: 'ride', make: (s) => [machine('cherrypicker', s + 1.5, [s, s + 2]), cliff(s + 4, s + 6, 5), boltRun(10, s + 4, s + 6), wide(s)] },
+  0: { id: 'lamp', one: 'ride', make: (s) => [machine('floodlight', s + 0.8, [s - 1, s + 1]), garden(s + 5, s + 6, [[s + 3, 6]], 4), boltRun(9, s + 5, s + 6), wide(s)] },
+  7: { id: 'flattener', one: 'ride', make: (s) => [machine('flattener', s + 1.5, [s, s + 7]), sheet(s + 5, s + 6, 3), wide(s)] },
+  5: { id: 'bucket', make: (s) => [bucketBot(s + 3, s + 5), boltArc(5, s + 1, s + 6, 2)] },
+  6: { id: 'crab', make: (s) => [robot(s + 1, s + 6, 'skitter'), boltArc(5, s + 1, s + 6, 2)] },
+  1: { id: 'hoist', make: (s) => [hoist(s + 1, s + 2, GROUND, 9, 4), girderBeam(s + 3, s + 6, 9), boltRun(11, s + 3, s + 5), golden(12, [s + 6])] },
+  2: { id: 'loose', make: (s) => [mound(s + 1, s + 1, 1), loose(s + 2, s + 6, 6), boltRun(8, s + 2, s + 6)] },
+  3: { id: 'pipe', make: (s) => [pipe({ c: s + 1, cy: GROUND }, { c: s + 6, cy: 9 }), girderBeam(s + 3, s + 6, 8), boltRun(10, s + 3, s + 5), golden(11, [s + 3])] },
+  9: { id: 'stones', make: (s) => [stone(s + 2, s + 1), stone(s + 5, s + 4), boltArc(5, s + 1, s + 4, 2), boltArc(5, s + 5, s + 7, 1)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
-// the order they lie on the table: the surprises first
-export const ORDER = [...'pqstuvwxrlmnabcdefghijk', EMPTY];
+// three shelves on the table: what happens, who is there, and where he goes
+export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'bc9d1e32gfa', EMPTY]];
+export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --
 export const BLANK = '1' + EMPTY.repeat(BAYS);
 export const SAMPLE = '1pqsotvulxr';
+// THE MAGIC. One rule for the whole site, as a letter after the ten: he jumps
+// like on the moon, or it has snowed, or he is as small as a mouse.
+export const RULES = { m: 'moon', s: 'snow', t: 'tiny' };
+export const ruleIn = (code) => code[BAYS + 1] || '';
+export const setRule = (code, r) => code.slice(0, BAYS + 1) + (RULES[r] ? r : '');
 export function clean(code) {
-  const m = /^([1-4])([a-z]{10})$/.exec(String(code || '').trim().toLowerCase());
+  const m = /^([1-4])([a-z0-9]{10})([mst]?)$/.exec(String(code || '').trim().toLowerCase());
   if (!m) return null;
   let out = m[1] + EMPTY.repeat(BAYS);
   [...m[2]].forEach((ch, k) => { out = put(out, k, PIECES[ch] ? ch : EMPTY); });
-  return out;
+  return setRule(out, m[3]);
 }
 export const worldIn = (code) => Number(code[0]) - 1;
 export const setWorld = (code, w) => `${w + 1}${code.slice(1)}`;
@@ -82,11 +103,42 @@ export const pieceIn = (code, k) => code[k + 1];
 
 /** Put a piece in a bay. A second ride MOVES the first rather than refusing. */
 export function put(code, k, ch) {
-  const one = PIECES[ch].one, row = [...code.slice(1)];
+  const one = PIECES[ch].one, row = [...code.slice(1, BAYS + 1)];
   if (one) row.forEach((c, j) => { if (PIECES[c].one === one) row[j] = EMPTY; });
   row[k] = ch;
-  return code[0] + row.join('');
+  return code[0] + row.join('') + ruleIn(code);
 }
+
+/** The dice: a whole site at once. One thing to ride, never the same twice
+ *  running, more surprises than floor. `rnd` is Math.random, or a test's own. */
+export function dice(world, rnd = Math.random) {
+  const pick = (a) => a[Math.floor(rnd() * a.length)], [events, cast, ways] = SHELVES;
+  const plain = cast.filter((c) => PIECES[c].one !== 'ride'), rides = cast.filter((c) => PIECES[c].one === 'ride');
+  let code = `${world + 1}${EMPTY.repeat(BAYS)}`, last = '';
+  for (let k = 0; k < BAYS; k++) {
+    const shelf = [events, ways, plain, events, ways][Math.floor(rnd() * 5)];
+    let ch; do ch = pick(shelf); while (ch === last || ch === EMPTY);
+    code = put(code, k, last = ch);
+  }
+  code = put(code, 2 + Math.floor(rnd() * 7), pick(rides));
+  return setRule(code, rnd() < 0.3 ? pick(Object.keys(RULES)) : '');
+}
+
+// ---- THE EXTRA SITES -------------------------------------------------------
+// Eight that were made at this same table, one idea each. They are played from
+// the map, and every one of them has the hammer on it: he can open it up, see
+// how it was done, and change it. Slots 10 and up in the save.
+export const EXTRA_AT = 10;
+export const EXTRAS = [
+  '18y8phy6b8c',      // the ball: throw at everything
+  '11ed3e2s1dam',     // up, up, up, on the moon
+  '2t9fscn9st4',      // water
+  '3vuv9u6zvu8s',     // snow in the wood
+  '1pr4kmp5r8qt',     // very small, in a big mess
+  '4w0x3q5yx1h',      // the night
+  '2g2gi7jg4gy',      // the factory
+  '3yuqsz4tvp8m',     // everything at once
+];
 
 /** The address of a level he made, and back again. */
 export const ownSlug = (code) => `oma-${code}`;

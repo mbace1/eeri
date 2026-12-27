@@ -1,5 +1,39 @@
 # EERI — versions
 
+## v18.1 — The ball
+
+He has a ball in his pocket, and it does what the whistle used to do, only you
+can see it.
+
+- **Ⓑ throws the ball.** It aims for him: at the sleeping machine, at a box with
+  a friend in it, at a lid, at a robot. Then it bounces back into his hand. The
+  whistle is gone.
+- **Digging is one press, one big bite.** Ⓐ takes a whole row out of the bank,
+  and there is something stuck in every row: a duck, a boot, a crown.
+- **The friends he finds come along,** in a row behind him, all the way to the
+  flag.
+- **Better machines.** The digger, crane, roller, pump truck, log machine and
+  dump truck are the new detailed models, cut at the joints and moved by the
+  game, so buckets touch the dirt and the ball hits the wall.
+- **His building table has 36 cards** on three shelves, twelve of them new: a
+  bullseye with a net of bolts over it, skittles, a trapdoor drum, a tower to
+  climb, a conveyor belt and more. Three rules for a whole site: moon, snow and
+  tiny Eeri. A dice makes one for him.
+- **Eight extra sites** in the menu, to play and to take apart.
+- **The end of a level is one clear card,** and so is the end of a world. Words
+  used to land on top of each other.
+- **PlayStation controllers** get their own button pictures, and a card that
+  shows what each button does.
+- **Clearer and brighter.** More colour in every world, no white line round
+  Eeri, no coloured patches on him in the night levels, conveyor belts that look
+  like conveyor belts, a little red steamroller instead of the robot vacuum,
+  calmer scenery, and the blurry things that hung in front of the picture are
+  gone. An iPad sees him 7% bigger.
+- **The flickering underground is fixed,** and stones no longer hang half out
+  over a hole.
+- `js/ball.js`, `js/buried.js`, `js/rules.js`, `js/suits.js`, `js/paper.js`,
+  `js/padcard.js`. The iPad version does not have any of this yet.
+
 ## v18.0 — New machines
 
 Worlds 3 and 4 each get a ride of their own. Both do something no other machine

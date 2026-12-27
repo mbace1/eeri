@@ -1,5 +1,5 @@
 {
-  "v": 37,
+  "v": 38,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -27,52 +27,16 @@
       ]
     },
     "excavator": {
-      "file": "3d/excavator_v1.glb",
+      "file": "3d/ride/excavator.glb",
       "status": "live",
-      "_note": "STILL v1, deliberately. `3d/excavator_v2.glb` is the owner's 2026-08 reference-sheet excavator (face on the windscreen), cut and joint-verified \u2014 but excavator_v1 was BUILT to be interchangeable with the code placeholder: same pivots, same rest pose, same overall size, so game code cannot tell which it got (boom at (0.35,0.28) off house, stick at (1.58,0) off boom, bucket at (1.02,0) off stick). v2 is a different machine with its own proportions, so those offsets no longer describe it and the girder pickup misses. Swapping needs js/excavator.js's constants retuned to the asset, or geometry metadata on the entry \u2014 either way gameplay-lane work, so it is handed over rather than done unilaterally. Rig contract and drive ranges: art-src/machines/RIGS.md and art-src/machines/drive.js.",
-      "nodes": [
-        "house",
-        "boom",
-        "stick",
-        "bucket",
-        "seat",
-        "step",
-        "wheels",
-        "beacon"
-      ],
-      "paint": {
-        "tracks": "DARK",
-        "wheels": "DARK",
-        "house": "MACHINE",
-        "boom": "MACHINE",
-        "stick": "MACHINE",
-        "bucket": "STEEL1",
-        "step": "MACHINE_DK"
-      }
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "crane": {
-      "file": "3d/crane_v1.glb",
-      "status": "placeholder",
-      "_note": "Rigged and verified but held at PLACEHOLDER on purpose. js/crane.js drives `arm` and `ball` and was written against the code-built crane's exact numbers \u2014 arm at (L,0,0) along the boom's local x, a fixed drop \u2014 the way excavator_v1 was deliberately built to match its placeholder pivot for pivot so game code could not tell which it got. This mesh has its own proportions, so the ball stops short of the brick wall and the wrecking sequence fails. Making them agree means changing geometry or changing crane.js constants; crane.js is not the art lane's file, so this is handed over rather than tuned unilaterally. Node names already match (sheave->arm, hook->ball); it is the reach that differs. The hoist rope is not in the mesh \u2014 image-to-3D will not model a 2px thread \u2014 so the game draws it from `arm` to `ball`. PAINT: `hook` was renamed `ball` and `sheave` renamed `arm` when this was cut, to match the names js/crane.js actually drives \u2014 but the paint map kept saying `hook`, so housePaint warned and skipped it and the ball would have kept its Meshy texture while everything around it took the palette. Found by art-src/tools/audit-assets.mjs; no gate could see it because the crane is `placeholder` and nothing loads it yet. `arm` added alongside, because the excavator paints its whole chain (house/boom/stick/bucket) and a half-painted boom is worse than an unpainted one.",
-      "nodes": [
-        "house",
-        "boom",
-        "arm",
-        "ball",
-        "seat",
-        "step",
-        "wheels",
-        "beacon"
-      ],
-      "paint": {
-        "tracks": "DARK",
-        "wheels": "DARK",
-        "house": "MACHINE",
-        "boom": "MACHINE",
-        "arm": "MACHINE",
-        "ball": "MACHINE_DK",
-        "step": "MACHINE_DK"
-      }
+      "file": "3d/ride/crane.glb",
+      "status": "live",
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "boltbot": {
       "file": "3d/boltbot_v3.glb",
@@ -350,49 +314,28 @@
       ]
     },
     "skidder": {
-      "file": "3d/skidder_v1.glb",
-      "status": "placeholder",
-      "_note": "World 3's ride. Code-built placeholder in js/rigs.js today. A live skidder_v1.glb must keep the EXCAVATOR's node contract and \u2014 this is the part crane_v1 missed \u2014 its offsets and overall size: boom at (0.35,0.30) off house, stick at (1.44,0) off boom, grapple at (0.94,0) off stick, machine about 3.0 long and 2.1 tall. The node is called `bucket` because the class drives it by that name; on this machine it is a two-jaw grapple.",
-      "nodes": [
-        "house",
-        "boom",
-        "stick",
-        "bucket",
-        "seat",
-        "step",
-        "wheels",
-        "beacon"
-      ]
+      "file": "3d/ride/excavator.glb",
+      "status": "live",
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "loader": {
-      "file": "3d/loader_v1.glb",
-      "status": "placeholder",
-      "_note": "World 4's ride. Code-built placeholder in js/rigs.js today. Same contract, loader geometry: boom at (0.45,0.10) off house, stick at (1.80,0) off boom, blade at (0.45,0) off stick, arm lifting from the front and resting nearly flat. Wheeled, with a two-lamp mast \u2014 the lamps are what make it the night shift's machine.",
-      "nodes": [
-        "house",
-        "boom",
-        "stick",
-        "bucket",
-        "seat",
-        "step",
-        "wheels",
-        "beacon"
-      ]
+      "file": "3d/ride/forklift.glb",
+      "status": "live",
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     },
     "pump": {
-      "file": "3d/pump_v1.glb",
-      "status": "placeholder",
-      "_note": "World 2's ride, and the world's own verb: DRAIN. Code-built placeholder in js/rigs.js today. A live pump_v1.glb must keep the EXCAVATOR's node contract and its offsets: boom at (0.55,0.50) off house, stick at (1.22,0) off boom, strainer at (0.92,0) off stick, machine about 2.5 long and 2.2 tall. The node is called `bucket` because the class drives it by that name; on this machine it is the STRAINER at the foot of a suction hose, and js/main.js measures its world x to decide whether the hose has reached the trench \u2014 so its REACH is the part that must not drift, the way crane_v1's did. Silhouette is plumbing rather than earthmoving: a fat horizontal barrel where the excavator carries its house, and a ribbed hose instead of a painted steel arm.",
-      "nodes": [
-        "house",
-        "boom",
-        "stick",
-        "bucket",
-        "seat",
-        "step",
-        "wheels",
-        "beacon"
-      ]
+      "file": "3d/ride/dumptruck.glb",
+      "status": "live",
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
+    },
+    "flattener": {
+      "file": "3d/ride/roller.glb",
+      "status": "live",
+      "rig": "suit",
+      "_note": "WORN, not swapped: js/suits.js cuts this at its joints and hangs each length on the block machine's own bones, so its proportions cannot move what the game measures (the reason every earlier swap was undone). Slimmed by art-src/tools/slim-rides.mjs."
     }
   },
   "pieces": {
@@ -497,7 +440,7 @@
       },
       "fore": {
         "file": "2d/groundworks_fore_v5.webp",
-        "status": "live"
+        "status": "placeholder"
       },
       "sky": {
         "file": "2d/day_sky_v2.webp",
@@ -531,7 +474,7 @@
       },
       "fore": {
         "file": "2d/pipeworks_fore_v3.webp",
-        "status": "live"
+        "status": "placeholder"
       },
       "sky": {
         "file": "2d/day_sky_v2.webp",
@@ -565,7 +508,7 @@
       },
       "fore": {
         "file": "2d/grove_fore_v2.webp",
-        "status": "live"
+        "status": "placeholder"
       },
       "sky": {
         "file": "2d/day_sky_v2.webp",
@@ -599,7 +542,7 @@
       },
       "fore": {
         "file": "2d/nightshift_fore_v2.webp",
-        "status": "live"
+        "status": "placeholder"
       },
       "sky": {
         "file": "2d/nightshift_sky_v2.webp",
@@ -646,7 +589,7 @@
     },
     "fringe": {
       "file": "2d/fringe_edge_v1.png",
-      "status": "live",
+      "status": "placeholder",
       "_note": "the felt lip cut into a fringe of nap \u2014 the line the player stands on"
     },
     "f_stone": {

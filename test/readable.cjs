@@ -121,6 +121,7 @@ srv.listen(0, '127.0.0.1', async () => {
         const k = document.querySelector('#hint .key')?.textContent;
         said.add(document.querySelector('#hint em')?.textContent);
         if (k === '▶') D.press('right'); else D.release('right');
+        if (k === 'A') { D.press('jump'); await new Promise((r) => setTimeout(r, 40)); D.release('jump'); }
         if (k === '▼') D.press('down'); else D.release('down');
         await new Promise((r) => setTimeout(r, 40));
       }

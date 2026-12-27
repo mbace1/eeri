@@ -91,6 +91,9 @@ for (const [name, m] of Object.entries(manifest.models)) {
   // solid thing the game spins and bobs whole. Saying so beats exempting it:
   // a prop that quietly grew an animated part would still be caught.
   const skinned = m.rig === 'skinned', prop = m.rig === 'prop';
+  // …and a SUIT is worn: js/suits.js cuts it at its joints and hangs the pieces
+  // on the block machine, which is the one holding the contract
+  if (m.rig === 'suit') continue;
   if (prop) {
     ok(`prop "${name}" declares no moving parts`,
       !m.nodes?.length && !m.clips?.length);
@@ -1341,8 +1344,8 @@ s.listen(0, '127.0.0.1', async () => {
   for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [10, 'nightshift']]) {
     await p.evaluate((n) => window.__eeri.debug.goSite(n), i);
     const got = await p.waitForFunction(
-      (w) => window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
-      want, { timeout: ms(15000) }).then(() => true).catch(() => false);
+      ([n, w]) => window.__eeri.site() === n && window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
+      [i, want], { timeout: ms(15000) }).then(() => true).catch(() => false);
     ok(`site ${i + 1} wears its own world (${want})`, got,
       'world=' + await p.evaluate(() => window.__eeri.debug.world()));
   }

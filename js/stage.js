@@ -29,6 +29,9 @@ import * as THREE from 'three';
 // shadow falls right and BACK, along the table, where the camera can see it.
 const SUN = new THREE.Vector3(-14, 17, 15);
 const SHADOW_TILES = 21;        // half-width of the lit patch around the view
+const MAP = [2048, 1024], TOP = 14, FOOT = -12;
+const across = new THREE.Vector3(0, 1, 0).cross(SUN).normalize(), upward = SUN.clone().normalize().cross(across);
+const TEXELS = [[across, SHADOW_TILES * 2 / MAP[0]], [upward, (TOP - FOOT) / MAP[1]]];
 
 // The light each world is standing in: [sun colour, strength, sky, floor, fill]
 const LIGHT = {
@@ -50,9 +53,9 @@ export class Stage {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const s = this.sun.shadow, c = s.camera;
-    s.mapSize.set(2048, 1024);
+    s.mapSize.set(...MAP);
     c.left = -SHADOW_TILES; c.right = SHADOW_TILES;
-    c.top = 14; c.bottom = -12; c.near = 1; c.far = 70;
+    c.top = TOP; c.bottom = FOOT; c.near = 1; c.far = 70;
     s.bias = -0.0006; s.normalBias = 0.05; s.radius = 4;
     // FLOODLIGHTS (the night shift). Two real spotlights walk along the row
     // and stand wherever the two nearest lamps are, so a level can own as
@@ -94,12 +97,13 @@ export class Stage {
     for (const m of catchers) m.visible = on;
   }
 
-  // x is where the camera looks. The lit patch moves in whole steps of a few
-  // shadow texels: slid smoothly, every shadow edge on screen would crawl.
+  // x is where the camera looks. The lit patch moves in whole shadow texels, or
+  // every shadow edge on screen crawls. They have to be the LIGHT's texels, along
+  // the light's own two axes: it used to step in whole ones along the ground, and
+  // the sun comes in at a slant, so the edges hopped at every step anyway.
   update(dt, x) {
-    const step = (SHADOW_TILES * 2 / 2048) * 8;
-    const cx = Math.round(x / step) * step;
-    this.sun.target.position.set(cx, 5, 0);
+    const to = this.sun.target.position.set(x, 5, 0);
+    for (const [axis, texel] of TEXELS) to.addScaledVector(axis, Math.round(to.dot(axis) / texel) * texel - to.dot(axis));
     this.sun.position.copy(SUN).add(this.sun.target.position);
     if (this.spots[0].visible) {
       const near = this.floods.filter((f) => f.on !== 0).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
@@ -107,7 +111,7 @@ export class Stage {
         const f = near[i];
         // the lamp is drawn behind the lane and lights from just in front of
         // it: lit from behind, he would be a black shape in a bright pool
-        s.intensity = f ? 125 * (f.on ?? 1) * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
+        s.intensity = f ? 78 * (f.on ?? 1) * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
         if (!f) return;
         s.position.set(f.x, 11.5, 5.5);
         s.target.position.set(f.x + f.dir * 3.2, 4, -0.6);
@@ -175,9 +179,9 @@ const SHEET = {
 // everything, can go quiet.
 const COLOUR = {
   groundworks: { near: [1.75, 0], mid: [1.6, 0], far: [1.25, 0.18], skyline: [1, 0.5], sky: '#7cc1ee' },
-  pipeworks:   { near: [1.3, 0.12],  mid: [1.25, 0.08], far: [1.15, 0.15], skyline: [1, 0.35], sky: '#7fb0cf' },
-  grove:       { near: [1.1, 0.14], mid: [1.15, 0.08], far: [1.15, 0.1], skyline: [1.1, 0.12], sky: '#8fc4c8' },
-  nightshift:  { near: [1, 0.2],  mid: [1.05, 0.1], far: [1, 0], skyline: [1, 0], sky: '#101830' },
+  pipeworks:   { near: [1.75, 0],  mid: [1.6, 0.02], far: [1.3, 0.2], skyline: [1.1, 0.45], sky: '#79c8ee' },
+  grove:       { near: [1.4, 0.03], mid: [1.4, 0.04], far: [1.35, 0.1], skyline: [1.25, 0.2], sky: '#9adbd2' },
+  nightshift:  { near: [1.3, 0.08],  mid: [1.25, 0.06], far: [1, 0], skyline: [1, 0], sky: '#101830' },
 };
 
 /** Turn a painted lane's planes into sheets of cut paper. */

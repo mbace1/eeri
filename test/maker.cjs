@@ -16,6 +16,8 @@ const ok = (n, v, x = '') => { v ? pass++ : fail++; console.log(`  ${v ? 'ok  ' 
 const errs = [];
 const until = (p, f, a, t = 60000) => p.waitForFunction(f, a ?? null, { timeout: t }).then(() => true).catch(() => false);
 const ready = (p) => until(p, () => window.__eeri?.debug.maker.on() && !window.__eeri.debug.maker.busy());
+// a card, wherever it is: its shelf first, then the card
+const card = async (p, ch) => { if (!await p.$(`#maker .tray [data-ch="${ch}"]`)) for (const k of [0, 1, 2]) { await p.tap(`#maker .shelf[data-k="${k}"]`); if (await p.$(`#maker .tray [data-ch="${ch}"]`)) break; } await p.tap(`#maker .tray [data-ch="${ch}"]`); };
 const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
 
 (async () => {
@@ -39,31 +41,43 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('and it opens the table', await ready(p));
     const small = await p.evaluate(() => [...document.querySelectorAll('#maker button, #makerSwipe button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map((e) => e.className));
     ok('every control is big enough for a thumb', !small.length, small.join());
-    const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
+    const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .shelves button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
     ok('and none of it is off the glass', off === 0, String(off));
-    ok('a card for every piece, each with a word', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].filter((e) => e.textContent && !/^p_/.test(e.textContent)).length) === 24);
-    ok('no card word is cut off', await p.evaluate(() => [...document.querySelectorAll('#maker .tray span')].every((e) => e.scrollWidth <= e.clientWidth + 1)));
+    const shelves = await p.evaluate(() => [0, 1, 2].map((k) => { document.querySelector(`#maker .shelf[data-k="${k}"]`).click(); const s = [...document.querySelectorAll('#maker .tray span')]; return { n: s.filter((e) => e.textContent && !/^p_/.test(e.textContent)).length, cut: s.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }));
+    ok('three shelves of twelve cards, each with a word', shelves.every((s) => s.n === 12), JSON.stringify(shelves));
+    ok('no card word is cut off', shelves.every((s) => !s.cut.length), JSON.stringify(shelves));
     // …and on an upright iPad, a small phone, and a low one held sideways
     for (const [width, height] of [[768, 1024], [375, 667], [667, 375], [740, 360]]) {
       await p.setViewportSize({ width, height }); await p.waitForTimeout(400);
-      const bad = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .tray button, #maker .foot button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < -1; }).length
+      const bad = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .shelves button, #maker .tray button, #maker .foot button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.top < -1; }).length
         + [...document.querySelectorAll('#maker .tray span')].filter((e) => e.scrollWidth > e.clientWidth + 1).length);
       ok(`the table fits ${width}×${height}`, bad === 0, `${bad} things do not`);
     }
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(400);
     const was = await code(p);
-    await p.tap('#makerSwipe .r'); await p.tap('#maker .tray [data-ch="c"]');
+    await p.tap('#makerSwipe .r'); await card(p, 'c');
     ok('a hole lands in the second bay', await ready(p) && (await code(p))[2] === 'c');
     ok('and it is really a hole', await p.evaluate(() => !window.__eeri.level.solidCell(19, 3)));
-    await p.tap('#maker .tray [data-ch="l"]'); await ready(p);
+    await card(p, 'l'); await ready(p);
     ok('a digger replaces it, and the old digger is gone', (await code(p)).split('l').length === 2 && await p.evaluate(() => window.__eeri.exc.x > 16 && window.__eeri.exc.x < 24));
     ok('…drawn where it stands', await until(p, () => { const m = window.__eeri.exc; const v = new window.__eeri.THREE.Box3().setFromObject(m.group); return v.min.x > 12 && v.max.x < 28; }));
     await p.tap('#maker .undo'); await p.tap('#maker .undo'); await ready(p);
     ok('two take-backs and it is as it was', await code(p) === was, await code(p));
-    await p.tap('#maker .bays [data-k="6"]'); await p.tap('#maker .tray [data-ch="d"]'); await ready(p);
+    await p.tap('#maker .bays [data-k="6"]'); await card(p, 'd'); await ready(p);
     await p.tap('#maker .sky[data-k="3"]'); await ready(p);
     const mine = await code(p);
     ok('the night is one tap away, and keeps what he made', mine[0] === '4' && mine[7] === 'd');
+    // one rule for the whole site, on and off
+    await p.tap('#maker .rule[data-r="m"]'); await ready(p);
+    ok('the moon comes out, and he jumps like it', (await code(p)) === mine + 'm' && await p.evaluate(() => window.__eeri.player.rule === 'm'), await code(p));
+    await p.tap('#maker .rule[data-r="t"]'); await ready(p);
+    ok('…one rule at a time: now he is tiny', (await code(p)) === mine + 't' && await p.evaluate(() => window.__eeri.player.size < 1), await code(p));
+    await p.tap('#maker .rule[data-r="t"]'); await ready(p);
+    ok('…and tapping it again puts him back', (await code(p)) === mine, await code(p));
+    await p.tap('#maker .dice'); await ready(p);
+    ok('the dice makes a whole site, in the same world', /^4[a-z0-9]{10}[mst]?$/.test(await code(p)) && await code(p) !== mine && !(await code(p)).slice(1, 11).includes('oo'), await code(p));
+    await p.tap('#maker .undo'); await ready(p);
+    ok('…and one take-back brings his own back', await code(p) === mine, await code(p));
     await p.tap('#maker .own[data-k="1"]'); await until(p, () => window.__eeri.debug.maker.code() === '1oooooooooo'); await ready(p);
     ok('his second site starts empty', await code(p) === '1oooooooooo');
     ok('nothing here counted as playing the campaign', await p.evaluate(() => { const s = JSON.parse(localStorage.eeriSave); return !Object.values(s.lv).some((l) => l.done || l.g.length || l.f.length); }));
@@ -100,7 +114,18 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     ok('…as the one that was sent', await won === `3 ${c}`, await won);
     await p.context().browser().close();
   };
-  const all = { table, pad, digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride'),
+  // one of the eight that come with the game: a star for finishing it, then the next one
+  const extra = (k, c, what) => async () => {
+    const p = await open(`?skip#oma-${c}`, { width: 480, height: 270 }, false);
+    ok(`★${k + 1} opens as itself, not as something he was sent`, await p.evaluate(() => window.__eeri.debug.maker.api.slot()) === 10 + k);
+    const won = until(p, (n) => (JSON.parse(localStorage.eeriSave || '{}').extra || []).includes(n), k, 240000);
+    p.evaluate(`(${BOT})(240000)`).catch(() => {});
+    ok(`★${k + 1}, ${what}, can be won`, await won, JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), y: +window.__eeri.player.y.toFixed(1), mode: window.__eeri.mode() }))));
+    ok('…and leaves his own three sites alone', await p.evaluate(() => !(JSON.parse(localStorage.eeriSave).own || []).some(Boolean)));
+    await p.context().browser().close();
+  };
+  const all = { table, pad, x1: extra(0, '18y8phy6b8c', 'the ball'), x2: extra(1, '11ed3e2s1dam', 'the moon'), x3: extra(2, '2t9fscn9st4', 'water'), x4: extra(3, '3vuv9u6zvu8s', 'the snow'),
+    x5: extra(4, '1pr4kmp5r8qt', 'the tiny one'), x6: extra(5, '4w0x3q5yx1h', 'the night'), x7: extra(6, '2g2gi7jg4gy', 'the factory'), x8: extra(7, '3yuqsz4tvp8m', 'everything'), digger: play('1abclehogfb', 'a level with a digger'), crane: play('2hjdoomceia', 'a level with a crane'), pump: play('4gbafniokhd', 'a level with a pump'), loader: play('4lceghijkda', 'a level that opens on a ride'),
     // every surprise, next to every kind of neighbour, by day and by night
     surprises: play('1pqsotvulxr', 'the example, which is nearly all surprises'), dark: play('4wsxtpluvqr', 'the dark, and a ride in it'), forest: play('3uuqqsstwvc', 'the same surprise twice running'), water: play('2ttppsswmqu', 'the crane behind the dark') };
   const want = process.argv.slice(2), jobs = Object.entries(all).filter(([k]) => !want.length || want.includes(k));

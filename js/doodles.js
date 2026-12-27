@@ -8,7 +8,7 @@
 //   emptiest thing in the game, and a six-year-old's own wall has these on it.
 //
 //   IN THE GROUND, in every world, one or two finds a level: dinosaur bones, a
-//   mole asleep in a room of its own, an ants' nest, a treasure chest. The
+//   dinosaur's bones, an ants' nest, a treasure chest. The
 //   deep brown band is a third of an upright phone and it had nothing to say.
 //
 // None of it can be stood on, collected or missed. It is there to be pointed at.
@@ -108,16 +108,6 @@ const FOUND = {
     g.fillStyle = '#f6ead0'; for (let x = 6.0; x < 6.85; x += 0.17) { g.beginPath(); g.moveTo(x, 0.93); g.lineTo(x + 0.13, 0.93); g.lineTo(x + 0.065, 1.08); g.fill(); }
     g.fillStyle = '#3a2618'; g.beginPath(); g.arc(5.78, 0.52, 0.14, 0, 6.3); g.fill(); g.beginPath(); g.arc(6.7, 0.72, 0.045, 0, 6.3); g.fill();
   } },
-  mole: { w: 3.5, h: 1.9, draw(g) {
-    cutPaper(g, '#5b3b25', (p) => p.roundRect(0.08, 0.08, 3.28, 1.66, 0.7)); g.fillStyle = '#7a5233'; g.beginPath(); g.roundRect(0.2, 0.2, 3.04, 1.42, 0.6); g.fill();
-    g.fillStyle = 'rgba(255,214,120,0.35)'; g.beginPath(); g.arc(2.75, 0.62, 0.62, 0, 6.3); g.fill();
-    cutPaper(g, '#ffd98a', (p) => p.arc(2.75, 0.62, 0.17, 0, 6.3)); g.strokeStyle = '#3a2618'; g.lineWidth = 0.04; g.beginPath(); g.moveTo(2.75, 0.2); g.lineTo(2.75, 0.45); g.stroke();
-    cutPaper(g, '#a9713f', (p) => p.roundRect(0.5, 1.2, 1.95, 0.24, 0.06)); cutPaper(g, '#a9713f', (p) => p.roundRect(0.42, 0.72, 0.14, 0.78, 0.05));
-    cutPaper(g, '#fff4dc', (p) => p.roundRect(0.56, 0.98, 0.52, 0.26, 0.12)); cutPaper(g, '#4a4048', (p) => p.ellipse(1.02, 0.95, 0.32, 0.27, 0, 0, 6.3));
-    cutPaper(g, '#f0a0a0', (p) => p.arc(1.33, 0.95, 0.075, 0, 6.3)); g.strokeStyle = '#fff4dc'; g.lineWidth = 0.035; g.beginPath(); g.arc(1.08, 0.88, 0.07, 0.2, 2.9); g.stroke();
-    cutPaper(g, '#d8574a', (p) => p.roundRect(1.2, 0.92, 1.24, 0.38, 0.16)); g.fillStyle = '#f2c14e'; for (const x of [1.4, 1.72, 2.04]) g.fillRect(x, 0.93, 0.1, 0.36);
-    g.fillStyle = '#fff4dc'; g.font = '900 0.32px system-ui'; g.fillText('z', 1.5, 0.68); g.font = '900 0.22px system-ui'; g.fillText('z', 1.78, 0.46);
-  } },
   chest: { w: 2.2, h: 1.6, draw(g) {
     g.fillStyle = 'rgba(255,214,90,0.32)'; g.beginPath(); g.arc(1.1, 0.72, 0.7, 0, 6.3); g.fill();
     cutPaper(g, '#8a5a30', (p) => p.roundRect(0.35, 0.18, 1.5, 0.5, 0.2)); g.fillStyle = '#f6c437'; for (const [x, y] of [[0.6, 0.78], [0.85, 0.7], [1.1, 0.74], [1.35, 0.69], [1.6, 0.78]]) { g.beginPath(); g.arc(x, y, 0.16, 0, 6.3); g.fill(); }
@@ -132,10 +122,10 @@ const FOUND = {
 };
 // what is under each world: [first find, second find] for its three levels
 const UNDER = {
-  groundworks: [['bones', 'mole'], ['ants', 'chest'], ['mole', 'bones']],
-  pipeworks: [['chest', 'mole'], ['bones', 'ants'], ['mole', 'chest']],
-  grove: [['mole', 'ants'], ['bones', 'chest'], ['ants', 'mole']],
-  nightshift: [['mole', 'chest'], ['ants', 'bones'], ['bones', 'mole']],
+  groundworks: [['bones', 'ants'], ['ants', 'chest'], ['chest', 'bones']],
+  pipeworks: [['chest', 'bones'], ['bones', 'ants'], ['ants', 'chest']],
+  grove: [['chest', 'ants'], ['bones', 'chest'], ['ants', 'bones']],
+  nightshift: [['ants', 'chest'], ['chest', 'bones'], ['bones', 'ants']],
 };
 const DIM = { groundworks: '#ffffff', pipeworks: '#e4e8ec', grove: '#dfe0cc', nightshift: '#8c93b4' };
 

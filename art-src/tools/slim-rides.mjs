@@ -17,7 +17,12 @@ const { MeshoptSimplifier } = req('meshoptimizer');
 const sharp = req('sharp');
 
 const [root, ...only] = process.argv.slice(2);
-const WANT = { cherrypicker: [13000, 1024], floodlight: [9000, 1024] };   // triangles, texture px
+const WANT = {                                                          // triangles, texture px
+  cherrypicker: [13000, 1024], floodlight: [9000, 1024],
+  // v18.2: the machines he DRIVES, at last (js/suits.js puts them on)
+  excavator: [13000, 1024], crane: [12000, 1024], roller: [12000, 1024], dumptruck: [12000, 1024], forklift: [11000, 1024],
+};
+const FROM = { excavator: 'excavator_v2' };
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 await MeshoptSimplifier.ready;
 const names = (doc) => doc.getRoot().listNodes().map((n) => n.getName()).sort().join('|');
@@ -26,7 +31,7 @@ const tris = (doc) => doc.getRoot().listMeshes().flatMap((m) => m.listPrimitives
 
 for (const [name, [want, px]] of Object.entries(WANT)) {
   if (only.length && !only.includes(name)) continue;
-  const doc = await io.read(join(root, 'assets/3d', `${name}_v1.glb`));
+  const doc = await io.read(join(root, 'assets/3d', `${FROM[name] ?? `${name}_v1`}.glb`));
   const was = names(doc), before = tris(doc);
   for (const m of doc.getRoot().listMaterials()) {
     m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissiveTexture(null)

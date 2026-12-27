@@ -12,15 +12,15 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat, craftBox } from './craft.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, craftBox, snugBox } from './craft.js?v=75';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
 
@@ -70,7 +70,7 @@ export function buildBankModel(rows = 3, width = 5) {
         // a flat chevron, built from two bars — no text, no glyph font, and
         // it reads at 32px because it is a shape rather than a character
         for (const dir of [-1, 1]) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.08), M(PAL.MACHINE));
+          const bar = new THREE.Mesh(snugBox(0.42, 0.13, 0.08), M(PAL.MACHINE));
           bar.position.set(dir * 0.14, 0, 0);
           bar.rotation.z = dir * (up ? -0.7 : 0.7);
           a.add(bar);
@@ -87,13 +87,13 @@ export function buildBankModel(rows = 3, width = 5) {
 
       // the sign itself: a small construction board bolted to the face
       const sign = new THREE.Group();
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.1), M(PAL.MACHINE));
+      const board = new THREE.Mesh(snugBox(1.5, 0.5, 0.1), M(PAL.MACHINE));
       sign.add(board);
-      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.09, 0.11), M(PAL.INK));
+      const edge = new THREE.Mesh(snugBox(1.56, 0.09, 0.11), M(PAL.INK));
       edge.position.y = -0.29; sign.add(edge);
       // hazard chevrons along the board, the site's own danger language
       for (let i = 0; i < 5; i++) {
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.12), M(PAL.INK));
+        const st = new THREE.Mesh(snugBox(0.1, 0.34, 0.12), M(PAL.INK));
         st.position.set(-0.56 + i * 0.28, 0.02, 0.01);
         st.rotation.z = 0.42;
         sign.add(st);
@@ -128,7 +128,7 @@ export function buildSheetModel(rows = 3, width = 5) {
     for (let r = 0; r < h; r++) {
       const t = h === 1 ? 1 : r / (h - 1);
       const panelC = mix(PAL.STEEL[0], PAL.STEEL[2], 0.2 + t * 0.5);
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(width, 1, 1.5), M(panelC));
+      const plate = new THREE.Mesh(snugBox(width, 1, 1.5), M(panelC));
       plate.position.set(width / 2, r + 0.5, 0);
       // the buckle: every panel kinks at a slightly different angle, which
       // is what reads as MANGLED rather than as a tidy stacked slab
@@ -138,23 +138,23 @@ export function buildSheetModel(rows = 3, width = 5) {
     if (s === 0) {
       // untouched: the sheet still carries its own rivet line and a hazard
       // stripe, the site's own danger language
-      const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.1, 1.56), M(PAL.STEEL[3]));
+      const top = new THREE.Mesh(snugBox(width, 0.1, 1.56), M(PAL.STEEL[3]));
       top.position.set(width / 2, h - 0.02, 0); g.add(top);
       for (let i = 0; i < Math.ceil(width / 0.7); i++) {
-        const st = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
+        const st = new THREE.Mesh(snugBox(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
         st.position.set(0.35 + i * 0.7, h + 0.02, 0);
         g.add(st);
       }
     } else {
       // flattened: a duller, drum-pressed top — no stripe left to warn with
-      const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.08, 1.5), M(PAL.STEEL[1]));
+      const top = new THREE.Mesh(snugBox(width, 0.08, 1.5), M(PAL.STEEL[1]));
       top.position.set(width / 2, h - 0.01, 0); g.add(top);
     }
     // torn scrap curling off the leading edge — the tell that this is metal
     // being bent, not earth being dug
     for (let i = 0; i < 3 + s; i++) {
       const a = (i * 2.39) % 1, b = (i * 0.77) % 1;
-      const curl = new THREE.Mesh(new THREE.BoxGeometry(0.4 + b * 0.3, 0.05, 0.22),
+      const curl = new THREE.Mesh(snugBox(0.4 + b * 0.3, 0.05, 0.22),
         M(mix(PAL.STEEL[0], PAL.STEEL[2], b)));
       curl.position.set(a * width, h + 0.05 + b * 0.15, (b - 0.5) * 1.5);
       curl.rotation.set(a * 3, b * 4, 0.6 + a * 0.8);
@@ -176,7 +176,7 @@ export function buildGirderModel(len = 9.8) {
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
 
@@ -210,7 +210,7 @@ export function buildGirderModel(len = 9.8) {
   {
     const chevron = new THREE.Group();
     for (const dir of [-1, 1]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.08), M(PAL.MACHINE));
+      const bar = new THREE.Mesh(snugBox(0.42, 0.13, 0.08), M(PAL.MACHINE));
       bar.position.set(dir * 0.14, 0, 0);
       bar.rotation.z = dir * 0.7;             // both point down
       chevron.add(bar);
@@ -279,7 +279,7 @@ export class Girder {
     const markY = def.gap.cy + 2.3;
     for (const [ox, oz] of [[-0.3, 0], [0.3, 0]]) {
       for (const dir of [-1, 1]) {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.07), markM);
+        const bar = new THREE.Mesh(snugBox(0.34, 0.1, 0.07), markM);
         bar.position.set(ox + dir * 0.1, 0, oz);
         bar.rotation.z = dir * 0.7 + Math.PI;   // both pairs point down
         this.mark.add(bar);
@@ -379,7 +379,7 @@ export function buildWallModel(rows = 4, width = 5) {
   const nodes = {};
   const M = (c) => craftMat(c, 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const BRICK = mix(PAL.EARTH[1], PAL.HAZARD, 0.32);
@@ -449,7 +449,7 @@ export class Wall {
 
     this.shake = 0;
     this.spray = [];
-    const geo = new THREE.BoxGeometry(0.3, 0.18, 0.34);
+    const geo = snugBox(0.3, 0.18, 0.34);
     for (let i = 0; i < 22; i++) {
       const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
         color: mix(PAL.EARTH[1], PAL.HAZARD, 0.32),
@@ -612,7 +612,7 @@ export class Sheet {
 
     // sparks off the drum, not dirt off a bucket
     this.spray = [];
-    const geo = new THREE.BoxGeometry(0.1, 0.05, 0.1);
+    const geo = snugBox(0.1, 0.05, 0.1);
     for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(geo, craftMat(mix(PAL.MACHINE, PAL.STEEL[3], 0.4), 'balsa'));
       m.visible = false; m.life = 1;

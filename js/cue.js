@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=74';
+import { GLYPHS } from './glyphs.js?v=75';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -59,9 +59,7 @@ const PIC = {
   flag: () => svg('<rect x="4" y="2" width="2.600" height="20" rx="1"/><path d="M7 3h14l-4 4.500 4 4.500H7z"/>'),
   pipe: () => svg(`<path d="M10 7h13v12H10z" opacity="0.55"/><ellipse cx="10" cy="13" rx="4" ry="8"/>
     <path d="M1 13h5M4 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>`),
-  // a site whistle, with the noise coming off it
-  whistle: () => svg(`<circle cx="9" cy="14" r="6.500"/><path d="M8 7.500h13v5h-7z"/><circle cx="9" cy="14" r="2.200" fill="#fff6e0"/>
-    <path d="M17 5l1-3M21 6l2-2M13 5l-1-3" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/>`),
+  toss: () => svg('<circle cx="6" cy="17" r="4.500"/><path d="M8 9q6-7 11 1" fill="none" stroke="currentColor" stroke-width="2.200" stroke-dasharray="3 2"/><circle cx="19" cy="16" r="4.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="16" r="1.600"/>'),
   // a flat hand
   wait: () => svg(`<path d="M6 11V5a1.500 1.500 0 0 1 3 0v5V3a1.500 1.500 0 0 1 3 0v7V4a1.500 1.500 0 0 1 3 0v7V6a1.500 1.500 0 0 1 3 0v9q0 7-6.500 7-4 0-6-4l-3-5q1.500-2 3.500 0z"/>`),
   out: () => svg('<path d="M3 9h10V4l9 8-9 8v-5H3z"/>'),
@@ -78,24 +76,31 @@ const SHOW = {
   wary:      { pic: ['wait'] },
   near:      { pic: ['ride'], call: ['tA'] },
   ride:      { pic: ['machine'], call: ['tR'] },
-  dig:       { pic: ['dig'], call: ['tD'], hold: true },
+  dig:       { pic: ['dig'], call: ['tJ'] },
   flatten:   { pic: ['flatten'], call: ['tR'] },
-  drain:     { pic: ['pump'], call: ['tD'], hold: true },
-  sling:     { pic: ['lift'], call: ['tD'], hold: true },
+  drain:     { pic: ['pump'], call: ['tJ'] },
+  sling:     { pic: ['lift'], call: ['tJ'] },
   carry:     { pic: ['lift'], call: ['tR'] },
-  seat:      { pic: ['lift'], call: ['tD'], hold: true },
+  seat:      { pic: ['lift'], call: ['tJ'] },
   rise:      { pic: ['rise'], call: ['tU'], hold: true },
   aimUp:     { pic: ['shine'], call: ['tU'], hold: true },
   aimDown:   { pic: ['shine'], call: ['tD'], hold: true },
   basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },
-  smash:     { pic: ['smash'], call: ['tD'], hold: true },
+  smash:     { pic: ['smash'], call: ['tJ'] },
   hop:       { pic: ['run'], call: ['tA'] },
   out:       { pic: ['out'], call: ['tR'] },
   pipe:      { pic: ['pipe'], call: ['tA'] },
-  whistle:   { pic: ['whistle'], call: ['tA'] },
+  toss:      { pic: ['toss'], call: ['tA'] },
 };
 
+// what is printed on the button he is holding. A PlayStation pad has no A on it
+// (owner, 2026-12-27), so there it is the cross and the circle in their own colours
 const FACE = { 'Ⓐ': 'A', 'Ⓑ': 'B' };
+const PS = {
+  'Ⓐ': '<svg viewBox="0 0 20 20" aria-label="✕"><path d="M4.500 4.500l11 11M15.500 4.500l-11 11" stroke="#8fb8ff" stroke-width="3" stroke-linecap="round"/></svg>',
+  'Ⓑ': '<svg viewBox="0 0 20 20" aria-label="○"><circle cx="10" cy="10" r="6.500" fill="none" stroke="#ff8a7a" stroke-width="3"/></svg>',
+};
+let ps = false;
 
 function markup(id, text) {
   const s = SHOW[id] || {};
@@ -104,7 +109,7 @@ function markup(id, text) {
     const word = half.replace(/[◀▶▲▼ⒶⒷ]/g, '').trim();
     const pic = PIC[s.pic?.[i]];
     return '<span class="half">'
-      + keys.map((k) => `<b class="key ${FACE[k] ? 'btn' : 'dir'}${s.hold ? ' hold' : ''}">${FACE[k] || k}</b>`).join('')
+      + keys.map((k) => `<b class="key ${FACE[k] ? 'btn' + (ps ? ' ps' : '') : 'dir'}${s.hold ? ' hold' : ''}">${(ps && PS[k]) || FACE[k] || k}</b>`).join('')
       + (pic ? `<i class="pic">${pic()}</i>` : '')
       + (word ? `<em>${word}</em>` : '') + '</span>';
   }).join(' ');
@@ -116,6 +121,9 @@ export class Cue {
     this.el = el; this.words = words;
     this.id = null; this.sx = 0; this.sy = 0; this.placed = false;
   }
+
+  /** 'ps' when the pad in his hands is a PlayStation one. */
+  setPad(kind) { const on = kind === 'ps'; if (on !== ps) { ps = on; this.id = null; } }
 
   /** Show one cue. `at` is a world point {x,y} to hang it on, or null to
    *  park it at the bottom of the picture. */

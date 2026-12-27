@@ -43,8 +43,8 @@
 // heads as the detail motif, an OPEN seat so the rider is never swallowed.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat } from './craft.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, snugBox } from './craft.js?v=75';
 
 // ---- the shared kit ------------------------------------------------------
 // Everything both machines are made of, so the two builders below read as
@@ -53,7 +53,7 @@ function kit(tint) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
   const M = (c) => craftMat(T(c), 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const cyl = (parent, r, h, c, x, y, z, seg = 10) => {

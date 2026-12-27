@@ -86,9 +86,10 @@ const FIST = { yaw: 40, nod: -14, turn: 14, tilt: -8, as: 30, ao: 146, ae: 2, ai
 const HOLD_UP = { yaw: 52, nod: -18, turn: 10, lean: -10, as: 24, ao: 148, ae: 2, ai: -14, bs: 24, bo: 148, be: 2, bi: -14 };
 const ACTS = {
   // two fingers in his mouth: a big breath, and out
-  whistle: { top: true, k: [[0, { yaw: 16, lean: -18, nod: -12, turn: 14, as: 112, ao: 34, ae: 84, ai: 74, bs: -30, bo: 34, be: 40 }], [0.16, { yaw: 16, lean: 18, nod: -16, turn: 14, as: 118, ao: 30, ae: 88, ai: 74, bs: -70, bo: 44, be: 4 }], [0.55, null]] },
   // found one of the three: both hands over his head, look what I've got
   treasure: { top: true, run: true, k: [[0, { lean: 20, nod: 16, as: 40, ao: 10, ae: 60, bs: 40, bo: 10, be: 60 }], [0.12, HOLD_UP], [1.05, null]] },
+  // a ball, overarm
+  toss: { top: true, k: [[0, { lean: -20, twist: -24, nod: -8, as: 60, ao: 40, ae: 10, bs: 200, bo: 14, be: 70 }], [0.07, { lean: 26, twist: 26, nod: 4, as: -50, ao: 34, ae: 30, bs: 78, bo: 4, be: 2 }], [0.34, null]] },
   fist: { top: true, run: true, k: [[0, WIND], [0.12, FIST], [0.3, { ...FIST, ao: 104, ae: 70, ai: -40 }], [0.4, FIST], [0.68, null]] },
   // Ⓐ in the cab: he pulls the cord, twice
   horn: { top: true, k: [[0, { bs: 164, bo: 8, be: 4, nod: -16 }], [0.12, { bs: 140, bo: 8, be: 60, nod: 8, lean: 14 }], [0.24, { bs: 164, bo: 8, be: 4, nod: -16 }], [0.36, { bs: 140, bo: 8, be: 60, nod: 8, lean: 14 }], [0.56, null]] },
@@ -221,6 +222,7 @@ export class Actor {
     else pose = this.stand(t, at, since, dt);
 
     this.name = state; this.aim_(pose);
+    // something over his head: both arms belong to it
     // where he is looking: at whatever matters most near him
     if (at.look && state !== 'climb' && this.full < 0.5) {
       const dx = (at.look.x - at.x) * (at.face ?? 1), dy = at.look.y - (at.y + 1.1), back = clamp((0.4 - dx) / 1.5), w = state === 'idle' ? 1 : state === 'run' ? 0.5 : 0.3;

@@ -64,18 +64,20 @@ srv.listen(0, async () => {
     ok('…and it bursts when it is done' + name, run.gone === 'gone', run.gone);
     const dig = await p.evaluate(() => {
       const out = {}, tap = (k) => { __eeri.debug.press(k); __eeri.debug.release(k); };
-      __eeri.debug.setPos(64, 4.02); window.play([], 30);
-      const from = __eeri.debug.machine().x; tap('action'); window.play([], 260);
+      __eeri.debug.setPos(64.6, 4.02); window.play(['right'], 6); window.play([], 20);
+      const from = __eeri.debug.machine().x; tap('action'); window.play([], 150);
+      // (his new friend was nearer: that throw was for the box it hid in)
+      if (__eeri.debug.machine().asleep) tap('action'); window.play([], 260);
       const m = __eeri.debug.machine(); out.came = from - m.x; out.beside = Math.abs(m.x - P.x); out.awake = !m.asleep;
       tap('action'); window.play([], 120); out.in = __eeri.mode();
       window.play(['right'], 400, () => __eeri.debug.excPos().x > 78); out.stood = S().tower;
-      window.play(['down'], 900, () => !__eeri.debug.job()); window.play([], 240); out.down = S().tower;
+      for (let k = 0; k < 30 && __eeri.debug.job(); k++) { tap('jump'); window.play([], 50); } window.play([], 240); out.down = S().tower;
       tap('action'); window.play([], 60);
       let low = 9; for (let k = 0; k < 12 && P.x < 93; k++) { window.play(['right'], 40); window.play(['right', 'jump'], 14); low = Math.min(low, P.y); }
       out.over = P.x; out.low = low;
       return out;
     });
-    ok('the digger comes when it is whistled for' + name, dig.awake && dig.came > 5 && dig.beside < 3, JSON.stringify(dig));
+    ok('the digger comes when the ball hits it' + name, dig.awake && dig.came > 5 && dig.beside < 3, JSON.stringify(dig));
     ok('…and he climbs in' + name, dig.in === 'riding', dig.in);
     ok('the tower stands until the bank is gone, and then it does not' + name, dig.stood === 'up' && dig.down === 'down', JSON.stringify(dig));
     ok('and he walks out over it' + name, dig.over > 92 && dig.low > 3.5, JSON.stringify(dig));

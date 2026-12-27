@@ -9,50 +9,54 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=74';
-import { Input } from './input.js?v=74';
-import { Level, ROOMS, LAB } from './level.js?v=74';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=75';
+import { Input } from './input.js?v=75';
+import { Level, ROOMS, LAB } from './level.js?v=75';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=74';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=74';
-import { Camera } from './camera.js?v=74';
-import { buildKidModel, Kid, Player } from './kid.js?v=74';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=74';
-import { buildCraneModel, Crane } from './crane.js?v=74';
-import { Cue } from './cue.js?v=74';
-import { Stage } from './stage.js?v=74';
-import { Magic } from './magic.js?v=74';
-import { EVENTS } from './world-events.js?v=74';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=74';
-import { Nap } from './sleep.js?v=74';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=74';
-import { buildPickerModel, Picker } from './picker.js?v=74';
-import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=74';
-import { buildFlattenerModel } from './flattener.js?v=74';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=74';
-import { Hoist } from './hoist.js?v=74';
-import { Plank } from './plank.js?v=74';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=74';
-import { WreckingBall } from './hazards.js?v=74';
-import { AudioKit } from './audio.js?v=74';
-import { goldStar } from './gizmos.js?v=74';
-import { buildBoard } from './board.js?v=74';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=74';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=74';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=74';
-import { FXPool, attach as attachFX } from './fx.js?v=74';
-import { t as tr } from './lang.js?v=74';
-import { showIntro } from './intro.js?v=74';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=74';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=74';
-import { save } from './save.js?v=74';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=74';
-import { Doodles } from './doodles.js?v=74';
-import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=74';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=74';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=74';
+} from './pieces.js?v=75';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=75';
+import { Camera } from './camera.js?v=75';
+import { buildKidModel, Kid, Player } from './kid.js?v=75';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=75';
+import { buildCraneModel, Crane } from './crane.js?v=75';
+import { Cue } from './cue.js?v=75';
+import { Stage } from './stage.js?v=75';
+import { Magic } from './magic.js?v=75';
+import { Magical } from './rules.js?v=75';
+import { Ball } from './ball.js?v=75';
+import { Buried } from './buried.js?v=75';
+import { EVENTS } from './world-events.js?v=75';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=75';
+import { Nap } from './sleep.js?v=75';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=75';
+import { buildPickerModel, Picker } from './picker.js?v=75';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=75';
+import { buildFlattenerModel } from './flattener.js?v=75';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=75';
+import { Hoist } from './hoist.js?v=75';
+import { Plank } from './plank.js?v=75';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=75';
+import { WreckingBall } from './hazards.js?v=75';
+import { AudioKit } from './audio.js?v=75';
+import { goldStar } from './gizmos.js?v=75';
+import { buildBoard } from './board.js?v=75';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=75';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=75';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=75';
+import { FXPool, attach as attachFX } from './fx.js?v=75';
+import { t as tr } from './lang.js?v=75';
+import { showIntro } from './intro.js?v=75';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=75';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=75';
+import { save } from './save.js?v=75';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=75';
+import { Doodles } from './doodles.js?v=75';
+import { padCard, padCardOpen } from './padcard.js?v=75';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=75';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=75';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=75';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -189,11 +193,15 @@ async function boot() {
   const stage = new Stage(renderer, scene);
   const magic = new Magic(scene, REDUCED);
   const friends = new Friends(scene, REDUCED);     // who is hiding in this level
+  const toy = new Ball(scene);                     // the ball in his pocket (js/ball.js)
+  const magical = new Magical(scene, REDUCED);     // moon, snow, tiny (js/rules.js)
   const doodles = new Doodles(scene);              // drawings on the walls, finds in the earth
 
+  // Nothing in the set is within four units of the lens, and starting to measure
+  // depth at a hand's width was spending nearly all of it on empty air.
   // the camera's aspect is the STAGE's, not the window's — that is the
   // whole point of fixing it
-  const camera = new THREE.PerspectiveCamera(FOV, STAGE, 0.1, 220);
+  const camera = new THREE.PerspectiveCamera(FOV, STAGE, 4, 220);
   camera.aspect = stage0.w / stage0.h;
   const refit = () => {
     const { w, h } = fitStage();
@@ -254,8 +262,9 @@ async function boot() {
   // campaign: `real()` below says no to it.
   const OWN = ROOMS.length + 1;
   const sent = parseOwn(location.hash);
-  if (sent) save.keep(3, sent);                 // somebody sent him one: it gets the envelope
-  const own = { slot: sent ? 3 : 0, code: sent || save.own(0), undo: [] };
+  const star = EXTRAS.indexOf(sent);            // …unless it is one of the eight that come with the game
+  if (sent && star < 0) save.keep(3, sent);     // somebody sent him one: it gets the envelope
+  const own = { slot: star >= 0 ? EXTRA_AT + star : sent ? 3 : 0, code: sent || save.own(0), undo: [] };
 
   // WHAT IS FINISHED IS WHAT THE MANIFEST HAS PAINTED. Worlds 3 and 4 are
   // built and structurally proved (`test/world34.mjs`) but UNDRESSED — no
@@ -266,7 +275,8 @@ async function boot() {
   // second list to keep in step: the seam already knows.
   const dressed = (w) => {
     const set = manifestData()?.layers?.[w];
-    return !!set && Object.values(set).every((e) => e.status === 'live');
+    // `fore` is retired: paper things on strings hang there now (js/paper.js)
+    return !!set && Object.entries(set).every(([k, e]) => k === 'fore' || e.status === 'live');
   };
   const SHOWN = (() => {
     let n = 0;
@@ -406,6 +416,7 @@ async function boot() {
       ? new Bank(group, level, def.bank,
           await getPiece('bank', () => buildBankModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1)))
       : null;
+    const buried = def.bank ? new Buried(group, def.bank, i === OWN ? own.code.charCodeAt(1) : i) : null;
     const girder = def.girder
       ? new Girder(group, level, def.girder,
           await getPiece('girder', () => buildGirderModel(def.girder.spanLen)))
@@ -609,6 +620,7 @@ async function boot() {
       blueprint.baseY = blueprint.position.y; blueprint.state = 'up'; blueprint.popT = 0;
       group.add(blueprint);
     }
+    for (const e of events) e.stock?.(bolts);     // what hangs in a net until he hits the lid
 
     const golden = def.golden.map(([row, col], gi) => {
       const g = goldModel.clone(true);
@@ -627,7 +639,7 @@ async function boot() {
 
     scene.add(group);
     return {
-      def, level, group, bank, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
+      def, level, group, bank, buried, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
       robots, vents, machine, nap, board, checkpoint, flag, hoists, planks, events,
     };
   }
@@ -699,6 +711,13 @@ async function boot() {
   // never asks which it got.
   let exc = site.machine;
 
+  // THE MAGIC (js/rules.js). His own site carries its rule in its code. Anywhere
+  // else it is whatever he picked in the menu, until he picks something else or
+  // puts the phone down: a toy, and no harm if it also gets him past a hard bit.
+  let chosen = '';
+  const rule = () => (siteIndex === OWN ? ruleIn(own.code) : chosen);
+  const applyRule = () => { const r = rule(); player.setRule(r); magical.set(r, site.level); if (cam) cam.near = r === 't' ? 0.68 : 1; };
+
   // ---- HUD ----------------------------------------------------------------
   const hintEl = document.getElementById('hint');
   const boltsEl = document.getElementById('bolts');
@@ -768,7 +787,7 @@ async function boot() {
   let mode = 'foot';          // foot | mounting | riding | dismounting
   // `digT` went with the dig timer — the stroke owns that beat now
   let moveT = 0, slingT = 0, flattenT = 0, drainT = 0, hydroT = 0, cleared = false, transitioning = false;
-  let stomps = 0;
+  let stomps = 0, workT = 0;
   let leverNow = 0;
   const from = new THREE.Vector3(), mid = new THREE.Vector3(), to = new THREE.Vector3();
   const v3 = new THREE.Vector3();
@@ -795,7 +814,7 @@ async function boot() {
   };
 
   // …AND IN THE AIR. It asked for both feet on the ground, so a kid hopping up
-  // and down beside a digger pressed B and got a whistle, and the sign over the
+  // and down beside a digger pressed B and got something else, and the sign over the
   // cab blinked off with every hop. Beside it is beside it.
   const nearExc = () => !!exc
     && player.x > exc.x - 2.6 && player.x < exc.x + (exc.basketX ? 3.7 : 2.6) && player.y > exc.y - 1 && player.y < exc.y + 3.2;
@@ -815,25 +834,48 @@ async function boot() {
     return Math.abs(buck.x - player.x) < 1.2 && buck.y < player.y + player.h + 0.3;
   }
 
-  // THE WHISTLE. Ⓑ on foot with nothing to climb into used to do nothing, on
-  // the button a kid presses most. Now the set answers: everything standing
-  // near him hops, and whoever is hiding in it comes out.
-  let tootT = 0;
-  function whistle() {
-    if (tootT > 0) return;
-    tootT = 0.45;
-    audio.whistle(); kid.act('whistle');
-    magic.toot(player.x + 0.4, player.y + 1.5, 10, 1);
-    if (!REDUCED) for (const b of site.bolts) { const d = Math.abs(b.position.x - player.x); if (d < 11) b.hop = 0.5 + d * 0.045; }
-    for (const o of friends.call(player.x, player.y, 6.5)) {
+  // THE BALL. Ⓑ on foot with nothing to climb into. It used to be a whistle, and
+  // a noise with something happening after it was the wrong way round.
+  const hand = () => ({ x: player.x + 0.35 * kid.face * (player.size || 1), y: player.y + 1.05 * (player.size || 1) });
+  // what is worth throwing at, the nearest first; ahead of him before behind
+  let pointed = null;
+  function mark(far = 9) {
+    const list = [];
+    for (const e of site.events) if (e.aim) list.push({ x: e.aim.x, y: e.aim.y, r: 11, what: 'lid' });
+    const shy = friends.near(player.x, player.y, far); if (shy) list.push({ x: shy.x, y: 4.6, z: -0.7, r: far, what: 'friend' });
+    if (hears()) list.push({ x: exc.x, y: exc.y + 1.2, r: 14, what: 'machine' });
+    for (const r of site.robots) if (!r.dead) list.push({ x: r.x, y: r.y + 0.35, r: 8, what: 'robot' });
+    return list.map((o) => ({ ...o, d: Math.abs(o.x - player.x) + ((o.x - player.x) * kid.face < 0 ? 5 : 0) }))
+      .filter((o) => Math.abs(o.x - player.x) < o.r && Math.abs(o.y - player.y) < 6)
+      // what the sign is hanging on comes first: a picture that says THROW! at one
+      // thing and sends the ball to another is a lie
+      .sort((a, b) => (b.what === pointed) - (a.what === pointed) || a.d - b.d)[0] || null;
+  }
+  function throwBall() {
+    if (toy.out) return;
+    const at = mark(), h = hand();
+    if (at && Math.abs(at.x - player.x) > 0.3) kid.setFace(Math.sign(at.x - player.x));
+    toy.fling(h.x, h.y, kid.face, at, player.size < 1 ? 0.7 : 1);
+    audio.toss(); kid.act('toss'); learned.threw = true;
+  }
+  function rouse() { if (exc.asleep) audio.horn(); exc.tame(); exc.coming = true; exc.squashV = 1; }
+  function playBall(dt) {
+    const ev = toy.update(dt, site.level, hand());
+    if (ev === 'bounce') { audio.boing(); magic.nudge(toy.x, 1.5, 0.4); }
+    if (ev === 'home') audio.bolt(0);
+    if (!toy.flying) return;
+    for (const o of friends.call(toy.x, toy.y, 0.95)) {
       if (real(siteIndex)) save.friend(siteIndex, o.k);
-      audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
+      toy.knock(); audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
       banner(tr('friend'), 2000); setCounts();
     }
-    if (hears()) { if (exc.asleep) audio.horn(); exc.tame(); exc.coming = true; }
+    if (toy.flying && hears() && Math.abs(toy.x - exc.x) < exc.hw && toy.y < exc.y + exc.h) { toy.knock(); audio.thunk(); rouse(); magic.toot(exc.x, exc.y + 2, 12, 1.1); }
+    for (const r of site.robots) if (!r.dead && Math.abs(r.x - toy.x) < r.hw + 0.42 && toy.y < r.y + r.h + 0.25 && toy.y + 0.6 > r.y) {
+      r.kill(true); toy.knock(); audio.stomp(); cam.punch(0.4); magic.burst(r.x, r.y + 0.6, 24, 0.7); stomps++; break;
+    }
   }
   // …AND THE DIGGER IS A DOG. One he has woken, or could wake, comes when it
-  // is whistled for: over to him, as far as its own track goes, and stops.
+  // is hit with the ball: over to him, as far as its own track goes, and stops.
   const hears = () => exc && (exc.asleep || exc.tamed) && jobAt() && !nearExc()
     && Math.abs(player.x - exc.x) < (exc.tamed ? 30 : 14) && Math.abs(player.y - exc.y) < 3;
   function heel(dt) {
@@ -855,7 +897,7 @@ async function boot() {
   };
 
   function startMount() {
-    mode = 'mounting'; moveT = 0;
+    mode = 'mounting'; moveT = 0; toy.pocket();
     from.set(player.x, player.y, 0);
     exc.stepWorld(mid); mid.y += 0.9; mid.z = 0;
     if (exc.perch) mid.set((player.x + exc.perch.x) / 2, exc.perch.y + 2.6, 0);
@@ -903,6 +945,14 @@ async function boot() {
 
   // ---- moving between sites ----------------------------------------------
   let bannerT = 0, curtain = 0, ending = null;
+  // the card between two levels: which one, and what he found there, as things
+  // to look at rather than a line to read
+  function tally() {
+    banner(' ');
+    document.getElementById('banner').innerHTML = `<div class="slate"><b>${nameOf(siteIndex)}</b>`
+      + `<span class="bits">${Array.from({ length: site.def.golden.length }, (_, i) => `<i class="${i < goldenGot ? 'on' : ''}">✦</i>`).join('')}</span>`
+      + `<span>⬡ ${collected}/${site.def.bolts.length}</span></div>`;
+  }
   function banner(text, ms = 0) {
     clearTimeout(bannerT);
     document.getElementById('banner')?.remove();
@@ -980,7 +1030,7 @@ async function boot() {
       if (!making) { dispose(next.group); break; }
       site = next; exc = site.machine; player.level = site.level;
       scene.remove(old.group); dispose(old.group);
-      collected = 0; furnish();
+      collected = 0; furnish(); applyRule();
     }
     building = false; makerWaits(false);
   }
@@ -1001,6 +1051,13 @@ async function boot() {
       audio.thunk(); cam.punch(0.5); magic.burst(bayMid(bay), 6, 40, 0.7); magic.nudge(bayMid(bay), 9, 0.5, 0.04); builtAt = t;
     },
     setWorld(w) { if (!transitioning) write(setOwnWorld(own.code, w)); },
+    setRule(r) { if (!transitioning) { write(setRule(own.code, ruleIn(own.code) === r ? '' : r)); audio.gong?.(); } },
+    dice() {
+      if (transitioning) return;
+      let c; do c = dice(worldIn(own.code)); while (c === own.code);
+      write(c); audio.thunk(); cam.punch(0.7); builtAt = t;
+      for (let k = -1; k < 2; k++) magic.burst(bayMid(bay) + k * 5, 7, 40, 0.8);
+    },
     setSlot(k) { if (k !== own.slot) openMaker(k); },
     undo() { const last = !transitioning && own.undo.pop(); if (last) { bay = last[1]; write(last[0], false); audio.dismount(); } },
     play() { if (!transitioning) { makeNext = false; goSite(OWN); } },
@@ -1008,6 +1065,8 @@ async function boot() {
       const url = location.origin + location.pathname + '#' + ownSlug(own.code);
       try { if (navigator.share) await navigator.share({ title: 'EERI', url }); else { await navigator.clipboard.writeText(url); banner(tr('sent'), 1600); } } catch { /* he changed his mind */ }
     },
+    // one of the eight that come with the game: straight to playing it
+    extra(k) { if (transitioning) return; own.slot = EXTRA_AT + k; own.code = save.own(own.slot); own.undo = []; bay = 0; makeNext = false; goSite(OWN); },
     exit() { if (!transitioning) { makeNext = false; goSite(Math.min(save.at(), LAST_LEVEL)); } },
   };
   {
@@ -1020,7 +1079,8 @@ async function boot() {
   async function goSite(i) {
     transitioning = true;
     clearTimeout(curtain);
-    if (i !== OWN && siteIndex !== OWN) banner(`${nameOf(siteIndex)}  ⬡ ${collected}/${site.def.bolts.length}  ✦ ${goldenGot}/${site.def.golden.length}`);
+    // one thing at a time: a world's end has its own card, still up
+    if (i !== OWN && siteIndex !== OWN && !document.getElementById('clear')) tally();
     audio.mount();
     // the lights go down BEFORE the old room is torn out, so the tear-out
     // and every model still in flight happen where nobody can see them
@@ -1059,7 +1119,7 @@ async function boot() {
     player.x = s.kid.x; player.y = s.kid.y; player.vx = 0; player.vy = 0; player.mercyT = 0;
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
-    mode = 'foot'; slingT = 0; flattenT = 0;
+    mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
     player.climbing = false;
     input.take('action'); input.take('jump');
     setSiteName();
@@ -1068,6 +1128,7 @@ async function boot() {
     cleared = false; ending = null;
     document.getElementById('clear')?.remove();
     if (real(i)) save.visit(i);
+    applyRule();
     setMaking(makeNext); makeNext = false;
     momentSeen = false;                // …and so does the world's one camera beat
     setCounts();
@@ -1246,7 +1307,10 @@ async function boot() {
       worldGolden: () => worldGolden(),
       setGolden: (n) => { seeded = Math.max(0, Math.min(BUILD_PARTS, n | 0)); },
       friends: () => friends.all.map((o) => ({ k: o.k, x: o.x, state: o.state })),
-      whistle: () => whistle(),
+      throwBall: () => throwBall(),
+      ball: () => ({ state: toy.state, x: toy.x, y: toy.y }),
+      buried: () => site.buried?.list.map((o) => o.state) ?? [],
+      rule: () => rule(),
       jigging: () => magic.pops.filter((p) => p.jig).length,
       ending: () => !!ending,
       titled: () => titled,
@@ -1320,6 +1384,8 @@ async function boot() {
     restart: () => { if (!transitioning) goSite(siteIndex); },
     home: () => { location.href = '../'; },
     own: { get list() { return [0, 1, 2, 3].map((k) => ({ k, code: save.own(k), here: siteIndex === OWN && own.slot === k })).filter((o) => o.code); }, open: (k) => openMaker(k) },
+    extras: { get list() { return EXTRAS.map((_, k) => ({ k, world: WORLDS[worldIn(save.own(EXTRA_AT + k))], done: save.extra(k), here: siteIndex === OWN && own.slot === EXTRA_AT + k })); }, open: (k) => makerApi.extra(k) },
+    padHelp: () => padCard(input.padKind),
     relabel: () => { if (!titled) setSiteName(); },
   };
 
@@ -1355,10 +1421,15 @@ async function boot() {
   // ---- the loop ------------------------------------------------------------
   let t = 0, titleWave = 1.2;
   let god = false;          // dev: an unexpiring mercy timer, see debug.invincible
+  let padTold = false;      // the picture of the controller, once, on the front page
   let padded = false;       // a real controller is in hand — see the loop
   cam = new Camera(camera, site.def);
+  // what kicks the camera is felt in the hands too, when there is a pad in them
+  { const kick = cam.punch.bind(cam); cam.punch = (k = 1) => { kick(k); if (!REDUCED && !titled) input.rumble(0.25 + k * 0.45, 60 + k * 90); }; }
+  const shape = innerWidth / innerHeight;
+  cam.tablet = shape > 1 && shape < 1.6 && matchMedia('(pointer: coarse)').matches;
   cam.reduced = REDUCED;   // the drift is decoration, like everything else
-  cam.cut(player.x, player.y + 3);
+  cam.cut(player.x, player.y + 3); applyRule();
   const clock = new THREE.Clock();
 
   // Held while Toko is at the table (see __tokoTable at the top of this file).
@@ -1379,6 +1450,8 @@ async function boot() {
     // panel is a third of the screen. So the first pad input strips it and
     // the stage takes the space back — and the first TOUCH puts it back,
     // because a pad going idle is not the same as a pad going away.
+    cue.setPad(input.padSeen ? input.padKind : '');
+    if (input.padSeen && !padTold) { padTold = true; if (titled) padCard(input.padKind); }
     if (input.padSeen !== padded) {
       padded = input.padSeen;
       document.documentElement.classList.toggle('padded', padded);
@@ -1390,7 +1463,7 @@ async function boot() {
     }
 
     if (titled) {
-      if (input.take('jump') || input.take('action') || input.take('menu')) document.getElementById('intro')?.__padStart?.();
+      if ((input.take('jump') || input.take('action') || input.take('menu')) && !padCardOpen()) document.getElementById('intro')?.__padStart?.();
       t += dt;
       const wide = camera.aspect > 1;
       const look = { x: stand + (wide ? -1.2 : 1.4) + (REDUCED ? 0 : Math.sin(t * 0.16) * (wide ? 1.2 : 2.2)), y: player.y + (wide ? 0 : 1.2) };
@@ -1402,7 +1475,7 @@ async function boot() {
       stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x);
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
-      magic.update(dt, camera, cam.aimX, stage.high);
+      magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high);
       renderer.render(scene, camera);
       return;
     }
@@ -1434,7 +1507,7 @@ async function boot() {
       diorama.fore?.(0);      // nothing stands between him and what he is making
       stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
-      magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
+      magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);
       return;
     }
@@ -1444,6 +1517,7 @@ async function boot() {
     // how you come back to find a robot standing where you were. The clock
     // `t` does not advance either, so nothing on a timer (the hopper's
     // rhythm, the ball's wind-up, mercy frames) creeps while you read.
+    if (padCardOpen()) { for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) input.take(k); renderer.render(scene, camera); return; }
     if (input.take('menu')) {
       ending?.();
       toggleMenu(menuApi);
@@ -1461,7 +1535,7 @@ async function boot() {
     }
 
     t += dt;
-    tootT = Math.max(0, tootT - dt);
+    workT = Math.max(0, workT - dt);
     if (ending) {
       partyT -= dt;
       if (partyT <= 0) { partyT = 1.3; magic.burst(site.def.gate.x + 1.4 + (Math.random() - 0.5) * 7, site.def.gate.y + 6, 60, 1.1); }
@@ -1504,12 +1578,15 @@ async function boot() {
       learned.run += Math.abs(player.vx) * dt;
       if (player.justJumped) learned.jump = true;
       learned.still = Math.abs(player.vx) > 0.4 || !player.grounded ? 0 : learned.still + dt;
+      const lidHere = !toy.out && site.events.map((e) => e.aim).find((a) => a && a.x > player.x - 1 && a.x - player.x < 8);
       const job = jobAt();
       // stood at the job with the machine left behind: this is where a kid
       // gives up, so the cue points back at the one thing that can do it
       const stuckAt = exc && job && Math.abs(player.x - exc.x) > 4
         && Math.abs(player.x - job.x) < 6 && player.x > exc.x;
       const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
+      const point = (what, at) => { pointed = what; cue.set('toss', at); };
+      pointed = null;
       if (cleared) cue.set(null);
       // something is coming after him: not the moment to read a sign
       else if (site.events.some((e) => e.hush || (e instanceof Drum && (e.state === 'roll' || e.state === 'drop')))) cue.set(null);
@@ -1522,10 +1599,11 @@ async function boot() {
       else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
           && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
       else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
-      else if (shy && player.y > 3) cue.set('whistle', over(shy.x, 6.1));
-      else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) cue.set('whistle', overExc());
-      else if (stuckAt && hears()) cue.set('whistle', over(player.x, player.y + 2.4));
+      else if (shy && player.y > 3) point('friend', over(shy.x, 6.1));
+      else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) point('machine', overExc());
+      else if (stuckAt && hears()) point('machine', over(player.x, player.y + 2.4));
       else if (stuckAt) cue.set('fetchBack', overExc());
+      else if (lidHere) point('lid', over(lidHere.x, lidHere.y + 1.2));
       else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
       else cue.set(null);
       if (near && input.take('action')) { startMount(); audio.mount(); }
@@ -1533,7 +1611,8 @@ async function boot() {
         piping = pipeHere; pipeT = 0; mode = 'piping';
         audio.mount();
         input.take('jump');
-      } else if (input.take('action')) whistle();
+      } else if (input.take('action')) throwBall();
+      playBall(dt);
     } else if (mode === 'piping') {
       // THE TRIP. He ducks out of sight and reappears at the far mouth —
       // long enough to read as travel, short enough not to take the controls
@@ -1588,11 +1667,18 @@ async function boot() {
       // purpose (DESIGN §8.4: no aiming, no hold), so its own carrier chain
       // never leaves the rest pose main.js pinned it to on mount
       const hasBoom = exc.kind !== 'flattener';
+      // Ⓐ DOES THE JOB (owner, 2026-12-27: "up and down digging is still boring
+      // and not as clear"). It was ▼, held, which is neither a button nor a dig.
+      // Now ◀ ▶ drives and Ⓐ works: one press is one whole bite, one swing, one
+      // pull of the pump. Holding it, or ▼ as before, just keeps on going.
+      const WORK = { dig: 0.47, smash: 0.1, drain: 0.84, sling: 1.15, seat: 0.56 }[cue.id];
+      if (WORK && input.take('jump')) workT = Math.min(workT + WORK, WORK * 2);
+      const works = input.down.down || (!!WORK && input.down.jump) || workT > 0;
       exc.update(dt, {
         drive: input.axis(),
         boomUp: hasBoom && input.down.up,
-        boomDown: hasBoom && input.down.down,
-        swing: input.down.down,       // the crane reads DOWN as "heave"
+        boomDown: hasBoom && works,
+        swing: works,
       });
       player.x = exc.perch?.x ?? exc.x; player.y = exc.perch?.y ?? exc.y + 1; player.vx = 0; player.vy = 0;
       player.mercyT = Math.max(0, player.mercyT - dt);
@@ -1664,7 +1750,8 @@ async function boot() {
         // six-year-old for was to solve a control. Park next to the bank and
         // hold the verb; the machine lowers its own arm (excavator.js).
         const near = Math.abs(exc.x - (bk.c0 + bk.c1) / 2) < (bk.c1 - bk.c0) / 2 + 3.2;
-        exc.digging = input.down.down && near;
+        exc.digging = works && near;
+        exc.mark = { x: exc.face > 0 ? Math.max(bk.c0 + 0.5, exc.x + 2.1) : Math.min(bk.c1 + 0.5, exc.x - 2.1), y: bk.cy0 + site.bank.remaining };
         // THE BANK SAYS IT IS DIGGABLE before you press anything: within
         // reach it lifts and pulses, which is the indicator the owner found
         // missing. A thing you can act on has to look different from a thing
@@ -1672,7 +1759,8 @@ async function boot() {
         site.bank.arm(near, t);
         if (exc.digging && exc.bit) {
           site.bank.dig();
-          audio.splat();
+          const found = site.buried?.out(site.bank.remaining, -Math.sign(exc.face));
+          audio.splat(); if (found) { audio.found(site.bank.dug); magic.burst(found.x, found.y, 26, 0.7); }
           cam.punch(site.bank.cleared ? 1.5 : 0.85);
         }
         if (near) rideHint = 'dig';
@@ -1690,15 +1778,15 @@ async function boot() {
       // sets `blocksMachine`), so the pump can never be parked on top of its
       // own job the way the roller sits on the sheet.
       if (site.flooded && !site.flooded.cleared) {
-        const fl = site.def.flooded;
+        const fl = site.def.flooded; exc.full = site.flooded.done / site.flooded.passes;
         const tip = exc.bucketWorld(buck).x;
         const near = exc.kind === 'pump' && tip > fl.c0 - 2.2 && tip < fl.c1 + 2.2;
-        exc.digging = input.down.down && near;
+        exc.digging = works && near;
         if (exc.digging) {
           drainT += dt;
           if (drainT >= 0.8) {
             drainT = 0;
-            site.flooded.drain();
+            site.flooded.drain(); exc.full = site.flooded.done / site.flooded.passes;
             audio.splat();
             cam.punch(site.flooded.cleared ? 1.5 : 0.7);
           }
@@ -1713,7 +1801,7 @@ async function boot() {
       if (site.girder) {
         const g = site.girder, gd = site.def.girder;
         if (g.state === 0) {
-          const canSling = input.down.down
+          const canSling = works
             && exc.n.boom.rotation.z < 0.3
             && Math.abs(exc.bucketWorld(buck).x - gd.stackX) < 2.6;
           if (canSling) {
@@ -1725,7 +1813,7 @@ async function boot() {
           if (canSling || Math.abs(exc.bucketWorld(buck).x - gd.stackX) < 2.4) rideHint = 'sling';
         } else if (g.state === 1) {
           const inWin = exc.x > gd.seat.x0 && exc.x < gd.seat.x1;
-          if (inWin && input.down.down) {
+          if (inWin && works) {
             slingT += dt;
             // the heaviest thing that happens in the game
             if (slingT >= 0.5) { slingT = 0; g.seat(); exc.carrying = false; audio.thunk(); cam.punch(1.5); }
@@ -1817,9 +1905,10 @@ async function boot() {
       if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
       // he finished one he made himself: a cheer, and back to the table with it
       if (ev === 'raised' && siteIndex === OWN) {
-        audio.friend(); banner(tr('ownDone'), 2400);
+        const k = own.slot - EXTRA_AT; if (k >= 0) save.won(k);
+        audio.friend(); banner(k >= 0 ? '★' : tr('ownDone'), 2400);
         for (let k = 0; k < 4; k++) setTimeout(() => magic.burst(site.def.flag.x - 4 + k * 2, 9, 70, 1.1), k * 260);
-        curtain = setTimeout(() => { if (siteIndex === OWN) openMaker(); }, 2600);
+        curtain = setTimeout(() => { if (siteIndex !== OWN) return; if (k < 0) openMaker(); else if (k + 1 < EXTRAS.length) makerApi.extra(k + 1); else toggleMenu(menuApi); }, 2600);
       }
       // A LEVEL WITH A GATE DOES NOT AUTO-ADVANCE. The flag ends a level and
       // the gate ends a WORLD (DESIGN §4.2), and while three levels existed
@@ -1871,10 +1960,11 @@ async function boot() {
       // No scolding at a low count, ever: the card says what you built and
       // how much of it, and the design's rule is that the reward for finding
       // them is seeing more of the thing — never being told off for missing.
-      done.innerHTML = tr('clockOut')
-        + `<span>${tr('built')} ${tr(`b${Math.floor(siteIndex / 3)}`)} — ${put.got}/${put.parts}`
-        + (put.got === put.parts ? ` · ${tr('builtDone')}` : '') + '</span>'
-        + `<span>⬡ ${runBolts + collected} · ✦ ${save.total('gold')}</span>`;
+      clearTimeout(bannerT); document.getElementById('banner')?.remove();
+      done.innerHTML = `<div class="slate"><b>${tr('clockOut')}</b>`
+        + `<span class="bits" aria-hidden="true">${Array.from({ length: put.parts }, (_, i) => `<i class="${i < put.got ? 'on' : ''}">✦</i>`).join('')}</span>`
+        + `<span>${tr('built')} ${tr(`b${Math.floor(siteIndex / 3)}`)} — ${put.got}/${put.parts}</span>`
+        + (put.got === put.parts ? `<span>${tr('builtDone')}</span>` : '') + '</div>';
       document.body.appendChild(done);
       // …and if there is another world behind this one, the curtain is a
       // BEAT rather than an ending: it holds, then the next site loads. Four
@@ -1930,7 +2020,7 @@ async function boot() {
       const on = mode === 'riding';
       const w = { ...say, player, exc, stage, site, mode, reduced: REDUCED, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
         riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
-        movers: [...(mode === 'foot' ? [player] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
+        toy, movers: [...(mode === 'foot' ? [player] : []), ...(toy.flying ? [toy] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
       for (const e of site.events) e.update(dt, w);
     }
     for (const v of site.vents) {
@@ -1949,13 +2039,14 @@ async function boot() {
     const cx = cab ? exc.x : player.x;
     const cy = cab ? exc.y + 1 : player.y + (mode === 'riding' ? 0.8 : 0.7);
     const cr = cab ? 2.0 : mode === 'riding' ? 1.25 : 0.95;
+    const byBall = (o, r) => toy.flying && Math.hypot(o.position.x - toy.x, o.position.y - toy.y - 0.3) < r;   // it picks things up on its way
     for (const b of site.bolts) {
-      if (b.state === 'gone') continue;
+      if (b.state === 'gone' || b.netted) continue;
       if (b.state === 'up') {
         b.rotation.y += dt * 2.2;
         if (b.hop > 0) { b.hop -= dt; b.rotation.y += dt * 12; }
         b.position.y = b.baseY + Math.sin(t * 2 + b.phase) * 0.09 + (b.hop > 0 && b.hop < 0.5 ? Math.sin(b.hop * 6.283) * 0.55 : 0);
-        if (Math.abs(b.position.x - cx) < cr && Math.abs(b.position.y - cy) < cr) {
+        if ((Math.abs(b.position.x - cx) < cr && Math.abs(b.position.y - cy) < cr) || byBall(b, 0.6)) {
           b.state = 'pop'; b.popT = 0;
           collected++; if (real(siteIndex)) { save.touch(); save.bolts(siteIndex, collected); }
           audio.bolt(collected);
@@ -2004,7 +2095,7 @@ async function boot() {
       if (g.state === 'up') {
         g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
-        if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
+        if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2 || byBall(g, 0.8)) {
           g.state = 'pop'; g.popT = 0;
           if (!g.had) { goldenGot++; if (real(siteIndex)) save.gold(siteIndex, site.golden.indexOf(g)); }
           magic.burst(player.x, player.y + 1.6, 90, 1.1);
@@ -2059,9 +2150,9 @@ async function boot() {
     // silently settle to a different tilt than the one you left it at
     // while you were off riding something else.
     for (const p of site.planks) p.update(dt, player.x, player.hw, REDUCED);
-    friends.update(dt, focusAt);
+    friends.update(dt, focusAt, cleared || mode === 'piping' ? null : mode === 'foot' ? { x: player.x, y: player.y } : exc ? { x: exc.x, y: exc.y, big: true } : null);
     site.nap?.update(dt, player.x);
-    site.bank?.update(dt);
+    site.bank?.update(dt); site.buried?.update(dt, !!site.bank?.armed && mode === 'riding', REDUCED);
     site.wall?.update(dt);
     site.sheet?.update(dt);
     if (exc) site.girder?.update(dt, exc);
@@ -2082,7 +2173,7 @@ async function boot() {
     site.board?.done(!jobAt());
     if (!REDUCED) site.flooded?.update(performance.now() / 1000);
     if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
-    magic.update(dt, camera, cam.aimX, stage.high);
+    magical.update(dt, cam.aimX, player.y); magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
 

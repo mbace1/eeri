@@ -23,8 +23,8 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=74';
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=74';
+import { HAMMER } from './maker.js?v=75';
+import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=75';
 
 const CSS = `
 #menu {
@@ -76,7 +76,9 @@ const CSS = `
 #menuLevels .s { color: #2b211833; } #menuLevels .s.on { color: #b36b00; }
 #menuLevels .p { width: 11px; height: 10px; border-radius: 3px; border: 2px solid #2b211844; box-sizing: border-box; }
 #menuLevels .p.on { background: #46b7a8; border-color: #14100c; }
-#menuLevels button.done::after { content: '✓'; position: absolute; top: -9px; right: -5px; width: 22px; height: 22px; display: grid; place-items: center;
+#menuExtras { grid-template-columns: repeat(4, 1fr); }
+#menuExtras button { position: relative; font-size: 18px; }
+#menuLevels button.done::after, #menuExtras button.done::after { content: '✓'; position: absolute; top: -9px; right: -5px; width: 22px; height: 22px; display: grid; place-items: center;
   border-radius: 50%; background: #3f9b3a; color: #fff; border: 2px solid #14100c; font: 900 13px/1 system-ui, sans-serif; }
 `;
 
@@ -157,8 +159,11 @@ export function openMenu(api) {
       <div class="grid" id="menuOwn"></div>
       <div class="rowlbl" data-l="levels"></div>
       <div id="menuLevels"></div>
+      <div class="rowlbl" data-l="extras"></div>
+      <div class="grid" id="menuExtras"></div>
       <div class="rowlbl" data-l="lang"></div>
       <div class="grid" id="menuLangs"></div>
+      <button type="button" data-a="pad"></button>
       <button type="button" data-a="home"></button>
     </div>`;
   document.body.appendChild(el);
@@ -169,6 +174,8 @@ export function openMenu(api) {
     el.querySelector('[data-a="home"]').textContent = t('mHome');
     el.querySelector('[data-l="levels"]').textContent = t('mLevels');
     el.querySelector('[data-l="lang"]').textContent = t('mLang');
+    el.querySelector('[data-l="extras"]').textContent = t('extras');
+    el.querySelector('[data-a="pad"]').textContent = '🎮 ' + t('padHelp');
     el.querySelector('[data-l="own"]').textContent = t('own');
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
@@ -209,6 +216,16 @@ export function openMenu(api) {
     el.querySelector('#menuOwn').appendChild(b);
   }
 
+  // the eight that come with the game: a star each, on its own world's colour
+  for (const o of api.extras?.list || []) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.extra = o.k; b.innerHTML = `<b>★${o.k + 1}</b>`; b.classList.toggle('done', o.done);
+    b.style.backgroundColor = SKY[o.world]; if (o.world === 'nightshift') b.style.color = '#ffd766';
+    b.setAttribute('aria-label', `${t('extras')} ${o.k + 1}${o.done ? ' ✓' : ''}`); b.setAttribute('aria-current', String(o.here));
+    b.addEventListener('click', () => { closeMenu(); api.extras.open(o.k); });
+    el.querySelector('#menuExtras').appendChild(b);
+  }
+
   const langs = el.querySelector('#menuLangs');
   for (const code of LANGS) {
     const b = document.createElement('button');
@@ -223,6 +240,7 @@ export function openMenu(api) {
 
   el.querySelector('[data-a="resume"]').addEventListener('click', closeMenu);
   el.querySelector('[data-a="restart"]').addEventListener('click', () => { closeMenu(); api.restart(); });
+  el.querySelector('[data-a="pad"]').addEventListener('click', () => api.padHelp?.());
   el.querySelector('[data-a="home"]').addEventListener('click', () => api.home());
   // the backdrop is a way out too — the same rule the hub's panels follow
   el.addEventListener('pointerdown', (e) => { if (e.target === el) closeMenu(); });

@@ -2,8 +2,8 @@
 // of neighbours in both orders, and two thousand whole levels at random, each
 // walked by the same check() the campaign is held to.
 // Run: node test/maker.mjs
-import { check, compile } from '../js/parts.js?v=74';
-import { ORDER, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=74';
+import { check, compile } from '../js/parts.js?v=75';
+import { ORDER, SHELVES, RULES, EXTRAS, dice, setRule, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=75';
 
 // the campaign's rules about COMPOSITION are not his: a level of his may have
 // eleven bolts, or open on a ride
@@ -25,7 +25,14 @@ ok('the example can be finished', !wrong(SAMPLE).length, wrong(SAMPLE)[0]);
 ok('a second ride moves the first one', put(put(BLANK, 1, 'l'), 5, 'm') === put(BLANK, 5, 'm'));
 ok('…and never leaves a level with two', random.every((c) => compile(ownRoom(c)).machines.length <= 1));
 ok('a link comes back as the same level', random.every((c) => parseOwn('#' + ownSlug(c)) === c));
-ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === null && clean('1aa') === null && clean('1zzzzzzzzzz') === BLANK && parseOwn('#eeri-1-2') === null);
+ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === null && clean('1aa') === null && clean('1----------') === null && clean('1ooooooooooq') === null && parseOwn('#eeri-1-2') === null);
+{ const rolls = Array.from({ length: 800 }, (_, i) => dice(i % 4, () => rnd(9973) / 9973)); const e = first(rolls);
+  ok('whatever the dice throws can be finished (800)', !e, e);
+  ok('…and it always has something to ride, and never the same twice running', rolls.every((c) => compile(ownRoom(c)).machines.length === 1 && ![...c.slice(1, 11)].some((q, k, a) => q === a[k + 1])));
+  ok('…and is a link like any other', rolls.every((c) => clean(c) === c)); }
+ok('the eight extra sites can be finished, and are links', EXTRAS.length === 8 && EXTRAS.every((c) => clean(c) === c && !wrong(c).length), first(EXTRAS));
+ok('a site keeps its magic when a piece changes', put(setRule(BLANK, 'm'), 2, 'c').endsWith('m') && put(setRule(BLANK, 'm'), 2, 'c').length === 12 && Object.keys(RULES).every((r) => parseOwn('#' + ownSlug(setRule(BLANK, r))) === setRule(BLANK, r)));
+ok('three shelves of twelve', SHELVES.length === 3 && SHELVES.every((s) => s.length === 12));
 ok('every piece has a name of its own', new Set(ORDER.map((c) => PIECES[c].id)).size === ORDER.length && ORDER.at(-1) === EMPTY);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=74';
+import { PAL } from './palette.js?v=75';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=74';
-import { Actor } from './acting.js?v=74';
+import { outlineShell, rimLight } from './craft.js?v=75';
+import { Actor } from './acting.js?v=75';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -197,7 +197,7 @@ export class Kid {
   // the machine with his hands behind his back and climbed the step
   // reaching backwards over his own shoulder. Check a new pose by where the
   // tip lands, not by whether the number looks right.
-  /** A moment rather than a state: 'whistle', 'fist', 'wave'… (acting.js ACTS) */
+  /** A moment rather than a state: 'toss', 'fist', 'wave'… (acting.js ACTS) */
   act(name) { this.actor?.play(name); }
 
   pose(state, t, speed = 0) {
@@ -405,6 +405,12 @@ export class Player {
     return true;
   }
 
+  /** The site's own rule (js/rules.js): '' or 'm'oon, 's'now, 't'iny. */
+  setRule(r) {
+    this.rule = r; const small = r === 't';
+    this.size = small ? 0.5 : 1; this.hw = small ? 0.17 : 0.3; this.h = small ? 0.8 : 1.5;
+  }
+
   box() { return { x: this.x, y: this.y, hw: this.hw, h: this.h }; }
 
   update(dt, input) {
@@ -481,7 +487,8 @@ export class Player {
 
     // horizontal: accelerate hard, stop hard — tap = a step, hold = a run
     const against = ax * this.vx < 0;
-    const acc = this.grounded ? (against ? TURN : ACC) : against ? TURN_AIR : ACC_AIR;
+    const ice = this.rule === 's' && this.grounded ? 0 : 1;       // he gets there, and then he goes on a bit
+    const acc = (this.grounded ? (against ? TURN : ACC) : against ? TURN_AIR : ACC_AIR) * (ice < 1 ? 0.5 : 1);
     // …and wading caps the RUN, not the acceleration: you get up to speed as
     // sharply as ever and simply cannot go as fast, which reads as heavy
     // water rather than as sluggish controls.
@@ -492,7 +499,7 @@ export class Player {
       this.kid.setFace(ax);
     } else if (this.vx) {
       const s = Math.sign(this.vx);
-      this.vx -= s * (this.grounded ? FRIC : DRAG) * dt;
+      this.vx -= s * (this.grounded ? FRIC * (ice < 1 ? 0.16 : 1) : DRAG) * dt;
       if (Math.sign(this.vx) !== s) this.vx = 0;
     }
 
@@ -508,7 +515,9 @@ export class Player {
       && this.riseT > 0.05) this.vy = TAP_V;
     this.riseT = this.vy > 0 ? this.riseT + dt : 0;
 
-    this.vy -= GRAV * (this.vy < 0 ? FALL_X : 1) * dt;
+    // on the moon a jump of his OWN hangs. What throws him (a tarp, a geyser)
+    // was built to throw him just so far, and still does
+    this.vy -= GRAV * (this.vy < 0 ? FALL_X : 1) * (this.rule === 'm' && this.cutJump ? 0.48 : 1) * dt;
     this.vy = Math.max(this.vy, -22);
 
     const mx = this.level.moveX(this.box(), this.vx * dt);
@@ -680,11 +689,12 @@ export class Player {
     k.pose(state, this.t, speed);
     // squash and stretch, on a spring: a landing sinks and comes back up
     const q = A?.sq || 0;
-    k.group.scale.set(1 - q * 0.5, 1 + q, 1 - q * 0.5);
+    const z = this.size || 1;
+    k.group.scale.set((1 - q * 0.5) * z, (1 + q) * z, (1 - q * 0.5) * z);
     const gy = this.level.groundTop(this.x, this.y + 0.1);
     k.shadow.position.set(this.x, gy + 0.02, 0);
     const drop = Math.max(0, this.y - gy);
-    k.shadow.scale.setScalar(Math.max(0.35, 1 - drop * 0.12));
+    k.shadow.scale.setScalar(Math.max(0.35, 1 - drop * 0.12) * z);
     k.shadow.material.opacity = Math.max(0.08, 0.28 - drop * 0.03);
     k.shadow.visible = gy > -3;
   }

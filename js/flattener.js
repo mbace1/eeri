@@ -24,8 +24,8 @@
 // instead, one joint up the chain and one known angle away.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat } from './craft.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, snugBox } from './craft.js?v=75';
 
 export function buildFlattenerModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -33,7 +33,7 @@ export function buildFlattenerModel(tint = 0) {
   const nodes = {};
   const M = (c) => craftMat(T(c), 'balsa');
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const cyl = (parent, r, h, c, x, y, z, seg = 12) => {

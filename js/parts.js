@@ -1249,7 +1249,7 @@ export function check(room) {
   // obviously wrong; two stretches of water read as one pond and are not.
   for (const w of r.water) {
     if (!w.respawns) continue;
-    const back = w.c0 - 3;
+    const back = r.pits.find((p) => p.c0 === w.c0)?.backX ?? w.c0 - 3;       // where the hole itself hands him back
     if (back < 0 || !solidAt(back, GROUND - 1)) {
       note(`${r.name}: the deep water at ${w.c0}…${w.c1} has no dry lip to hand you back to `
         + `(x=${back} is not standable) — deep water returns you like a hole, and a return `

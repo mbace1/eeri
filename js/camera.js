@@ -95,7 +95,13 @@ export class Camera {
     // the mode reframes on top of the room: climbing in is the best beat in
     // the game, so the camera leans in for it; riding pulls back, because
     // the machine is three times the kid and needs the room
-    let z = want.z, yOff = want.y;
+    // somebody very small is looked at from nearer by
+    const near = mode === 'foot' ? this.near ?? 1 : 1;
+    // A TABLET IS HELD CLOSER THAN A LAPTOP and shows more floor than it needs to
+    // (owner, 2026-12-27: "iPad scene could be zoomed in 5-10%"). Seven per cent,
+    // on that shape and nowhere else.
+    const pad = this.tablet ? 0.93 : 1;
+    let z = want.z * near * pad, yOff = want.y * near;
     if (mode === 'mounting') { z -= 4.5; yOff -= 0.35; }
     else if (mode === 'riding') { z += 2.6; yOff += 0.5; }
 
@@ -118,7 +124,7 @@ export class Camera {
     if (!this.reduced) z += Math.sin(this.t * 0.23) * 0.5;
     // …and the portrait floor on the dolly (MIN_W above), applied after
     // every other opinion so a punch cannot dip under it either
-    z = Math.max(z, want.minW / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
+    z = Math.max(z, want.minW * near * pad / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
     if (!this.reduced) yOff += Math.sin(this.t * 0.17 + 1.3) * 0.22;
 
     // ease the framing itself, so crossing into a shot is a move, not a cut.

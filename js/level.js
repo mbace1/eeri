@@ -10,13 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=74';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { EARTH_FOR } from './ground.js?v=75';
+import { grass, grassTop } from './paper.js?v=75';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=75';
 
-import { shallow, bouncer, beltArrows, LADDER, LADDER_RUNG } from './gizmos.js?v=74';
-import { ROOMS, LAB } from './rooms.js?v=74';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=74';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=75';
+import { ROOMS, LAB } from './rooms.js?v=75';
+import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=75';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -267,7 +268,7 @@ export class Level {
     // rows, which were invisible between two identical bands, now show.
     const tone = (cy) => (cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
-      lip:   new THREE.MeshLambertMaterial({ color: LIP_FOR[this.world](PAL.GREEN) }),
+      lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
       back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.5) }),
       // a FRESH cut is lighter than the weathered face it is cut through,
@@ -521,13 +522,15 @@ export class Level {
       const y = 2.9 - rnd() * rnd() * 5.2;
       // …and never over a hole. A buried pipe floating in a dug pit is worse
       // than no pipe, and pits are exactly where the player is looking.
-      if (y > 0 && !this.solidCell(Math.floor(x), Math.floor(y))) continue;
-      const s = 0.8 + rnd() * 0.5;
+      const s = 0.8 + rnd() * 0.5, half = f.w * s / 2, up = f.h * s / 2;
+      if ([-half, 0, half].some((dx) => [-up, up].some((dy) => y + dy > 0 && !this.solidCell(Math.floor(x + dx), Math.floor(y + dy))))) continue;
+      // and never on top of another one: two in one place is neither
+      if ((this.finds || []).some((o) => Math.hypot(o.q.position.x - x, o.q.position.y - y) < o.r + Math.max(f.w, f.h) * s / 2)) continue;
       // knocked back into the earth. At full value a keyed cutout reads as
       // pasted onto the face rather than buried in it — it is the only thing
       // in the section that was not lit by the same light.
       const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
-      q.position.set(x, y, 0.9);        // proud of the sheets, which hid it
+      q.position.set(x, y, 0.9 + placed * 0.0006);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
       group.add(q); (this.finds = this.finds || []).push({ q, r: Math.max(f.w, f.h) * s / 2 });
       placed++;
@@ -585,23 +588,8 @@ export class Level {
             // …and the felt's own cut edge. A flat green bar with a hard
             // straight top is the last machine-perfect thing in the lane, and
             // it is the line the player's feet are on.
-            // tiled at the strip's OWN aspect. Stretching it to a round
-            // number of repeats per run is what compressed the tufts into a
-            // regular scalloped chain — a fringe reads as grass only while
-            // its tufts are the size grass tufts are.
-            // …and no two runs of it the same (v15.59, owner: "grass is always
-            // the same art multiplied"). Alternate runs are MIRRORED, which
-            // is a different picture for free, and each run's repeat count
-            // wanders by one either way so its tufts never line up with the
-            // run before it. The seeded rnd keeps a frame the same twice.
-            const FH = 0.42;
-            const reps = Math.max(1, Math.round(w / (FH * 5.6)) + (rnd() < 0.5 ? -1 : 1));
-            // the world's own light, per FRINGE_FOR above — the lip bar under
-            // it has been doing this since v15.5x and the felt never was
-            const fr = cutQuad(w, FH, 'fringe', { repeatX: reps, color: FRINGE_FOR[this.world] ?? FRINGE_FOR.groundworks });
-            fr.position.set(cx, cy + 1.12, 0.85);
-            if (((c + cy) & 1) === 1) fr.scale.x = -1;
-            group.add(fr);
+            // (it was a photo of felt, and its join showed every two tiles)
+            group.add(grass(this.world, c, e + 1, cy + 1, 0.852));
           }
           // THE CUT EDGE IS THE MATERIAL. Where a run of earth meets air on
           // its side, what you see is a section through card, and a section
@@ -630,9 +618,9 @@ export class Level {
             box(0.38, 1, 1.64, inward > 0 ? mat.cut : mat.cutR, x, cy + 0.5, 0);
             box(0.06, 1, 1.66, mat.cutDk, x + inward * 0.19, cy + 0.5, 0);
           };
-          if (c > 0 && this.map[r][c - 1] === ' ' && cy >= 1) cutEdge(c + 0.19, 1);
+          if (c > 0 && this.map[r][c - 1] === ' ' && cy >= 1) cutEdge(c + 0.172, 1);
           if (e < W - 1 && this.map[r][e + 1] === ' ' && cy >= 1) {
-            cutEdge(e + 0.81, -1);
+            cutEdge(e + 0.828, -1);
             // the painted shadow at the foot of the right-hand face, on the
             // floor it stands on — only where there IS a floor there
             if (this.solidCell(e + 1, cy - 1)) {
@@ -733,12 +721,8 @@ export class Level {
             group.add(b);
           }
         } else if (ch === 'C' || ch === 'c') {
-          // a belt: a plate with rollers under it, and CHEVRONS on top
-          // pointing the way it runs — the direction has to be readable
-          // standing still, not inferred once it has already moved you
-          box(w, 0.3, 1.4, mat.steel, cx, cy + 0.82, 0);
-          box(w, 0.16, 1.2, mat.girder, cx, cy + 0.6, 0);
-          put(beltArrows(w, ch === 'C' ? 1 : -1), cx, cy + 1, -0.55);
+          // a real conveyor, and what is painted on it moves (gizmos.js)
+          put(conveyor(w, ch === 'C' ? 1 : -1), cx, cy + 1, 0);
         } else if (ch === '~') {
           // SHALLOW WATER. It replaces the ground's top row, so the bed has
           // to be drawn back in underneath or the run reads as a hole with

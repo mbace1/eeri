@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat, craftBox } from './craft.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, craftBox, snugBox } from './craft.js?v=75';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -22,7 +22,7 @@ export function buildCraneModel(tint = 0) {
   const nodes = {};
   const M = (c) => craftMat(T(c), 'balsa');   // painted wood (§3.3)
   const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c));
+    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
     m.position.set(x, y, z); parent.add(m); return m;
   };
   const cyl = (parent, r, h, c, x, y, z, seg = 10) => {
@@ -101,7 +101,7 @@ export function buildCraneModel(tint = 0) {
     box(boom, L, 0.12, 0.16, PAL.MACHINE, L / 2, dy, 0);      // chords
   }
   for (let i = 0.4; i < L - 0.2; i += 0.72) {                   // lattice web
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.42, 0.13), M(PAL.MACHINE_DK));
+    const w = new THREE.Mesh(snugBox(0.07, 0.42, 0.13), M(PAL.MACHINE_DK));
     w.position.set(i, 0, 0); w.rotation.z = (i % 1.44 < 0.72) ? 0.6 : -0.6;
     boom.add(w);
   }
@@ -128,6 +128,7 @@ export function buildCraneModel(tint = 0) {
 
 const TOP = 2.8, ACCEL = 3.4, GRAV = 30;
 const WIND = 0.7, SWING = 0.95, RESET = 0.7;
+const BACK = 1.25;               // how far it is drawn back: the wait is the fun of it
 
 export class Crane {
   constructor(level, x, y, asset, tamed = true) {
@@ -259,11 +260,11 @@ export class Crane {
     // the arc: wind back slow, come through fast, settle
     this.swingT += dt;
     if (this.swing === 'wind') {
-      this.angle = -1.05 * Math.min(1, this.swingT / WIND) ** 2;
+      this.angle = -BACK * Math.min(1, this.swingT / WIND) ** 2;
       if (this.swingT >= WIND) { this.swing = 'strike'; this.swingT = 0; }
     } else if (this.swing === 'strike') {
       const k = Math.min(1, this.swingT / SWING);
-      this.angle = -1.05 * Math.cos(k * Math.PI * 2) * (1 - k * 0.45);
+      this.angle = -BACK * Math.cos(k * Math.PI * 2) * (1 - k * 0.45);
       if (this.swingT >= SWING) { this.swing = 'settle'; this.swingT = 0; }
     } else if (this.swing === 'settle') {
       this.angle += (0 - this.angle) * Math.min(1, 5 * dt);
@@ -274,7 +275,7 @@ export class Crane {
     // the cable hangs from the boom head, so the swing is about that point
     n.arm.rotation.z = -this.angle - n.boom.rotation.z;
 
-    for (const spin of n.wheels.children) spin.rotation.z -= (this.vx * dt) / 0.25;
+    for (const spin of n.wheels.children) spin.rotation.z -= (this.vx * dt) / (spin.userData.r || 0.25);
 
     this.squashV += (1 - (1 + this.squash)) * 30 * dt - this.squashV * 8 * dt;
     this.squash += this.squashV * dt;

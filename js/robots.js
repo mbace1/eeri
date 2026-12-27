@@ -32,10 +32,10 @@
 // and the danger read off the same number and cannot disagree.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat, craftBox, outlineShell } from './craft.js?v=74';
-import { CLOCK } from './parts.js?v=74';
-import { getModel } from './assets.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, craftBox, outlineShell } from './craft.js?v=75';
+import { CLOCK } from './parts.js?v=75';
+import { getModel } from './assets.js?v=75';
 
 // The telegraph clock is DESIGN §4.1's, and it lives in parts.js so the room
 // prover can hold it to the 1.0s floor — these three were all under it.
@@ -70,9 +70,9 @@ const BKT = CLOCK.bucket;
 //
 // Which catalogue entry each KIND wears. The game's kinds and the manifest's
 // names are deliberately not the same words: `skitter` is the behaviour and
-// `boltbot` is the thing wearing it, and `roller` the enemy is `rollerbot`
-// because `roller` in the catalogue is the rideable road roller.
-const MODEL_FOR = { skitter: 'boltbot', hopper: 'hopper', bucket: 'bucket', roller: 'rollerbot' };
+// `boltbot` is the thing wearing it. The roller is drawn here: its model was
+// low and brown and a child took it for a robot vacuum.
+const MODEL_FOR = { skitter: 'boltbot', hopper: 'hopper', bucket: 'bucket' };
 
 // A 3/4 turn, the same constant js/kid.js uses and for the same reason: these
 // rigs are modelled facing +z and the game drives facing along ±x.
@@ -237,14 +237,32 @@ function buildRobot(kind) {
     for (const lx of [-0.24, 0.24]) legs.push(box(0.16, 0.18, 0.2, PAL.STEEL[2], lx, 0.09, 0));
     eye = box(0.1, 0.1, 0.06, PAL.HAZARD, 0.24, 0.63, 0.16);
   } else if (kind === 'roller') {
-    // a mini road roller: WIDE and LOW, and the silhouette is the drum. It
-    // has to read as "you cannot land on this" from across the screen.
-    box(0.9, 0.26, 0.56, PAL.MACHINE_DK, 0, 0.4, 0);                // deck
-    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.62, 12), M(PAL.STEEL[2]));
-    drum.rotation.x = Math.PI / 2; drum.position.set(0, 0.28, 0);
+    // a little STEAMROLLER in a bad mood. The low one with a small dark drum
+    // read as a robot vacuum (he said so), so everything that says "roller"
+    // is up front and turning, everything that says "not a trampoline" is on
+    // the roof, and it has a face.
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.66, 18), M(PAL.STEEL[2]));
+    drum.rotation.x = Math.PI / 2; drum.position.set(0.3, 0.3, 0);
+    for (let i = 0; i < 6; i++) {                                   // bars across it, so it can be SEEN to roll
+      const a = i * Math.PI / 3, bar = craftBox(0.1, 0.68, 0.06, M(i % 2 ? '#f2c230' : '#2a2422'));
+      bar.position.set(Math.sin(a) * 0.29, 0, Math.cos(a) * 0.29); bar.rotation.y = a; drum.add(bar);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.72, 12), M('#f2c230')); drum.add(hub);
     g.add(drum); legs.push(drum);
-    box(0.24, 0.2, 0.4, PAL.DARK, -0.34, 0.5, 0);                   // the cab
-    eye = box(0.14, 0.12, 0.1, PAL.HAZARD, 0.4, 0.44, 0);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.6, 14), M('#2a2422'));
+    back.rotation.x = Math.PI / 2; back.position.set(-0.36, 0.2, 0); g.add(back); legs.push(back);
+    box(0.62, 0.34, 0.5, '#e8452c', -0.2, 0.52, 0);                 // the body, red for "not this one"
+    box(0.5, 0.07, 0.1, '#f2c230', 0.14, 0.62, 0.3);                // the fork that holds the drum
+    for (const [ex, ey] of [[-0.18, 0.55], [0.0, 0.55]]) {
+      box(0.13, 0.15, 0.04, '#fff6e0', ex, ey, 0.27);
+      box(0.06, 0.08, 0.04, '#2a2422', ex + 0.02, ey - 0.02, 0.3);
+    }
+    const brow = box(0.38, 0.05, 0.05, '#2a2422', -0.09, 0.66, 0.29); brow.rotation.z = -0.16;
+    for (const x of [-0.42, -0.2, 0.02]) {                          // points on the roof: nobody lands here
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.24, 10), M(PAL.STEEL[3]));
+      c.position.set(x, 0.8, 0); c.castShadow = true; g.add(c);
+    }
+    eye = box(0.1, 0.1, 0.08, PAL.HAZARD, -0.5, 0.44, 0.2);         // its lamp
   } else if (kind === 'hopper') {
     // a jackhammer on legs: TALL and narrow, the mass up top, so the crouch
     // before a hop is legible at any size

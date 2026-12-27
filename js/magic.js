@@ -19,8 +19,8 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=74';
-import { lampTexture } from './light.js?v=74';
+import { PAL } from './palette.js?v=75';
+import { lampTexture } from './light.js?v=75';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },
@@ -147,8 +147,12 @@ export class Magic {
       if (p.jig) {
         const j = p.jig; j.t += dt;
         const e = j.t < 0 ? 0 : j.a * Math.exp(-3.6 * j.t);
-        p.g.rotation.z = p.rz + Math.sin(j.t * 17) * 0.17 * e * j.s;
-        p.g.position.y = p.y + Math.abs(Math.sin(j.t * 10)) * 0.55 * e;
+        // A small thing hops; a building only shivers. They all used to swing by the
+        // same angle, and ten degrees on something three storeys tall is an earthquake
+        // (owner, 2026-12-27: "too much movement when shaking buildings").
+        const small = Math.min(1, 1.7 / (p.tall ??= Math.max(0.5, this.height(p.g)))) ** 1.4;
+        p.g.rotation.z = p.rz + Math.sin(j.t * 15) * 0.12 * small * e * j.s;
+        p.g.position.y = p.y + Math.abs(Math.sin(j.t * 10)) * 0.4 * small * e;
         if (j.t > 1.6) { p.g.rotation.z = p.rz; p.g.position.y = p.y; p.jig = null; }
       }
       if (p.k >= 1) continue;

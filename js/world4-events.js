@@ -14,10 +14,10 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=74';
-import { craftMat, craftBox } from './craft.js?v=74';
-import { buildLamp } from './light.js?v=74';
-import { arrowCard } from './gizmos.js?v=74';
+import { PAL, mix } from './palette.js?v=75';
+import { craftMat, craftBox } from './craft.js?v=75';
+import { buildLamp } from './light.js?v=75';
+import { arrowCard } from './gizmos.js?v=75';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

@@ -1,5 +1,5 @@
 // THE THINGS THAT MAKE IT A GAME YOU CAN FINISH: it remembers, the set answers
-// when he whistles, the title is the real place, and there is an ending.
+// when he throws his ball, the title is the real place, and there is an ending.
 // Driven off game state, never the clock. NODE_PATH=$(npm root -g) node test/toy.cjs
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -45,11 +45,11 @@ const errs = [];
     ok('and none on top of the machine he has to read', await p.evaluate(() => window.__eeri.debug.friends()
       .every((f) => Math.abs(f.x - window.__eeri.exc.x) > 6)));
     await p.evaluate((x) => window.__eeri.debug.setPos(x - 2, 4.2), F[0].x);
-    ok('standing by one offers the whistle', await until(p, () => /VIHELLÄ/.test(document.getElementById('hint').textContent)));
+    ok('standing by one offers the ball', await until(p, () => /HEITÄ/.test(document.getElementById('hint').textContent)));
     await tap(p, 'action');
     ok('whistling brings it out', await until(p, () => window.__eeri.debug.friends()[0].state === 'out'));
     ok('…says so in Finnish', await until(p, () => /UUSI KAVERI/.test(document.getElementById('banner')?.textContent || '')));
-    ok('…and the scenery hops', await until(p, () => { window.__eeri.debug.whistle(); return window.__eeri.debug.jigging() > 0; }));
+    ok('…and the scenery hops', await until(p, () => { window.__eeri.debug.throwBall(); return window.__eeri.debug.jigging() > 0; }));
     ok('…and only that one came', await p.evaluate(() => window.__eeri.debug.friends().filter((f) => f.state === 'out').length) === 1);
     ok('the HUD names the level in Finnish', /KAIVUUTYÖT/.test(await p.evaluate(() => document.getElementById('site').textContent)));
     // a golden bolt, for the save

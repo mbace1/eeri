@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=74';
-import { PAL } from './palette.js?v=74';
+import { getTexture } from './assets.js?v=75';
+import { PAL } from './palette.js?v=75';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -130,6 +130,18 @@ export function craftMat(color, material = null, opts = {}) {
   return m;
 }
 
+// NO TWO BOXES ARE THE SAME SIZE (owner, 2026-12-27: "some foreground assets and
+// underground side panels have visual glitching"). Two boxes with a face in one
+// plane flicker, because which of them is in front is decided by rounding, and a
+// set made of boxes cut to round numbers is full of them. Every pair we found by
+// hand was fixed by hand, for a year. So each box is now a few thousandths bigger
+// than the last: nobody can see it, and no face shares a plane with another.
+let cuts = 0;
+export function snugBox(w, h, d) {
+  const e = (cuts++ % 11) * 0.0011;
+  return new THREE.BoxGeometry(w + e, h + e, d + e);
+}
+
 /**
  * A box whose UVs are scaled by its own world size, so every surface built
  * from the same material has the same texel density. Use this instead of
@@ -137,7 +149,7 @@ export function craftMat(color, material = null, opts = {}) {
  * came from `craftMat` with a material name.
  */
 export function craftBox(w, h, d, m) {
-  const geo = new THREE.BoxGeometry(w, h, d);
+  const geo = snugBox(w, h, d);
   if (m?.__craft) {
     const uv = geo.attributes.uv, k = m.__craft, kv = m.__craftV ?? k;
     for (let i = 0; i < uv.count; i++) {

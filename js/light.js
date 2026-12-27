@@ -27,7 +27,7 @@
 // option that would cost the Godot port a week. Rim-from-alpha is the
 // next step up and it comes after there are lights worth rimming.
 
-import { mix } from './palette.js?v=74';
+import { mix } from './palette.js?v=75';
 
 // ---- 1 · mood -----------------------------------------------------------
 // Per world: what the lanes are multiplied by, from the far end of the
@@ -66,11 +66,13 @@ export const MOOD = {
 // still written out so the table reads as a set rather than a special case.
 export const CAST_RIM = {
   groundworks: { color: '#fff3dc', strength: 0.22, lift: 0, edge: null, wide: 1 },
-  pipeworks:   { color: '#fff3dc', strength: 0.26, lift: 0.34, edge: '#fff6e2', wide: 1.7 },
-  grove:       { color: '#fff3dc', strength: 0.26, lift: 0.34, edge: '#fff6e2', wide: 1.7 },
+  // A white edge round him was tried here and read as white lines drawn on him
+  // (owner, 2026-12-27). He is told from a dark set by being BRIGHTER than it.
+  pipeworks:   { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
+  grove:       { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
   // at 0.72 the cold rim covered him: a small round figure is nearly all
   // edge, so he turned grey. His own colours, given off, are what say Eeri.
-  nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.45, edge: '#ecd2a2', wide: 1.2 },
+  nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.5, edge: null, wide: 1 },
 };
 
 export const CAST_LAMP = {
