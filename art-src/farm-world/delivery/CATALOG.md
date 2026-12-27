@@ -15,3 +15,11 @@ Approved farmyard batch 02 (27 December 2026):
 - `animals/piglet-parts.png` — 1536×1024 RGBA, eight isolated right-facing felt puppet pieces with ≥52 px separation; tail pin on tail part, body rear pivot to be set by rigger.
 - `animals/piglet-whole.png` — 1024×1024 RGBA, side-on pink piglet with distinct head/body, curly tail and two visible short legs; matching art reference for assembly.
 - `scenery/near-fence.png` — 2172×724 RGBA, three white balsa rails and two posts; 3:1 canvas, end-to-end repeat visually tested after trimming padding and 12 px overlap; no ground.
+
+Approved farm scenery batch 03 (27 December 2026):
+
+- `scenery/mid-henhouse.png` — 1536×1024 RGBA, blue-card roof, five straw nest openings, red walls, short balsa legs and ramp.
+- `scenery/mid-stable.png` — 1752×897 RGBA, three green half doors, cream planks and red corrugated roof; front elevation.
+- `scenery/mid-pigsty.png` — 1774×887 RGBA, layered brown card planks, curved grey card roof and trough; front elevation.
+- `scenery/skyline-hills.png` — 2172×724 RGBA, four muted green torn-card hill layers on level baseline, transparent above.
+- `sky/farm-morning.png` — 2172×724 RGB, full-bleed 3:1 pastel paper sky, quiet lower third (meets minimum dimensions).
