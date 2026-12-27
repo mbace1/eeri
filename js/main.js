@@ -9,58 +9,58 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=84';
-import { Input } from './input.js?v=84';
-import { Level, ROOMS, LAB } from './level.js?v=84';
+import { PAL, LAYER_Z } from './palette.js?v=85';
+import { Input } from './input.js?v=85';
+import { Level, ROOMS, LAB } from './level.js?v=85';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=84';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=84';
-import { Camera } from './camera.js?v=84';
-import { buildKidModel, Kid, Player } from './kid.js?v=84';
-import { Excavator } from './excavator.js?v=84';
-import { Crane } from './crane.js?v=84';
-import { Cue } from './cue.js?v=84';
-import { Stage } from './stage.js?v=84';
-import { Magic } from './magic.js?v=84';
-import { Magical } from './rules.js?v=84';
-import { Ball } from './ball.js?v=84';
-import { Buried } from './buried.js?v=84';
-import { EVENTS } from './world-events.js?v=84';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=84';
-import { Nap } from './sleep.js?v=84';
-import { Picker } from './picker.js?v=84';
-import { FloodTruck } from './floodtruck.js?v=84';
-import { buildHayModel, overgrown } from './farm-cast.js?v=84';
-import { Washer } from './washer.js?v=84';
-import { Combine } from './combine.js?v=84';
-import { buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=84';
-import { SawBench, SteamVent } from './robots.js?v=84';
-import { buildJourney } from './journey.js?v=84';
-import { Folk } from './folk.js?v=84';
-import { Hoist } from './hoist.js?v=84';
-import { Plank } from './plank.js?v=84';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=84';
-import { WreckingBall } from './hazards.js?v=84';
-import { AudioKit } from './audio.js?v=84';
-import { goldStar } from './gizmos.js?v=84';
-import { buildBoard } from './board.js?v=84';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=84';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=84';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=84';
-import { FXPool, attach as attachFX } from './fx.js?v=84';
-import { t as tr } from './lang.js?v=84';
-import { showIntro } from './intro.js?v=84';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=84';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=84';
-import { save } from './save.js?v=84';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=84';
-import { Doodles } from './doodles.js?v=84';
-import { padCard, padCardOpen } from './padcard.js?v=84';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=84';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=84';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=84';
+} from './pieces.js?v=85';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=85';
+import { Camera } from './camera.js?v=85';
+import { buildKidModel, Kid, Player } from './kid.js?v=85';
+import { Excavator } from './excavator.js?v=85';
+import { Crane } from './crane.js?v=85';
+import { Cue } from './cue.js?v=85';
+import { Stage } from './stage.js?v=85';
+import { Magic } from './magic.js?v=85';
+import { Magical } from './rules.js?v=85';
+import { Ball } from './ball.js?v=85';
+import { Buried } from './buried.js?v=85';
+import { EVENTS } from './world-events.js?v=85';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=85';
+import { Nap } from './sleep.js?v=85';
+import { Picker } from './picker.js?v=85';
+import { FloodTruck } from './floodtruck.js?v=85';
+import { buildHayModel, overgrown } from './farm-cast.js?v=85';
+import { Washer } from './washer.js?v=85';
+import { Combine } from './combine.js?v=85';
+import { buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=85';
+import { SawBench, SteamVent } from './robots.js?v=85';
+import { buildJourney } from './journey.js?v=85';
+import { Folk } from './folk.js?v=85';
+import { Hoist } from './hoist.js?v=85';
+import { Plank } from './plank.js?v=85';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=85';
+import { WreckingBall } from './hazards.js?v=85';
+import { AudioKit } from './audio.js?v=85';
+import { goldStar } from './gizmos.js?v=85';
+import { buildBoard } from './board.js?v=85';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=85';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=85';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=85';
+import { FXPool, attach as attachFX } from './fx.js?v=85';
+import { t as tr } from './lang.js?v=85';
+import { showIntro } from './intro.js?v=85';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=85';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=85';
+import { save } from './save.js?v=85';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=85';
+import { Doodles } from './doodles.js?v=85';
+import { padCard, padCardOpen } from './padcard.js?v=85';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=85';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=85';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=85';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -258,7 +258,7 @@ async function boot() {
   // WHICH WORLD A LEVEL IS IN. Three levels to a world (DESIGN §4.2), so
   // this is arithmetic rather than a table — until a world wants a name
   // that is not its backdrop's, at which point it becomes one.
-  const WORLDS = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
+  const WORLDS = BUILT;                     // …as they were built; the order they are PLAYED in is js/levelid.js LINE
   const worldOf = (i) => (i === OWN ? WORLDS[worldIn(own.code)] : WORLDS[Math.floor(i / 3)]) || 'groundworks';
 
   // HIS OWN SITE (js/ownroom.js, js/maker.js) is one more room past the lab. It
@@ -404,7 +404,9 @@ async function boot() {
   const hubGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.14, 6);
 
   const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
-  const LAST_LEVEL = SHOWN - 1;   // the last DRESSED room — see SHOWN above
+  const PLAY = playOrder(SHOWN);            // every dressed room, in the order he meets them
+  const LAST_LEVEL = PLAY[PLAY.length - 1], nextOf = (i) => PLAY[PLAY.indexOf(i) + 1], back = () => (PLAY.includes(save.at()) ? save.at() : PLAY[0]);
+  const inWorld = (i) => PLAY.filter((k) => worldOf(k) === worldOf(i)).length;
 
   async function buildSite(i) {
     // the world is the campaign's fact, not the room's — handed in so level.js
@@ -676,7 +678,7 @@ async function boot() {
 
   // An address wins, because somebody was sent it. With none, he carries on from
   // the level he was in when the phone was put down.
-  let siteIndex = sent || parseSlug(location.hash) ? fromHash() : Math.min(save.at(), LAST_LEVEL);
+  let siteIndex = sent || parseSlug(location.hash) ? fromHash() : back();
   // THE BACKDROP HAS TO MATCH THE ROOM YOU BOOT INTO, not room 1. The
   // diorama is built above, before the address is read — which is right,
   // because it is the persistent layer — but a deep link (or the menu's
@@ -1107,7 +1109,7 @@ async function boot() {
     },
     // one of the eight that come with the game: straight to playing it
     extra(k) { if (transitioning) return; own.slot = EXTRA_AT + k; own.code = save.own(own.slot); own.undo = []; bay = 0; makeNext = false; goSite(OWN); },
-    exit() { if (!transitioning) { makeNext = false; goSite(Math.min(save.at(), LAST_LEVEL)); } },
+    exit() { if (!transitioning) { makeNext = false; goSite(back()); } },
   };
   {
     const b = document.createElement('button');
@@ -1119,7 +1121,7 @@ async function boot() {
   // THE TRAIN to the next world: the room is built already, and nobody has seen it yet
   let journey = null;
   async function ride(from, to) {
-    journey = await buildJourney(from, to, kid, REDUCED); journey.frame(camera.aspect);
+    journey = await buildJourney(from, to, kid, REDUCED, BUILT.filter((w) => PLAY.some((i) => worldOf(i) === w) && PLAY.every((i) => worldOf(i) !== w || save.level(i).done))); journey.frame(camera.aspect);
     const there = new Promise((res) => { journey.there = res; });
     await veil(false); await there; await veil(true);
     const j = journey; journey = null; j.dispose(); scene.add(kid.group);
@@ -1432,7 +1434,7 @@ async function boot() {
 
   const menuApi = {
     get levels() {
-      return ROOMS.slice(0, SHOWN).map((r, i) => ({ i, label: labelOf(i), name: tr(`n${i}`), world: worldOf(i),
+      return PLAY.map((i) => [ROOMS[i], i]).map(([r, i]) => ({ i, label: labelOf(i), name: tr(`n${i}`), world: worldOf(i),
         art: manifestData()?.layers?.[worldOf(i)]?.skyline?.file, of: PALS, ...save.level(i) }));
     },
     current: () => siteIndex,
@@ -1461,7 +1463,7 @@ async function boot() {
     el.innerHTML = '<h2></h2><p></p><div class="sum"></div><button type="button" id="finaleMore"></button>';
     el.querySelector('h2').textContent = tr('theEnd');
     el.querySelector('p').textContent = tr('endLine');
-    el.querySelector('.sum').innerHTML = `<b>✦ ${save.total('gold')}/${(LAST_LEVEL + 1) * 3}</b><b>${face(true)} ${save.total('friends')}/${(LAST_LEVEL + 1) * PALS}</b>`;
+    el.querySelector('.sum').innerHTML = `<b>✦ ${save.total('gold')}/${PLAY.length * 3}</b><b>${face(true)} ${save.total('friends')}/${PLAY.length * PALS}</b>`;
     const more = el.querySelector('button');
     more.textContent = tr('endMore');
     ending = () => { ending = null; el.remove(); };
@@ -2003,10 +2005,10 @@ async function boot() {
       // 2 built, raising World 1's big flag advanced straight to level 4 and
       // the gate — the world's whole curtain — became unreachable. On a gated
       // level the flag raises and you walk out yourself.
-      if (ev === 'raised' && !transitioning && siteIndex < LAST_LEVEL && !site.def.gate) {
+      if (ev === 'raised' && !transitioning && nextOf(siteIndex) !== undefined && !site.def.gate) {
         audio.mount();
         runBolts += collected;
-        goSite(siteIndex + 1);
+        goSite(nextOf(siteIndex));
       }
     }
 
@@ -2031,7 +2033,7 @@ async function boot() {
       // because a building described in text is a score and a building you
       // walk up to is a building. It is added to `site.group`, so the ordinary
       // room teardown in goSite() disposes it with everything else.
-      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden(), 3 * Math.min(3, SHOWN - Math.floor(siteIndex / 3) * 3));
+      const put = buildWorldBuilding(worldOf(siteIndex), worldGolden(), 3 * inWorld(siteIndex));
       // INSIDE THE ROOM, not past its end. The camera clamps to the level
       // width, so a building at gate + 7.5 sat in a place the camera is not
       // allowed to look at and rendered half out of frame at the right edge.
@@ -2056,9 +2058,9 @@ async function boot() {
       // …and if there is another world behind this one, the curtain is a
       // BEAT rather than an ending: it holds, then the next site loads. Four
       // seconds rather than 2.6 — there is something to look at now.
-      if (siteIndex < LAST_LEVEL) {
+      if (nextOf(siteIndex) !== undefined) {
         runBolts += collected;
-        curtain = setTimeout(() => goSite(siteIndex + 1, true), 4000);
+        curtain = setTimeout(() => goSite(nextOf(siteIndex), true), 4000);
       } else curtain = setTimeout(() => finale(done), 4000);
     }
 

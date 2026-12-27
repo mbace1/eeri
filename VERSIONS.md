@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v19.6 — The farm is World 3
+
+- **A new order**: the building site, the pipes, **the farm**, the forest, the night shift. He
+  digs, brings the water, feeds everybody, fetches the wood, and works through the night.
+- Nothing he has found is lost, and an old link opens the level it always did. The numbers on
+  the screen are the new ones.
+- The train's line ticks every world he has finished, wherever it is.
+- A controller that goes flat lets go of him. He used to run on by himself.
+
 ## v19.5 — The harvest
 
 - **A second farm level, 5-2, THE HARVEST.** It opens in a wheat field taller than he is, that

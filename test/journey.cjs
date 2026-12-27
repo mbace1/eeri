@@ -35,11 +35,11 @@ srv.listen(0, async () => {
       await p.context().close();
     },
     async () => {
-      const p = await open('eeri-4-3', 12); await p.evaluate(() => play([], 60)); const a = await J(p); ok('the last station is the farm', a.to === 'farm' && a.been === 4, a);
+      const p = await open('eeri-2-3', 12); await p.evaluate(() => play([], 60)); const a = await J(p); ok('after the pipes comes the farm', a.to === 'farm' && a.been === 2, a);
       await p.evaluate(() => play(['jump'], 3)); ok('jump, and he is there', await there(p) && await p.evaluate(() => __eeri.site() === 12)); await p.context().close();
     },
     async () => {
-      const p = await open('eeri-2-3', 6, { reducedMotion: 'reduce' }); const a = await J(p); await p.evaluate(() => play([], 90)); const c = await J(p);
+      const p = await open('eeri-5-2', 6, { reducedMotion: 'reduce' }); const a = await J(p); await p.evaluate(() => play([], 90)); const c = await J(p);
       ok('with reduced motion the land does not rush by', c.d === a.d && c.v === 0, [a, c]); ok('…and he still arrives', await there(p) && await p.evaluate(() => __eeri.site() === 6)); await p.context().close();
     },
   ];

@@ -10,8 +10,8 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { art } from './glyphs.js?v=84';
-import { t } from './lang.js?v=84';
+import { art } from './glyphs.js?v=85';
+import { t } from './lang.js?v=85';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {
@@ -60,7 +60,9 @@ export class Input {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     let gp = null;
     for (const p of pads) if (p && p.connected) { gp = p; break; }
-    if (!gp) return;
+    // a pad that has gone (flat battery, out of the room) lets go of everything
+    // it was holding, or he runs on by himself with nobody at the controls
+    if (!gp) { for (const k in this._pad || {}) if (this._pad[k]) { this._pad[k] = false; this.release(k); } this.gp = null; return; }
     // whose pad it is decides what is drawn on the button in the bubble (cue.js)
     this.padKind = /dualsense|dualshock|playstation|wireless controller|054c/i.test(gp.id || '') ? 'ps' : 'xb'; this.gp = gp;
     const prev = this._pad || (this._pad = {});

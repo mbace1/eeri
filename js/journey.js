@@ -8,14 +8,15 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=84';
-import { craftMat, craftBox, cutMat } from './craft.js?v=84';
-import { getLayerTexture, manifestData } from './assets.js?v=84';
-import { LAYER_RECTS } from './layers.js?v=84';
-import { FolkPuppet } from './folk-cast.js?v=84';
-import { RESIDENTS, piece } from './farm-cast.js?v=84';
+import { LINE } from './levelid.js?v=85';
+import { PAL, mix } from './palette.js?v=85';
+import { craftMat, craftBox, cutMat } from './craft.js?v=85';
+import { getLayerTexture, manifestData } from './assets.js?v=85';
+import { LAYER_RECTS } from './layers.js?v=85';
+import { FolkPuppet } from './folk-cast.js?v=85';
+import { RESIDENTS, piece } from './farm-cast.js?v=85';
 
-export const LINE = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
+const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
   //            the sky        the earth in front, the grass on it, who rides along, who is on the sign
   groundworks: { sky: '#8fd0f2', earth: '#a5764c', lip: '#58b54a', folk: ['mole', 'paint'], face: 'mole' },
@@ -49,13 +50,14 @@ const LOAD = {
   farm(g) { const h = craftMat('#e5b545', 'flutecoarse'); for (const x of [-1.6, 0, 1.6]) rod(g, 0.75, 1.1, h, x, 0.75, 0, 'z'); },
 };
 
-export async function buildJourney(from, to, kid, reduced = false) {
-  const j = new Journey(from, to, kid, reduced);
+export async function buildJourney(from, to, kid, reduced = false, been = []) {
+  const j = new Journey(from, to, kid, reduced, been);
   await j.hang(); return j;
 }
 
 class Journey {
-  constructor(from, to, kid, reduced) {
+  constructor(from, to, kid, reduced, been) {
+    this.been = been;                       // every world he has finished, wherever it is on the line
     this.from = from; this.to = to; this.kid = kid; this.reduced = reduced; this.t = 0; this.d = 0; this.v = 0; this.over = false; this.turn = 0; this.toot = 0; this.puffT = 0; this.textures = [];
     // standing still, for anybody the moving is not good for: there already, and the line says so
     this.long = reduced ? 3.2 : 9.4;
@@ -138,9 +140,9 @@ class Journey {
   sign() {
     if (!document.getElementById('lineCss')) { const c = document.createElement('style'); c.id = 'lineCss'; c.textContent = CSS; document.head.appendChild(c); }
     const el = this.el = document.createElement('div'); el.id = 'line'; el.setAttribute('aria-hidden', 'true'); const a = LINE.indexOf(this.from), b = LINE.indexOf(this.to);
-    el.innerHTML = `<div class="rail"><i class="done"></i></div>${LINE.map((w, k) => { const [x, y, p, q] = RESIDENTS[OF[w].face], f = 34 / q; return `<span class="stop${k <= a ? ' been' : ''}" style="left:${k * 25}%;background-color:${OF[w].sky}"><u style="width:${p * f}px;height:34px;background-size:${2048 * f}px auto;background-position:${-x * f}px ${-y * f}px"></u><b>${k <= a ? '✓' : k + 1}</b></span>`; }).join('')}<div class="engine"></div>`;
+    el.innerHTML = `<div class="rail"><i class="done"></i></div>${LINE.map((w, k) => { const [x, y, p, q] = RESIDENTS[OF[w].face], f = 34 / q; return `<span class="stop${k <= a || this.been.includes(w) ? ' been' : ''}" style="left:${k * STEP}%;background-color:${OF[w].sky}"><u style="width:${p * f}px;height:34px;background-size:${2048 * f}px auto;background-position:${-x * f}px ${-y * f}px"></u><b>${k <= a ? '✓' : k + 1}</b></span>`; }).join('')}<div class="engine"></div>`;
     document.body.appendChild(el); document.documentElement.classList.add('travelling');
-    this.at = (k) => { const v = (a + (b - a) * k) * 25; el.querySelector('.engine').style.left = `${v}%`; el.querySelector('.done').style.width = `${v}%`; if (k >= 1) el.children[b + 1].classList.add('here'); };
+    this.at = (k) => { const v = (a + (b - a) * k) * STEP; el.querySelector('.engine').style.left = `${v}%`; el.querySelector('.done').style.width = `${v}%`; if (k >= 1) el.children[b + 1].classList.add('here'); };
     for (const n of [new URL('../assets/2d/', import.meta.url).href]) { el.querySelector('.engine').style.backgroundImage = `url("${n}train_v1.webp?v=${manifestData()?.v}")`; el.querySelectorAll('u').forEach((u) => { u.style.backgroundImage = `url("${n}residents_v1.webp?v=${manifestData()?.v}")`; }); }
     this.tap = () => { if (this.t > 0.7) this.over = true; }; addEventListener('pointerdown', this.tap);
   }

@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=84';
-import { ROOMS, LAB } from '../js/rooms.js?v=84';
+import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, PER_WORLD } from '../js/levelid.js?v=85';
+import { ROOMS, LAB } from '../js/rooms.js?v=85';
 import {
   check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=84';
+} from '../js/parts.js?v=85';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -217,7 +217,13 @@ for (const room of ROOMS) {
   ok('EERI 1-1 is the first level', slugOf(0, ROOMS.length) === 'eeri-1-1');
   ok('EERI 1-2 is the second level of world one', slugOf(1, ROOMS.length) === 'eeri-1-2');
   ok('EERI 2-1 is the first level of world two', slugOf(3, 12) === 'eeri-2-1');
-  ok('EERI 4-3 is the last of the planned twelve', slugOf(11, 12) === 'eeri-4-3');
+  ok('an old link still opens the level it was made for', ['eeri-3-1', 'eeri-4-3', 'eeri-5-2'].map((q) => parseSlug(q).index).join() === '6,11,13');
+  ok('a world that moved is written by its name', slugOf(12) === 'eeri-farm-1' && slugOf(6) === 'eeri-forest-1' && parseSlug('#eeri-night-3')?.index === 11);
+  // THE LINE: the order he meets them in, and the numbers on the screen
+  ok('every world that is built has one place on the line', [...BUILT].sort().join() === [...LINE].sort().join());
+  ok('every level comes up once, and the farm is the third world', playOrder(14).join() === '0,1,2,3,4,5,12,13,6,7,8,9,10,11' && labelOf(12) === '3-1' && labelOf(6) === '4-1' && labelOf(11) === '5-3');
+  ok('what the screen says can be typed', playOrder(14).every((i) => parseSlug(labelOf(i)).index === i));
+  ok('the Godot files keep their names', builtSlugOf(11) === 'eeri-4-3');
 
   let round = true;
   for (let i = 0; i < 12; i++) {

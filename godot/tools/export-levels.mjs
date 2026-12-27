@@ -29,7 +29,7 @@ const CHECK = process.argv.includes('--check');
 const { ROOMS } = await import(new URL('../../js/rooms.js', import.meta.url));
 const { WORLD34_ROOMS } = await import(new URL('../../js/world34-rooms.js', import.meta.url));
 const PARTS = await import(new URL('../../js/parts.js', import.meta.url));
-const { slugOf } = await import(new URL('../../js/levelid.js', import.meta.url));
+const { builtSlugOf: slugOf } = await import(new URL('../../js/levelid.js', import.meta.url));
 
 // The runtime roster, not the static one. js/world34-register.js pushes
 // worlds 3 and 4 on at RUNTIME — test/rooms.mjs was proving six of twelve

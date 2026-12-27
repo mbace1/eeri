@@ -19,13 +19,36 @@
 // that level.js exports. Fold them into rooms.js and remove this import once
 // the six layouts stop moving.
 
-import './world34-register.js?v=84';
+import './world34-register.js?v=85';
 
 // DESIGN §4.1: "A world is three levels, and a world is one backdrop set."
 export const PER_WORLD = 3;
 
-// the flat index → { world, level }, both 1-based because they are read by
-// humans and printed on the screen
+// TWO LISTS, AND THEY MEAN DIFFERENT THINGS.
+//
+// BUILT is the order the worlds were made in. A level's index is its place in
+// this list and is its name FOR EVER: saves, friends, photographs and the names
+// in js/lang.js are all kept under it. Only ever add to the end.
+//
+// LINE is the order they are PLAYED in, and the numbers on the screen come from
+// it. It is the one line to edit. Moving a world here costs nobody anything they
+// have found, because nothing is stored under it.
+export const BUILT = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
+export const LINE = ['groundworks', 'pipeworks', 'farm', 'grove', 'nightshift'];
+
+/** every level there is, first to last as he plays them; `total` is how many are built */
+export function playOrder(total) {
+  const out = [];
+  for (const w of LINE) for (let k = 0; k < PER_WORLD; k++) { const i = BUILT.indexOf(w) * PER_WORLD + k; if (i < total) out.push(i); }
+  return out;
+}
+
+/** where a level is on the line: what the screen calls it */
+export function placeOf(i) {
+  return { world: LINE.indexOf(BUILT[Math.floor(i / PER_WORLD)]) + 1, level: (i % PER_WORLD) + 1 };
+}
+
+// the flat index → { world, level }, 1-based, as the worlds were BUILT
 export function idOf(i) {
   return { world: Math.floor(i / PER_WORLD) + 1, level: (i % PER_WORLD) + 1 };
 }
@@ -37,21 +60,25 @@ export function indexOf(world, level) {
   return (world - 1) * PER_WORLD + (level - 1);
 }
 
-// The address. `eeri-1-2` rather than a bare `1-2`: a fragment gets pasted
-// into chat and read out loud on its own, and "eeri-1-2" says what it is
-// where "1-2" could be anything. The game still ACCEPTS the bare form.
+// The address. `eeri-1-2` was printed for years and is on other people's phones,
+// so with `eeri-` in front the numbers mean what they always meant: the world as
+// it was built. A world that has moved on the line is written by its name instead
+// (`eeri-farm-1`), which no moving can break.
 export const LAB_SLUG = 'lab';
+/** the old address, by number, as the worlds were built: what the Godot files are named by */
+export const builtSlugOf = (i) => `eeri-${idOf(i).world}-${idOf(i).level}`;
+const NAMES = { groundworks: 'site', pipeworks: 'pipes', grove: 'forest', nightshift: 'night', farm: 'farm' };
 export function slugOf(i, total = Infinity) {
   if (i >= total) return LAB_SLUG;              // the gizmo lab is not a level
   const { world, level } = idOf(i);
-  return `eeri-${world}-${level}`;
+  return LINE[world - 1] === BUILT[world - 1] ? `eeri-${world}-${level}` : `eeri-${NAMES[BUILT[world - 1]]}-${level}`;
 }
 
 // What the HUD and the title say. The name is the room's own; this is the
 // address printed beside it, so what you see matches what you can link to.
 export function labelOf(i, total = Infinity) {
   if (i >= total) return 'LAB';
-  const { world, level } = idOf(i);
+  const { world, level } = placeOf(i);
   return `${world}-${level}`;
 }
 
@@ -59,15 +86,18 @@ export function labelOf(i, total = Infinity) {
 //
 // Deliberately forgiving, because the failure mode is a child or a parent
 // typing it: `#eeri-1-2`, `#EERI-1-2`, `#1-2`, `eeri-1-2`, with or without
-// the `#`, all mean the same level. Anything else is null and the caller
+// the `#`. Bare numbers, `3-1`, are what somebody reads off the screen, so they
+// mean the third world on the LINE. Anything else is null and the caller
 // falls back to the first level rather than to a black screen.
 export function parseSlug(s) {
   if (typeof s !== 'string') return null;
   const t = s.trim().replace(/^#/, '').toLowerCase();
   if (!t) return null;
   if (t === LAB_SLUG) return { lab: true };
-  const m = t.match(/^(?:eeri-)?(\d+)-(\d+)$/);
+  const n = t.match(/^(?:eeri-)?([a-z]+)-(\d+)$/), w = n && BUILT.findIndex((k) => NAMES[k] === n[1] || k === n[1]);
+  if (n) { const i = w < 0 ? null : indexOf(w + 1, Number(n[2])); return i === null ? null : { index: i }; }
+  const m = t.match(/^(eeri-)?(\d+)-(\d+)$/);
   if (!m) return null;
-  const i = indexOf(Number(m[1]), Number(m[2]));
+  const at = Number(m[2]), i = indexOf(m[1] || !LINE[at - 1] ? at : BUILT.indexOf(LINE[at - 1]) + 1, Number(m[3]));
   return i === null ? null : { index: i };
 }
