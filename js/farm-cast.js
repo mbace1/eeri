@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=81';
+import { cutMat, craftMat } from './craft.js?v=82';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -17,7 +17,7 @@ export const KITBOX = {
 export const TREES = { birchLog: [8, 1398, 116, 301], birchStump: [219, 1900, 110, 98], birchTop: [576, 808, 430, 389], bush0: [252, 1398, 322, 275], bush1: [582, 1398, 308, 239], bush2: [8, 1707, 260, 185], chips: [276, 1707, 218, 112], oakTop: [8, 8, 906, 792], spruceLog: [132, 1398, 112, 298], spruceStump: [337, 1900, 106, 91], spruceTop: [185, 808, 383, 438], torn0: [8, 1900, 203, 104], torn1: [502, 1707, 186, 112], torn2: [696, 1707, 228, 112], wood: [8, 808, 169, 582] };
 const MOSS = { lump: [8, 8, 162, 265], moss: [178, 8, 276, 248], hang: [462, 8, 156, 234], toad: [626, 8, 161, 168], shelf: [795, 8, 216, 156], drip: [8, 281, 338, 113], leaves: [354, 281, 230, 107], pair: [592, 281, 126, 101] };
 // everybody who lives on a calm stretch, off art-src/tools/build-residents.py
-const RESIDENTS = { bat: [833, 784, 429, 330], beaver: [1371, 446, 405, 330], crab: [440, 446, 438, 330], drip: [886, 446, 221, 330], farmgirl: [449, 8, 225, 430], forklift: [1270, 784, 350, 330], frog: [8, 446, 424, 330], grandma: [8, 8, 211, 430], grandpa: [227, 8, 214, 430], hedgehog: [8, 784, 455, 330], mixer: [1262, 8, 351, 330], mole: [682, 8, 232, 330], moth: [471, 784, 354, 330], owl: [1115, 446, 248, 330], paint: [922, 8, 332, 330] };
+export const RESIDENTS = { bat: [833, 784, 429, 330], beaver: [1371, 446, 405, 330], crab: [440, 446, 438, 330], drip: [886, 446, 221, 330], farmgirl: [449, 8, 225, 430], forklift: [1270, 784, 350, 330], frog: [8, 446, 424, 330], grandma: [8, 8, 211, 430], grandpa: [227, 8, 214, 430], hedgehog: [8, 784, 455, 330], mixer: [1262, 8, 351, 330], mole: [682, 8, 232, 330], moth: [471, 784, 354, 330], owl: [1115, 446, 248, 330], paint: [922, 8, 332, 330] };
 // what is in the farmhouse, off art-src/tools/build-front.py
 const FURNITURE = { bed: [612, 477, 201, 141], bench: [421, 477, 183, 148], books: [262, 8, 143, 227], bunk: [495, 269, 196, 189], clock: [8, 8, 115, 253], fire: [623, 8, 186, 218], lamp: [131, 8, 123, 244], night: [254, 477, 159, 150], piano: [8, 269, 209, 200], sheepart: [255, 637, 142, 110], sofa: [8, 477, 238, 152], table: [699, 269, 158, 158], teddy: [821, 477, 109, 141], tractor: [124, 637, 123, 120], wardrobe: [413, 8, 202, 220], washing: [225, 269, 262, 196], yarn: [8, 637, 108, 127] };
 const SHEET = { farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };

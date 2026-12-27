@@ -3,8 +3,8 @@
 // (owner, 2026-12-27: "Wheels don't work on the truck"). Each scrap is swapped for
 // a wheel that is really round, with a hub you can see going round.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=81';
-import { craftMat } from './craft.js?v=81';
+import { PAL } from './palette.js?v=82';
+import { craftMat } from './craft.js?v=82';
 
 /** A pair on one axle: `r` round, `d` from outside to outside. */
 export function pair(r, d, hub = PAL.HAZARD) {

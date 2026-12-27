@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v19.3 — The train
+
+- **A train takes him to the next world.** When a world is done he waves from the cab of a
+  painted engine, out of the old set, behind a hill, and into the new one. What that world
+  makes is on the first wagon (bricks, pipes, logs, crates) and two of its folk ride on the
+  second.
+- **The whole line hangs over it**: five stations, the ones he has finished with a tick,
+  and a small engine moving along to the next.
+- Press jump, or tap, and he is there.
+
 ## v19.2 — Who works here
 
 - **No more little robots. Every world has its own folk now**, painted, on brass pins,

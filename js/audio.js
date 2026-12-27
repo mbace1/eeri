@@ -72,6 +72,9 @@ export class AudioKit {
   stomp()   { this._noise(0.08, 0.24, 320, 2); this._blip(240, 0.14, 'square', 0.18, 2.4); }
   // the machine says hello: two friendly toots. Waking up, and Ⓐ in the cab
   horn()    { this._blip(392, 0.13, 'triangle', 0.3); setTimeout(() => this._blip(523, 0.24, 'triangle', 0.3), 150); }
+  // the train: two low notes on a reed, and a breath of steam for every puff
+  toot()    { for (const [f, at] of [[247, 0], [330, 0], [247, 260], [330, 260]]) setTimeout(() => this._blip(f, at ? 0.5 : 0.16, 'triangle', 0.17, 0.98), at); this._noise(0.12, 0.07, 1400); }
+  chuff(k = 1) { this._noise(0.09, 0.05 + 0.05 * k, 900); this._blip(95, 0.08, 'sine', 0.1 * k, 0.8); }
   // something silly comes out of the dirt: a slide up, higher every time
   found(n = 1) { this._blip(260 + n * 90, 0.2, 'triangle', 0.3, 2.2); setTimeout(() => this._blip(620 + n * 140, 0.16, 'square', 0.12), 130); }
   // somebody climbs out of a box: five little steps up, one per syllable

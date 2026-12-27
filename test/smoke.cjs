@@ -1342,7 +1342,12 @@ s.listen(0, '127.0.0.1', async () => {
   // `placeholder` because the gap is in the tour, not in the asset, and
   // finding it again the hard way is worth more than one `goSite`.
   for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift'], [12, 'farm']]) {
-    await p.evaluate((n) => window.__eeri.debug.goSite(n), i);
+    await p.evaluate((n) => { window.__eeri.debug.goSite(n, n === 3); }, i);
+    // …once by train, which is how he gets there (test/journey.cjs looks at the ride itself)
+    if (i === 3) {
+      ok('the train comes for him', await p.waitForFunction(() => window.__eeri.debug.journey()?.t > 1, null, { timeout: ms(30000) }).then(() => true).catch(() => false));
+      await p.evaluate(() => window.__eeri.debug.press('jump')); await p.waitForFunction(() => !window.__eeri.debug.journey(), null, { timeout: ms(20000) }).catch(() => {}); await p.evaluate(() => window.__eeri.debug.release('jump'));
+    }
     const got = await p.waitForFunction(
       ([n, w]) => window.__eeri.site() === n && window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
       [i, want], { timeout: ms(15000) }).then(() => true).catch(() => false);

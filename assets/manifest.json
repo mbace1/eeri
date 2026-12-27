@@ -1,5 +1,5 @@
 {
-  "v": 42,
+  "v": 43,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -744,6 +744,11 @@
       "file": "2d/folk_v1.webp",
       "status": "live",
       "_note": "the ones who live and work in each world, in parts (js/folk-cast.js), from approved pictures"
+    },
+    "train": {
+      "file": "2d/train_v1.webp",
+      "status": "live",
+      "_note": "the engine that takes him from one world to the next, and one of its wheels (js/journey.js), from an approved picture"
     },
     "residents": {
       "file": "2d/residents_v1.webp",

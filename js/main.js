@@ -9,57 +9,58 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=81';
-import { Input } from './input.js?v=81';
-import { Level, ROOMS, LAB } from './level.js?v=81';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=82';
+import { Input } from './input.js?v=82';
+import { Level, ROOMS, LAB } from './level.js?v=82';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=81';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=81';
-import { Camera } from './camera.js?v=81';
-import { buildKidModel, Kid, Player } from './kid.js?v=81';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=81';
-import { buildCraneModel, Crane } from './crane.js?v=81';
-import { Cue } from './cue.js?v=81';
-import { Stage } from './stage.js?v=81';
-import { Magic } from './magic.js?v=81';
-import { Magical } from './rules.js?v=81';
-import { Ball } from './ball.js?v=81';
-import { Buried } from './buried.js?v=81';
-import { EVENTS } from './world-events.js?v=81';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=81';
-import { Nap } from './sleep.js?v=81';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=81';
-import { buildPickerModel, Picker } from './picker.js?v=81';
-import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=81';
-import { buildHayModel, overgrown } from './farm-cast.js?v=81';
-import { buildWasherModel, Washer } from './washer.js?v=81';
-import { buildFlattenerModel } from './flattener.js?v=81';
-import { SawBench, SteamVent } from './robots.js?v=81';
-import { Folk } from './folk.js?v=81';
-import { Hoist } from './hoist.js?v=81';
-import { Plank } from './plank.js?v=81';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=81';
-import { WreckingBall } from './hazards.js?v=81';
-import { AudioKit } from './audio.js?v=81';
-import { goldStar } from './gizmos.js?v=81';
-import { buildBoard } from './board.js?v=81';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=81';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=81';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=81';
-import { FXPool, attach as attachFX } from './fx.js?v=81';
-import { t as tr } from './lang.js?v=81';
-import { showIntro } from './intro.js?v=81';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=81';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=81';
-import { save } from './save.js?v=81';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=81';
-import { Doodles } from './doodles.js?v=81';
-import { padCard, padCardOpen } from './padcard.js?v=81';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=81';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=81';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=81';
+} from './pieces.js?v=82';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=82';
+import { Camera } from './camera.js?v=82';
+import { buildKidModel, Kid, Player } from './kid.js?v=82';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=82';
+import { buildCraneModel, Crane } from './crane.js?v=82';
+import { Cue } from './cue.js?v=82';
+import { Stage } from './stage.js?v=82';
+import { Magic } from './magic.js?v=82';
+import { Magical } from './rules.js?v=82';
+import { Ball } from './ball.js?v=82';
+import { Buried } from './buried.js?v=82';
+import { EVENTS } from './world-events.js?v=82';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=82';
+import { Nap } from './sleep.js?v=82';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=82';
+import { buildPickerModel, Picker } from './picker.js?v=82';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=82';
+import { buildHayModel, overgrown } from './farm-cast.js?v=82';
+import { buildWasherModel, Washer } from './washer.js?v=82';
+import { buildFlattenerModel } from './flattener.js?v=82';
+import { SawBench, SteamVent } from './robots.js?v=82';
+import { buildJourney } from './journey.js?v=82';
+import { Folk } from './folk.js?v=82';
+import { Hoist } from './hoist.js?v=82';
+import { Plank } from './plank.js?v=82';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=82';
+import { WreckingBall } from './hazards.js?v=82';
+import { AudioKit } from './audio.js?v=82';
+import { goldStar } from './gizmos.js?v=82';
+import { buildBoard } from './board.js?v=82';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=82';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=82';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=82';
+import { FXPool, attach as attachFX } from './fx.js?v=82';
+import { t as tr } from './lang.js?v=82';
+import { showIntro } from './intro.js?v=82';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=82';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=82';
+import { save } from './save.js?v=82';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=82';
+import { Doodles } from './doodles.js?v=82';
+import { padCard, padCardOpen } from './padcard.js?v=82';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=82';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=82';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=82';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -1112,7 +1113,17 @@ async function boot() {
     document.body.appendChild(b);
   }
 
-  async function goSite(i) {
+  // THE TRAIN to the next world: the room is built already, and nobody has seen it yet
+  let journey = null;
+  async function ride(from, to) {
+    journey = await buildJourney(from, to, kid, REDUCED); journey.frame(camera.aspect);
+    const there = new Promise((res) => { journey.there = res; });
+    await veil(false); await there; await veil(true);
+    const j = journey; journey = null; j.dispose(); scene.add(kid.group);
+    for (const k of ['jump', 'action', 'menu']) input.take(k);
+  }
+
+  async function goSite(i, train = false) {
     transitioning = true;
     clearTimeout(curtain);
     // one thing at a time: a world's end has its own card, still up
@@ -1121,7 +1132,7 @@ async function boot() {
     // the lights go down BEFORE the old room is torn out, so the tear-out
     // and every model still in flight happen where nobody can see them
     await veil(true);
-    const old = site;
+    const old = site, was = worldOf(siteIndex);
     site = await buildSite(i);
     siteIndex = i;
     scene.remove(old.group);
@@ -1172,6 +1183,7 @@ async function boot() {
     // the camera CUTS — a slow pan across a rebuilt world is a lie about geography
     if (!making) cam.setSite(site.def);
     cam.cut(making ? bayMid(bay) : player.x, player.y + 3);
+    if (train && was !== world) await ride(was, world);
     magic.fold();
     // …and the lights come up on the room already built and already framed.
     // `transitioning` is only cleared after that, because it is what the
@@ -1369,7 +1381,7 @@ async function boot() {
       flatten: () => site.sheet?.flatten(),
       asleep: () => site.events.find((e) => e.next)?.next() ?? null,
       drain: () => site.flooded?.drain(),
-      goSite: (i) => goSite(i),
+      goSite: (i, train) => goSite(i, train), journey: () => journey?.debug() ?? null,
       tris: () => renderer.info.render.triangles,
       // the 2D contract, computed rather than written down twice — the gate
       // checks assets/README.md (what an artist paints to) against this
@@ -1522,6 +1534,14 @@ async function boot() {
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
       renderer.render(scene, camera);
+      return;
+    }
+
+    if (journey) {
+      if (input.take('jump') || input.take('action') || input.take('menu')) journey.skip();
+      journey.frame(camera.aspect); journey.update(dt, audio);
+      if (journey.over) journey.there();
+      renderer.render(journey.scene, journey.camera);
       return;
     }
 
@@ -2028,7 +2048,7 @@ async function boot() {
       // seconds rather than 2.6 — there is something to look at now.
       if (siteIndex < LAST_LEVEL) {
         runBolts += collected;
-        curtain = setTimeout(() => goSite(siteIndex + 1), 4000);
+        curtain = setTimeout(() => goSite(siteIndex + 1, true), 4000);
       } else curtain = setTimeout(() => finale(done), 4000);
     }
 

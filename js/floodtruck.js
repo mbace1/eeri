@@ -7,9 +7,9 @@
 // Near something that is asleep the lamp leans toward it by itself, a little. A
 // child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=81';
-import { craftMat, craftBox } from './craft.js?v=81';
-import { Truck } from './picker.js?v=81';
+import { PAL, mix } from './palette.js?v=82';
+import { craftMat, craftBox } from './craft.js?v=82';
+import { Truck } from './picker.js?v=82';
 
 export const BEAM = { up: 1.05, down: -1.12, speed: 0.95, wide: 0.15, long: 17 };
 const S = 1.6, HEAD = [0.24, 1.98];
