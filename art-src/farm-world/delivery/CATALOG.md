@@ -45,3 +45,14 @@ Approved building kits U01–U03 (27 December 2026):
 - `kits/mill-wall.png` — 1024×1024 RGB, honey-brown split logs with bark and visible log ends; 2×2 repeat checked, slight handmade edge variation.
 - `kits/mill-roof.png` — 1024×1024 RGB, layered moss-green and brown wood shingles; 2×2 repeat checked, slight handmade edge variation.
 - `kits/mill-pieces.png` — 1536×1024 RGBA, eight isolated items, ≥52 px between components; green sliding door open/shut, window, rounded-tooth saw sign, log post, trim, chimney, planks.
+
+Approved pressure washer packs W01 and W02 (27 December 2026):
+
+- `machines/washer-front.png` — 1024×1024 RGB, blue four-wheel toy washer, transparent half-full tank, yellow hose reel, two-joint roof arm and orange nozzle; grey studio reference for 3D modelling.
+- `machines/washer-side.png` — 1536×1024 RGB, right-facing matched orthographic side elevation with blank side window, two visible wheels, grey background.
+- `machines/washer-hose.png` — 1536×1024 RGBA, eight separate cutouts, full/empty blue reel, repeatable square-ended yellow hose, fitting, two nozzles, pump handle and gauge.
+- `farm/water-jet.png` — 1536×1024 RGBA, eight groups: straight square-ended repeatable jet, fan, splash, drops, foam, bubbles, rainbow and puddle.
+- `farm/mud.png` — 1536×1024 RGBA, eight mud groups with 15 separated components including small splats and handprint digits.
+- `farm/muddy-clean.png` — 1536×1024 RGBA, four muddy/clean pairs, ≥68 px separation; matching outer dimensions within 1–6 px, align pivots when extracting.
+- `farm/wall-pictures.png` — 1536×1024 RGBA, six hand-painted cream cardstock pictures, repacked with ≥95 px horizontal gutters and generous vertical separation.
+- `works/wash-bay.png` — 1536×1024 RGBA, six separate cutouts: nozzle arch, upright and horizontal felt brushes, curtain, grate and bucket stack.
