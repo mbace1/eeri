@@ -1,15 +1,20 @@
 # Farm world, train and forest machines: art brief
 
-**What this is.** A shopping list of 115 pictures for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
+> **27 December: the five test pictures are approved.** They are exactly right. Go on with the rest, no need to stop and ask. There is also a [second list](PROMPTS-2.md) with 111 more pictures, farm first.
+>
+> ![Approved](examples/11-approved-farm.jpg)
+
+**What this is.** Two shopping lists, 226 pictures in all, for *Eeri*, a platform game for a six-year-old. Everything in the game looks handmade out of paper, felt, card and wood. This brief says what to make, how it must look, and how to hand it back so it drops straight into the game.
 
 **Who it is for.** Whoever makes the pictures (a person or an image model). You do not need to know the code. Please do not change any code.
 
 **How to use it**
 
 1. Look at the pictures in [`examples/`](examples/). They are the real target.
-2. Make the **five test pictures** at the top of [`PROMPTS.md`](PROMPTS.md). Stop there and show them.
-3. When the look is right, make the rest, pack by pack, in the order below.
-4. Put the files in `art-src/farm-world/delivery/`, under the names given with each prompt.
+2. The five test pictures are done and approved. Copy their look.
+3. Make the rest pack by pack, in the order in part 7. Upload after every pack, so that we can start using it.
+4. Every picture has a ready prompt, in [`PROMPTS.md`](PROMPTS.md) (packs A to H) or [`PROMPTS-2.md`](PROMPTS-2.md) (packs I to T).
+5. Put the files in `art-src/farm-world/delivery/`, under the names given with each prompt.
 
 ---
 
@@ -70,6 +75,19 @@ Red is for the barn, the tractor and things you can use. Keep big background pie
 | **1. The farmyard** | Hens, a goat on a cart, the first lost piglets. The rooster wakes everybody. | The tractor pulls a stump, and the whole hay wagon rolls free with him on it | Tractor |
 | **2. The big field** | Tall wheat to run through, sheep to bounce on, a pond with ducklings as stepping stones | The harvester fells a wall of wheat, and bales pop out behind it as steps | Combine harvester |
 | **3. The new barn** | Up the windmill, over the stable roofs, along the beams of the barn | Round bales stacked into a stair, then the roof goes on and all the animals walk in | Bale loader |
+
+**What he meets, from left to right.** This is what every farm picture is for.
+
+| Level 1. The farmyard | Level 2. The big field | Level 3. The new barn |
+|---|---|---|
+| The rooster sleeps on the weathercock: hit it with the ball and the farm wakes up | He runs through tall wheat, only the cap shows | Up inside the windmill on the big cog wheels |
+| Hens lay big eggs that he can stand on | Sheep line up and he bounces across on their backs | He rides a sail round to the top |
+| A goat stands in the way: throw it a cabbage | Water the beanstalk with the sprinkler and climb it | Over the stable roof, and in through the hayloft door |
+| Into the henhouse and out through the roof | Ducklings are stepping stones over the pond | The cat jumps off the rope and the hay lift comes down |
+| Down the well in the bucket, up again with a piglet | The cow carries him through the mud | The bale loader stacks a stair of round bales |
+| **The tractor pulls the stump and the hay wagon rolls free** | **The harvester fells the whole field, bales pop out as steps** | **The barn goes up, all the animals walk in, and the patchwork balloon lifts off** |
+
+![How the pieces come together](examples/12-farm-in-the-game.jpg)
 
 ### A. Animals
 
@@ -215,22 +233,45 @@ He walks in through the door at the bottom, climbs up inside from shelf to shelf
 
 ---
 
-## 7. Order and amount
+## 7. More farm, rooms, forest animals and new machines
 
-| Pack | Pictures |
+All of these have ready prompts in [`PROMPTS-2.md`](PROMPTS-2.md).
+
+| Pack | What is in it | Why the game wants it |
+| --- | --- | --- |
+| **I. Things to pick up and throw** | apples, cabbage, corn, eggs, cheese, wool balls, a chick, a basket that fills up, a beanstalk in five sizes | Something to carry, count and throw. The beanstalk is a ladder he grows himself. |
+| **J. Things to climb and ride** | hay lift, waterwheel, windmill seat, seesaw, well, sprinkler, tyre swing, apple crates, hay trampoline, hot-air balloon, the barn in pieces | The farm needs its own ways up and down, not the building site's. |
+| **K. Little farm robots** | wheelbarrow, watering can, milk churn, lawnmower, scarecrow | The small ones he meets on the way. Each says what it is by its shape. |
+| **L. Small life** | butterflies, bees, birds, hedgehog, snail, mouse, frogs, fish | They fly up and hop away as he runs past. This is what makes a place feel alive. |
+| **M. Paper things on strings** | sun, kite, swallow, rain cloud, rainbow, moon | They hang over the stage, as in the other worlds. |
+| **N. Ground, edges and water** | grass, stubble, tall wheat, furrows, vegetables, mud, pond, stone wall, hill | Everything he runs on. Must repeat with no seam. |
+| **O. Big backgrounds, and close to the eye** | three skies, patchwork fields, tree line, far windmill, dark shapes at the front | Depth: far things behind, dark things sliding past in front. |
+| **P. Rooms he can go into** | barn, kitchen, stable, henhouse, windmill, and four rooms for the other worlds | New in the game: he walks in, the front fades away, and he climbs up inside. |
+| **Q. Forest animals** | moose, bear cub, fox, hare, squirrel, badger | The forest has no friends in it yet. |
+| **R. New looks for his machines** | crane, pump truck, loader, cherry picker, floodlight truck, side views of excavator and roller | They look old beside your tree feller. |
+| **S. Finish lines and prizes** | a gate for each world, felt badges, farm treasures, train tickets | The end of a level should look like the world it is in. |
+| **T. Whole pictures** | covers for the farm, the train and the giant tree | Title screens and the trailer. |
+
+![A room is three pictures](examples/13-a-room-is-three-pictures.jpg)
+
+### Order
+
+1. **A. Animals** and **E. Train** (the rest of them)
+2. **B. Farm machines**, **C. Scenery**, **D. Ground**
+3. **I, J, K, L, M, N, O**: the rest of the farm
+4. **F, G, H**: forest machines, saw mill, giant tree
+5. **P. Rooms**, the five farm rooms first
+6. **R, Q, S, T**
+
+**One change to a picture we have:** the tree feller needs a big round saw blade with rounded teeth, easy to see, under its claws. Please make the side view with it, and the turned picture once more as `machines/treefeller-front-v2.png`.
+
+| Packs | Pictures |
 | --- | --- |
-| **Five test pictures first** | 5, counted below too |
-| A. Animals | 22 |
-| B. Farm machines he rides | 6 |
-| C. Farm scenery | 30 |
-| D. Farm ground and buried finds | 6 |
-| E. The train | 28 |
-| F. Forest machines he rides | 6 |
-| G. Working buildings and machines that stand still | 10 |
-| H. The giant tree | 7 |
-| **All** | 115 |
-
-If time is short, make A, E and F first. They are what he asked for.
+| A to H, first list | 115 (5 done) |
+| I to O, more farm | 54 |
+| P, rooms (10 farm, 12 other worlds) | 22 |
+| Q to T | 35 |
+| **All** | **226** |
 
 ## 8. Handing it back
 
@@ -244,6 +285,7 @@ art-src/farm-world/delivery/
   train/        engine-parts.png  engine-whole.png ...
   map/          map-table.png  map-farm.png ...
   giant-tree/   tree-outside.png ...
+  farm/ robots/ life/ hang/ sky/ inside/ prizes/ covers/   the second list
 ```
 
 Add `delivery/CATALOG.md` with one line per file: name, what it is, and anything you had to change. Only add files inside `art-src/farm-world/delivery/`. Do not touch `assets/`, `js/` or `assets/manifest.json`; the pieces are fitted into the game afterwards.

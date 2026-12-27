@@ -6,7 +6,7 @@ If a tool cannot make a see-through background, ask for one flat colour, bright 
 
 ## First: five test pictures
 
-Make these five, then stop and show them. Everything else copies their look.
+**Done and approved.** Everything else copies their look: put these five beside each new picture and compare. More prompts are in [`PROMPTS-2.md`](PROMPTS-2.md).
 
 1. `animals/sheep-parts.png`
 2. `animals/sheep-whole.png`
@@ -779,7 +779,7 @@ A railway signal with two states laid out apart: arm down with a red lamp, arm u
 `machines/treefeller-front.png`
 
 ```text
-A dark green forestry harvester on six chunky black wheels, with a thick two-part arm carrying a yellow head that has two curved gripping claws, two feed rollers and a round saw guard. A chunky toy for a six-year-old, made of smooth matte moulded plastic: thick rounded parts, big simple shapes, nothing thin or spindly. A friendly face on the windscreen: two dark upright oval eyes and a small dark smile on a cream panel. One orange warning light on the roof. The whole machine in frame, turned about 30 degrees so that its front and its side both show, FACING LEFT, seen from slightly above. Every moving part stands clear of the parts beside it, with air between them. Plain light grey background, soft even light, only a very faint shadow. No driver, no dirt, no scratches, no rust, no text, no numbers, no logos. PNG, 1024 x 1024.
+A dark green forestry harvester on six chunky black wheels, with a thick two-part arm carrying a yellow head that has two curved gripping claws, two feed rollers and, under them, one big round silver saw blade with rounded teeth, clearly visible, with a small orange guard. A chunky toy for a six-year-old, made of smooth matte moulded plastic: thick rounded parts, big simple shapes, nothing thin or spindly. A friendly face on the windscreen: two dark upright oval eyes and a small dark smile on a cream panel. One orange warning light on the roof. The whole machine in frame, turned about 30 degrees so that its front and its side both show, FACING LEFT, seen from slightly above. Every moving part stands clear of the parts beside it, with air between them. Plain light grey background, soft even light, only a very faint shadow. No driver, no dirt, no scratches, no rust, no text, no numbers, no logos. PNG, 1024 x 1024.
 ```
 
 ### Tree feller: from the side
@@ -787,7 +787,7 @@ A dark green forestry harvester on six chunky black wheels, with a thick two-par
 `machines/treefeller-side.png`
 
 ```text
-A dark green forestry harvester on six chunky black wheels, with a thick two-part arm carrying a yellow head that has two curved gripping claws, two feed rollers and a round saw guard. The same machine, same colours, seen exactly from the side, FACING RIGHT, camera level and square to it, no perspective, wheels are perfect circles. Plain light grey background, even light. PNG, 1536 x 1024.
+A dark green forestry harvester on six chunky black wheels, with a thick two-part arm carrying a yellow head that has two curved gripping claws, two feed rollers and, under them, one big round silver saw blade with rounded teeth, clearly visible, with a small orange guard. The same machine, same colours, seen exactly from the side, FACING RIGHT, camera level and square to it, no perspective, wheels are perfect circles. Plain light grey background, even light. PNG, 1536 x 1024.
 ```
 
 ### Log loader: picture for the 3D model
