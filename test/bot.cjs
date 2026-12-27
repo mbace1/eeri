@@ -165,6 +165,7 @@ module.exports.BOT = `async (budgetMs) => {
         const T = q.t;
         while (q.t - T < 14 && q.y < up.top - 0.25 && Date.now() - t0 < budgetMs) {
           const dx = up.x - q.x;
+          if (!up.climb && q.y > up.from + 2.4) break;       // it has him: now steer
           E.debug[dx > 0.3 ? 'press' : 'release']('right'); E.debug[dx < -0.3 ? 'press' : 'release']('left');
           E.debug[up.climb && Math.abs(dx) < 0.6 ? 'press' : 'release']('up');
           await sleep(16);

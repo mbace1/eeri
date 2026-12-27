@@ -58,7 +58,7 @@ const WOODS = [[94, 0], [99, 3.4], [102, 3.4], [105, 1.4], [109, 4.4], [112, 4.4
 const DOWN = [[121, 6], [123, 6], [132, 0]];
 const RAMP = [[116, 5], [118, 5], [126.5, 0]];
 const DARK_A = [[95, 0], [99, 3], [100, 3], [104, 0]];
-const PARADE = [[107, 5], [109, 5], [118.5, 0]];
+const PARADE = [[107, 4], [109, 4], [118.5, 0]];
 const DARK_B = [[109, 0], [115, 4.4], [117, 4.4], [124, 0]];
 
 export const WORLD34_ROOMS = [
@@ -443,7 +443,7 @@ export const WORLD34_ROOMS = [
 
       // 4 · THE PARADE ── every light is on, and all of it is his
       tarp(94, 96, GROUND - 1), boltCol(95, 6, 8),
-      girderBeam(98, 106, 8), hopper(99, 105, 9), boltRun(10, 99, 105),
+      girderBeam(98, 106, 7), hopper(99, 105, 8), boltRun(9, 99, 105),
       bulbs(96.5, 121.5, 13.6, [0, 1e3]),
       hill(...PARADE), boltHill(PARADE, 108, 117),
       flagAt(122.5, true),

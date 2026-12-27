@@ -263,8 +263,8 @@ export const ROOMS = [
       // ── 5 · THE TOP OF IT ── thrown up on to the steel, up again, along the
       // very top, and all the way down the mountain to the flag
       tarp(95, 97, GROUND - 1), boltCol(96, 6, 8),
-      girderBeam(99, 104, 8), boltRun(10, 99, 104),
-      ladder(105, 9, 12), girderBeam(106, 114, 12),
+      girderBeam(99, 104, 7), boltRun(9, 99, 104),
+      ladder(105, 4, 12), girderBeam(106, 114, 12),
       robot(107, 113, 'hopper', 13), boltRun(14, 107, 113),
       golden(15, [110]),
       hill(...MOUNTAIN), boltHill(MOUNTAIN, 118, 121),

@@ -184,7 +184,7 @@ srv.listen(0, '127.0.0.1', async () => {
       const part = { position: { set: nop }, rotation: {}, scale: { setScalar: nop, set: nop }, material: {} };
       const stub = { group: part, shadow: part, face: 1, setFace: nop, pose: nop, act: nop };
       const world = (solid) => {
-        const l = Object.create(Level.prototype);
+        const l = Object.create(Level.prototype); l.hills = [];
         l.solidCell = (c, cy) => cy < 0 || solid(c, cy);
         l.platforms = []; l.def = {};
         for (const k of ['climbable', 'tarpAt', 'beltAt', 'waterAt']) l[k] = () => false;
