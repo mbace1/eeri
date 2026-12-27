@@ -1381,27 +1381,23 @@ s.listen(0, '127.0.0.1', async () => {
       missed.length === 0);
   }
 
-  // THE TELL HAS TO BE BIG ENOUGH TO SEE. DESIGN §3 says the telegraph IS the
-  // enemy design, and on a skinned rig it is a lamp parented to the `Head`
-  // BONE — which is not in world units. Meshy rigs bones at about 1/90 scale,
-  // so the first wiring of this produced a tell 0.002 tiles across on all
-  // three skinned enemies: present in the graph, invisible on the screen, and
-  // unreachable by every other check here. Measured in WORLD units off the
-  // live scene, which is the only place the answer exists.
+  // THE TELL HAS TO BE BIG ENOUGH TO SEE. DESIGN §3 says the telegraph IS the enemy design.
+  // It was a lamp on a robot's head; the folk (js/folk.js) do it with the whole body, so that
+  // is what is measured: one of each is stepped by hand, and before he goes anywhere he has to
+  // have gathered himself, for long enough and by enough to see from across a room.
   {
-    const tells = await p.evaluate(async () => {
-      const THREE = await import('three');
-      const out = [];
-      window.__eeri.scene.traverse((o) => {
-        if (o.name !== 'tell') return;
-        const b = new THREE.Box3().setFromObject(o);
-        out.push(+(b.max.y - b.min.y).toFixed(4));
-      });
+    const tells = await p.evaluate(() => {
+      const R = window.__eeri.debug.Robot(), level = window.__eeri.debug.levelObj(), out = {}, was = level.world;
+      for (const [world, kind] of [['groundworks', 'skitter'], ['pipeworks', 'hopper'], ['grove', 'skitter'], ['nightshift', 'skitter'], ['grove', 'hopper']]) {
+        level.world = world; const r = new R(window.__eeri.debug.roomGroup(), level, { c0: 8, c1: 12, kind }); level.world = was;
+        let told = 0, least = 9, went = false; const at = { x: r.x + 1.6, y: r.y, grounded: true };
+        for (let k = 0; k < 400 && !went; k++) { r.update(1 / 60, at, false); if (['crouch', 'wind', 'notice'].includes(r.state)) { told++; least = Math.min(least, r.pup.g.scale.y); } went = told > 5 && ['hop', 'lunge'].includes(r.state); }
+        out[r.who] = { told, least: +least.toFixed(2), went, tall: +(r.pup.h || 0).toFixed(2) }; r.group.removeFromParent(); r.shadow?.removeFromParent();
+      }
       return out;
     });
-    ok(`every enemy tell is a visible size (${tells.length} found, smallest ${Math.min(...tells, Infinity)} tiles)`,
-      tells.length > 0 && Math.min(...tells) > 0.08,
-      tells.length ? 'smallest ' + Math.min(...tells) : 'no tell in the scene at all');
+    const bad = Object.entries(tells).filter(([, q]) => !(q.went && q.told >= 14 && q.least < 0.93 && q.tall > 0.4)).map(([n]) => n);
+    ok('every one of the folk gathers himself before he goes, and it shows', Object.keys(tells).length === 5 && !bad.length, JSON.stringify(tells));
   }
 
   // A DECLARED HEIGHT HAS TO BE THE HEIGHT YOU GET. `height` is in tiles and
