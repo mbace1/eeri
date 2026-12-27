@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=79';
-import { ROOMS, LAB } from '../js/rooms.js?v=79';
+import { slugOf, parseSlug, PER_WORLD } from '../js/levelid.js?v=80';
+import { ROOMS, LAB } from '../js/rooms.js?v=80';
 import {
   check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=79';
+} from '../js/parts.js?v=80';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -129,7 +129,7 @@ for (const room of ROOMS) {
     `${c.bolts.length} bolts, ${c.golden.length} golden`);
 
   ok(`${room.name}: has a midway checkpoint`, !!c.checkpoint
-    && c.checkpoint.x > c.w * 0.3 && c.checkpoint.x < c.w * 0.7,
+    && c.checkpoint.x > c.w * 0.24 && c.checkpoint.x < c.w * 0.7 && c.checkpoints.length === 2 && c.checkpoints[1].x > c.w * 0.5 && c.checkpoints[1].x < c.w * 0.75,
     c.checkpoint ? `x=${c.checkpoint.x} (${Math.round((c.checkpoint.x / c.w) * 100)}%)` : 'none');
 
   ok(`${room.name}: ends in a ${c.finish.kind} past everything in it`,

@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v19.0';
+export const VERSION = 'v19.1';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -84,7 +84,7 @@ export const STRINGS = {
     blueprint: 'BLUEPRINT',
     built: 'you built',
     builtDone: 'finished, and the lights are on',
-    checkpoint: 'CHECKPOINT',
+    checkpoint: 'CHECKPOINT', hello: 'HI!',
     siteClear: 'SITE CLEAR',
     // the in-play prompts. A prompt never names a key (DESIGN §5) —
     // a key name is no help to a thumb or a pad, and the glyphs are
@@ -161,7 +161,7 @@ export const STRINGS = {
     builtDone: 'valmis, ja valot palavat',
     bolts: 'pultit',
     golden: 'kultapultit',
-    checkpoint: 'VÄLIPISTE',
+    checkpoint: 'VÄLIPISTE', hello: 'HEI!',
     siteClear: 'TYÖMAA VALMIS',
     // the in-play prompts. A prompt never names a key (DESIGN §5) —
     // a key name is no help to a thumb or a pad, and the glyphs are
@@ -241,7 +241,7 @@ export const STRINGS = {
     builtDone: 'かんせい。あかりがついた',
     bolts: 'ボルト',
     golden: '金のボルト',
-    checkpoint: 'チェックポイント',
+    checkpoint: 'チェックポイント', hello: 'やあ!',
     siteClear: 'げんば クリア',
     // the in-play prompts. A prompt never names a key (DESIGN §5) —
     // a key name is no help to a thumb or a pad, and the glyphs are

@@ -638,7 +638,7 @@ export function compile(room) {
     bolts: [], golden: [], blueprint: null, pits: [], shots: [], machines: [], robots: [], hazards: [],
     pieces: [], obstacles: [], ladders: [], belts: [], tarps: [], water: [], pipes: [], hoists: [], planks: [],
     crates: [], tunnels: [], lids: [], loose: [], dominoes: [], runaways: [], events: [], tower: null,
-    ball: null, checkpoint: null, flag: null,
+    ball: null, checkpoint: null, checkpoints: [], flag: null,
     spawn: { kid: { x: 4.5, y: GROUND }, machines: {} },
     exit: { x: W - 4, y: GROUND },
   };
@@ -669,7 +669,7 @@ export function compile(room) {
     if (p.event) out.events.push(p.event);
     if (p.tower) out.tower = p.tower;
     if (p.drained) (out.drained ||= []).push(p.drained);
-    if (p.checkpoint) out.checkpoint = p.checkpoint;
+    if (p.checkpoint) { out.checkpoint ||= p.checkpoint; out.checkpoints.push(p.checkpoint); }
     if (p.flag) out.flag = p.flag;
     if (p.shot) out.shots.push(p.shot);
     if (p.spawnKid) out.spawn.kid = { x: p.spawnKid.x, y: p.spawnKid.y };
@@ -717,9 +717,9 @@ export function compile(room) {
 // and reports the first thing that stops you — with the numbers, so the fix
 // is obvious rather than a guess.
 
-// The level's own counts (DESIGN §4.2; 120 since the levels got longer, v18.2). `x/120` is the level's completion
+// The level's own counts (DESIGN §4.2; 120 since the levels got longer, v18.2; 140 with the calm stretch, v19.1). `x/140` is the level's completion
 // figure, so a level with 97 bolts in it is a level whose HUD lies.
-export const LEVEL = { bolts: 120, golden: 3 };
+export const LEVEL = { bolts: 140, golden: 3 };
 
 // How far above a standable surface a bolt can hang and still be taken: the
 // jump apex (2.65) plus the collect radius, minus a margin, in tiles.
@@ -1029,11 +1029,9 @@ export function check(room) {
     note(`${r.name}: no checkpoint — dying has to cost the middle of a level, not the whole of it`);
   } else {
     const f = r.checkpoint.x / W;
-    if (f < 0.3 || f > 0.7) note(`${r.name}: the checkpoint at x=${r.checkpoint.x} is ${Math.round(f * 100)}% `
+    if ((f < 0.3 && r.checkpoints.length < 2) || f > 0.7) note(`${r.name}: the checkpoint at x=${r.checkpoint.x} is ${Math.round(f * 100)}% `
       + 'through the room — a midway gate belongs between 30% and 70%');
-    if (!solidAt(Math.floor(r.checkpoint.x), GROUND - 1)) {
-      note(`${r.name}: the checkpoint at x=${r.checkpoint.x} has no ground under it`);
-    }
+    for (const c of r.checkpoints) if (!solidAt(Math.floor(c.x), GROUND - 1)) note(`${r.name}: the checkpoint at x=${c.x} has no ground under it`);
   }
 
   // the way it ends

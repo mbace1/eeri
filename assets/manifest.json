@@ -725,6 +725,26 @@
       "status": "live",
       "_note": "the barn: corrugated card in rows"
     },
+    "farm_home": {
+      "file": "2d/farm_home_v1.webp",
+      "status": "live",
+      "_note": "what is in the farmhouse (js/land-events.js), from approved pictures"
+    },
+    "livingroom": {
+      "file": "2d/livingroom_v1.webp",
+      "status": "live",
+      "_note": "the farmhouse, downstairs: wallpaper"
+    },
+    "bedroom": {
+      "file": "2d/bedroom_v1.webp",
+      "status": "live",
+      "_note": "the farmhouse, upstairs: wallpaper"
+    },
+    "residents": {
+      "file": "2d/residents_v1.webp",
+      "status": "live",
+      "_note": "who says hello on the calm stretches (js/rest-events.js), from approved pictures"
+    },
     "trees": {
       "file": "2d/trees_v2.webp",
       "status": "live",

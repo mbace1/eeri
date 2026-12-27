@@ -461,7 +461,7 @@ s.listen(0, '127.0.0.1', async () => {
   // ---- the level's own furniture --------------------------------------
   const counts = await p.evaluate(() => window.__eeri.debug.counts());
   ok('the HUD counts THIS level: a hundred and twenty bolts and three golden',
-    counts.ofBolts === 120 && counts.ofGolden === 3, JSON.stringify(counts));
+    counts.ofBolts === 140 && counts.ofGolden === 3, JSON.stringify(counts));
 
   const cp = await p.evaluate(() => window.__eeri.debug.checkpoint());
   ok('the level has a midway checkpoint, and it starts unlit', cp && !cp.lit, JSON.stringify(cp));
@@ -671,7 +671,7 @@ s.listen(0, '127.0.0.1', async () => {
   // again with the level rather than running on across the job
   const c2 = await p.evaluate(() => window.__eeri.debug.counts());
   ok('the bolt count is the LEVEL\'s, and starts again with it',
-    c2.bolts === 0 && c2.ofBolts === 120, JSON.stringify(c2));
+    c2.bolts === 0 && c2.ofBolts === 140, JSON.stringify(c2));
 
   // ---- SITE 2: the flattener — a sheet driven flat, no hold required ------
   ok('the new room\'s machine is unmanned again', await p.evaluate(() => !window.__eeri.debug.tamed()));

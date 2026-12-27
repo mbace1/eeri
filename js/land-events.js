@@ -1,13 +1,13 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=79';
-import { craftMat, cutCopy, craftBox } from './craft.js?v=79';
-import { carpenter } from './carpenter.js?v=79';
-import { grassOver, grassTop } from './paper.js?v=79';
-import { groundPalette } from './ground.js?v=79';
-import { piece, leafage } from './farm-cast.js?v=79';
-import { rise, DOOR } from './land-parts.js?v=79';
-import { GROUND, H } from './parts.js?v=79';
+import { PAL, mix } from './palette.js?v=80';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=80';
+import { carpenter } from './carpenter.js?v=80';
+import { grassOver, grassTop } from './paper.js?v=80';
+import { groundPalette } from './ground.js?v=80';
+import { piece, leafage } from './farm-cast.js?v=80';
+import { rise, DOOR } from './land-parts.js?v=80';
+import { GROUND, H } from './parts.js?v=80';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -136,21 +136,14 @@ const KIND = {
     front(C, f, s) { outside(C, f, s, this); },
     roof(C, g, s) { C.piece('chimney', 2, s.b - (s.b - s.a) * 0.27, s.top + 4.6, -0.9); C.roof(s.a, s.b, s.top + 0.9, { tex: 'farmroof', c: '#ffffff', rise: 3.3, rows: 1, trim: this.trim }); },
     inside(C, g, s) {
-      within(C, s, this, { c: '#fffaf0', tex: 'bare' }); const up = GROUND + 5, tall = s.top - GROUND > 7, m = (s.a + s.b) / 2;
-      for (let x = s.a + 0.6, k = 0; x < s.b; x += 0.9, k++) C.flat(0.3, s.top - GROUND, k % 2 ? '#fbe6bd' : '#f3cf93', x, (s.top + GROUND) / 2, -0.985, 0, 0, 'felt');
-      if (tall) C.beam(s.a, GROUND + 4.1, s.b, GROUND + 4.1, { t: 0.36, d: 0.14, z: -0.9, c: '#fffaf0' });
-      // downstairs: windows, what the children painted, and the kitchen
-      const art = ['picEeri', 'picTractor', 'picSheep', 'picRainbow', 'picSun', 'picFish'];
-      for (let x = s.a + 5.4, k = 0; x < s.b - 1.4; x += 2.9, k++) { if (k % 2) C.piece('window', 1.6, x, GROUND + 2.75, -0.86); else C.piece(art[k / 2 % 6], 1.5, x, GROUND + 2.8, -0.86); if (tall) { if (k % 2) C.piece(art[(k + 5) / 2 % 6 | 0], 1.6, x, up + 2.3, -0.86, 0.04); else C.piece('window', 1.7, x, up + 2.3, -0.86); } }
-      const T = m + 1.4, wood = '#e6b878';                              // a table with a checked cloth, and a stool each side
-      C.beam(T - 1.3, GROUND + 1.15, T + 1.3, GROUND + 1.15, { t: 0.2, d: 0.5, z: -0.6, c: wood }); for (const q of [-1.1, 1.1]) C.beam(T + q, GROUND, T + q, GROUND + 1.1, { t: 0.16, d: 0.2, z: -0.6, c: wood });
-      for (let k = 0; k < 9; k++) C.flat(0.27, 0.36, k % 2 ? '#fffaf0' : '#e2574c', T - 1.08 + k * 0.27, GROUND + 1.08, -0.32, 0, 0, 'felt');
-      C.dot(0.28, '#fffaf0', T - 0.4, GROUND + 1.52, -0.5); C.dot(0.2, '#e2a24c', T - 0.4, GROUND + 1.56, -0.47); C.flat(0.3, 0.42, '#4d93cf', T + 0.55, GROUND + 1.46, -0.5, 0, 0, 'felt');
-      const S = s.b - 2.7; C.flat(1.7, 1.7, '#4c5a66', S, GROUND + 0.85, -0.66, 0, 0, 'balsa'); C.flat(1, 0.75, '#ffb04a', S, GROUND + 0.8, -0.62, 0, 0.8); C.beam(S - 1, GROUND + 1.75, S + 1, GROUND + 1.75, { t: 0.16, d: 0.5, z: -0.6, c: '#2f3942' }); C.flat(0.6, 0.42, '#e2574c', S + 0.3, GROUND + 2.05, -0.5, 0, 0, 'felt'); C.beam(S + 0.5, GROUND + 1.8, S + 0.5, s.top, { t: 0.26, d: 0.2, z: -0.86, c: '#4c5a66' });
-      if (tall) {                                                       // upstairs: two beds
-        for (const [x, c] of [[m - 0.6, '#4d93cf'], [m + 3.6, '#e2574c']]) { C.beam(x - 1.3, up, x - 1.3, up + 1.5, { t: 0.2, d: 0.3, z: -0.6, c: wood }); C.beam(x + 1.3, up, x + 1.3, up + 0.95, { t: 0.2, d: 0.3, z: -0.6, c: wood }); C.flat(2.5, 0.6, c, x, up + 0.5, -0.6, 0, 0, 'felt'); C.flat(0.7, 0.34, '#fffaf0', x - 0.85, up + 0.85, -0.55, 0.08, 0, 'felt'); for (let k = 0; k < 4; k++) C.dot(0.13, '#ffd23c', x - 0.3 + k * 0.42, up + 0.5, -0.56); }
-      }
-      for (let x = s.a + 3.4; x < s.b - 1; x += 5.6) { lampOn(g, x, GROUND + 3.2, -0.5, '#ffe9a8', 0.4); if (tall) lampOn(g, x + 1.2, s.top - 1.1, -0.5, '#ffe9a8', 0.7, '#4d93cf'); }
+      // two rooms, papered: the living room, and the bedroom over it
+      const up = GROUND + 5, tall = s.top - GROUND > 7, paper = (name, y0, y1) => { const h = y1 - y0, w = s.b - s.a, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, uv.getX(k) * w / h); const o = new THREE.Mesh(geo, cutMat(name, { transparent: false, alphaTest: 0 })); o.position.set((s.a + s.b) / 2, (y0 + y1) / 2, -0.98); o.receiveShadow = true; g.add(o); };
+      paper('livingroom', GROUND, tall ? GROUND + 4.6 : s.top); if (tall) { paper('bedroom', GROUND + 4.6, s.top); C.beam(s.a, GROUND + 4.35, s.b, GROUND + 4.35, { t: 0.4, d: 0.14, z: -0.9, c: '#fffaf0' }); }
+      // [what, how tall, how far along the room, how far up the wall]
+      const put = (list, y) => { for (const [n, h, u, dy = 0, z = -0.8] of list) { const o = piece('farm_home', n, 0, 0.5, 1, h), x = s.a + 1.4 + (s.b - s.a - 2.8) * u; if (x < s.b - 1) { o.position.set(x, y + dy, z); g.add(o); } } };
+      put([['clock', 2.9, 0.12], ['fire', 2.75, 0.33], ['sheepart', 1.15, 0.6, 2.15], ['sofa', 1.75, 0.6], ['yarn', 0.95, 0.75, 0, -0.7], ['lamp', 2.5, 0.8, 0, -0.84], ['books', 2.9, 0.92]], GROUND);
+      if (tall) put([['night', 1.35, 0.4, 1.75], ['bed', 1.65, 0.4], ['teddy', 0.95, 0.53, 0, -0.7], ['bunk', 2.7, 0.66], ['tractor', 0.8, 0.79, 0, -0.7], ['wardrobe', 2.8, 0.91]], up);
+      lampOn(g, s.a + 1.4 + (s.b - s.a - 2.8) * 0.33, GROUND + 3.3, -0.5, '#ffe9a8', 0.4);
     },
   },
   // World 5: the barn, with the sheep in it
@@ -174,25 +167,27 @@ const KIND = {
   },
   // World 3: the giant tree. Somebody lives in it, and it is asleep
   tree: {
-    wall: '#ffffff', side: '#b9a79c', back: '#6b4a3a', bark: true,
+    wall: '#b27c50', side: '#8f6341', back: '#7d543a', bark: true,
     front(g, s) {
-      const w = s.b - s.a, h = s.top - GROUND, m = (s.a + s.b) / 2, y = GROUND + h * 0.52, ink = M('#24130d', 'felt'), dk = M('#c8b4a8', 'bark');
+      const w = s.b - s.a, h = s.top - GROUND, m = (s.a + s.b) / 2, y = GROUND + h * 0.52, ink = M('#24130d', 'felt'), dk = M('#8f6341', 'felt');
       const put = (n, x, yy, k, z, r = 0, flip = 1) => { const o = piece('bigtree', n, k, 0.5, 0.5); o.position.set(x, yy, z); o.rotation.z = r; o.scale.x = flip; g.add(o); };
       // the face, asleep: lids of felt, a nose that is a knot in the bark
       for (const q of [-1, 1]) {
         const lid = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.12, 8, 24, Math.PI), ink); lid.rotation.z = Math.PI; lid.position.set(m + q * w * 0.17, y + 0.5, 0.2); g.add(lid);
-        put('lump', m + q * w * 0.17, y + 1.72, 0.62, 0.22, q * 1.32, q);
       }
       for (const [r, c, z] of [[0.72, '#7d5038', 0.1], [0.56, '#c98d5a', 0.16], [0.38, '#a86f44', 0.2], [0.2, '#d9a068', 0.24]]) { const o = slab(g, leaf(r, 11, 0.02), 0.07, M(c, 'card'), z); o.position.x = m; o.position.y = y - 0.35; }
       const grin = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 8, 26, Math.PI * 0.8), ink); grin.rotation.z = Math.PI * 1.1; grin.position.set(m, y - 0.9, 0.2); g.add(grin);
       // what grows on it
-      for (const [n, x, yy, k, r, f] of [['moss', 0.34, 0.83, 2.6, 0, 1], ['moss', -0.33, 0.9, 2.3, 0.1, -1], ['shelf', -0.36, 0.36, 1.7, 0, 1], ['shelf', 0.36, 0.6, 1.4, 0, -1], ['hang', -0.12, 0.93, 1.3, 0, 1], ['moss', 0.3, 0.2, 2, -0.2, 1], ['lump', -0.44, 0.62, 0.9, 0, 1], ['toad', 0.2, 0.055, 1.2, 0, 1], ['pair', -0.24, 0.05, 1.1, 0, 1], ['leaves', 0.33, 0.05, 1.9, 0, 1], ['leaves', -0.36, 0.045, 1.6, 0, -1]]) if (s.way[0] !== GROUND || x > -0.3 || yy > 0.35) put(n, m + x * w, GROUND + h * yy, k, 0.16 + (k % 1) * 0.05, r, f);
+      for (const [n, x, yy, k, r, f] of [['toad', 0.2, 0.055, 1.2, 0, 1], ['pair', -0.24, 0.05, 1.1, 0, 1], ['leaves', 0.33, 0.05, 1.9, 0, 1], ['leaves', -0.36, 0.045, 1.6, 0, -1]]) put(n, m + x * w, GROUND + yy * h, k, 0.22, r, f);
+      // bark off in places, down to the card, as on every tree in the wood
+      for (const [n, q, yy, k] of [['torn0', -1, 0.86, 3.4], ['torn1', 1, 0.7, 3.2], ['torn2', -1, 0.4, 3.6], ['torn1', 1, 0.3, 2.8]]) { const o = piece('trees', n, k, 0.5, 0.5); o.position.set((q < 0 ? s.a : s.b) - q * k / 2, GROUND + yy * h, 0.12); g.add(o); }
+      for (const [x, yy] of [[-0.3, 0.75], [0.32, 0.52], [-0.12, 0.2]]) { disc(g, 0.2, M('#8a6a2a'), m + x * w + 0.03, GROUND + yy * h - 0.03, 0.1); disc(g, 0.17, M('#e0b14a'), m + x * w, GROUND + yy * h, 0.12); }
     },
     roof(g, s) {
       const m = (s.a + s.b) / 2, w = s.b - s.a, y = s.top + 2.2;
       // roots, both sides, and the crown
       for (const q of [-1, 1]) for (const [d, hh, ww] of [[0.5, 1.9, 1.5], [1.4, 1, 1.9]]) {
-        const r = new THREE.Shape(), x = q < 0 ? s.a : s.b; r.moveTo(x - q * 0.4, GROUND - 0.1); r.lineTo(x - q * 0.4, GROUND + hh); r.quadraticCurveTo(x + q * ww * 0.3, GROUND + 0.2, x + q * (ww + d * 0.4), GROUND - 0.1); r.closePath(); slab(g, r, 0.5, M('#c2ada2', 'bark'), -1.55);
+        const r = new THREE.Shape(), x = q < 0 ? s.a : s.b; r.moveTo(x - q * 0.4, GROUND - 0.1); r.lineTo(x - q * 0.4, GROUND + hh); r.quadraticCurveTo(x + q * ww * 0.3, GROUND + 0.2, x + q * (ww + d * 0.4), GROUND - 0.1); r.closePath(); slab(g, r, 0.5, M('#9c6b45', 'felt'), -1.55);
       }
       const up = new THREE.Group(); up.position.set(m, y + 2.2, -1.2); g.add(up);
       leafage(up, w * 0.6, [[-1.08, -0.4, 1.3, 0.22, -0.6], [1.1, -0.38, 1.3, -0.22, -0.58]]);
@@ -201,7 +196,7 @@ const KIND = {
     inside(g, s) {
       const w = s.b - s.a, m = (s.a + s.b) / 2;
       // the rings of it, going up
-      for (let k = 0; k < 7; k++) { const x = s.a + 1.4 + k * (w - 2.8) / 6; add(g, 0.16, s.top - GROUND, 0.04, M(k % 2 ? '#5e3d2b' : '#3a241b'), x, (s.top + GROUND) / 2, -0.97, (k - 3) * 0.008); }
+      for (let k = 0; k < 7; k++) { const x = s.a + 1.4 + k * (w - 2.8) / 6; add(g, 0.16, s.top - GROUND, 0.04, M(k % 2 ? '#94684a' : '#6a4530'), x, (s.top + GROUND) / 2, -0.97, (k - 3) * 0.008); }
       for (let y = GROUND + 1.6, k = 0; y < s.top - 0.5; y += 2.7, k++) {
         const x = m + (k % 2 ? 1 : -1) * w * (0.2 + (k % 3) * 0.06);
         disc(g, 0.62, M('#7a5038'), x, y, -0.93); disc(g, 0.44, glow('#ffe7a0', 0.85), x, y, -0.92);
@@ -211,7 +206,7 @@ const KIND = {
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.5, 14), glow('#ffe7a0', 0.8)); stem.position.set(X, y + 0.32, -0.55); g.add(stem);
       }
       for (let k = 0; k < 9; k++) {                                     // what grows in there
-        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), o = piece('bigtree', ['shelf', 'pair', 'moss'][k % 3], [1.1, 0.8, 1.5][k % 3], 0.5, 0.5); o.position.set(x, y, -0.85); if (k % 2) o.scale.x = -1; g.add(o);
+        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), o = piece('bigtree', ['shelf', 'pair', 'leaves'][k % 3], [1.1, 0.8, 1.3][k % 3], 0.5, 0.5); o.position.set(x, y, -0.85); if (k % 2) o.scale.x = -1; g.add(o);
       }
     },
   },
@@ -309,9 +304,9 @@ export class Indoors {
     this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way }, C = carpenter(), tex = K.tex;
     const g = this.group = new THREE.Group(); g.name = 'indoors'; scene.add(g);
     const w = s.b - s.a, h = top - GROUND, m = (s.a + s.b) / 2;
-    add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'bark' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);
-    add(g, w, 1, 1.9, M(K.side, K.bark ? 'bark' : tex || 'balsa'), m, top + 0.5, 0);
-    const side = M(K.side, K.bark ? 'bark' : tex);
+    add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'felt' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);
+    add(g, w, 1, 1.9, M(K.side, K.bark ? 'felt' : tex || 'balsa'), m, top + 0.5, 0);
+    const side = M(K.side, K.bark ? 'felt' : tex);
     [[c0, way[0]], [c1, way[1]]].forEach(([c, door]) => {
       const part = (y0, y1) => y1 > y0 && add(g, 1, y1 - y0, 1.8, side, c + 0.5, (y0 + y1) / 2, 0);
       if (door === null) part(GROUND, top); else { part(GROUND, door); part(door + DOOR, top); }
@@ -326,7 +321,7 @@ export class Indoors {
     if (way[1] !== null) { cut.lineTo(s.b, way[1] + DOOR); cut.lineTo(s.b - D, way[1] + DOOR); cut.lineTo(s.b - D, way[1]); if (way[1] > GROUND) cut.lineTo(s.b, way[1]); }
     if (way[1] !== null && way[1] === GROUND) cut.lineTo(s.b - D, GROUND); else cut.lineTo(s.b, GROUND);
     cut.closePath(); s.shape = cut;
-    if (tex) { K.front(C, f, s); C.done(f); } else { slab(f, cut, 0.06, M(K.wall, K.bark ? 'bark' : 'card'), 0); K.front(f, s); }
+    if (tex) { K.front(C, f, s); C.done(f); } else { slab(f, cut, 0.06, M(K.wall, K.bark ? 'felt' : 'card'), 0); K.front(f, s); }
      let n = 0; f.traverse((o) => { o.renderOrder = 1.5 + n++ * 1e-4; });
     this.mats = new Set(); const own = new Map(); f.traverse((o) => { if (o.isMesh) { if (o.material.__copies) { if (!own.has(o.material)) own.set(o.material, cutCopy(o.material)); o.material = own.get(o.material); } o.userData.noShadow = true; this.mats.add(o.material); o.material.transparent = true; } });     // from the start: a material that turns see-through later has to be made again, and that is a stutter in the doorway
     // the doorways, lit, so that it is somewhere to go and not a hole

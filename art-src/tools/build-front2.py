@@ -50,8 +50,21 @@ def mid(im, y0, y1): im = im.crop((0, round(im.height * y0), im.width, round(im.
 t = mid(cut('trees/birch.png'), 0.6, 0.98); k = round(t.width * 0.1); t = t.crop((k, 0, t.width - k, t.height)).convert('RGB').resize((256, 1024), Image.LANCZOS)      # goes round a trunk, mirrored to join
 b2 = Image.new('RGB', (512, 1024)); b2.paste(t, (0, 0)); b2.paste(t.transpose(Image.FLIP_LEFT_RIGHT), (256, 0)); b2.save(A + 'birchbark_v2.webp', quality=88, method=6)
 f += [top(oak, 0.685), mid(pine, 0.55, 0.985)]
-oak, pine = cut('trees/oak.png'), cut('trees/pine.png')
-def top(im, share): im = im.crop((0, 0, im.width, round(im.height * share))); return im.crop(box(im))
-def mid(im, y0, y1): im = im.crop((0, round(im.height * y0), im.width, round(im.height * y1))); return im.crop(box(im))
-f += [top(oak, 0.70), mid(pine, 0.55, 0.985)]
-pack('trees_v2', 1024, [(f'bush{i}', im, 0.6) for i, im in enumerate(b)] + [(n, im, 0.95) for n, im in zip(('birchTop', 'spruceTop', 'birchLog', 'birchStump', 'chips', 'spruceStump', 'spruceLog', 'oakTop', 'wood'), f)])
+def biggest(im):                                  # one piece of it: the crumbs go
+    a = np.array(im); m = a[..., 3] > 60; seen = np.zeros_like(m); best = []
+    for y, x in zip(*np.nonzero(m)):
+        if seen[y, x]: continue
+        st = [(y, x)]; seen[y, x] = True; got = []
+        while st:
+            v, u = st.pop(); got.append((v, u))
+            for i, j in ((v + 1, u), (v - 1, u), (v, u + 1), (v, u - 1)):
+                if 0 <= i < m.shape[0] and 0 <= j < m.shape[1] and m[i, j] and not seen[i, j]: seen[i, j] = True; st.append((i, j))
+        if len(got) > len(best): best = got
+    k = np.zeros_like(m); k[tuple(zip(*best))] = True; a[..., 3] = np.minimum(a[..., 3], np.array(Image.fromarray((k * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.8))))
+    im = Image.fromarray(a); return im.crop(box(im))
+def torn(r):                                      # the bare card where bark has come off, without the bark
+    im = load('trees/oak.png').crop(r); a = np.array(im).astype(int); ok = (a[..., 1] - a[..., 2] < 62) & (a[..., 1] > 146)
+    k = Image.fromarray((ok * 255).astype('uint8')).filter(ImageFilter.MedianFilter(9)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1)); a[..., 3] = np.minimum(a[..., 3], np.array(k)); im = Image.fromarray(a.astype('uint8'))
+    return biggest(im)
+f += [torn((345, 1100, 570, 1222)), torn((468, 1176, 670, 1302)), torn((326, 1286, 572, 1412))]
+pack('trees_v2', 1024, [(f'bush{i}', im, 0.6) for i, im in enumerate(b)] + [(n, im, 0.95) for n, im in zip(('birchTop', 'spruceTop', 'birchLog', 'birchStump', 'chips', 'spruceStump', 'spruceLog', 'oakTop', 'wood', 'torn0', 'torn1', 'torn2'), f)])

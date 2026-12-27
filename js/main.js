@@ -9,56 +9,56 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=79';
-import { Input } from './input.js?v=79';
-import { Level, ROOMS, LAB } from './level.js?v=79';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=80';
+import { Input } from './input.js?v=80';
+import { Level, ROOMS, LAB } from './level.js?v=80';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=79';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=79';
-import { Camera } from './camera.js?v=79';
-import { buildKidModel, Kid, Player } from './kid.js?v=79';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=79';
-import { buildCraneModel, Crane } from './crane.js?v=79';
-import { Cue } from './cue.js?v=79';
-import { Stage } from './stage.js?v=79';
-import { Magic } from './magic.js?v=79';
-import { Magical } from './rules.js?v=79';
-import { Ball } from './ball.js?v=79';
-import { Buried } from './buried.js?v=79';
-import { EVENTS } from './world-events.js?v=79';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=79';
-import { Nap } from './sleep.js?v=79';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=79';
-import { buildPickerModel, Picker } from './picker.js?v=79';
-import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=79';
-import { buildHayModel } from './farm-cast.js?v=79';
-import { buildWasherModel, Washer } from './washer.js?v=79';
-import { buildFlattenerModel } from './flattener.js?v=79';
-import { Robot, SawBench, SteamVent, loadRobotAsset } from './robots.js?v=79';
-import { Hoist } from './hoist.js?v=79';
-import { Plank } from './plank.js?v=79';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=79';
-import { WreckingBall } from './hazards.js?v=79';
-import { AudioKit } from './audio.js?v=79';
-import { goldStar } from './gizmos.js?v=79';
-import { buildBoard } from './board.js?v=79';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=79';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=79';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=79';
-import { FXPool, attach as attachFX } from './fx.js?v=79';
-import { t as tr } from './lang.js?v=79';
-import { showIntro } from './intro.js?v=79';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=79';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=79';
-import { save } from './save.js?v=79';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=79';
-import { Doodles } from './doodles.js?v=79';
-import { padCard, padCardOpen } from './padcard.js?v=79';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=79';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=79';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=79';
+} from './pieces.js?v=80';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=80';
+import { Camera } from './camera.js?v=80';
+import { buildKidModel, Kid, Player } from './kid.js?v=80';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=80';
+import { buildCraneModel, Crane } from './crane.js?v=80';
+import { Cue } from './cue.js?v=80';
+import { Stage } from './stage.js?v=80';
+import { Magic } from './magic.js?v=80';
+import { Magical } from './rules.js?v=80';
+import { Ball } from './ball.js?v=80';
+import { Buried } from './buried.js?v=80';
+import { EVENTS } from './world-events.js?v=80';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=80';
+import { Nap } from './sleep.js?v=80';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=80';
+import { buildPickerModel, Picker } from './picker.js?v=80';
+import { buildFloodlightModel, FloodTruck } from './floodtruck.js?v=80';
+import { buildHayModel, overgrown } from './farm-cast.js?v=80';
+import { buildWasherModel, Washer } from './washer.js?v=80';
+import { buildFlattenerModel } from './flattener.js?v=80';
+import { Robot, SawBench, SteamVent, loadRobotAsset } from './robots.js?v=80';
+import { Hoist } from './hoist.js?v=80';
+import { Plank } from './plank.js?v=80';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=80';
+import { WreckingBall } from './hazards.js?v=80';
+import { AudioKit } from './audio.js?v=80';
+import { goldStar } from './gizmos.js?v=80';
+import { buildBoard } from './board.js?v=80';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=80';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=80';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=80';
+import { FXPool, attach as attachFX } from './fx.js?v=80';
+import { t as tr } from './lang.js?v=80';
+import { showIntro } from './intro.js?v=80';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=80';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=80';
+import { save } from './save.js?v=80';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=80';
+import { Doodles } from './doodles.js?v=80';
+import { padCard, padCardOpen } from './padcard.js?v=80';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=80';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=80';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=80';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -531,10 +531,12 @@ async function boot() {
     const far = def.wall || def.flooded || def.bank || def.lift || (wood && { c0: wood.xs[0], c1: wood.xs[wood.xs.length - 1] });
     const board = machine && far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2, def.lift ? -0.9 : 1.5) : null;      // behind the basket, which goes up where it would hang
 
+    if (def.lift && worldOf(i) === 'grove') group.add(overgrown(def.lift));
+
     // the midway gate, and the level's own ending
-    const checkpoint = def.checkpoint
-      ? new Checkpoint(group, def.checkpoint, await getPiece('checkpoint', buildCheckpointModel))
-      : null;
+    const checkpoints = [];
+    for (const c of def.checkpoints) checkpoints.push(new Checkpoint(group, c, await getPiece('checkpoint', buildCheckpointModel)));
+    const checkpoint = checkpoints[0] || null;
     const flag = def.flag
       ? new Flag(group, def.flag, await getPiece(def.flag.big ? 'flagBig' : 'flag',
           () => buildFlagModel(def.flag.big)))
@@ -645,7 +647,7 @@ async function boot() {
     scene.add(group);
     return {
       def, level, group, bank, buried, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, nap, board, checkpoint, flag, hoists, planks, events,
+      robots, vents, machine, nap, board, checkpoint, checkpoints, flag, hoists, planks, events,
     };
   }
 
@@ -688,13 +690,43 @@ async function boot() {
   }
   let site = await buildSite(siteIndex);
   setHash(siteIndex);
+  // NOTHING STANDS IN ANYTHING ELSE (owner, 2026-12-27: "lots of assets also sit on top
+  // of others or move into them"). The set is laid for a world and the level is laid
+  // over it, so each time a level is furnished every loose piece of set near the path is
+  // looked at: one that is in a hill, or where something happens, or in a bigger piece,
+  // goes back in the box. js/magic.js keeps them folded; the next level looks again.
+  const box3 = new THREE.Box3(), size = (o) => {
+    if (!o.userData.room) { const was = o.visible; o.visible = true; box3.setFromObject(o); o.visible = was; o.userData.room = { a: box3.min.x, b: box3.max.x, y0: box3.min.y, y1: box3.max.y, z0: box3.min.z, z1: box3.max.z }; }
+    return o.userData.room;
+  };
+  let tidied = { of: 0, away: [] };
+  const tidy = (busy) => {
+    const d = site.def, kept = [], loose = [];
+    scene.traverse((o) => { const r = o.userData.sceneryRow; if (o.userData.boxed) { o.userData.boxed = false; if (r.y !== 4) { o.userData.away = false; o.visible = true; } } if (r && r.prop !== 'lamp' && !o.userData.away && o.isObject3D) { const q = size(o); if (q.z1 > -5 && q.b > q.a && q.y0 < 9) loose.push([o, q, r]); } });
+    // one row of the set can be several meshes, and they come and go together
+    const rows = new Map(); for (const [o, q, r] of loose) { const k = rows.get(r); if (!k) rows.set(r, { r, os: [o], q: { ...q } }); else { k.os.push(o); for (const n of ['a', 'y0', 'z0']) k.q[n] = Math.min(k.q[n], q[n]); for (const n of ['b', 'y1', 'z1']) k.q[n] = Math.max(k.q[n], q[n]); } }
+    const land = d.events.filter((e) => e.type === 'Hill').map((e) => [e.x0 + 0.6, e.x1 - 0.6]), road = d.machine ? [d.machine.x0 - 2, d.machine.x1 + 2] : null;
+    const doing = busy.filter((k) => k && k.r < 8).map((k) => [k.x - Math.max(0.6, k.r - 2.6), k.x + Math.max(0.6, k.r - 2.6)]);
+    const all = [...rows.values()].sort((m, n) => (n.q.b - n.q.a) * (n.q.y1 - n.q.y0) - (m.q.b - m.q.a) * (m.q.y1 - m.q.y0));
+    const share = (q, [a, b]) => (Math.min(q.b, b) - Math.max(q.a, a)) / Math.min(q.b - q.a, b - a);
+    tidied = { of: all.length, away: [] };
+    for (const { r, os, q } of all) {
+      const wall = q.b - q.a > 5 && q.z1 - q.z0 < 0.4;         // a wall of the set is there to be stood in front of
+      const near = !wall && q.y0 < 6 && q.z1 > -1.5;           // on the path, or as good as
+      const why = q.y0 < 6 && q.z1 > -1.1 && land.some((k) => share(q, k) > 0.12) ? 'hill' : near && road && q.z1 > -1.2 && share(q, road) > 0.3 ? 'road' : near && doing.some((k) => share(q, k) > 0.3) ? 'busy'
+        : kept.some((k) => Math.min(k.z1, q.z1) - Math.max(k.z0, q.z0) > -0.35 && share(q, [k.a, k.b]) > 0.22 && Math.min(k.y1, q.y1) - Math.max(k.y0, q.y0) > 0.4) ? 'piece' : '';
+      for (const o of os) { o.visible = !why; if (why) o.userData.away = o.userData.boxed = true; }
+      if (why) tidied.away.push([r.prop, +r.x.toFixed(1), why, +q.z0.toFixed(1), +q.z1.toFixed(1)]); else kept.push(q);
+    }
+    tidied.kept = kept.length;
+  };
   // who is home, what is pinned up, and what he already found last time
   const furnish = () => {
     const d = site.def, was = real(siteIndex) ? save.level(siteIndex) : { gold: [], friends: [] };
     const mid = (p, r = 5) => p && { x: (p.c0 + p.c1 + 1) / 2, r: (p.c1 - p.c0) / 2 + r };
     const busy = [site.machine && { x: site.machine.x, r: 7 }, mid(d.bank), mid(d.wall), mid(d.sheet), mid(d.flooded),
       d.girder && { x: d.girder.stackX, r: 6 }, d.girder && { x: (d.girder.seat.x0 + d.girder.seat.x1) / 2, r: 6 },
-      d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, d.checkpoint && { x: d.checkpoint.x, r: 3 },
+      d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, ...d.checkpoints.map((c) => ({ x: c.x, r: 3 })),
       ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
       ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
       ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
@@ -705,6 +737,7 @@ async function boot() {
     // that stands on the ground stands over one
     const homes = (site.def.events || []).filter((e) => e.type === 'Indoors');      // …nor inside a house somebody is about to walk into
     scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5); if (o.name === 'front') { const { x, half } = o.userData; o.visible = true; for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
+    tidy(busy);
     goldenGot = was.gold.length;
     // one he already has is still there to touch, as a ghost of itself
     site.golden.forEach((g, i) => { g.had = was.gold.includes(i); if (g.had) g.traverse((o) => { if (o.isMesh) o.material.opacity = 0.35; }); });
@@ -1190,6 +1223,7 @@ async function boot() {
     collected: () => collected,
     reduced: REDUCED,
     debug: {
+      tidied: () => tidied,
       press: (n) => input.press(n),
       release: (n) => input.release(n),
       setPos: (x, y, cut) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
@@ -1903,8 +1937,8 @@ async function boot() {
     // The checkpoint costs nothing to reach and buys the middle of the level
     // back; the flag builds itself as you come up on it and goes off by
     // being run past. Neither ever stops the player moving.
-    if (site.checkpoint && site.checkpoint.update(dt, player.x, player.y)) {
-      site.level.respawn = { x: site.checkpoint.x, y: site.checkpoint.y };
+    for (const c of site.checkpoints) if (c.update(dt, player.x, player.y)) {
+      if (!(site.level.respawn?.x > c.x)) site.level.respawn = { x: c.x, y: c.y };
       audio.bolt(8); banner(tr('checkpoint'), 1000); kid.act('fist');
     }
     // THE FOREGROUND STANDS ASIDE FOR A CLIMB — AND FOR THE APPROACH TO ONE.

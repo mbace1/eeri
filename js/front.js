@@ -7,9 +7,9 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=79';
-import { grassOver, grassTop } from './paper.js?v=79';
-import { mix } from './palette.js?v=79';
+import { cutMat, craftMat } from './craft.js?v=80';
+import { grassOver, grassTop } from './paper.js?v=80';
+import { mix } from './palette.js?v=80';
 
 // [sheet, its size, the scenes at the foot, and what hangs: where the cords go (shares of its width)]
 const PARTS = {
@@ -34,7 +34,7 @@ const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
 // a step out of the light, like anything that close to a lens
 const paint = (world, part) => cutMat(part[0], { color: world === 'nightshift' ? '#a3acd0' : '#e6e0da', alphaTest: 0.04, depthWrite: false });
 
-export function frontRow(scene, world, z, w = 165) {
+export function frontRow(scene, world, z, w = 205) {
   const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world), mat = paint(world, part), low = Object.values(part[2]);
   const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
   for (let x = 13, i = 0; x < w + 6; x += 15 + q(i) * 8, i++) {
@@ -54,7 +54,7 @@ export function frontRow(scene, world, z, w = 165) {
 }
 
 /** What hangs from the top of the set, on its cords. Each swings a little, about the rail. */
-export function overhead(scene, world, z, taken = [], w = 165) {
+export function overhead(scene, world, z, taken = [], w = 205) {
   const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, q = some(world + '..'), mat = paint(world, part), all = Object.values(part[3]), hung = [], top = 24;
   const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#5a6388' : '#e9dcc0', transparent: true });
   for (let x = 5 + q(9) * 4, i = 0; x < w + 8; x += 12 + q(i) * 9, i++) {

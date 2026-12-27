@@ -27,26 +27,27 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=79';
+import { hill, boltHill, indoors } from './land-parts.js?v=80';
+import { rest } from './rest-parts.js?v=80';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=79';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=79';
+} from './parts.js?v=80';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=80';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
-const HILLS_1 = [[92, 0], [97, 3], [100, 3], [103.5, 1], [108, 4], [110, 4], [117, 0]];
-const GARDEN = [[114, 5], [117, 5], [126, 0]];
-const MOUNTAIN = [[115, 8], [117, 8], [128.5, 0]];
-const POND_A = [[94, 0], [98, 2.6], [101, 2.6], [105, 0]];
-const POND_B = [[110, 0], [115, 3.6], [117, 3.6], [122, 0]];
-const OUTFALL = [[115, 7], [117, 7], [127.5, 0]];
-const SAND_A = [[91, 0], [96.5, 4], [98.5, 4], [104, 0]];
-const SAND_B = [[118, 0], [122, 2.8], [123, 2.8], [127, 0]];
+const HILLS_1 = [[128, 0], [133, 3], [136, 3], [139.5, 1], [144, 4], [146, 4], [153, 0]];
+const GARDEN = [[150, 5], [153, 5], [162, 0]];
+const MOUNTAIN = [[151, 8], [153, 8], [164.5, 0]];
+const POND_A = [[130, 0], [134, 2.6], [137, 2.6], [141, 0]];
+const POND_B = [[146, 0], [151, 3.6], [153, 3.6], [158, 0]];
+const OUTFALL = [[151, 7], [153, 7], [163.5, 0]];
+const SAND_A = [[127, 0], [132.5, 4], [134.5, 4], [140, 0]];
+const SAND_B = [[154, 0], [158, 2.8], [159, 2.8], [163, 0]];
 
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
@@ -56,7 +57,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 1 — GROUNDWORKS',
     idea: 'things happen',
-    w: 127,
+    w: 163,
     parts: [
       ground(),
       startAt(4.5),
@@ -109,18 +110,21 @@ export const ROOMS = [
       boltRun(6, 85, 91),
       boltRun(5, 92, 93),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(94, 'mole', 0),
+
       // ── 5 · THE HILLS ── nothing in the way but the ground itself: up, over,
       // down into the dip, and up the big one
-      hill(...HILLS_1), boltHill(HILLS_1, 94, 113),
-      golden(11, [108]),
-      crates(119, 3),
-      flagAt(123.5),
+      hill(...HILLS_1), boltHill(HILLS_1, 130, 149),
+      golden(11, [144]),
+      crates(155, 3),
+      flagAt(159.5),
 
       shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
       shot(47, 62, { z: 34, y: 2.8 }),
       shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 13 }),
       shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 13 }),
-      shot(90, 127, { z: 38, y: 3.2, lead: 4, minW: 13 }),
+      shot(126, 163, { z: 38, y: 3.2, lead: 4, minW: 13 }),
     ],
   },
 
@@ -132,7 +136,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 2 — THE SCAFFOLD',
     idea: 'nothing stays up',
-    w: 132,
+    w: 168,
     parts: [
       ground(),
       startAt(4.5),
@@ -181,22 +185,25 @@ export const ROOMS = [
       boltArc(5, 83, 88, 2),
       boltRun(5, 90, 92),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(94, 'paint', 1),
+
       // ── 5 · THE HOUSE ── in at the front door, up the ladder, and out of the
       // window at the top, down the garden
-      indoors('house', 97, 113, 13, { way: [GROUND, 9] }),
-      hopper(103, 110), boltRun(5, 102, 109),
-      ladder(101, 4, 8), ledge(102, 112, 8),
-      robot(105, 111, 'skitter', 9), boltRun(10, 104, 109),
-      golden(11, [99]),
-      hill(...GARDEN), boltHill(GARDEN, 117, 122),
-      flagAt(128.5),
+      indoors('house', 133, 149, 13, { way: [GROUND, 9] }),
+      hopper(139, 146), boltRun(5, 138, 145),
+      ladder(137, 4, 8), ledge(138, 148, 8),
+      robot(141, 147, 'skitter', 9), boltRun(10, 140, 145),
+      golden(11, [135]),
+      hill(...GARDEN), boltHill(GARDEN, 153, 158),
+      flagAt(164.5),
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
       shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
       shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 13 }),
       shot(66, 86, { z: 42, y: 3.6, lead: 5.5, minW: 13 }),
       shot(86, 114, { z: 39, y: 3.8, lead: 2.6, minW: 12 }),
-      shot(114, 132, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(150, 168, { z: 40, y: 3.4, lead: 4, minW: 13 }),
     ],
   },
 
@@ -208,7 +215,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 3 — THE HIGH WALL',
     idea: 'both verbs, and the crane',
-    w: 137,
+    w: 173,
     parts: [
       ground(),
       startAt(4.5),
@@ -260,23 +267,26 @@ export const ROOMS = [
       boltRun(5, 86, 91),
       boltRun(6, 86, 91),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'mixer', 2),
+
       // ── 5 · THE TOP OF IT ── thrown up on to the steel, up again, along the
       // very top, and all the way down the mountain to the flag
-      tarp(95, 97, GROUND - 1), boltCol(96, 6, 8),
-      girderBeam(99, 104, 7), boltRun(9, 99, 104),
-      ladder(105, 4, 12), girderBeam(106, 114, 12),
-      robot(107, 113, 'hopper', 13), boltRun(14, 107, 113),
-      golden(15, [110]),
-      hill(...MOUNTAIN), boltHill(MOUNTAIN, 118, 121),
-      flagAt(130, true),
-      exitAt(133.5),
+      tarp(131, 133, GROUND - 1), boltCol(132, 6, 8),
+      girderBeam(135, 140, 7), boltRun(9, 135, 140),
+      ladder(141, 4, 12), girderBeam(142, 150, 12),
+      robot(143, 149, 'hopper', 13), boltRun(14, 143, 149),
+      golden(15, [146]),
+      hill(...MOUNTAIN), boltHill(MOUNTAIN, 154, 157),
+      flagAt(166, true),
+      exitAt(169.5),
 
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
       shot(66, 86, { z: 43, y: 3.6, lead: 5.8, minW: 13 }),
-      shot(90, 116, { z: 42, y: 4.4, lead: 2.6, minW: 12 }),
-      shot(116, 137, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
+      shot(126, 152, { z: 42, y: 4.4, lead: 2.6, minW: 12 }),
+      shot(152, 173, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
     ],
   },
 
@@ -288,7 +298,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 4 — THE WET TRENCH',
     idea: 'the water comes up',
-    w: 128,
+    w: 164,
     parts: [
       ground(),
       startAt(4.5),
@@ -336,18 +346,21 @@ export const ROOMS = [
       boltRun(5, 81, 90),
       boltRun(6, 86, 89),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(92, 'frog', 1),
+
       // ── 5 · TWO HILLS AND A POND ── down one with a run at it, and over
-      hill(...POND_A), boltHill(POND_A, 95, 103),
-      pond(106, 108), boltArc(5, 105, 109, 2),
-      hill(...POND_B), boltHill(POND_B, 112, 117),
-      golden(10, [116]),
-      flagAt(124.5),
+      hill(...POND_A), boltHill(POND_A, 131, 139),
+      pond(142, 144), boltArc(5, 141, 145, 2),
+      hill(...POND_B), boltHill(POND_B, 148, 153),
+      golden(10, [152]),
+      flagAt(160.5),
 
       shot(8, 28, { z: 34, y: 2.6, lead: 2.4 }),
       shot(28, 42, { z: 37, y: 3.0 }),
       shot(42, 62, { z: 38, y: 2.6, lead: 3.2 }),
       shot(62, 96, { z: 42, y: 3.5, lead: 2.0 }),
-      shot(90, 128, { z: 39, y: 3.2, lead: 4, minW: 13 }),
+      shot(126, 164, { z: 39, y: 3.2, lead: 4, minW: 13 }),
     ],
   },
 
@@ -358,7 +371,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 5 — THE PIPE RUN',
     idea: 'the pipes burst',
-    w: 134,
+    w: 170,
     parts: [
       ground(),
       startAt(4.5),
@@ -406,15 +419,18 @@ export const ROOMS = [
       boltRun(5, 79, 83),
       boltRun(6, 84, 91),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'crab', 0),
+
       // ── 5 · THE PUMPING STATION ── indoors, and up through it on what bursts
-      indoors('pump', 96, 114, 15, { way: [GROUND, 11] }),
-      spout(100.5, 8), boltCol(100, 6, 7),
-      girderBeam(102, 105, 7), boltRun(9, 102, 103),
-      spout(104.5, 11, 8), boltCol(104, 10, 10),
-      girderBeam(106, 113, 10), robot(108, 112, 'hopper', 11), boltRun(12, 107, 113),
-      golden(13, [110]),
-      hill(...OUTFALL), boltHill(OUTFALL, 117, 124),
-      flagAt(130),
+      indoors('pump', 132, 150, 15, { way: [GROUND, 11] }),
+      spout(136.5, 8), boltCol(136, 6, 7),
+      girderBeam(138, 141, 7), boltRun(9, 138, 139),
+      spout(140.5, 11, 8), boltCol(140, 10, 10),
+      girderBeam(142, 149, 10), robot(144, 148, 'hopper', 11), boltRun(12, 143, 149),
+      golden(13, [146]),
+      hill(...OUTFALL), boltHill(OUTFALL, 153, 160),
+      flagAt(166),
 
       shot(10, 26, { z: 38, y: 4.0, lead: 2.2 }),
       shot(26, 44, { z: 43, y: 5.4, lead: 2.2 }),
@@ -423,8 +439,8 @@ export const ROOMS = [
       shot(62, 70.5, { z: 40, y: 3.7, lead: 5, minW: 13.5 }),
       shot(70.5, 78, { z: 40, y: 3.7, lead: 2.6 }),
       shot(78, 96, { z: 38, y: 3.2, lead: 2.6 }),
-      shot(94, 115, { z: 41, y: 4.2, lead: 2.2, minW: 12 }),
-      shot(115, 134, { z: 41, y: 3.8, lead: 4, minW: 13 }),
+      shot(130, 151, { z: 41, y: 4.2, lead: 2.2, minW: 12 }),
+      shot(151, 170, { z: 41, y: 3.8, lead: 4, minW: 13 }),
     ],
   },
 
@@ -436,7 +452,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 6 — THE PUMPHOUSE',
     idea: 'the whole river',
-    w: 137,
+    w: 173,
     parts: [
       ground(),
       startAt(4.5),
@@ -485,23 +501,26 @@ export const ROOMS = [
       crates(82.5, 4),
       boltRun(5, 87, 87),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(90, 'drip', 2),
+
       // ── 5 · WHAT THE RIVER LEFT ── a bank of sand, a sail to bounce off, a
       // deck up in the pipes, and one more bank
-      hill(...SAND_A), boltHill(SAND_A, 93, 100),
-      tarp(105, 107, GROUND - 1), boltCol(106, 6, 8),
-      girderBeam(109, 116, 8), boltRun(10, 110, 115),
-      hopper(110, 116),
-      golden(11, [115]),
-      hill(...SAND_B), boltHill(SAND_B, 120, 122),
-      flagAt(130, true),
-      exitAt(133.5),
+      hill(...SAND_A), boltHill(SAND_A, 129, 136),
+      tarp(141, 143, GROUND - 1), boltCol(142, 6, 8),
+      girderBeam(145, 152, 8), boltRun(10, 146, 151),
+      hopper(146, 152),
+      golden(11, [151]),
+      hill(...SAND_B), boltHill(SAND_B, 156, 158),
+      flagAt(166, true),
+      exitAt(169.5),
 
       shot(10, 28, { z: 39, y: 3.4 }),
       shot(28, 46, { z: 39, y: 4.0, lead: 2.2 }),
       shot(46, 62, { z: 43, y: 3.8, lead: 3.4 }),
       shot(62, 96, { z: 40, y: 3.4, lead: 3.4 }),
-      shot(90, 118, { z: 41, y: 3.8, lead: 3, minW: 12 }),
-      shot(118, 137, { z: 39, y: 3.4, lead: 4, minW: 13 }),
+      shot(126, 154, { z: 41, y: 3.8, lead: 3, minW: 12 }),
+      shot(154, 173, { z: 39, y: 3.4, lead: 4, minW: 13 }),
     ],
   },
 ];
@@ -589,6 +608,7 @@ export const LAB = {
     boltRun(6, 14, 20),
     boltRun(7, 26, 32),
     boltRun(6, 6, 13), boltRun(6, 21, 32),
+    boltRun(7, 6, 13), boltRun(7, 14, 25),
     flagAt(93),
 
     shot(0, 40, { z: 38, y: 3.0 }),

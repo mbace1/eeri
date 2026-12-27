@@ -1,5 +1,23 @@
 # EERI — versions
 
+## v19.1 — Room to breathe
+
+- **Every level is longer, with a calm stretch in the middle.** Soft hills, bolts to
+  run through, flowers that open and play a note each as he goes by, butterflies, and
+  somebody who lives there and says HI! (HEI!): a mole, an owl, a frog, a beaver, a
+  bat… There is a second flag there too.
+- **Things no longer stand in one another.** Each level is tidied as it is built: a
+  piece of the set steps aside for what he plays with, for a hill, and for the piece
+  next to it.
+- **The farmhouse is furnished.** A living room with a fireplace, a sofa, a clock and
+  books, and a bedroom above with bunk beds, a bear and a toy tractor. Grandma is home;
+  grandpa and the girl are out in the meadow.
+- **The foreground is painted properly now**: small scenes at the bottom and hanging
+  things at the top, a set for each world.
+- **One family of trees in every world**, in stitched felt and torn card, and the giant
+  tree and the forest cliffs are made of the same.
+- 140 bolts in a level instead of 120.
+
 ## v19.0 — The farm
 
 - **A new world, and its first level: 5-1 THE FARM / MAATILA.** Hens that run and

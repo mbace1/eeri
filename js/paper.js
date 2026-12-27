@@ -90,7 +90,7 @@ const puff = (...c) => (p) => { for (const [x, y, q] of c) { p.moveTo(x + q, y);
 const SUN = [1.8, 1.8, (g) => { cut(g, '#ff9f2e', star(0.9, 0.9, 0.82, 0.74, 12)); cut(g, '#ffd23c', puff([0.9, 0.9, 0.5])); g.fillStyle = '#8a4a1a'; for (const x of [0.74, 1.06]) { g.beginPath(); g.ellipse(x, 0.84, 0.045, 0.075, 0, 0, 7); g.fill(); } g.strokeStyle = '#8a4a1a'; g.lineWidth = 0.045; g.beginPath(); g.arc(0.9, 0.93, 0.17, 0.4, 2.74); g.stroke(); }];
 
 /** The paper sun on its string, now and then, in the worlds that are out of doors. */
-export function hangings(scene, world, z, w = 165) {
+export function hangings(scene, world, z, w = 205) {
   if (world !== 'groundworks' && world !== 'farm') return null;
   const g = new THREE.Group(), q = rnd(world.length * 131 + 5), hung = [];
   const cord = new THREE.MeshBasicMaterial({ color: '#f4efe2', transparent: true });

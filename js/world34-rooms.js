@@ -18,15 +18,16 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=79';
+import { hill, boltHill, indoors } from './land-parts.js?v=80';
+import { rest } from './rest-parts.js?v=80';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=79';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=79';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=79';
+} from './parts.js?v=80';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=80';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=80';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -54,12 +55,12 @@ import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=79';
 // Still exactly 100 a room (`check()` refuses ninety-nine under a HUD that
 // says a hundred) and still three golden ones off the walking line.
 
-const WOODS = [[94, 0], [99, 3.4], [102, 3.4], [105, 1.4], [109, 4.4], [112, 4.4], [118, 0]];
-const DOWN = [[121, 6], [123, 6], [132, 0]];
-const RAMP = [[116, 5], [118, 5], [126.5, 0]];
-const DARK_A = [[95, 0], [99, 3], [100, 3], [104, 0]];
-const PARADE = [[107, 4], [109, 4], [118.5, 0]];
-const DARK_B = [[109, 0], [115, 4.4], [117, 4.4], [124, 0]];
+const WOODS = [[130, 0], [135, 3.4], [138, 3.4], [141, 1.4], [145, 4.4], [148, 4.4], [154, 0]];
+const DOWN = [[157, 6], [159, 6], [168, 0]];
+const RAMP = [[152, 5], [154, 5], [162.5, 0]];
+const DARK_A = [[131, 0], [135, 3], [136, 3], [140, 0]];
+const PARADE = [[143, 4], [145, 4], [154.5, 0]];
+const DARK_B = [[145, 0], [151, 4.4], [153, 4.4], [160, 0]];
 
 export const WORLD34_ROOMS = [
   // ── LEVEL 7 / WORLD 3-1 — THE CUT BANK ──────────────────────────────
@@ -70,7 +71,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 7 — THE CUT BANK',
     idea: 'the tree is the bridge',
-    w: 127,
+    w: 163,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 13), boltRun(6, 8, 13),
@@ -107,18 +108,21 @@ export const WORLD34_ROOMS = [
       timber(82, 90, 9, 'saw'),
       boltRun(5, 81, 91), boltRun(6, 83, 89),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'owl', 0),
+
       // 5 · OVER THE HILLS ── through the wood, and nothing falls
-      hill(...WOODS), boltHill(WOODS, 95, 114),
-      golden(11, [110]),
-      crates(120, 3),
-      flagAt(123.5),
+      hill(...WOODS), boltHill(WOODS, 131, 150),
+      golden(11, [146]),
+      crates(156, 3),
+      flagAt(159.5),
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
       shot(21, 34, { z: 38, y: 3.4 }),
       shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 13 }),
       shot(52, 74, { z: 40, y: 3.6, lead: 3 }),
       shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 14 }),
-      shot(92, 127, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(128, 163, { z: 40, y: 3.4, lead: 4, minW: 13 }),
     ],
   },
 
@@ -129,7 +133,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 8 — THE TIMBER LIFT',
     idea: 'the trees at your heels',
-    w: 139,
+    w: 175,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -166,23 +170,26 @@ export const WORLD34_ROOMS = [
       topple(72, 8, 2.1),
       boltRun(5, 72, 90), boltRun(6, 76, 84),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'beaver', 2),
+
       // 5 · THE GIANT TREE ── in between the roots. There is a way up inside it,
       // and a door at the top, out on to a branch
-      indoors('tree', 98, 113, 15, { way: [GROUND, 11] }),
-      tarp(101, 102, GROUND - 1), boltCol(101, 6, 8),
-      ledge(104, 112, 7), robot(105, 108, 'hopper', 8), boltRun(9, 104, 108),
-      ladder(109, 8, 10), ledge(110, 112, 10), boltRun(12, 110, 112),
-      golden(13, [108]),
-      ledge(114, 120, 10), boltRun(12, 114, 119),
-      hill(...DOWN), boltHill(DOWN, 124, 126),
-      flagAt(135),
+      indoors('tree', 134, 149, 15, { way: [GROUND, 11] }),
+      tarp(137, 138, GROUND - 1), boltCol(137, 6, 8),
+      ledge(140, 148, 7), robot(141, 144, 'hopper', 8), boltRun(9, 140, 144),
+      ladder(145, 8, 10), ledge(146, 148, 10), boltRun(12, 146, 148),
+      golden(13, [144]),
+      ledge(150, 156, 10), boltRun(12, 150, 155),
+      hill(...DOWN), boltHill(DOWN, 160, 162),
+      flagAt(171),
 
       shot(10, 24, { z: 40, y: 3.5 }),
       shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 12 }),
       shot(46, 70, { z: 42, y: 3.7, lead: 2 }),
       shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 12 }),
-      shot(94, 114, { z: 42, y: 4.4, lead: 1.6, minW: 12 }),
-      shot(114, 139, { z: 43, y: 4.2, lead: 4, minW: 13 }),
+      shot(130, 150, { z: 42, y: 4.4, lead: 1.6, minW: 12 }),
+      shot(150, 175, { z: 43, y: 4.2, lead: 4, minW: 13 }),
     ],
   },
 
@@ -194,7 +201,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 9 — ROOT WORKS',
     idea: 'up with the trees, and everything down',
-    w: 165,
+    w: 189,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -237,24 +244,27 @@ export const WORLD34_ROOMS = [
       // and he rides the logs to the mill (owner, 2026-12-27: "the truck should be
       // bringing logs to the saw mill")
       crates(92, 4),
-      lorry(103, 122), boltRun(7, 108, 119),
-      golden(8, [113]),
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(98, 'hedgehog', 3),
+
+      lorry(127, 146), boltRun(7, 132, 143),
+      golden(8, [137]),
 
       // 6 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
       // him up to the loft
-      indoors('mill', 131, 153, 13, { way: [GROUND, 9] }),
-      belt(134, 140, GROUND - 1, 1), hazard(138, 'saw'), boltRun(5, 133, 135),
-      chips(144.5, 9), girderBeam(146, 152, 8), boltRun(10, 147, 151),
-      robot(147, 151, 'hopper', 9),
-      flagAt(158, true),
-      exitAt(161.5),
+      indoors('mill', 155, 177, 13, { way: [GROUND, 9] }),
+      belt(158, 164, GROUND - 1, 1), hazard(162, 'saw'), boltRun(5, 157, 159),
+      chips(168.5, 9), girderBeam(170, 176, 8), boltRun(10, 171, 175),
+      robot(171, 175, 'hopper', 9),
+      flagAt(182, true),
+      exitAt(185.5),
 
       shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 13 }),
       shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
       shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
       shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 13 }),
-      shot(92, 129, { z: 42, y: 3.6, lead: 3.4, minW: 13 }),
-      shot(129, 165, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
+      shot(116, 153, { z: 42, y: 3.6, lead: 3.4, minW: 13 }),
+      shot(153, 189, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
     ],
   },
 
@@ -266,7 +276,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 10 — THE NIGHT SHIFT',
     idea: 'the lights go out',
-    w: 133,
+    w: 169,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 11), boltRun(6, 6, 11),
@@ -303,21 +313,24 @@ export const WORLD34_ROOMS = [
       bank(84, 88, 3),
       boltRun(5, 89, 92), boltRun(6, 89, 92),   // only once it is dug
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(94, 'moth', 1),
+
       // 5 · THE DEPOT ── in under the shelves, up in the goods lift, along the
       // belt, and out over the roof of the loading bay
-      indoors('shed', 97, 115, 13, { way: [GROUND, 9] }),
-      roller(104, 112), boltRun(5, 104, 110),
-      hoist(100, 101, GROUND, 8, 4), ledge(102, 104, 8), belt(105, 110, 8, 1), ledge(111, 114, 8), boltRun(10, 103, 110),
-      golden(11, [112]),
-      hill(...RAMP), boltHill(RAMP, 118, 122),
-      flagAt(129),
+      indoors('shed', 133, 151, 13, { way: [GROUND, 9] }),
+      roller(140, 148), boltRun(5, 140, 146),
+      hoist(136, 137, GROUND, 8, 4), ledge(138, 140, 8), belt(141, 146, 8, 1), ledge(147, 150, 8), boltRun(10, 139, 146),
+      golden(11, [148]),
+      hill(...RAMP), boltHill(RAMP, 154, 158),
+      flagAt(165),
 
       shot(10, 26, { z: 36, y: 3.2, lead: 2.6 }),
       shot(26, 50, { z: 34, y: 3.2, lead: 2.8 }),
       shot(50, 66, { z: 38, y: 3.4, lead: 3 }),
       shot(66, 96, { z: 42, y: 3.6, lead: 2.6 }),
-      shot(93, 116, { z: 40, y: 3.8, lead: 2.4, minW: 12 }),
-      shot(116, 133, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(129, 152, { z: 40, y: 3.8, lead: 2.4, minW: 12 }),
+      shot(152, 169, { z: 40, y: 3.4, lead: 4, minW: 13 }),
     ],
   },
 
@@ -329,7 +342,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 11 — THE LIT SCAFFOLD',
     idea: 'he paints the way with lamps',
-    w: 131,
+    w: 167,
     parts: [
       ground(), startAt(4.5),
       lights({ dark: true, eyes: [34.6, 86] }),
@@ -377,12 +390,15 @@ export const WORLD34_ROOMS = [
       bulbs(81.5, 91.1, 7.8, [0, 1e3]),
       boltRun(5, 82, 90), boltRun(6, 84, 88),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'bat', 0),
+
       // 5 · THE DARK HILLS ── a hill, a hole, and the highest hill there is
-      hill(...DARK_A), boltHill(DARK_A, 96, 103),
-      pit(105, 107), boltArc(5, 104, 108, 2),
-      hill(...DARK_B), boltHill(DARK_B, 111, 117),
-      golden(11, [115]),
-      flagAt(127.5),
+      hill(...DARK_A), boltHill(DARK_A, 132, 139),
+      pit(141, 143), boltArc(5, 140, 144, 2),
+      hill(...DARK_B), boltHill(DARK_B, 147, 153),
+      golden(11, [151]),
+      flagAt(163.5),
 
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
       shot(20, 34, { z: 39, y: 4.2, lead: 2.6 }),
@@ -390,7 +406,7 @@ export const WORLD34_ROOMS = [
       shot(56, 63, { z: 43, y: 3.8, lead: 2.4 }),
       shot(63, 80, { z: 41, y: 3.4, lead: 3.4, minW: 14 }),
       shot(80, 96, { z: 43, y: 3.8, lead: 2.4 }),
-      shot(92, 131, { z: 41, y: 3.6, lead: 4, minW: 13 }),
+      shot(128, 167, { z: 41, y: 3.6, lead: 4, minW: 13 }),
     ],
   },
 
@@ -402,7 +418,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 12 — LAST LIGHTS',
     idea: 'the dark runs after him',
-    w: 130,
+    w: 166,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 9), boltRun(6, 6, 9),
@@ -446,20 +462,23 @@ export const WORLD34_ROOMS = [
 
       crates(90, 3),
 
+      // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
+      ...rest(93, 'forklift', 2),
+
       // 4 · THE PARADE ── every light is on, and all of it is his
-      tarp(94, 96, GROUND - 1), boltCol(95, 6, 8),
-      girderBeam(98, 106, 7), hopper(99, 105, 8), boltRun(9, 99, 105),
-      bulbs(96.5, 121.5, 13.6, [0, 1e3]),
-      hill(...PARADE), boltHill(PARADE, 108, 117),
-      flagAt(122.5, true),
-      exitAt(126),
+      tarp(130, 132, GROUND - 1), boltCol(131, 6, 8),
+      girderBeam(134, 142, 7), hopper(135, 141, 8), boltRun(9, 135, 141),
+      bulbs(132.5, 157.5, 13.6, [0, 1e3]),
+      hill(...PARADE), boltHill(PARADE, 144, 153),
+      flagAt(158.5, true),
+      exitAt(162),
 
       shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
       shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),
       shot(46, 64, { z: 38, y: 3.4, lead: 1.4 }),
       shot(64, 80, { z: 45, y: 4.2, lead: 4, minW: 14 }),
       shot(80, 96, { z: 45, y: 4.2, lead: 2.6 }),
-      shot(92, 130, { z: 43, y: 4.2, lead: 3.4, minW: 13 }),
+      shot(128, 166, { z: 43, y: 4.2, lead: 3.4, minW: 13 }),
     ],
   },
 ];

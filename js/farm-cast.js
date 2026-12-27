@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=79';
+import { cutMat, craftMat } from './craft.js?v=80';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -14,13 +14,17 @@ export const KITBOX = {
   mud0: [8, 677, 226, 221], mud1: [8, 1272, 250, 125], picEeri: [262, 906, 214, 176], picFish: [484, 906, 214, 176], picRainbow: [450, 1090, 212, 174], picSheep: [8, 1090, 212, 174], picSun: [228, 1090, 214, 174], picTractor: [706, 906, 212, 174], porch: [612, 8, 286, 246], rooster: [242, 677, 171, 218], window: [421, 677, 213, 202],
 };
 // one family of trees, off art-src/tools/build-front2.py
-export const TREES = { birchLog: [8, 1398, 116, 301], birchStump: [502, 1707, 110, 98], birchTop: [576, 808, 430, 389], bush0: [252, 1398, 322, 275], bush1: [582, 1398, 308, 239], bush2: [8, 1707, 260, 185], chips: [276, 1707, 218, 112], oakTop: [8, 8, 906, 792], spruceLog: [132, 1398, 112, 298], spruceStump: [620, 1707, 106, 91], spruceTop: [185, 808, 383, 438], wood: [8, 808, 169, 582] };
+export const TREES = { birchLog: [8, 1398, 116, 301], birchStump: [219, 1900, 110, 98], birchTop: [576, 808, 430, 389], bush0: [252, 1398, 322, 275], bush1: [582, 1398, 308, 239], bush2: [8, 1707, 260, 185], chips: [276, 1707, 218, 112], oakTop: [8, 8, 906, 792], spruceLog: [132, 1398, 112, 298], spruceStump: [337, 1900, 106, 91], spruceTop: [185, 808, 383, 438], torn0: [8, 1900, 203, 104], torn1: [502, 1707, 186, 112], torn2: [696, 1707, 228, 112], wood: [8, 808, 169, 582] };
 const MOSS = { lump: [8, 8, 162, 265], moss: [178, 8, 276, 248], hang: [462, 8, 156, 234], toad: [626, 8, 161, 168], shelf: [795, 8, 216, 156], drip: [8, 281, 338, 113], leaves: [354, 281, 230, 107], pair: [592, 281, 126, 101] };
-const SHEET = { bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// everybody who lives on a calm stretch, off art-src/tools/build-residents.py
+const RESIDENTS = { bat: [833, 784, 429, 330], beaver: [1371, 446, 405, 330], crab: [440, 446, 438, 330], drip: [886, 446, 221, 330], farmgirl: [449, 8, 225, 430], forklift: [1270, 784, 350, 330], frog: [8, 446, 424, 330], grandma: [8, 8, 211, 430], grandpa: [227, 8, 214, 430], hedgehog: [8, 784, 455, 330], mixer: [1262, 8, 351, 330], mole: [682, 8, 232, 330], moth: [471, 784, 354, 330], owl: [1115, 446, 248, 330], paint: [922, 8, 332, 330] };
+// what is in the farmhouse, off art-src/tools/build-front.py
+const FURNITURE = { bed: [612, 477, 201, 141], bench: [421, 477, 183, 148], books: [262, 8, 143, 227], bunk: [495, 269, 196, 189], clock: [8, 8, 115, 253], fire: [623, 8, 186, 218], lamp: [131, 8, 123, 244], night: [254, 477, 159, 150], piano: [8, 269, 209, 200], sheepart: [255, 637, 142, 110], sofa: [8, 477, 238, 152], table: [699, 269, 158, 158], teddy: [821, 477, 109, 141], tractor: [124, 637, 123, 120], wardrobe: [413, 8, 202, 220], washing: [225, 269, 262, 196], yarn: [8, 637, 108, 127] };
+const SHEET = { farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
-  const [T, W, H] = SHEET[sheet], [x, y, a, b] = T[name]; h = h || w * b / a;
+  const [T, W, H] = SHEET[sheet], [x, y, a, b] = T[name]; h = h || w * b / a; w = w || h * a / b;
   const g = new THREE.PlaneGeometry(w, h); g.translate(w * (0.5 - px), h * (py - 0.5), 0);
   const u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (x + u.getX(i) * a) / W, 1 - (y + (1 - u.getY(i)) * b) / H);
   return g;
@@ -33,6 +37,15 @@ export function piece(sheet, name, w, px, py, h) {
   const g = new THREE.Group(), geo = pieceGeo(sheet, name, w, px, py, h);
   const f = new THREE.Mesh(geo, mat(sheet)), b = new THREE.Mesh(geo, mat(sheet, true)); b.position.set(0.015, -0.02, -0.05);
   f.userData.noShadow = b.userData.noShadow = true; g.add(b, f); return g;
+}
+
+/** What is on the side of a cliff in the wood: card torn off it in places, ivy, moss */
+export function overgrown({ c0, c1, top }) {
+  const g = new THREE.Group(), w = c1 + 1 - c0, h = top - 4;
+  for (const [sheet, n, x, y, k] of [['trees', 'torn0', 0, 0.74, 2.3], ['trees', 'torn1', 1, 0.5, 2.1], ['trees', 'torn2', 0, 0.24, 2.2], ['bigtree', 'hang', 0.3, 0.86, 1.1], ['bigtree', 'hang', 0.82, 0.84, 1.3], ['bigtree', 'shelf', 0.62, 0.3, 1.1], ['bigtree', 'leaves', 0.7, 0.07, 1.6]]) {
+    const o = piece(sheet, n, k, 0.5, 0.5); o.position.set(c0 + (x === 0 ? k / 2 + 0.06 : x === 1 ? w - k / 2 - 0.06 : x * w), 4 + y * h, 0.84); g.add(o);
+  }
+  return g;
 }
 
 /** A head of felt leaves, `r` round: one oak top in front of the others.

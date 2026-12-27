@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=79';
-import { EARTH_FOR } from './ground.js?v=79';
-import { grass, grassTop } from './paper.js?v=79';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=79';
+import { PAL, mix } from './palette.js?v=80';
+import { EARTH_FOR } from './ground.js?v=80';
+import { grass, grassTop } from './paper.js?v=80';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=80';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=79';
-import { ROOMS, LAB } from './rooms.js?v=79';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=79';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=80';
+import { ROOMS, LAB } from './rooms.js?v=80';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=80';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -271,14 +271,14 @@ export class Level {
     // cy 0 is the deepest of the band and cy 3 the topsoil; WHICH four colours
     // those are belongs to the world (see EARTH_FOR at the top of this file)
     const STRATA = EARTH_FOR[this.world](PAL.EARTH);
-    const strata = (cy) => STRATA[Math.min(cy, STRATA.length - 1)];
+    const strata = (cy) => STRATA[Math.min(cy, STRATA.length - 1)], soft0 = this.world === 'grove' || this.world === 'farm';
     // ABOVE THE TOPSOIL EVERY ROW IS THE SAME CARD, so a two-row mound was
     // one flat rectangle with a grass strip on it (v15.50's screenshots, all
     // four worlds). A mound in a hand-built set is card layers STACKED, and
     // the read of that is that no two adjacent layers are quite the same
     // tone. Alternate rows step a little toward ink; the tongues between
     // rows, which were invisible between two identical bands, now show.
-    const tone = (cy) => (cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
+    const tone = (cy) => (soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
@@ -318,7 +318,9 @@ export class Level {
     // Each band names its own section; `flute` stays the fallback so a
     // missing source is a flat band, never a missing band.
     const SECTION = ['packed', 'gritty', 'strata', 'topsoil'];
-    const section = (cy) => SECTION[Math.min(cy, SECTION.length - 1)];
+    // what stands above the ground in the wood and on the farm is felt, like the trees and
+    // the hills: the layered card, one row on another, was a stack of dark green stripes
+    const section = (cy) => (soft0 && cy >= SECTION.length ? 'felt' : SECTION[Math.min(cy, SECTION.length - 1)]);
     const dirtMats = new Map();
     const dirtMat = (c, mat = 'flute') => {
       const k = c + '|' + mat;
