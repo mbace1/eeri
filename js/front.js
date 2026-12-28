@@ -34,10 +34,11 @@ const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
 // a step out of the light, like anything that close to a lens
 const paint = (world, part) => cutMat(part[0], { color: world === 'nightshift' ? '#a3acd0' : '#e6e0da', alphaTest: 0.04, depthWrite: false });
 
-export function frontRow(scene, world, z, w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world), mat = paint(world, part), low = Object.values(part[2]);
+/** `n` is which level of the world it is: the same pieces, begun somewhere else, each time. */
+export function frontRow(scene, world, z, n0 = 0, w = 205) {
+  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]);
   const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
-  for (let x = 13, i = 0; x < w + 6; x += 15 + q(i) * 8, i++) {
+  for (let x = [13, 20, 9][n0 % 3], i = n0; x < w + 6; x += 15 + q(i) * 8, i++) {
     const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4; };
     // the hill they stand on, for a screen tall enough to see it: three sheets of felt
     soils.forEach((m, n) => {
@@ -54,10 +55,10 @@ export function frontRow(scene, world, z, w = 205) {
 }
 
 /** What hangs from the top of the set, on its cords. Each swings a little, about the rail. */
-export function overhead(scene, world, z, taken = [], w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, q = some(world + '..'), mat = paint(world, part), all = Object.values(part[3]), hung = [], top = 24;
+export function overhead(scene, world, z, taken = [], n0 = 0, w = 205) {
+  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, q = some(world + '..level'.slice(0, 2 + n0)), mat = paint(world, part), all = Object.values(part[3]), hung = [], top = 24;
   const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#5a6388' : '#e9dcc0', transparent: true });
-  for (let x = 5 + q(9) * 4, i = 0; x < w + 8; x += 12 + q(i) * 9, i++) {
+  for (let x = 5 + q(9) * 4 + n0 * 4, i = n0; x < w + 8; x += 12 + q(i) * 9, i++) {
     if (taken.some((t) => Math.abs(t - x) < 3.6)) x += 5;                // the sun hangs there already
     const [, , bw, bh, h, at] = all[i % all.length], wide = h * bw / bh, y = 13.3 + q(i * 5) * 0.8, one = new THREE.Group(), drop = top - y;
     const f = plane(all[i % all.length], part[1], wide, mat, 0); f.geometry.translate(0, -h, 0); f.position.y = -drop; f.renderOrder = z + 0.02; one.add(f);

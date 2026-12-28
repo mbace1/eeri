@@ -51,14 +51,15 @@
   /* top-RIGHT: hub/shell.js owns the top-left corner with the HOME button */
   #hud {
     position: fixed; top: max(10px, env(safe-area-inset-top), var(--stage-top, 0px)); right: calc(var(--stage-left, 0px) + 14px); z-index: 5;
-    text-align: right;
-    color: #fff; font: 800 18px/1.3 system-ui, sans-serif; letter-spacing: 0.14em;
-    /* an ink halo as well as the drop: white on a white cloud was unreadable */
-    text-shadow: 0 2px 0 rgba(26,20,16,0.6), 0 0 5px rgba(26,20,16,0.75); user-select: none; pointer-events: none;
+    /* a paper label, the same card as the cues: with nothing behind it, white
+       letters were lost on white beams, clouds and a cream farmhouse */
+    text-align: right; padding: 6px 11px 7px; border-radius: 12px; background: #fff6e0; border: 3px solid #2a2018; box-shadow: 0 3px 0 rgba(26,20,16,0.45);
+    color: #2a2018; font: 800 15px/1.35 system-ui, sans-serif; user-select: none; pointer-events: none;
   }
-  #bolts { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: #ffe9bd; }
-  #gold { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; color: #ffc63f; }
-  #site { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: #d9efff; }
+  #hud:not(:has(#site:not(:empty))) { visibility: hidden; }
+  #site { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #5b4a38; }
+  #bolts { font-weight: 800; letter-spacing: 0.04em; color: #2a2018; }
+  #gold { font-weight: 800; letter-spacing: 0.04em; color: #9a5b00; }
 
   /* THE CUE (js/cue.js): a paper bubble with the button, a picture and one
      short word, hung on the thing it is about. */
@@ -639,7 +640,7 @@
 <body>
 <div id="game"></div>
 <div id="vig"></div>
-<div id="hud">EERI<br><span id="site"></span><br><span id="bolts">⬡ 0</span> <span id="gold">✦ 0</span></div>
+<div id="hud"><span id="site"></span><br><span id="bolts">⬡ 0</span> <span id="gold">✦ 0</span></div>
 <div id="hint"></div>
 <!-- Faces and accessible names are filled in by js/glyphs.js and js/lang.js
      at boot: a picture of the action per button, and the name in the

@@ -134,7 +134,7 @@ const DIM = { groundworks: '#ffffff', pipeworks: '#e4e8ec', grove: '#dfe0cc', fa
 const WALL = [[10.2, 7.3, 1], [46.2, 6.7, 0.85], [61.4, 7.3, 1]];
 
 export class Doodles {
-  constructor(scene) { this.scene = scene; this.made = []; }
+  constructor(scene) { this.scene = scene; this.made = []; this.finds = []; }
 
   put(c, x, y, z, s = 1, tint = '#ffffff', rot = 0) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(c.w * s, c.h * s), new THREE.MeshBasicMaterial({ map: c.t, color: tint, transparent: true, depthWrite: false }));
@@ -145,14 +145,14 @@ export class Doodles {
   }
 
   setLevel(world, i, level) {
-    this.clear();
+    this.clear(); this.finds = [];          // where they lie, so that nothing is stood in front of them
     const names = Object.keys(DRAWN);
     if (world === 'groundworks') WALL.forEach(([x, y, s], k) => this.put(drawing(names[(k + i) % names.length]), x, y, -1.93, s, '#ffffff', (k % 2 ? 1 : -1) * 0.04));
 
     // the finds: under unbroken ground, one early and one late, and whatever
     // small thing was buried there makes room
     const finds = (UNDER[world] || UNDER.groundworks)[i % 3];
-    const solid = (x, w) => { for (let c = Math.floor(x - w / 2 - 0.6); c <= x + w / 2 + 0.6; c++) if (!level.solidCell(c, 3) || !level.solidCell(c, 0) || level.solidCell(c, 4)) return false; return x - w / 2 > 1 && x + w / 2 < level.w - 2; };
+    const solid = (x, w) => { for (let c = Math.floor(x - w / 2 - 0.6); c <= x + w / 2 + 0.6; c++) if (![0, 1, 2, 3].every((y) => level.solidCell(c, y)) || level.solidCell(c, 4)) return false; return x - w / 2 > 1 && x + w / 2 < level.w - 2; };
     finds.forEach((name, k) => {
       const f = FOUND[name], want = level.w * (k ? 0.63 : 0.16) + i * 1.5;
       let x = null;
@@ -160,6 +160,7 @@ export class Doodles {
       if (x === null) return;
       const y = 3.45 - f.h / 2;
       level.clearFinds?.(x, y, f.w, f.h);
+      this.finds.push([x - f.w / 2, x + f.w / 2]);
       this.put(card('found:' + name, f.w, f.h, f.draw), x, y, 0.93, 1, DIM[world] || DIM.groundworks);
     });
   }

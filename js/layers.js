@@ -775,8 +775,16 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
   const fore = hangings(scene, world, FORE_OCC_Z);
-  const front = frontRow(scene, world, FORE_OCC_Z), over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x));
-  over.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
+  // what stands and hangs close to the lens is laid again for every level, or three
+  // levels running have the same barrier at the same place (js/front.js)
+  let front = null, over = null;
+  const strike = () => { for (const q of [front, over?.group]) if (q) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); const k = foreMeshes.indexOf(o); if (k >= 0) foreMeshes.splice(k, 1); } }); } };
+  const vary = (n) => {
+    strike();
+    front = frontRow(scene, world, FORE_OCC_Z, n); over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x), n);
+    over.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
+  };
+  vary(0);
   if (fore) {
     fore.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
   }
@@ -858,6 +866,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // would be a second set of coordinates to keep in step with the levels,
     // and this repo has written down what happens when one number lives in
     // two files. Eased, because a foreground that snaps is a glitch.
+    vary,
     fore: (k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;
@@ -908,7 +917,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
-      for (const q of [front, over.group]) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); }
+      strike();
       if (fore) {
         scene.remove(fore.group);
         fore.group.traverse((o) => {
