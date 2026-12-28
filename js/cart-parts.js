@@ -4,16 +4,17 @@
 import { GROUND } from './parts.js?v=85';
 
 /** It stands at `x`, takes whoever walks into it over the hills, and stops at the tyres at `end`. */
-export const cart = (x, end) => ({
+/** `ring`: World 2's own, a swim ring down a water slide instead of a car. */
+export const cart = (x, end, { ring = false } = {}) => ({
   kind: 'cart', x, end,
   event: {
-    type: 'Cart', x, end, asks: [x], busy: { x, r: 3 },
+    type: 'Cart', x, end, ring, asks: ring ? [x, (x + end) / 2] : [x], busy: { x, r: 3 },
     check: (r, solidAt, note) => {
       if (end - x < 16) note(`the car at x=${x} goes ${end - x} tiles, which is no ride at all`);
       let gap = 0;                                                  // a hole up to three wide it takes in its stride
       for (let c = Math.floor(x) - 1; c <= end + 2; c++) {
         if (!solidAt(c, GROUND - 1)) { if (++gap > 3) return note(`the car at x=${x} cannot jump the hole at x=${c}`); } else gap = 0;
-        if (solidAt(c, GROUND) || solidAt(c, GROUND + 1)) return note(`the car at x=${x} drives into a wall at x=${c}`);
+        if (!ring && (solidAt(c, GROUND) || solidAt(c, GROUND + 1))) return note(`the car at x=${x} drives into a wall at x=${c}`);
       }
       for (const q of r.robots) if (q.cy == null && q.c0 < end && q.c1 > x) note(`a robot patrols ${q.c0}…${q.c1}, on the road of the car at x=${x}`);
     },

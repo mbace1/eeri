@@ -20,6 +20,7 @@
 
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
 import { cart } from './cart-parts.js?v=85';
+import { zip, boltZip } from './zip-parts.js?v=85';
 import { rest } from './rest-parts.js?v=85';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
@@ -135,7 +136,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 8 — THE TIMBER LIFT',
     idea: 'the trees at your heels',
-    w: 175,
+    w: 189,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -183,15 +184,16 @@ export const WORLD34_ROOMS = [
       ladder(145, 8, 10), ledge(146, 148, 10), boltRun(12, 146, 148),
       golden(13, [144]),
       ledge(150, 156, 10), boltRun(12, 150, 155),
-      hill(...DOWN), boltHill(DOWN, 160, 162),
-      flagAt(171),
+      hill(...DOWN), zip(156, 11, 179.5, GROUND), boltZip(156, 11, 179.5, GROUND, 164, 176, 6),
+      hopper(169, 174),
+      flagAt(184),
 
       shot(10, 24, { z: 40, y: 3.5 }),
       shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 12 }),
       shot(46, 70, { z: 42, y: 3.7, lead: 2 }),
       shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 12 }),
       shot(130, 150, { z: 42, y: 4.4, lead: 1.6, minW: 12 }),
-      shot(150, 175, { z: 43, y: 4.2, lead: 4, minW: 13 }),
+      shot(150, 189, { z: 43, y: 4.2, lead: 4, minW: 13 }),
     ],
   },
 

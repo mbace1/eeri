@@ -6,6 +6,7 @@ import { mix, PAL } from './palette.js?v=85';
 import { craftMat, craftBox } from './craft.js?v=85';
 import { pair } from './wheels.js?v=85';
 import { GROUND } from './parts.js?v=85';
+import { Drops } from './world2-events.js?v=85';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);
@@ -32,9 +33,20 @@ const slab = (g, pts, d, m, z, r) => {
 export class Cart {
   constructor(scene, level, def) {
     this.def = def; this.level = level; this.t = 0; this.rides = 0; this.dust = 0; this.rattle = 0;
-    const [c, trim, hub] = LOOKS[level.world] || LOOKS.groundworks, night = level.world === 'nightshift';
     const g = this.group = new THREE.Group(); g.name = 'cart'; scene.add(g);
-    const body = this.body = new THREE.Group(); g.add(body);
+    const body = this.body = new THREE.Group(); g.add(body); this.wheels = [];
+    if (def.ring) this.ring(scene, body); else this.car(level, g, body);
+    const trim = def.ring ? '#fff6e4' : (LOOKS[level.world] || LOOKS.groundworks)[1];
+    // the tyres that stop it
+    const ty = new THREE.Group(), ink = M(def.ring ? '#e8432f' : '#2b2a30'), T = new THREE.TorusGeometry(0.36, 0.17, 10, 24);
+    for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(T, k === 1 ? M(trim) : ink); o.rotation.x = Math.PI / 2; o.position.set((k % 2) * 0.05, 0.17 + k * 0.32, -0.75); o.castShadow = true; ty.add(o); const q = o.clone(); q.position.z = 0.78; q.position.x += 0.06; if (k < 2) ty.add(q); }
+    ty.position.set(def.end + 1.5, GROUND, 0); scene.add(ty); this.tyres = ty;
+    this.home();
+  }
+
+  // the car: a box with wheels on
+  car(level, g, body) {
+    const [c, trim, hub] = LOOKS[level.world] || LOOKS.groundworks, night = level.world === 'nightshift';
     const box = M(c), dark = M(mix(c, PAL.INK, 0.3)), edge = M(trim), pale = M('#fff6e4'), kraft = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.25));
     // two sides, a second skin of plain card a hair bigger behind each, and the box between them
     for (const s of [-1, 1]) {
@@ -56,11 +68,30 @@ export class Cart {
     this.extra(level.world, body, add, edge, dark);
     // it turns the wheels it stands on: bottle tops on an axle
     this.wheels = [-0.68, 0.76].map((x) => { const w = pair(WHEEL, 1.42, hub); w.position.set(x, WHEEL, 0); g.add(w); return w; });
-    // the tyres that stop it
-    const ty = new THREE.Group(), ink = M('#2b2a30'), T = new THREE.TorusGeometry(0.36, 0.17, 10, 24);
-    for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(T, k === 1 ? M(trim) : ink); o.rotation.x = Math.PI / 2; o.position.set((k % 2) * 0.05, 0.17 + k * 0.32, -0.75); o.castShadow = true; ty.add(o); const q = o.clone(); q.position.z = 0.78; q.position.x += 0.06; if (k < 2) ty.add(q); }
-    ty.position.set(def.end + 1.5, GROUND, 0); scene.add(ty); this.tyres = ty;
-    this.home();
+  }
+
+  // …and in World 2 a swim ring, with a stream down the hill to ride it on
+  ring(scene, body) {
+    const def = this.def, wet = (c, o = 1) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.22, side: THREE.DoubleSide, transparent: o < 1, opacity: o });
+    const red = M('#e8432f', 'felt'), white = M('#fff6e4', 'felt'), y = M('#ffd23c', 'felt');
+    for (let k = 0; k < 8; k++) { const o = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.3, 14, 10, Math.PI / 4 + 0.01), k % 2 ? white : red); o.rotation.x = Math.PI / 2; o.rotation.z = k * Math.PI / 4; o.scale.z = 0.86; o.position.y = 0.3; o.castShadow = true; body.add(o); }
+    const at = (geo, m, x, h) => { const o = new THREE.Mesh(geo, m); o.position.set(x, h, 0); o.castShadow = true; body.add(o); return o; };       // a duck's head on the front of it
+    at(new THREE.CylinderGeometry(0.15, 0.2, 0.5, 16), y, 0.92, 0.68); at(new THREE.SphereGeometry(0.27, 20, 14), y, 0.98, 1.02);
+    at(new THREE.ConeGeometry(0.12, 0.28, 12), M('#ff7a2e'), 1.3, 0.98).rotation.z = -Math.PI / 2;
+    for (const s of [-1, 1]) { const e = at(new THREE.SphereGeometry(0.05, 10, 8), M('#2b2a30'), 1.12, 1.12); e.position.z = s * 0.2; }
+    this.flag = new THREE.Group();
+    // the stream: a cloth over the top of the hill, its edge cut into waves
+    const x0 = def.x - 1.2, x1 = def.end + 0.9, n = Math.round((x1 - x0) * 3), P = [], I = [], F = [];
+    for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, h = this.ground(x) + 0.13; P.push(x, h, -0.86, x, h, 0.99); F.push([x, h]); if (k) { const q = k * 2; I.push(q - 2, q - 1, q, q, q - 1, q + 1); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals();
+    const top = new THREE.Mesh(geo, wet('#6fcbea')); top.receiveShadow = true; scene.add(top);
+    for (const [deep, c, z] of [[0.5, '#2f8fc4', 0.985], [0.34, '#45b4dc', 1.0], [0.12, '#d8f4fa', 1.015]]) {
+      const s = new THREE.Shape(); F.forEach(([x, h], k) => s[k ? 'lineTo' : 'moveTo'](x, h + 0.01));
+      for (let k = F.length - 1; k > 0; k--) { const [x, h] = F[k], [u, v] = F[k - 1]; s.quadraticCurveTo((x + u) / 2, (h + v) / 2 - deep * 1.5, u, v - deep * 0.7); }
+      s.closePath(); const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 4), wet(c)); m.position.z = z; scene.add(m);
+    }
+    this.foam = Array.from({ length: Math.round((x1 - x0) / 1.7) }, (_, k) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.5, 4, 8), wet('#ffffff')); m.userData = { at: k * 1.7, x0, len: x1 - x0 }; m.position.z = [0.3, 0.75, -0.2][k % 3]; scene.add(m); return m; });
+    this.drops = new Drops(scene, 0, 30);
   }
 
   // what makes it this world's own
@@ -145,17 +176,22 @@ export class Cart {
       if (this.bump) { this.bump = false; w.audio.boing(); w.shake(0.6); w.paper(this.x + 1, this.y + 0.8, 26, 0.8); this.twang = 1; }
     } else {
       if (p.cart !== this) { this.state = 'done'; this.v = 0; }                  // the level took him out of it
-      if (this.land) { w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }
+      if (this.land) { if (this.drops) { this.drops.throw(this.x, this.y + 0.3, 14, this.v * 0.3, 9); w.audio._noise(0.5, 0.12, 620, 0.5); } else w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }
       this.rattle -= dt * this.v;
-      if (!this.air && this.rattle < 0) { this.rattle = 1.5; w.audio.chuff(0.35); }
+      if (!this.air && this.rattle < 0) { this.rattle = this.drops ? 2.4 : 1.5; if (this.drops) w.audio._noise(0.35, 0.07, 900, 0.6); else w.audio.chuff(0.35); }
     }
     this.twang = Math.max(0, (this.twang || 0) - dt * 1.6); this.tyres.rotation.z = w.reduced ? 0 : -Math.sin(this.twang * 16) * this.twang * 0.22;
+    if (this.foam) {
+      this.drops.update(dt); this.wetT = (this.wetT || 0) - dt * this.v;
+      if (this.state === 'ride' && !this.air && this.wetT < 0) { this.wetT = 0.7; this.drops.throw(this.x - 0.7, this.y + 0.3, 2, -this.v * 0.15, 5.5); }
+      for (const m of this.foam) { const u = m.userData; if (!w.reduced) u.at = (u.at + dt * 5) % u.len; const x = u.x0 + u.at; m.position.x = x; m.position.y = this.ground(x) + 0.17; m.rotation.z = Math.PI / 2 + Math.atan(this.slope(x)); }
+    }
     this.place(dt);
   }
 
   start(p, w) {
     this.state = 'ride'; this.rides++; this.rt = 0; this.buf = 0; this.v = Math.max(3, p.vx); this.vy = 0; this.air = 0; this.sv -= 4; p.cart = this; this.from = [p.x - this.x + 0.18, p.y - this.y - SEAT_Y];
-    w.audio.clank(); w.audio.found(1); w.paper(this.x, this.y + 1, 14, 0.7);
+    if (this.drops) { this.drops.throw(this.x, this.y + 0.4, 16, 1, 8); w.audio._noise(0.5, 0.15, 620, 0.5); } else w.audio.clank(); w.audio.found(1); w.paper(this.x, this.y + 1, 14, 0.7);
   }
 
   /** what the camera and the boxes on the road ask */

@@ -29,6 +29,7 @@
 
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
 import { cart } from './cart-parts.js?v=85';
+import { zip, boltZip } from './zip-parts.js?v=85';
 import { rest } from './rest-parts.js?v=85';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
@@ -46,7 +47,7 @@ const GARDEN = [[150, 5], [153, 5], [162, 0]];
 const MOUNTAIN = [[151, 8], [153, 8], [164.5, 0]];
 const POND_A = [[130, 0], [134, 2.6], [137, 2.6], [141, 0]];
 const POND_B = [[146, 0], [151, 3.6], [153, 3.6], [158, 0]];
-const OUTFALL = [[151, 7], [153, 7], [163.5, 0]];
+const OUTFALL = [[151, 7], [153, 7], [163, 0.4], [166, 0.4], [170, 2.6], [172, 2.6], [177.5, 0]];
 const SAND_A = [[127, 0], [132.5, 4], [134.5, 4], [140, 0]];
 const SAND_B = [[154, 0], [158, 2.8], [159, 2.8], [163, 0]];
 
@@ -217,7 +218,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 3 — THE HIGH WALL',
     idea: 'both verbs, and the crane',
-    w: 173,
+    w: 187,
     parts: [
       ground(),
       startAt(4.5),
@@ -279,16 +280,19 @@ export const ROOMS = [
       ladder(141, 4, 12), girderBeam(142, 150, 12),
       robot(143, 149, 'hopper', 13), boltRun(14, 143, 149),
       golden(15, [146]),
-      hill(...MOUNTAIN), boltHill(MOUNTAIN, 154, 157),
-      flagAt(166, true),
-      exitAt(169.5),
+      hill(...MOUNTAIN),
+      // …or take hold of the handle, and go over all of it (js/zip-parts.js)
+      zip(152.4, 12, 176, GROUND), boltZip(152.4, 12, 176, GROUND, 158, 173, 5),
+      hopper(165, 169), crates(171.6, 3),            // under it, for whoever runs down instead (and his boots reach the top one)
+      flagAt(180, true),
+      exitAt(183.5),
 
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
       shot(66, 86, { z: 43, y: 3.6, lead: 5.8, minW: 13 }),
       shot(126, 152, { z: 42, y: 4.4, lead: 2.6, minW: 12 }),
-      shot(152, 173, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
+      shot(152, 187, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
     ],
   },
 
@@ -374,7 +378,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 5 — THE PIPE RUN',
     idea: 'the pipes burst',
-    w: 170,
+    w: 186,
     parts: [
       ground(),
       startAt(4.5),
@@ -402,7 +406,7 @@ export const ROOMS = [
       roller(29, 36),
       boltRun(5, 29, 35),
       crates(38, 3),
-      checkpoint(43),
+      checkpoint(44.8),
 
       // ── 3 · THROUGH IT ── the pipe under the deep water, or the jump over
       pipe({ c: 46, cy: GROUND }, { c: 54, cy: GROUND }),
@@ -432,8 +436,9 @@ export const ROOMS = [
       spout(140.5, 11, 8), boltCol(140, 10, 10),
       girderBeam(142, 149, 10), robot(144, 148, 'hopper', 11), boltRun(12, 143, 149),
       golden(13, [146]),
-      hill(...OUTFALL), boltHill(OUTFALL, 153, 160),
-      flagAt(166),
+      // …and out of the window at the top: a swim ring, and the whole of the overflow to ride it down
+      hill(...OUTFALL), boltHill(OUTFALL, 155, 176, 1.3, 3), cart(152.6, 178.4, { ring: true }),
+      flagAt(181.8),
 
       shot(10, 26, { z: 38, y: 4.0, lead: 2.2 }),
       shot(26, 44, { z: 43, y: 5.4, lead: 2.2 }),
@@ -443,7 +448,7 @@ export const ROOMS = [
       shot(70.5, 78, { z: 40, y: 3.7, lead: 2.6 }),
       shot(78, 96, { z: 38, y: 3.2, lead: 2.6 }),
       shot(130, 151, { z: 41, y: 4.2, lead: 2.2, minW: 12 }),
-      shot(151, 170, { z: 41, y: 3.8, lead: 4, minW: 13 }),
+      shot(151, 186, { z: 41, y: 3.8, lead: 4, minW: 13 }),
     ],
   },
 

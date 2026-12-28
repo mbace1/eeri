@@ -197,7 +197,10 @@ export class Actor {
     const since = this.since;
     if (state === 'climb') pose = P({ air: 0, lean: 4, nod: -20 + 8 * sin(at.y * 6.28), turn: 0, roll: 5 * cos((at.y ?? 0) * 6.28) });
     else if (state === 'mount') pose = REACH;
-    else if (state === 'ride') {
+    else if (state === 'hang') {                                 // both hands on the bar, boots kicking (js/zip-events.js)
+      const z = t * 5, k = this.still ? 0 : 1;
+      pose = P({ air: 1, lean: 4, nod: -14, turn: 8, as: 172, ao: 10, ae: 6, bs: 168, bo: 10, be: 8, lt: 34 + 16 * k * sin(z), lk: 30 + 10 * k * cos(z), mt: 12 - 16 * k * sin(z), mk: 38 - 12 * k * cos(z), yaw: 18 });
+    } else if (state === 'ride') {
       // hands on the levers, and the levers are what the machine is really doing
       const lv = at.lever ?? 0, go = at.drive ?? 0, buzz = this.still ? 0 : sin(t * 34) * 0.006;
       pose = { ...SEAT, drop: buzz * 2, lean: SEAT.lean + go * 9 - lv * 5, as: SEAT.as + go * 22, ae: SEAT.ae - go * 14, bs: SEAT.bs - lv * 24, be: SEAT.be + lv * 26,

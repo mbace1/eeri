@@ -11,5 +11,6 @@ import { REAP } from './combine.js?v=85';
 import { REST } from './rest-events.js?v=85';
 import { LAND } from './land-events.js?v=85';
 import { CART } from './cart-events.js?v=85';
+import { ZIP } from './zip-events.js?v=85';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...CART };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...CART, ...ZIP };
