@@ -378,3 +378,16 @@ All 20 requested missing scenery paths, artist self-QA / pending final owner rev
 - `map/map-station.png` 1536×1024 RGBA, red roof and cream timber, wood platform, unnumbered clock, blank sign. `map/load-trunk.png` 1536×512 RGBA one nominal 4:1 log, layered card bark/pale ends.
 - `map/map-signal.png` 1024² RGBA exact two matched post states, left red lamp/down arm, right green lamp/up arm; clear gap 113 px, shared base height.
 - Separate local complete map mockup uses exact 6 actual islands, two joined track tiles and prior train engine + world cars, green signal; tested coupling and island baseline composition. This is a static preview, not working game or selection/progression verification. Map white/unlocked variants are runtime responsibility. Two retired map paths (load-cargo, load-platform) intentionally omitted.
+
+## I: farm pickup objects and growth states (28 Dec 2026)
+
+All seven requested PNGs, 1536×1024 RGBA, separated atlas parts, artist self-QA / pending final owner review. Existing approved animal and farm art as references. All source objects drawn by image generation with real felt/card texture, no game code.
+
+- `farm/food-1.png` exactly 6 groups, apple, pear, carrot, cabbage, corn, pumpkin.
+- `farm/food-2.png` exactly 6 groups, brown egg, milk bottle, round cheese missing one wedge (removed erroneous detached wedge), bread, cloth-lid honey jar, punnet of strawberries.
+- `farm/egg-states.png` four animation states of same spotted shell (whole, cracked, hatchling, two empty halves). Five physical components, last two make one paired final state; uniformly repacked smaller to allow easy separation, 41px minimum component gap.
+- `animals/chick-parts.png` exact eight groups, new small fluffy yellow body and three matching right-facing heads, two short orange pivot legs, stubby tail and cream shell hat. Corrected adult-hen comb and overly long legs, replaced with juvenile tufts and shorter feet. Four brass pivot pins on round winged body and corresponding head/leg/tail roots.
+- `farm/beanstalk.png` five visible matched growth stages, baseline y994, actual heights about 88/186/366/624/969 px, close to requested 1/2/4/7/10 game tile proportions. The three older stages have exactly four, six, eight leaves, top red flower. Use flat upper leaf surfaces for standable ledges only after runtime collider fit.
+- `farm/basket-states.png` four matching woven baskets, empty, exactly 3 red apples, 6 red half full, heaped red plus one green. Same body shape and baseline per row; shallow upper opening deliberately visible for count readability.
+- `farm/wool-balls.png` exact six identical-size yarn rounds with one attached loose end each, ordered red, yellow, blue, green, cream, pink. 
+- Checked actual alpha, count, visual texture/scale and primary component clearance (at least 40px), no integration or gameplay claims.
