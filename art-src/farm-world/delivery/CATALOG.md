@@ -310,3 +310,17 @@ Owner-authorized artist self-QA delivery. Revised brief at 35da295 requests 378 
 - `scenery/skyline-yard.png` (2172×724 RGBA), five separate blue cranes, building silhouettes, flat full-bleed base. Corrected four-crane candidate. Double-repeat checked.
 - `scenery/far-yard.png` (2172×724 RGBA), open girders, fence, two gravel heaps and yellow roller; full-bleed frame sections fit at repeat boundary. Double-repeat checked.
 - All dimensions, backgrounds, actual part counts and group clearances checked. Review composited onto cyan. No code, level or integration changes.
+
+## Construction yard AH + AI and the two AJ horizons (28 Dec 2026)
+
+11 new requested paths, artist self-QA / pending final owner review; matched original yard concept, previous girder/cast/foreground assets. No game code or rig changes.
+
+- `cast/jackhammer-parts.png` (1536×1024 RGBA) six pieces: matching three orange body expressions (open/closed/surprised), bar, gray chisel, single wool dust puff. 45 px minimum part gap. `cast/jackhammer-whole.png` (1024² RGBA) assembled with same face, bar at top, one sole chisel foot.
+- `cast/wheelbarrow-parts.png` (1536×1024 RGBA) six: three matching right-facing green tubs with open/shut/surprised eyes and left handles, corrugated wheel, wood leg and flat golden sand load. Regenerated the initial rounded load and green leg; repacked uniform top row and scaled detachable pieces closer to assembled ratios. 65 px minimum group gap. `cast/wheelbarrow-whole.png` (1024² RGBA) exact face, two handles, one right wheel, two wooden legs and flat sand load, shared base height.
+- `front/yard-girders.png`, `front/yard-tools.png` (1536×1024 RGBA) two front-of-stage clusters, flat bottoms and tall center silhouette. Three girder units, orange spanner, nuts, rope; gravel, shovel, helmet, cement sack, bucket. 
+- `front/yard-top.png` (1536×1024 RGBA) four groups of hanging items: hook, two-chain girder, rope bucket, caged lamp. 52px minimum part gap.
+- `prizes/gate-yard.png` (1536×1024 RGBA) large open passage, lattice girders, two hooks, alternating orange and cream pennants, blank circular sign.
+- `map/map-yard.png` (1024² RGBA) layered concrete island, three-storey blue frame, red tower crane, yellow mixer and gravel heap.
+- `scenery/skyline-site.png` (2172×724 RGBA) two-tone blue/gray/terracotta town with trees and chimney, clear gaps, no scaffold or crane. Full-bleed aligned slab edges y184–663, double-repeat inspected.
+- `scenery/skyline-night.png` (2172×724 RGBA) blue sleeping port silhouette, solid buildings, water tower, two chimneys, crane with red lamp, warm window squares, no sky/water/moon. Edge y532–723 vs y533–723, repeat inspected against dark sky.
+- Actual dimensions, alpha, source identity, atlas count/clearances, repeat silhouette and contrasted previews checked. No in-game implementation or collider/rig verification.
