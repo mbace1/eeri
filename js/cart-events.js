@@ -2,11 +2,12 @@
 // Walk into it and he is in. It goes by itself; right is faster, left is slower, and
 // jump is a hop. A crest taken fast throws it in the air. Nothing on the way can hurt.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=87';
-import { craftMat, craftBox } from './craft.js?v=87';
-import { pair } from './wheels.js?v=87';
-import { GROUND } from './parts.js?v=87';
-import { Drops } from './world2-events.js?v=87';
+import { mix, PAL } from './palette.js?v=88';
+import { craftMat, craftBox } from './craft.js?v=88';
+import { pair } from './wheels.js?v=88';
+import { GROUND } from './parts.js?v=88';
+import { Drops } from './world2-events.js?v=88';
+import { piece } from './farm-cast.js?v=88';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);
@@ -49,6 +50,7 @@ export class Cart {
 
   // the car: a box with wheels on
   car(level, g, body) {
+    if (level.world === 'farm') return this.wagon(g, body);
     const [c, trim, hub] = LOOKS[level.world] || LOOKS.groundworks, night = level.world === 'nightshift';
     const box = M(c), dark = M(mix(c, PAL.INK, 0.3)), edge = M(trim), pale = M('#fff6e4'), kraft = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.25));
     // two sides, a second skin of plain card a hair bigger behind each, and the box between them
@@ -71,6 +73,23 @@ export class Cart {
     this.extra(level.world, body, add, edge, dark);
     // it turns the wheels it stands on: bottle tops on an axle
     this.wheels = [-0.68, 0.76].map((x) => { const w = pair(WHEEL, 1.42, hub); w.position.set(x, WHEEL, 0); g.add(w); return w; });
+  }
+
+  // …on the farm the hay wagon: wooden sides, red wheels, and he sits in the hay
+  wagon(g, body) {
+    const put = (o, n, w, x, y, z, px = 0.5, py = 0.5) => { const p = piece('farm_cast3', n, w, px, py); p.position.set(x, y, z); o.add(p); return p; };
+    const W = 2.7, H = W * 277 / 577, y0 = 0.34, wood = M('#d9b483', 'balsa'), red = M('#d8412f'), straw = M('#f0c44a', 'felt');
+    put(body, 'wagon', W, 0, y0, -0.56, 0.5, 1); put(body, 'wagon', W, 0, y0, 0.56, 0.5, 1); put(body, 'load', 2.0, -0.18, y0 + H * 0.36, -0.4, 0.5, 1);
+    const bed = craftBox(W - 0.1, 0.14, 1.1, wood); bed.position.set(0, y0 + 0.22, 0); bed.castShadow = true; body.add(bed);
+    for (const x of [-1, 1]) for (let k = 0; k < 4; k++) { const r = craftBox(0.09, 0.09, 1.1, wood); r.position.set(x * (W / 2 - 0.06), y0 + H * (0.45 + k * 0.17), 0); body.add(r); }
+    for (let k = 0; k < 16; k++) { const s = craftBox(0.5, 0.08, 0.12, straw); s.position.set(-1.05 + (k * 0.37) % 2.1, y0 + H * 0.36 + (k % 3) * 0.07, -0.28 + (k % 5) * 0.17); s.rotation.set(0, k * 1.1, (k * 1.7) % 0.9 - 0.45); body.add(s); }
+    const pole = craftBox(0.7, 0.1, 0.1, red); pole.position.set(W / 2 + 0.3, y0 + 0.1, 0); pole.rotation.z = 0.12; body.add(pole);
+    this.flag = new THREE.Group();
+    this.wheels = [-0.84, 0.84].map((x) => {
+      const w = new THREE.Group(); w.position.set(x, 0.42, 0); g.add(w);
+      for (const z of [-0.72, 0.72]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.055, 8, 28), red); rim.position.z = z - 0.03; rim.castShadow = true; w.add(rim); put(w, 'wheel', 0.9, 0, 0, z + 0.03); }
+      const ax = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 10), wood); ax.rotation.x = Math.PI / 2; w.add(ax); return w;
+    });
   }
 
   // …and in World 2 a swim ring, with a stream down the hill to ride it on
@@ -107,7 +126,7 @@ export class Cart {
   }
 
   /** how far up he sits */
-  get seatY() { return SEAT_Y; }
+  get seatY() { return SEAT_Y + (this.level.world === 'farm' && !this.def.ring ? 0.28 : 0); }
   home() { this.x = this.def.x; this.v = 0; this.air = 0; this.tilt = 0; this.y = this.floor(this.x); this.vy = 0; this.state = 'wait'; this.sq = 0; this.sv = 0; this.place(0); }
   ground(x) { return Math.max(GROUND, this.level.groundTop(x, 40)); }
   floor(x) { return Math.max((this.ground(x - AXLE) + this.ground(x + AXLE)) / 2, this.ground(x) - 0.14); }     // it stands on four wheels, not on its middle

@@ -37,6 +37,10 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       for (let k = 0; k < 6 && E.mode() !== 'foot'; k++) { tap('action'); play([], 70); }
       // up the steps, one jump each
       D.setPos(88.4, 4.05); play([], 20); for (const x of [91, 93, 96]) { D.press('right'); D.press('jump'); play([], 60, () => P.x > x - 0.6); D.release('jump'); D.release('right'); play([], 40); } out.up = +P.y.toFixed(1);
+      // the windmill: one jump into a basket, over the top, and off on the far side
+      const inside = () => at('Mill').baskets.some((q) => q[2]);
+      D.setPos(100.6, 10.05); play([], 30); for (let k = 0; k < 8 && !inside(); k++) { D.setPos(100.6, 10.05); play([], 40, () => at('Mill').baskets.some(([x, y]) => x < 104.4 && y > 9.4 && y < 10.6)); play(['right', 'jump'], 26); play([], 50, inside); }
+      out.ride = inside(); play([], 420, () => at('Mill').seen); out.top = +P.y.toFixed(1); out.seen = at('Mill').seen; play([], 90); out.gold = D.counts().golden; play(['right'], 200, () => P.x > 112); play([], 60); out.off = [+P.x.toFixed(1), +P.y.toFixed(1)];
       // everybody home
       for (const x of [59, 167, 137]) { D.setPos(x, 4.05); play([], 40); }
       out.with = at('Herd').states.join(); D.setPos(170, 4.05); play([], 30); play(['right'], 60); play([], 260); out.herd = at('Herd');
@@ -46,6 +50,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     ok(n + 'say hello, and the dog comes along', r.met && r.near < 9, J); ok(n + 'it fetches the ball', r.got > 0, J);
     ok(n + 'the wall is six high before', r.high === 10, J); ok(n + 'three bales, two presses each', r.stack.done === 3, J);
     ok(n + 'and they are steps', r.steps.join() === '6,8,10', J); ok(n + 'the loader never stands in them', r.clear, J); ok(n + 'three jumps, and he is up', r.up >= 9.9, J);
+    ok(n + 'the windmill takes him up', r.ride && r.seen && r.top > 14, J); ok(n + 'and there is a golden bolt at the top of it', r.gold === 1, J); ok(n + 'and he is down on the far side', r.off[0] > 111 && r.off[1] < 7.5, J);
     ok(n + 'the cow, the goat and the duck go home', r.herd.home === 3, J);
     await p.context().close();
   }));

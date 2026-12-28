@@ -21,32 +21,52 @@
 // Each one takes `update(dt, w)` where `w` is this frame: who is where, and the
 // three ways of making a noise. None of them knows about main.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=87';
-import { craftMat, craftBox } from './craft.js?v=87';
+import { PAL, mix } from './palette.js?v=88';
+import { craftMat, craftBox, cutMat } from './craft.js?v=88';
+import { pieceGeo } from './farm-cast.js?v=88';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+// a crate of slats with the printed side all round it, and an apple
+const crateGeo = {};
+const appleCrate = (name, s) => {
+  if (!crateGeo[name]) {
+    const g = new THREE.BoxGeometry(s * 1.04, s, s), from = pieceGeo('farm_cast3', name, 1).attributes.uv, u = g.attributes.uv;
+    for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) u.setXY(f * 4 + i, from.getX(i), from.getY(i));
+    crateGeo[name] = g;
+  }
+  const o = new THREE.Mesh(crateGeo[name], crateGeo.mat ||= cutMat('farm_cast3', { side: THREE.FrontSide })); o.castShadow = true; return o;
+};
+const apple = (c) => {
+  const g = new THREE.Group(), o = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), M(c, 'felt')); o.scale.y = 0.9; o.castShadow = true; g.add(o);
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), M('#4f9a48', 'felt')); l.scale.set(1.2, 0.35, 0.6); l.position.set(0.07, 0.19, 0); l.rotation.z = 0.5; g.add(l); return g;
+};
+
 // ---- a stack of boxes ------------------------------------------------------
 const S = 0.86;
 export class Crates {
-  constructor(scene, def) {
-    this.x = def.x; this.hit = false; this.boxes = []; this.t = 0;
+  constructor(scene, def, world) {
+    this.x = def.x; this.hit = false; this.boxes = []; this.t = 0; const farm = world === 'farm';
     const kraft = [PAL.EARTH[3], mix(PAL.EARTH[3], PAL.CLOUD, 0.3), mix(PAL.EARTH[2], PAL.CLOUD, 0.25)].map((c) => M(c, 'card'));
     const tape = [PAL.MACHINE, PAL.CLOUD, PAL.HAZARD].map((c) => M(c, 'card'));
     let n = 0;
     for (let row = 0; row < def.n; row++) {
       for (let k = 0; k < def.n - row; k++, n++) {
         const g = new THREE.Group();
-        add(g, S, S, S, kraft[n % 3], 0, 0);
-        add(g, 0.2, S + 0.02, S + 0.02, tape[(n * 2 + def.n) % 3], 0, 0);
+        if (farm) g.add(appleCrate(n % 5 === 3 ? 'crateEyes' : 'crate1', S)); else {
+          add(g, S, S, S, kraft[n % 3], 0, 0);
+          add(g, 0.2, S + 0.02, S + 0.02, tape[(n * 2 + def.n) % 3], 0, 0);
+        }
         g.position.set(def.x + (k - (def.n - row - 1) / 2) * (S + 0.05) + rnd(-0.04, 0.04), 4 + S / 2 + row * S, rnd(-0.08, 0.08));
         g.rotation.y = rnd(-0.12, 0.12);
         scene.add(g);
         this.boxes.push({ g, vx: 0, vy: 0, vz: 0, sx: 0, sz: 0, down: false });
       }
     }
+    // on the farm there are apples in them, and out they come
+    if (farm) for (let k = 0; k < 9; k++) { const g = apple(k % 3 === 1 ? '#8cc63f' : '#e0342b'), top = k < 2; g.position.set(top ? def.x + (k - 0.5) * 0.32 : def.x + rnd(-1, 1), top ? 4 + def.n * S + 0.1 : 4.6 + rnd(0, 1.6), top ? 0.1 : 0); g.visible = top; scene.add(g); this.boxes.push({ g, vx: 0, vy: 0, vz: 0, sx: 0, sz: 0, down: false, r: 0.17 }); }
     this.hw = def.n * S / 2; this.top = 4 + def.n * S;
   }
 
@@ -57,7 +77,7 @@ export class Crates {
       this.hit = true;
       const push = Math.sign(by.vx) * (by.heavy ? 9 : 5.5), up = by.heavy ? 9 : 6;
       for (const b of this.boxes) {
-        const h = (b.g.position.y - 4) / 2;
+        const h = (b.g.position.y - 4) / 2; b.g.visible = true;
         b.vx = push * rnd(0.35, 1.15); b.vy = up * rnd(0.45, 0.95) + h * 1.6; b.vz = rnd(-1.6, 3);
         b.sx = rnd(-9, 9); b.sz = -Math.sign(by.vx) * rnd(4, 13);
       }
@@ -75,7 +95,7 @@ export class Crates {
       // a heap of earth in the way is a wall: it bounces off. And the floor is looked for from
       // the box, not from over his head: under a deck it found the deck, and fell for ever
       if (p.y > 4 && w.level.solidCell(Math.floor(p.x), Math.floor(p.y))) { p.x -= b.vx * dt * 1.5; b.vx *= -0.45; }
-      const floor = Math.max(0, w.level.groundTop(p.x, p.y + 0.35)) + S / 2;
+      const floor = Math.max(0, w.level.groundTop(p.x, p.y + 0.35)) + (b.r || S / 2);
       if (p.y < floor && b.vy < 0 && p.y > floor - 1) { p.y = floor; b.vy *= -0.42; b.vx *= 0.6; b.vz *= 0.5; b.sx *= 0.4; b.sz *= 0.4; b.down = true; }
       // a box that has landed lies down on the nearest side, not on a corner
       if (b.down) for (const k of ['x', 'z']) { const q = Math.PI / 2; b.g.rotation[k] += (Math.round(b.g.rotation[k] / q) * q - b.g.rotation[k]) * Math.min(1, dt * 11); }

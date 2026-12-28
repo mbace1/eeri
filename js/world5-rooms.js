@@ -3,13 +3,13 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { catapult } from './world3-parts.js?v=87';
-import { hill, boltHill, indoors } from './land-parts.js?v=87';
-import { cart } from './cart-parts.js?v=87';
-import { rest, athome } from './rest-parts.js?v=87';
-import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=87';
-import { horse, dog, rooster, herd, stack } from './yard-parts.js?v=87';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=87';
+import { catapult } from './world3-parts.js?v=88';
+import { hill, boltHill, indoors } from './land-parts.js?v=88';
+import { cart } from './cart-parts.js?v=88';
+import { rest, athome } from './rest-parts.js?v=88';
+import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=88';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=88';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=88';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -132,8 +132,9 @@ export const WORLD5_ROOMS = [
       checkpoint(64),
       machine('baler', 70, [66, 90]),
       stack([76.5, 81, 85.5], 90),
-      boltRun(5, 65, 71), boltRun(5, 77, 85), boltCol(90, 7, 8), boltCol(92, 9, 10), boltRun(11, 94, 98), golden(13, [96]),
-      hill(...BANK), boltHill(BANK, 100, 108),
+      boltRun(5, 65, 71), boltRun(5, 77, 85), boltCol(90, 7, 8), boltCol(92, 9, 10), boltRun(11, 94, 98), 
+      // …and off the top of it, the windmill: step into a basket and go over
+      hill(...BANK), boltHill(BANK, 100, 108), mill(106, 14.1), golden(16, [106]),
 
       // ── A BREATH ──
       ...rest(113, 'grandpa', 3),
@@ -151,8 +152,8 @@ export const WORLD5_ROOMS = [
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 60, { z: 42, y: 3.6, lead: 4, minW: 13 }),
-      shot(60, 100, { z: 43, y: 4.4, lead: 5, minW: 14 }),
-      shot(100, 112, { z: 40, y: 3.8, lead: 3 }),
+      shot(60, 97, { z: 43, y: 4.4, lead: 5, minW: 14 }),
+      shot(97, 112, { z: 45, y: 5.4, lead: 3, minW: 14 }),
       shot(166, 192, { z: 42, y: 4.4, lead: 4, minW: 13 }),
     ],
   },

@@ -1,7 +1,7 @@
 // EERI: the farm's third level, its own parts. Data only: node imports this to prove the
 // room. What stands in the set is js/yard-events.js, and the machine is js/baler.js.
-import { GROUND, H } from './parts.js?v=87';
-import { cart } from './cart-parts.js?v=87';
+import { GROUND, H } from './parts.js?v=88';
+import { cart } from './cart-parts.js?v=88';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 
@@ -41,3 +41,14 @@ export const stack = (xs, c0) => {
     },
   };
 };
+
+// THE WINDMILL. Its sails turn about (x, y), and a basket hangs on the end of each.
+export const MILL = { r: 3, turn: 15 };
+export const mill = (x, y) => ({
+  kind: 'mill', x,
+  event: {
+    type: 'Mill', x, y, asks: [x], busy: { x, r: MILL.r + 1 },
+    reaches: (cy, col) => Math.abs(col - x) <= MILL.r + 1 && cy >= GROUND && cy <= y + MILL.r + 0.5,
+    check: (r, solidAt, note) => { if (y + MILL.r > H - 0.5) note(`the windmill at x=${x} sticks out of the top of the level`); },
+  },
+});

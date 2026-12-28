@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v19.9 — The windmill
+
+- **A windmill to ride.** Step into a basket and it carries him up, over the top and down the
+  other side. There is a golden bolt at the very top. Nobody has to: the hill goes past it.
+- **The farm's car is a hay wagon** with red wheels.
+- **The farm's boxes are crates of apples**, and the apples go everywhere.
+
 ## v19.8 — The new barn
 
 - **The farm has a third level.** A rooster wakes everybody up, and it ends at a big new barn.
