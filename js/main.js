@@ -1832,7 +1832,7 @@ async function boot() {
       pointed = null;
       if (player.cart?.cue && !player.cart.lit && !cleared) cue.set(player.cart.cue, over(player.x, player.y + 2.1));     // what works it, till he has
       else if (cleared || player.cart) cue.set(null);
-      else if (site.events.some((e) => e.say)) { const { cue: id, x, y } = site.events.find((e) => e.say).say; cue.set(id, over(x, y)); }     // …or something here has a word to say
+      else if (site.events.some((e) => e.tells)) { const { cue: id, x, y } = site.events.find((e) => e.tells).tells; cue.set(id, over(x, y)); }     // …or something here has a word to say
       // something is coming after him: not the moment to read a sign
       else if (site.events.some((e) => e.hush || (e instanceof Drum && (e.state === 'roll' || e.state === 'drop')))) cue.set(null);
       // under the arm of one that is working: the picture must not say "climb

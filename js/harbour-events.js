@@ -103,7 +103,7 @@ export class Harbour {
 
     // ---- the lock
     this.wait = this.atLock && aboard ? this.wait + dt : 0; if (this.wait > BOAT.wait || (swimmer && swimmer.x > this.shut + r.hw + 0.4)) this.undo(w);     // …nor does he let anybody wait in the water on the far side
-    this.say = this.wait > 0.5 ? { cue: 'toot', x: p.x, y: p.y + 2.1 } : null;
+    this.tells = this.wait > 0.5 ? { cue: 'toot', x: p.x, y: p.y + 2.1 } : null;
     if (this.go && this.open < 1) { const was = this.open; this.open = min(1, this.open + dt / 1.7); if (Math.floor(was * 7) !== Math.floor(this.open * 7)) { w.audio._noise(0.05, 0.12, 1700, 4); w.audio._blip(240 + this.open * 200, 0.05, 'square', 0.05); } if (this.open === 1) { w.audio.friend(); w.magic.burst(d.lock, W + 4, 20, 1); } }
     const q = this.open * this.open * (3 - 2 * this.open); this.gate.position.y = (1373 - 1346) * BOAT.lock / 929 + q * 4.35 - (this.atLock && !still && this.wait > 0.5 ? abs(sin(this.t * 9)) * 0.05 : 0);
     this.wheel.rotation.z = -q * PI * 4 + (this.go && this.open < 1 ? 0 : (still ? 0 : sin(this.t * 1.7) * 0.05)); const hop = this.open === 1 && !still && abs(r.x - d.lock) < 9 ? abs(sin(this.t * 6)) * 0.1 : 0; this.keeper.position.y = 0.42 + hop; this.keeper.scale.set(1 + hop * 0.5, 1 - hop * 0.5, 1);
@@ -127,7 +127,7 @@ export class Harbour {
     if (!still) this.sheets.forEach((m, k) => { m.position.x = sin(this.t * 1.2 + (k >> 1) * 2.1) * 0.07; });
   }
 
-  get hush() { return !!this.was && !this.say; }
+  get hush() { return !!this.was && !this.tells; }
   debug() { return { type: 'Harbour', boat: +this.raft.x.toFixed(2), shut: +this.shut.toFixed(2), end: +this.b.toFixed(2), open: +this.open.toFixed(2), toots: this.toots, rides: this.rides, part: +this.part.toFixed(2), leaps: this.leaps, soaked: this.soaked, aboard: !!this.was, say: !!this.say }; }
 }
 export const HARBOUR = { Harbour };
