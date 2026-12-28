@@ -835,7 +835,7 @@ async function boot() {
     const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     const field = site.events.find((e) => e.reap && !e.cleared); if (field) return over(field.mid + 1.2, G + 3.7);
     const lane = site.events.find((e) => e.road && !e.cleared); if (lane) return mode !== 'riding' && player.x > lane.def.c0 - 6 ? over(lane.mid, G + 3) : lane.at;
-    const home = site.events.find((e) => e.house && !e.cleared); if (home) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 1.5, G + 3) : home.at;
+    const home = site.events.find((e) => e.storeys && !e.cleared); if (home) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 1.5, G + 3) : home.at;
     const span = site.events.find((e) => e.bridge && !e.cleared); if (span) return mode !== 'riding' && player.x > span.def.c0 - 6 ? over(span.def.c0 + 2, G + 3) : span.at;
     const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return mode !== 'riding' && player.x > pile.def.c0 - 6 ? over(pile.def.c0 + 3, G + 3) : pile.at;      // at the foot of the wall it is the wall
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
@@ -1917,7 +1917,7 @@ async function boot() {
       if (exc.kind === 'cranetruck') { exc.press = works && !!span; rideHint = exc.near || 'ride'; }
 
       // THE HOUSE: a press takes a room off the pile, a press sets it in the frame (js/towercrane.js)
-      const home = site.events.find((e) => e.house && !e.cleared);
+      const home = site.events.find((e) => e.storeys && !e.cleared);
       if (exc.kind === 'towercrane') { exc.press = works && !!home; if (home) rideHint = exc.near || (home.held ? 'carry' : home.at.x < exc.x + 2.6 ? 'back' : 'ride'); }
 
       // THE BALES: one press takes one up, one press puts it down (js/baler.js)

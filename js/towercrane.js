@@ -54,7 +54,7 @@ export class TowerCrane extends Truck {
 
 export class House {
   constructor(scene, level, def) {
-    this.def = def; this.level = level; this.house = true; this.done = 0; this.held = null; this.job = null; this.t = 0; const G = GROUND, { px, c0, w0, w1 } = def, g = this.group = new THREE.Group(); g.name = 'house'; scene.add(g);
+    this.def = def; this.level = level; this.storeys = true; this.done = 0; this.held = null; this.job = null; this.t = 0; const G = GROUND, { px, c0, w0, w1 } = def, g = this.group = new THREE.Group(); g.name = 'house'; scene.add(g);
     const box = (w, h, d, m, x, y, z = 0, into = g) => { const o = craftBox(w, h, d, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; into.add(o); return o; };
     const steel = craftMat('#4f8fb8', 'card'), lit = craftMat('#7fb4d6', 'card'), deep = craftMat('#2f5f80', 'card'), gold = craftMat('#ffd23c', 'card'), cream = craftMat('#fff3dc', 'card'), rail = craftMat('#5d646b', 'balsa'), tie = craftMat('#a97845', 'balsa');
     // the rails it runs on
