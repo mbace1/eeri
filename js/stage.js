@@ -23,6 +23,7 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
+import { LANES } from './distance.js?v=94';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -176,6 +177,13 @@ const SHEET = {
   far:     { shade: 0.20, drop: 0.42, rim: 0.16, edge: 0.07, blur: 0.8 },
   mid:     { shade: 0.26, drop: 0.30, rim: 0.13, edge: 0.05, blur: 0 },
   near:    { shade: 0.30, drop: 0.22, rim: 0.16, edge: 0.04, blur: 0 },
+  // the sheets in between (js/distance.js), which bring their own cut edge
+  high:    { shade: 0.10, drop: 0.6, rim: 0, edge: 0.1, blur: 1 },
+  ridge:   { shade: 0.13, drop: 0.55, rim: 0, edge: 0.1, blur: 1.2 },
+  low:     { shade: 0.14, drop: 0.5, rim: 0, edge: 0.1, blur: 0.4 },
+  row:     { shade: 0.18, drop: 0.45, rim: 0, edge: 0.07, blur: 0.8 },
+  hedge:   { shade: 0.24, drop: 0.34, rim: 0, edge: 0.05, blur: 0 },
+  tufts:   { shade: 0.28, drop: 0.2, rim: 0, edge: 0.04, blur: 0 },
 };
 
 // COLOUR BY DISTANCE. [how much richer than painted, how far gone into the sky]
@@ -218,13 +226,13 @@ export function daySky(planes) {
 // day and an evening (owner, 2026-12-28: "only some worlds"; the building site is first).
 // Nothing is repainted: the sky is printed over in three bands from its foot to its top,
 // the lanes are dyed again and the sun changes colour. A world that is not here has one hour.
-// sky: [foot, middle, top, clouds]
+// sky: [foot, middle, top, clouds]; between: [clouds, ridge, row, hedge] (js/distance.js)
 const HOURS = {
   groundworks: {
     morning: { light: ['#fff2c8', 2.9, '#dff0f4', '#d8b48a', 1.6], sky: [[1, 0.86, 0.62], [0.62, 0.83, 0.86], [0.32, 0.68, 0.86], [1, 0.95, 0.86]],
-      lanes: { near: [1.6, 0], mid: [1.5, 0.02, '#fff0c4'], far: [1.4, 0.06, '#ffc98e'], skyline: [1.1, 0.3, '#ffd0b4'], sky: '#cfeee6' } },
+      lanes: { near: [1.6, 0], mid: [1.5, 0.02, '#fff0c4'], far: [1.4, 0.06, '#ffc98e'], skyline: [1.1, 0.3, '#ffd0b4'], sky: '#cfeee6', between: ['#fff6e6', '#ffe8d8', '#fff0d4', '#fff4d0'] } },
     evening: { light: ['#ffb878', 3.1, '#d9b4e6', '#c98870', 1.5], sky: [[1, 0.62, 0.26], [0.86, 0.3, 0.34], [0.2, 0.16, 0.52], [1, 0.72, 0.62]],
-      lanes: { near: [1.7, 0, '#ffdcc0'], mid: [1.6, 0.02, '#ffc890'], far: [1.4, 0.14, '#ff9a6a'], skyline: [1.2, 0.42, '#d07ab0'], sky: '#f08a78' } },
+      lanes: { near: [1.7, 0, '#ffdcc0'], mid: [1.6, 0.02, '#ffc890'], far: [1.4, 0.14, '#ff9a6a'], skyline: [1.2, 0.42, '#d07ab0'], sky: '#f08a78', between: ['#ffc2a8', '#f0a0c8', '#ffb6a4', '#ffc48c'] } },
   },
 };
 const LEVEL_HOUR = ['morning', 'day', 'evening'];
@@ -233,7 +241,11 @@ export const hourOf = (world, k) => (HOURS[world] && LEVEL_HOUR[k]) || 'day';
 let sheets = [], skies = [];
 /** A new set is being hung: forget the old one's sheets. */
 export function strikeSet() { sheets = []; skies = []; }
-function hang(own, name, hue) { own.uHue.value.set(hue[name][0], hue[name][1]); const dye = hue[name][2] || '#ffffff'; if (Array.isArray(dye)) own.uDye.value.setRGB(...dye); else own.uDye.value.set(dye); own.uSky.value.set(hue.sky); }
+// a sheet the world has no colour for (js/distance.js) goes into the sky by its own depth, and is dyed by the hour
+function hang(own, name, hue) {
+  if (!hue[name]) hue = { [name]: [1, LANES[name][4], hue.between?.[name === 'high' || name === 'low' ? 0 : name === 'ridge' ? 1 : name === 'row' ? 2 : 3]], sky: hue.sky };
+  own.uHue.value.set(hue[name][0], hue[name][1]); const dye = hue[name][2] || '#ffffff'; if (Array.isArray(dye)) own.uDye.value.setRGB(...dye); else own.uDye.value.set(dye); own.uSky.value.set(hue.sky);
+}
 
 /** Turn a painted lane's planes into sheets of cut paper. */
 export function paperLane(scene, name, planes, rect, world) {

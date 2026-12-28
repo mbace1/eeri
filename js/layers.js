@@ -25,6 +25,7 @@
 import * as THREE from 'three';
 import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=94';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
+import { Distance, FOLLOW, LANES, paperRow } from './distance.js?v=94';
 import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=94';
 import { buildSetBuilders, disposeSet } from './setpieces.js?v=94';
 import { getLayerTexture } from './assets.js?v=94';
@@ -36,7 +37,7 @@ import { Street, crowded } from './street.js?v=94';
 import { buildArtBuilders, disposeArt } from './artprops.js?v=94';
 import { applyMood, buildLamp, flicker } from './light.js?v=94';
 import { hangings } from './paper.js?v=94';
-import { frontRow, overhead } from './front.js?v=94';
+import { AHEAD, frontRow, overhead } from './front.js?v=94';
 import { stepBack } from './quiet.js?v=94';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
@@ -723,9 +724,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     liveSky || paintCanvas({ ...LAYER_RECTS.sky, tint: 0, draw: drawSky }),
     `${world}/sky${liveSky ? '' : ' (painted)'}`);
   if (world !== 'nightshift') daySky(sky);
+  const deep = new Distance(scene);
   // …and once more, turned over, as every sheet below is: it stopped two thirds of the way
   // along the longer levels, with a straight edge down the sky where it did
   mounted.push(...sky, ...sky.map((m) => { const q = m.clone(); q.scale.x *= -1; q.position.x = 2 * LAYER_RECTS.sky.x1 - m.position.x; scene.add(q); return q; }));
+  for (const m of mounted) deep.hang('sky', m);
   // (There was a sixth, `fore`: four posts to a world, standing in front of everything
   // and fading to a ghost as he came near. The playtest called it a glitch.)
   for (const name of ['skyline', 'far', 'mid', 'near']) {
@@ -750,10 +753,17 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       more.push(on(planes[0])); if (clear[0]) moreClear.push(on(clear[0]));
     }
     mounted.push(...more); glass.push(...moreClear);
+    if (FOLLOW[name]) for (const m of [...planes, ...more, ...clear, ...moreClear]) deep.hang(name, m);
     if (name === 'mid' || name === 'near') streets.push(new Street([...planes, ...more].map((mesh, k) => ({ mesh, glass: [...clear, ...moreClear][k] })), rect.z));
     if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear, ...more, ...moreClear] });
   }
-  const events = backgroundEvents(scene, world);
+  // …and the sheets in between, which nobody painted: they are cut here (js/distance.js)
+  for (const name of Object.keys(LANES)) {
+    const m = paperRow(world, name); deep.hang(name, m); mounted.push(m); paperLane(scene, name, [m], null, world);
+    if (name === 'hedge' || name === 'tufts') walls.push({ name: 'mid', sheets: [m] });
+  }
+  const before = new Set(scene.children), events = backgroundEvents(scene, world);
+  for (const o of [...scene.children]) if (!before.has(o)) deep.stand(o);
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
   const fore = hangings(scene, world, FORE_OCC_Z);
@@ -852,6 +862,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     vary,
     lay: (def) => { const land = crowded(def); for (const s of streets) s.lay(land, def.w); },
     streets,
+    look: (x, dt) => { deep.look(x, dt); front?.slide(x); over?.slide(x); for (const o of fore?.group.children || []) o.position.x = o.userData.x + (o.userData.x - x) * AHEAD * 0.6; },
     fore: (k, high = k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;
@@ -880,8 +891,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // the background events add their own meshes and those come down with
     // `events.dispose()`, which knows which are its.
     dispose: () => {
+      deep.dispose();
       for (const m of mounted) {
-        scene.remove(m);
+        m.removeFromParent();
         m.geometry.dispose();
         m.material.map?.dispose();
         m.material.dispose();

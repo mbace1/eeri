@@ -26,6 +26,7 @@ const PARTS = {
   yard: ['front_yard', [2048, 1024], { girders: [8, 8, 916, 604], tools: [932, 8, 916, 587] },
     { hook: [1856, 8, 172, 415, 2.5, [0.55]], girder: [8, 620, 507, 402, 2.4, [0.13, 0.87]], bucket: [523, 620, 261, 395, 2.2, [0.5]], lamp: [792, 620, 468, 393, 2.2, [0.04, 0.96]] }],
 };
+export const AHEAD = 0.2;                                             // how much more than its depth asks for
 const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };
 const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
@@ -51,13 +52,15 @@ export function frontRow(scene, world, z, n0 = 0, w = 205) {
     const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f); lean.push({ f, x, s: { a: 0, v: 0 } });
     const grass = grassOver(world, 0.15 - half, half - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
     one.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; if (!o.userData.k) o.renderOrder = 5.9; } });
-    one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4; g.add(one);
+    one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4 + 12 * AHEAD; g.add(one);          // …wherever on the screen it has got to
   }
   scene.add(g); let t = 0;
   // he runs past, and they feel it
-  return { group: g, update(dt, p) {
+  // …and they go by quicker than he does: they are nearer the lens than he is (js/distance.js)
+  const slide = (at) => { for (const o of g.children) o.position.x = o.userData.x + (o.userData.x - at) * AHEAD; };
+  return { group: g, slide, update(dt, p) {
     t += dt;
-    for (const { f, x, s } of lean) { if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
+    for (const { f, s } of lean) { const x = f.parent.position.x; if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
   } };
 }
 
@@ -74,10 +77,11 @@ export function overhead(scene, world, z, taken = [], n0 = 0, w = 205) {
     one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3, x, y - h, wide / 2 + 1.1, 0]);
   }
   scene.add(g); let t = 0;
-  return { group: g, update(dt, p, still) {
+  const slide = (at) => { for (const o of g.children) o.position.x = o.userData.x + (o.userData.x - at) * AHEAD * 0.6; };
+  return { group: g, slide, update(dt, p, still) {
     t += dt;
     for (const H of hung) {
-      const [one, a, k, x, low, half] = H, up = p && Math.abs(p.x - x) < half + Math.abs(p.vx || 0) * 0.25 && p.y + 4 > low ? 1 : 0;
+      const [one, a, k, , low, half] = H, x = one.position.x, up = p && Math.abs(p.x - x) < half + Math.abs(p.vx || 0) * 0.25 && p.y + 4 > low ? 1 : 0;
       if (!still) one.rotation.z = Math.sin(t * k + a) * 0.02;
       if (H[6] !== up) { H[6] += Math.sign(up - H[6]) * Math.min(Math.abs(up - H[6]), dt * (up ? 3.4 : 0.8)); one.position.y = top + 6 * H[6] * H[6] * (3 - 2 * H[6]); }     // somebody pulls it up when he is as high as that
     }
