@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v20.6 — More layers, and they all move
+
+- **Six new layers of cut paper in every world.** Clouds at two heights, a far ridge, a row of
+  houses, trees, chimneys or containers, a hedge or waves, and small tufts by the wall. Each
+  world has its own.
+- **Every layer goes by at its own pace.** The sky all but stands still, the hills drift, the
+  hedge hurries, and what is nearest the lens goes by quicker than Eeri does.
+- **The yard's far girders are rust red**, so the blue ones he walks on stand out. The farm has
+  darker, ploughed earth, and the forest's mounds are layered like the ground.
+
 ## v20.5 — Morning, day and evening
 
 - **The building site has three times of day.** Its first level is a morning, the second a day and

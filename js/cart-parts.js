@@ -1,7 +1,7 @@
 // EERI: THE CARDBOARD CAR. The long run home over the hills was the dullest part of a
 // level: up, down, up, down, with nothing to do. So somebody has left a car there.
 // Data only: node imports this to prove the rooms. What it looks like is js/cart-events.js.
-import { GROUND } from './parts.js?v=94';
+import { GROUND } from './parts.js?v=95';
 
 /** It stands at `x`, takes whoever walks into it over the hills, and stops at the tyres at `end`. */
 /** `ring`: World 2's own, a swim ring down a water slide instead of a car. */

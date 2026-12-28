@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=94';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=95';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow } from './distance.js?v=94';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=94';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=94';
-import { getLayerTexture } from './assets.js?v=94';
-import { buildGroundworksDressing } from './world1-dressing.js?v=94';
-import { buildPipeworksDressing } from './world2-dressing.js?v=94';
-import { craftMat, craftBox } from './craft.js?v=94';
-import { placeScenery } from './scenery.js?v=94';
-import { Street, crowded } from './street.js?v=94';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=94';
-import { applyMood, buildLamp, flicker } from './light.js?v=94';
-import { hangings } from './paper.js?v=94';
-import { AHEAD, frontRow, overhead } from './front.js?v=94';
-import { stepBack } from './quiet.js?v=94';
+import { Distance, FOLLOW, LANES, paperRow } from './distance.js?v=95';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=95';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=95';
+import { getLayerTexture } from './assets.js?v=95';
+import { buildGroundworksDressing } from './world1-dressing.js?v=95';
+import { buildPipeworksDressing } from './world2-dressing.js?v=95';
+import { craftMat, craftBox } from './craft.js?v=95';
+import { placeScenery } from './scenery.js?v=95';
+import { Street, crowded } from './street.js?v=95';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=95';
+import { applyMood, buildLamp, flicker } from './light.js?v=95';
+import { hangings } from './paper.js?v=95';
+import { AHEAD, frontRow, overhead } from './front.js?v=95';
+import { stepBack } from './quiet.js?v=95';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
