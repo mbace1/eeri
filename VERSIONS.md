@@ -9,6 +9,9 @@
 - **A crane truck that builds its own bridge.** Three girders ride on its back. At the edge of the
   ravine a press swings one round and lays it, he drives out on it, and lays the next
   (`#eeri-yard-2`).
+- **A tower crane that takes him up.** The cab rides up the mast with him in it. A press takes a
+  room off the pile, a press sets it into the house, and three rooms are the stair to the roof.
+  When he wants out, the cab comes down first (`#eeri-yard-3`).
 - Blue girders to walk on, heaps of sand, slabs with a blue rail for the ground.
 
 ## v19.9 — The windmill

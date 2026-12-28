@@ -7,7 +7,7 @@ import { hill, boltHill } from './land-parts.js?v=89';
 import { rest } from './rest-parts.js?v=89';
 import { cart } from './cart-parts.js?v=89';
 import { zip, boltZip } from './zip-parts.js?v=89';
-import { road, bridge } from './site-parts.js?v=89';
+import { road, bridge, house } from './site-parts.js?v=89';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -76,6 +76,37 @@ export const WORLD6_ROOMS = [
       shot(62, 103, { z: 42, y: 3.6, lead: 4, minW: 14 }),
       shot(139, 176, { z: 41, y: 4.8, lead: 3, minW: 13 }),
       shot(176, 190, { z: 40, y: 3.8, lead: 3 }),
+    ],
+  },
+  {
+    name: 'LEVEL 18 — THE TOP',
+    idea: 'up the mast in the crane, and build the stair to the roof',
+    w: 190,
+    parts: [
+      ground(), startAt(4.5),
+
+      // ── 1 · UP AND ALONG ── steel, a moving belt, boards that give
+      boltRun(5, 6, 9), ledge(9, 12, 6), boltRun(8, 9, 12), belt(14, 20, 8, 1), ledge(21, 23, 8), boltRun(10, 14, 23), ledge(25, 28, 10), boltRun(12, 25, 28), golden(14, [27]), loose(30, 34, 8), boltRun(10, 30, 34),
+      robot(15, 24, 'skitter'), boltRun(5, 17, 24), pit(36, 38), crates(41, 4), ledge(45, 48, 6), boltRun(8, 45, 48), ledge(50, 55, 8), boltRun(10, 50, 55), robot(47, 56, 'roller'), loose(57, 59, 6), boltRun(8, 57, 59),
+
+      // ── 2 · THE HOUSE ── three rooms, and he can run up on to the roof
+      checkpoint(61.5),
+      machine('towercrane', 67, [64.5, 82.3]),
+      house(75, 84, 14), boltRun(5, 66, 81), boltRun(6, 85, 91), boltRun(13, 93, 106), boltRun(14, 96, 98), boltRun(14, 102, 104), robot(97, 104, 'skitter'), golden(15, [100]),
+
+      // ── A BREATH ──
+      ...rest(111, 'mixer', 1),
+
+      // ── 3 · DOWN TO THE FLAG ── a lift, the last wire, and everything falls over
+      hoist(149, 150, GROUND, 10, 4), ledge(151, 155, 10), boltRun(12, 151, 155), zip(156.4, 12, 178, GROUND), boltZip(156.4, 12, 178, GROUND, 160, 174, 2), golden(7, [159]), dominoes(164, 6), boltRun(5, 161, 176),
+      flagAt(182),
+
+      shot(4, 38, { z: 41, y: 4.8, lead: 3, minW: 13 }),
+      shot(38, 60, { z: 40, y: 4.4, lead: 3 }),
+      shot(60, 93, { z: 45, y: 6.9, lead: 5, minW: 14 }),
+      shot(93, 111, { z: 46, y: 6.5, lead: 3, minW: 14 }),
+      shot(147, 172, { z: 41, y: 4.8, lead: 3, minW: 13 }),
+      shot(172, 190, { z: 40, y: 3.8, lead: 3 }),
     ],
   },
 ];

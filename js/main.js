@@ -38,7 +38,8 @@ import { Combine } from './combine.js?v=89';
 import { Baler } from './baler.js?v=89';
 import { Mixer } from './mixer.js?v=89';
 import { CraneTruck } from './cranetruck.js?v=89';
-import { buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=89';
+import { TowerCrane } from './towercrane.js?v=89';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=89';
 import { SawBench, SteamVent } from './robots.js?v=89';
 import { buildJourney } from './journey.js?v=89';
 import { Folk } from './folk.js?v=89';
@@ -496,6 +497,7 @@ async function boot() {
       baler: { key: 'baler', build: buildBalerModel },
       mixer: { key: 'mixer', build: buildMixerModel },
       cranetruck: { key: 'cranetruck', build: buildCraneTruckModel },
+      towercrane: { key: 'towercrane', build: buildTowerCraneModel },
     };
     const md = def.machines[0];
     let machine = null;
@@ -513,6 +515,7 @@ async function boot() {
         : md.type === 'baler' ? new Baler(level, md.x, y, asset)
         : md.type === 'mixer' ? new Mixer(level, md.x, y, asset)
         : md.type === 'cranetruck' ? new CraneTruck(level, md.x, y, asset)
+        : md.type === 'towercrane' ? new TowerCrane(level, md.x, y, asset)
         : md.type === 'floodlight' ? new FloodTruck(level, md.x, y, asset)
         : new Excavator(level, md.x, y, asset, false);
     }
@@ -532,7 +535,7 @@ async function boot() {
     // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
     // first machine a player ever meets is something you wake, not dodge.
     let nap = null;
-    if (machine && (i < 3 || i === OWN || worldOf(i) === 'farm' || machine.perch || machine.kind === 'combine' || machine.kind === 'baler' || machine.kind === 'mixer' || machine.kind === 'cranetruck')) {   // nothing on that one swings
+    if (machine && (i < 3 || i === OWN || worldOf(i) === 'farm' || machine.perch || machine.kind === 'combine' || machine.kind === 'baler' || machine.kind === 'mixer' || machine.kind === 'cranetruck' || machine.kind === 'towercrane')) {   // nothing on that one swings
       machine.asleep = true;
       nap = new Nap(machine, REDUCED);
       group.add(nap.group);
@@ -832,6 +835,7 @@ async function boot() {
     const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     const field = site.events.find((e) => e.reap && !e.cleared); if (field) return over(field.mid + 1.2, G + 3.7);
     const lane = site.events.find((e) => e.road && !e.cleared); if (lane) return mode !== 'riding' && player.x > lane.def.c0 - 6 ? over(lane.mid, G + 3) : lane.at;
+    const home = site.events.find((e) => e.house && !e.cleared); if (home) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 1.5, G + 3) : home.at;
     const span = site.events.find((e) => e.bridge && !e.cleared); if (span) return mode !== 'riding' && player.x > span.def.c0 - 6 ? over(span.def.c0 + 2, G + 3) : span.at;
     const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return mode !== 'riding' && player.x > pile.def.c0 - 6 ? over(pile.def.c0 + 3, G + 3) : pile.at;      // at the foot of the wall it is the wall
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
@@ -1912,6 +1916,10 @@ async function boot() {
       const span = site.events.find((e) => e.bridge);
       if (exc.kind === 'cranetruck') { exc.press = works && !!span; rideHint = exc.near || 'ride'; }
 
+      // THE HOUSE: a press takes a room off the pile, a press sets it in the frame (js/towercrane.js)
+      const home = site.events.find((e) => e.house && !e.cleared);
+      if (exc.kind === 'towercrane') { exc.press = works && !!home; if (home) rideHint = exc.near || (home.held ? 'carry' : home.at.x < exc.x + 2.6 ? 'back' : 'ride'); }
+
       // THE BALES: one press takes one up, one press puts it down (js/baler.js)
       const pile = site.events.find((e) => e.stack && !e.cleared);
       if (exc.kind === 'baler') { exc.press = works && !!pile; if (pile) rideHint = exc.near || (pile.held ? 'carry' : pile.at.x < exc.x + 1.4 ? 'back' : 'ride'); }
@@ -1964,11 +1972,11 @@ async function boot() {
 
       // the job is done: say how to get out, over the cab, and only then
       const jobNow = jobAt();
-      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights || exc.kind === 'combine' || exc.kind === 'baler' || exc.kind === 'mixer' || exc.kind === 'cranetruck')) {
+      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights || exc.kind === 'combine' || exc.kind === 'baler' || exc.kind === 'mixer' || exc.kind === 'cranetruck' || exc.kind === 'towercrane')) {
         // …unless there is still a row of boards in front of him to push over
         const row = site.events.find((e) => e instanceof Dominoes && !e.gone && e.def.x > exc.x && e.def.x < exc.track[1] + 8);
         cue.set(row || span?.over(exc.x) ? 'ride' : 'hop', over(kid.group.getWorldPosition(brow).x, brow.y + 3));   // over his head, not on it
-      } else if (exc.busy && (exc.kind === 'cranetruck' || exc.kind === 'mixer')) cue.set(null);      // it is at it: nothing to press
+      } else if ((exc.busy && (exc.kind === 'cranetruck' || exc.kind === 'mixer' || exc.lifts)) || (exc.lifts && exc.up < 0.9)) cue.set(null);      // it is at it: nothing to press
       else if (jobNow) cue.set(rideHint, exc.basketX ? over(exc.basketX, exc.floor + 2.3) : jobNow);
       else cue.set('ride');
       // Ⓑ IS THE WAY OUT, AND Ⓐ IS THE HORN. Both used to throw him out of the
@@ -1977,7 +1985,9 @@ async function boot() {
       if (exc.pushT > 0.12) { exc.pushT = 0; leap(6.5); player.vx = 4.5; cue.set(null); }
       else if (exc.basketX && exc.up > 1.8 && input.take('jump')) { leap(11); cue.set(null); }   // up there, a jump is a jump
       if (mode === 'riding' && input.take('jump')) { audio.horn(); kid.act('horn'); exc.squashV = 0.9; magic.toot(exc.x, exc.y + 2, 12, 1.1); }
-      if (mode === 'riding' && input.take('action')) { startDismount(); audio.dismount(); }
+      // (a cab that is up a mast comes down first, and then he gets out)
+      if (mode === 'riding' && exc.lifts) { if (!exc.busy && input.take('action')) exc.leaving = true; if (exc.leaving) cue.set(null); if (exc.leaving && exc.landed) { startDismount(); audio.dismount(); } }
+      else if (mode === 'riding' && input.take('action')) { startDismount(); audio.dismount(); }
     } else if (mode === 'dismounting') {
       moveT += dt / 0.5;
       cue.set(null);

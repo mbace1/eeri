@@ -42,3 +42,21 @@ export const bridge = (c0) => {
     },
   };
 };
+
+// THE HOUSE THAT WANTS THREE ROOMS. They lie in a pile at `px`; the tower crane sets them
+// into the frame from `c0`, each one higher than the last, and that is the stair up on to
+// the roof of the tall block behind it, `long` tiles of it.
+export const HOUSE = { n: 3, wide: 3, tall: 2, high: 8, back: 9 };
+export const house = (px, c0, long = 14) => {
+  const w0 = c0 + HOUSE.n * HOUSE.wide, w1 = w0 + long - 1;
+  return {
+    kind: 'house', c0, c1: w1,
+    stamp: (g) => { for (let cy = GROUND; cy < GROUND + HOUSE.high; cy++) for (let c = w0; c <= w1; c++) g[H - 1 - cy][c] = '#'; },
+    obstacle: { at: w0, kind: 'step', size: HOUSE.high, clears: 'house' },
+    event: {
+      type: 'House', px, c0, w0, w1, asks: [px, c0 + 1, c0 + 4, c0 + 7], busy: { x: (px + w1) / 2, r: (w1 - px) / 2 + 4 },
+      finished: (g) => { for (let k = 0; k < HOUSE.n; k++) for (let c = 0; c < HOUSE.wide; c++) for (let y = 0; y < HOUSE.tall; y++) g[H - 1 - (GROUND + k * HOUSE.tall + y)][c0 + k * HOUSE.wide + c] = 'G'; },
+      check: (r, solidAt, note) => { flat('the yard of the tower crane', px - 10, w0 - 1, solidAt, note); if (px > c0 - 6 || px < c0 - 14) note(`the rooms at x=${px} lie wrong for a house at x=${c0}`); },
+    },
+  };
+};

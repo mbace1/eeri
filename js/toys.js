@@ -9,7 +9,7 @@
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
 import { PAL } from './palette.js?v=89';
-import { craftMat } from './craft.js?v=89';
+import { craftMat, snugBox } from './craft.js?v=89';
 import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=89';
 import { buildExcavatorModel } from './excavator.js?v=89';
 import { buildCraneModel } from './crane.js?v=89';
@@ -522,5 +522,38 @@ export function buildCraneTruckModel() {
   const deck = made.deck = new THREE.Group(); made.deckY = Y(657); made.back = 1.95; deck.position.set(mx - 1.95 + 0.55, made.deckY, 0); b.add(deck);
   // the cab
   D.block(b, 526, 600, 826, 720, 1.2, YEL, 0, 0.14); cab(b, n, { back: X(545), front: X(772), sill: [1.6, 1.6], top: 3.05, c: YEL, wide: 1.06, glass: 2.3 }); seat(n, X(640), 1.36, DK);
+  n.boom.position.set(0, 0, 0); return made;
+}
+
+// ---- World 6: the tower crane ------------------------------------------------------------
+// `made.lift` is the cab, and it goes `made.rise` up the mast. `made.trolley` runs out along
+// the arm at `made.high`; `rope`, `block` and `legs` hang under it.
+export function buildTowerCraneModel() {
+  const { made, n, b } = bare(buildLoaderModel()), R1 = '#e8452f', R2 = '#c23420', G1 = '#aab0b3', G2 = '#8b9296', high = made.high = 11.1, m = 0.42;
+  // the bogie on its rails, and the blocks that keep it standing
+  for (const x of [-1.15, 1.15]) { const w = pair(0.3, 1.5, ST); w.position.set(x, 0.42, 0); w.userData.r = 0.3; n.wheels.add(w); }
+  const slab = (g, w, h, d, c, x, y, z = 0) => put(g, snugBox(w, h, d), c, x, y, z);
+  slab(b, 3.1, 0.34, 1.3, R2, 0, 0.72); for (const x of [-1.0, 1.0]) slab(b, 0.95, 0.62, 1.5, G1, x, 1.18); slab(b, 0.95, 0.5, 1.2, G2, 0, 1.1);
+  // the mast: four posts, rungs, and a cross between every two
+  const lattice = (g, x0, x1, y0, y1, d, step, up, t = 0.13) => {
+    const N = Math.round((up ? y1 - y0 : x1 - x0) / step);
+    for (const z of [-d, d]) {
+      if (up) for (const x of [x0, x1]) bar(g, [x, y0], [x, y1], t, t, R1, z); else for (const y of [y0, y1]) bar(g, [x0, y], [x1, y], t, t, R1, z);
+      for (let k = 0; k < N; k++) { const a = k / N, e = (k + 1) / N, P = up ? [[x0, y0 + (y1 - y0) * a], [x1, y0 + (y1 - y0) * e]] : [[x0 + (x1 - x0) * a, y0], [x0 + (x1 - x0) * e, y1]], Q = up ? [[x1, P[0][1]], [x0, P[1][1]]] : [[P[0][0], y1], [P[1][0], y0]]; bar(g, P[0], P[1], t * 0.62, t * 0.62, R2, z); bar(g, Q[0], Q[1], t * 0.62, t * 0.62, R2, z); bar(g, up ? [x0, P[1][1]] : [P[1][0], y0], up ? [x1, P[1][1]] : [P[1][0], y1], t * 0.8, t * 0.8, R1, z); }
+    }
+  };
+  lattice(b, -m, m, 1.2, high - 0.1, 0.36, 0.95, true); slab(b, 1.25, 0.32, 1.1, G2, 0, high + 0.05);
+  lattice(b, 0.5, 11.4, high + 0.25, high + 0.95, 0.26, 0.9, false, 0.12); lattice(b, -3.4, -0.5, high + 0.25, high + 0.7, 0.26, 0.9, false, 0.12);
+  for (const x of [-0.42, 0, 0.42]) slab(b, 0.38, 1.35, 1.0, G1, -2.9 + x, high - 0.1);
+  bar(b, [0, high + 0.2], [0, high + 2.1], 0.26, 0.26, R1); for (const [x, y] of [[9.4, high + 0.95], [-2.9, high + 0.7]]) bar(b, [0, high + 2.05], [x, y], 0.05, 0.05, INK); const top = put(b, new THREE.SphereGeometry(0.17, 16, 12), YEL, 0, high + 2.2);
+  top.castShadow = true;
+  // the trolley, its rope, and what hangs on it
+  const tr = made.trolley = new THREE.Group(); tr.position.set(6, high, 0); b.add(tr); slab(tr, 0.8, 0.2, 0.8, G2, 0, 0.1); for (const x of [-0.25, 0.25]) pin(tr, 0.12, 0.86, G1, x, 0.24);
+  const hook = made.hook = new THREE.Group(); tr.add(hook); const rope = made.rope = new THREE.Group(); hook.add(rope); for (const z of [-0.1, 0.1]) put(rope, new THREE.CylinderGeometry(0.035, 0.035, 1, 8).translate(0, -0.5, 0), INK, 0, 0, z);
+  const block = made.block = new THREE.Group(); hook.add(block); slab(block, 0.44, 0.42, 0.34, YEL, 0, -0.18); pin(block, 0.09, 0.4, ST, 0, -0.16); const hk = put(block, new THREE.TorusGeometry(0.13, 0.055, 10, 22, Math.PI * 1.5), INK, 0, -0.56); hk.rotation.z = Math.PI * 0.75 + 0.4;
+  const legs = made.legs = new THREE.Group(); block.add(legs); for (const a of [-1.3, 1.3]) for (const z of [-0.5, 0.5]) { const o = bar(legs, [0, -0.6], [a, -1.04], 0.05, 0.05, INK); o.position.z = z / 2; o.rotation.x = 0; } legs.visible = false;
+  // the cab, on the front of the mast: at the bottom until he is in it
+  const lift = made.lift = new THREE.Group(); b.add(lift); made.rise = 7.7; slab(lift, 1.75, 0.2, 1.24, R2, 1.32, 1.5); slab(lift, 0.3, 1.5, 1.1, R2, 0.52, 2.2); slab(lift, 1.7, 0.62, 1.14, R1, 1.33, 1.85);
+  cab(lift, n, { back: 0.62, front: 2.14, sill: [2.0, 2.0], top: 3.35, c: R1, wide: 1.06, glass: 2.6 }); seat(n, 1.2, 1.62, '#4b4c52'); lift.add(n.seat); n.seat.position.set(1.2, 1.62, 0); n.step.position.set(1.4, 0.55, 0.72);
   n.boom.position.set(0, 0, 0); return made;
 }
