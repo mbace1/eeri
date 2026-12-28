@@ -198,7 +198,7 @@ export function daySky(planes) {
   for (const { material: m } of planes) {
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       float most = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), least = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
-      float plain = 1.0 - smoothstep( 0.25, 0.6, ( most - least ) / max( most, 0.001 ) );
+      float plain = 1.0 - smoothstep( 0.2, 0.36, ( most - least ) / max( most, 0.001 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.985, 0.95 ) * sqrt( most ), plain );`); };
     m.customProgramCacheKey = () => 'daysky'; m.needsUpdate = true;
   }

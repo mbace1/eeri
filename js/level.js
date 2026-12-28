@@ -395,18 +395,22 @@ export class Level {
     //
     // the layers, from the grass down: a print on each, and its cut edge over the next (js/crust.js)
     const end = this.w + 20, ALL = [...STRATA].reverse().map((c, k) => ({ c, y0: 3 - k, y1: 4 - k })).concat(DEEP.map((b) => ({ c: b.c, y0: b.y0, y1: b.y1 })));
+    // a plank lid and a trampoline are not earth: the print hung across the open hole, and over the springs
+    const earth = (c, cy) => this.solidCell(c, cy) && !'LT'.includes(this.map[H - 1 - cy]?.[c]);
     const runsAt = (cy) => {
       if (cy < 0) return [[-20, end]]; const out = [];
-      for (let c = 0; c < this.w; c++) { if (!this.solidCell(c, cy)) continue; let e = c; while (e + 1 < this.w && this.solidCell(e + 1, cy)) e++; out.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? end : e + 0.64]); c = e; }
+      for (let c = 0; c < this.w; c++) { if (!earth(c, cy)) continue; let e = c; while (e + 1 < this.w && earth(e + 1, cy)) e++; out.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? end : e + 0.64]); c = e; }
       return out;
     };
     /** the parts of `a` that are over `b` as well: over a tunnel nothing hangs down */
     const both = (a, b) => a.flatMap(([p, q]) => b.map(([u, v]) => [Math.max(p, u), Math.min(q, v)])).filter(([p, q]) => q - p > 0.2);
     // the wall at the back of a tunnel or a hole is papered, not blank
     printOn(group, this.world, 4, `#${mat.back.color.getHexString()}`, [[-20, end]], () => 3.9, () => -1.9, -0.843);
+    // …and the earth goes on past both ends of the level, where the tiles stop
+    for (let cy = 0; cy < 4; cy++) for (const [c, x] of [[0, -10], [this.w - 1, end - 10]]) if (this.solidCell(c, cy)) box(20, 1, 1.6, dirtMat(tone(cy), section(cy)), x, cy + 0.5, 0);
     ALL.forEach((b, k) => {
       const runs = runsAt(k < 4 ? b.y0 : -1);
-      printOn(group, this.world, k, b.c, runs, () => b.y1, () => b.y0, 0.814);
+      printOn(group, this.world, k, b.c, runs, () => b.y1, () => b.y0, 0.826);
       if (k < ALL.length - 1) sheet(group, this.world, k, b.c, both(runs, runsAt(k < 3 ? b.y0 - 1 : -1)), () => b.y0 + 0.12, (x) => b.y0 - hang(this.world, k, x), 0.842 - k * 0.0002);
     });
 

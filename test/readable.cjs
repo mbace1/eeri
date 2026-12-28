@@ -53,24 +53,29 @@ srv.listen(0, '127.0.0.1', async () => {
     // the set: everything is somewhere, no hole is painted shut, and the only
     // big machine near the ride IS the ride
     const set = await p.evaluate(() => {
-      const E = window.__eeri, lost = [], lids = [], big = [], m = E.debug.machine();
+      const E = window.__eeri, lost = [], lids = [], big = [], m = E.debug.machine(); let printed = 0;
       E.scene.updateMatrixWorld(true);
       E.scene.traverse((o) => {
         const e = o.matrixWorld.elements;
         if (![e[12], e[13], e[14]].every(Number.isFinite)) lost.push(o.name || o.type);
         if (/^set:set(DumpTruck|Forklift|Roller|CherryPicker|PipeLayer)$/.test(o.name) && Math.abs(e[12] - m.x) < 14) big.push(o.name);
-        const g = o.geometry?.parameters;
-        if (o.isMesh && g?.height === 1.16) {
-          const y = Math.round(e[13] - 0.38);
-          for (let x = e[12] - g.width / 2 + 0.7; y >= 1 && x < e[12] + g.width / 2 - 0.7; x += 0.5) {
-            if (x > 0 && x < E.player.level.w && !E.player.level.solidCell(Math.floor(x), y)) { lids.push([Math.floor(x), y]); break; }
+        // the printed face of the ground (js/crust.js), quad by quad: there is earth behind every bit of it
+        if (o.name === 'crust:print' && e[14] > 0) {
+          const at = o.geometry.attributes.position, ix = o.geometry.index, L = E.player.level;
+          for (let k = 0; k < ix.count; k += 6) {
+            const a = ix.getX(k), c = ix.getX(k + 2), y = Math.floor((at.getY(a) + at.getY(a + 1)) / 2);
+            if (y < 1 || y > 3) continue;
+            printed++;
+            for (const x of [at.getX(a) + 0.05, (at.getX(a) + at.getX(c)) / 2, at.getX(c) - 0.05]) {
+              if (x > 0 && x < L.w && (!L.solidCell(Math.floor(x), y) || 'LT'.includes(L.map[L.map.length - 1 - y][Math.floor(x)]))) { lids.push([Math.floor(x), y]); break; }
+            }
           }
         }
       });
-      return { lost, lids, big };
+      return { lost, lids, big, printed };
     });
     ok(`${slug}: nothing in the set is placed nowhere`, set.lost.length === 0, set.lost.slice(0, 5).join(' '));
-    ok(`${slug}: no hole is painted over`, set.lids.length === 0, JSON.stringify(set.lids.slice(0, 5)));
+    ok(`${slug}: no hole is painted over`, set.printed > 20 && set.lids.length === 0, JSON.stringify(set.lids.slice(0, 5)));
     ok(`${slug}: the only big machine near the ride is the ride`, set.big.length === 0, set.big.join(' '));
 
     // stand right in front of it, where the bucket used to land
