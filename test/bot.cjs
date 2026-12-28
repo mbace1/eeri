@@ -57,6 +57,8 @@ module.exports.BOT = `async (budgetMs) => {
     const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
     if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
     // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
+    const pile = (E.debug.events().more || []).find((e) => e.type === 'Stack' && e.done < 3);
+    if (pile) return pile.held ? { at: pile.stop, verb: 'down', tol: 0.8 } : { at: pile.next.x - 3.1, verb: 'down', tol: 0.8 };
     const wood = E.debug.fell && E.debug.fell();
     if (wood) return { at: wood.x - 1.4, verb: 'down' };
     if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
@@ -122,7 +124,7 @@ module.exports.BOT = `async (budgetMs) => {
       // is close and will not go any nearer, that is the place to work from)
       const dx = job.at - m.x;
       if (Math.abs(m.x - lastM) > 0.004 || Math.abs(dx) > 9) { lastM = m.x; still = Date.now(); }
-      if (Math.abs(dx) > 2.2 && Date.now() - still < 1200) {
+      if (Math.abs(dx) > (job.tol || 2.2) && Date.now() - still < 1200) {
         E.debug.release('down');
         E.debug.press(dx > 0 ? 'right' : 'left');
         E.debug.release(dx > 0 ? 'left' : 'right');

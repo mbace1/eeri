@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=86';
+import { cutMat, craftMat } from './craft.js?v=87';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -26,7 +26,9 @@ const FURNITURE = { bed: [612, 477, 201, 141], bench: [421, 477, 183, 148], book
 const SAWMILL = { door: [8, 8, 235, 216], open: [251, 8, 291, 216], window: [550, 8, 190, 202], saw: [748, 8, 232, 232], ends: [8, 248, 89, 228], awning: [105, 248, 310, 89], flue: [423, 248, 136, 223], planks: [567, 248, 206, 208] };
 // the houses of Worlds 1, 2 and 4, off art-src/tools/build-kits.py
 const HOUSES = { stationPipes: [8, 8, 149, 260], stationDoor: [165, 8, 159, 243], houseWindow: [332, 8, 184, 233], stationChimney: [524, 8, 166, 233], houseDoor: [698, 8, 151, 231], stationWindow: [8, 276, 171, 221], depotFan: [187, 276, 206, 208], houseChimney: [401, 276, 141, 206], stationPort: [550, 276, 186, 191], houseBalcony: [744, 276, 203, 188], depotShutter: [8, 505, 203, 188], depotHalf: [219, 505, 203, 188], depotWindow: [430, 505, 208, 188], stationDial: [646, 505, 174, 176], houseGable: [8, 701, 218, 171], depotLamp: [234, 701, 196, 161], depotPort: [438, 701, 154, 154], depotTrim: [600, 701, 233, 77], houseTrim: [8, 880, 206, 62], stationTrim: [222, 880, 171, 37] };
-const SHEET = { forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// …the farm's second six and its new barn, off art-src/tools/build-farm-cast2.py
+const YARD = { arch: [1608, 502, 148, 166], cowBody: [8, 693, 223, 160], cowGift: [1480, 502, 120, 166], cowHead: [858, 693, 186, 154], cowLeg: [944, 502, 71, 168], cowTail: [649, 502, 111, 177], cowTalk: [664, 693, 186, 157], cowWink: [470, 693, 186, 157], dogBody: [239, 693, 223, 160], dogGift: [545, 861, 82, 82], dogHead: [1223, 693, 174, 148], dogLeg: [1764, 502, 82, 163], dogTail: [1778, 693, 140, 148], dogTalk: [1590, 693, 180, 148], dogWink: [1405, 693, 177, 148], duckBody: [8, 502, 223, 183], duckGift: [596, 274, 209, 212], duckHead: [1126, 274, 197, 200], duckLeg: [1536, 274, 151, 197], duckTail: [8, 861, 143, 140], duckTalk: [915, 274, 203, 203], duckWink: [1331, 274, 197, 200], frill: [757, 861, 272, 62], gableB: [89, 8, 396, 252], goatBody: [1023, 502, 226, 168], goatGift: [1052, 693, 163, 148], goatHead: [8, 274, 186, 220], goatLeg: [813, 274, 94, 209], goatTail: [438, 861, 99, 114], goatTalk: [396, 274, 192, 220], goatWink: [202, 274, 186, 220], horseBody: [957, 8, 223, 232], horseGift: [256, 861, 174, 120], horseHead: [239, 502, 197, 180], horseLeg: [493, 8, 71, 240], horseTail: [572, 8, 163, 240], horseTalk: [444, 502, 197, 180], horseWink: [1695, 274, 197, 183], leaf: [159, 861, 89, 136], lintel: [1037, 861, 262, 58], nest: [768, 502, 168, 174], post: [8, 8, 73, 258], roosterBody: [1257, 502, 215, 168], roosterGift: [635, 861, 114, 62], roosterHead: [1564, 8, 180, 223], roosterLeg: [1854, 502, 96, 163], roosterTail: [743, 8, 206, 238], roosterTalk: [1188, 8, 180, 226], roosterWink: [1752, 8, 180, 223], vane: [1376, 8, 180, 226] };
+const SHEET = { farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
@@ -80,6 +82,16 @@ Object.assign(BUILD, {
   badger: wood(1.3, 0.579, [0.67, 0.15, 0.75, 0.333, 0.1], [0.29, 0.82, 0.67, -0.445, 0.04], [0.27, 0.47, 0.17, [-0.31, 0.262], -0.207, 0.44]),
 });
 
+const yard = (body, foot, head, tail, legs, extra) => ({ ...wood(body, foot, head, tail, legs), sheet: 'farm_cast2', extra });
+Object.assign(BUILD, {
+  cow: yard(2.15, 0.592, [0.8125, 0.298, 0.86, 0.44, 0.13], [0.3875, 0.81, 0.1, -0.408, 0.196], [0.18, 0.5, 0.15, [-0.262, 0.308], -0.25, 0.41], [0.325, 0.175, 0.143, 0.42, 0.13, 0.1]),
+  horse: yard(1.72, 1.112, [0.818, 0.376, 0.668, 0.42, 0.2], [0.479, 0.898, 0.189, -0.42, -0.12], [0.234, 0.48, 0.129, [-0.3, 0.25], -0.39, 0.797], [0.517, 0.5, 0.5, -0.05, -0.16, 0.04]),
+  goat: yard(1.4, 0.668, [0.8, 0.32, 0.761, 0.42, 0.18], [0.2557, 0.746, 0.715, -0.44, 0.13], [0.24, 0.515, 0.148, [-0.309, 0.3], -0.2176, 0.542]),
+  dog: yard(1.1, 0.49, [0.68, 0.269, 0.82, 0.302, 0.2], [0.371, 0.83, 0.733, -0.43, 0.08], [0.193, 0.465, 0.19, [-0.29, 0.24], -0.178, 0.382]),
+  duck: yard(0.92, 0.622, [0.779, 0.296, 0.853, 0.36, 0.3], [0.305, 0.77, 0.593, -0.45, 0.02], [0.31, 0.46, 0.135, [-0.255, 0.21], -0.25, 0.405]),
+  rooster: yard(0.86, 0.563, [0.735, 0.244, 0.635, 0.25, 0.38], [0.71, 0.864, 0.68, -0.38, 0.15], [0.213, 0.455, 0.155, [-0.29, 0.155], -0.261, 0.36]),
+});
+
 export class Puppet {
   /** `size` makes the whole of it bigger; its feet are at the origin */
   constructor(kind, size = 1) {
@@ -88,7 +100,7 @@ export class Puppet {
     const S = K.sheet || 'farm_cast', pin = (p, w, px, py, x, y, z, h = 0) => { const o = piece(S, kind + p, w * W, px, py, h * W); o.position.set(x * W, y * W, z); it.add(o); return o; };
     const [lw, lx, ly, at, y, lh = 0] = K.legs, leg = (x, k, up, z) => (K.hind && !k ? pin('Hind', K.hind[0], K.hind[1], K.hind[2], x, y + up, z, K.hind[3]) : pin('Leg', lw, lx, ly, x, y + up, z, lh));
     this.legs = [...at.map((x, k) => leg(x + 0.05, k, 0.02, -0.16)), ...at.map((x, k) => leg(x - (K.sheet ? 0 : 0.03), k, 0, 0.1))];
-    this.tail = pin('Tail', ...K.tail.slice(1), -0.06); pin('Body', 1, 0.5, 0.5, 0, 0, 0);
+    this.tail = pin('Tail', ...K.tail.slice(1), -0.06); pin('Body', 1, 0.5, 0.5, 0, 0, 0); if (K.extra) pin('Gift', ...K.extra);
     const [, w, px, py, x, yy] = K.head; this.head = new THREE.Group(); this.head.position.set(x * W, yy * W, 0.14); it.add(this.head);
     this.faces = ['Head', 'Wink', 'Talk'].map((f) => { const o = piece(S, kind + f, w * W, px, py); this.head.add(o); return o; });
     this.s = 1; this.v = 0; this.talk = 0; this.t = Math.random() * 9; this.face(0);

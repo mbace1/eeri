@@ -1,9 +1,9 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=86';
-import { craftMat, craftBox } from './craft.js?v=86';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=86';
-import { GROUND } from './parts.js?v=86';
+import { mix, PAL } from './palette.js?v=87';
+import { craftMat, craftBox } from './craft.js?v=87';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=87';
+import { GROUND } from './parts.js?v=87';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -82,32 +82,39 @@ export class Hens {
 export class Piglets {
   constructor(scene, level, def) {
     this.def = def; this.level = level; this.home = 0; this.path = []; const g = new THREE.Group(); scene.add(g);
-    this.list = def.xs.map((x) => { const p = new Puppet('pig'); p.g.position.set(x, GROUND, 0.42); scene.add(p.g); return { p, x, y: GROUND, state: 'lost', dir: -1, t: 0 }; });
-    // the sty: a little tin roof on posts, a trough, and a pig over the door
-    const X = def.sty, wood = M('#fff3d6', 'timber'), red = M('#d9503f', 'ribs'), tin = M('#9fb2c4', 'ribs'), dark = M('#a83a30', 'ribs');
+    this.list = this.cast(def, scene); this.house(g, def.sty); g.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
+  }
+  // (js/yard-events.js has a herd of its own, and a barn)
+  get gap() { return 1.25; }
+  get step() { return 9; }
+  get reach() { return 3.4; }
+  voice(w, q, k) { w.audio.oink(k); }
+  cast(def, scene) { return def.xs.map((x) => { const p = new Puppet('pig'); p.g.position.set(x, GROUND, 0.42); scene.add(p.g); return { p, x, y: GROUND, state: 'lost', dir: -1, t: 0 }; }); }
+  // the sty: a little tin roof on posts, a trough, and a pig over the door
+  house(g, X) {
+    const wood = M('#fff3d6', 'timber'), red = M('#d9503f', 'ribs'), tin = M('#9fb2c4', 'ribs'), dark = M('#a83a30', 'ribs');
     box(g, 5.6, 2.3, 0.12, red, X, GROUND + 1.15, -1.5); box(g, 1.7, 1.75, 0.06, M('#5a2f28', 'card'), X, GROUND + 0.88, -1.42);
     for (const q of [-2.8, -0.95, 0.95, 2.8]) box(g, 0.26, 2.5, 0.26, wood, X + q, GROUND + 1.25, -1.34);
     box(g, 6.1, 0.24, 0.3, wood, X, GROUND + 2.42, -1.3); const roof = box(g, 6.7, 1.5, 0.12, tin, X, GROUND + 3, -1.05); roof.rotation.x = -0.95; box(g, 6.7, 0.14, 0.2, M('#7d8fa3', 'ribs'), X, GROUND + 2.6, -0.43);
     for (const q of [-1.9, 1.9]) { box(g, 1.5, 0.18, 0.2, wood, X + q, GROUND + 0.55, -1.3); box(g, 1.5, 0.18, 0.2, wood, X + q, GROUND + 1.15, -1.3); }
     box(g, 1.6, 0.42, 0.5, dark, X + 2.05, GROUND + 0.21, -0.75); box(g, 1.4, 0.16, 0.36, M('#e9c06a'), X + 2.05, GROUND + 0.42, -0.72);
     const face = piece('farm_cast', 'pigHead', 1.05); face.position.set(X, GROUND + 2.36, -0.3); g.add(face); this.sign = face;
-    g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   }
   update(dt, w) {
     const X = w.mode === 'riding' && w.exc ? w.exc.x : w.x, Y = w.mode === 'riding' && w.exc ? w.exc.y : w.y, P = this.path, last = P[P.length - 1];
-    if (!last || Math.hypot(X - last.x, Y - last.y) > 6) { P.length = 0; P.push({ x: X, y: Y }); } else if (Math.hypot(X - last.x, Y - last.y) > 0.12) { P.push({ x: X, y: Y }); if (P.length > 80) P.shift(); }
+    if (!last || Math.hypot(X - last.x, Y - last.y) > 6) { P.length = 0; P.push({ x: X, y: Y }); } else if (Math.hypot(X - last.x, Y - last.y) > 0.12) { P.push({ x: X, y: Y }); if (P.length > 110) P.shift(); }
     let n = 0;
     for (const q of this.list) {
       let walk = 0, ox = q.x; q.t += dt;
       if (q.state === 'lost') {
         q.dir = X > q.x ? 1 : -1; q.y = GROUND + (w.reduced ? 0 : Math.max(0, Math.sin(q.t * 7)) * (Math.abs(X - q.x) < 6 ? 0.28 : 0));
-        if (Math.abs(X - q.x) < 1.5 && Math.abs(Y - GROUND) < 2.6) { q.state = 'with'; q.p.talk = 1; q.p.squash(4); w.audio.oink(); w.paper(q.x, GROUND + 1.2, 16, 0.5); }
+        if (Math.abs(X - q.x) < 1.5 && Math.abs(Y - GROUND) < 2.6) { q.state = 'with'; q.p.talk = 1; q.p.squash(4); this.voice(w, q); w.paper(q.x, GROUND + 1.2, 16, 0.5); }
       } else if (q.state === 'with') {
-        const k = P[Math.max(0, P.length - 1 - 9 * ++n)], s = Math.min(1, dt * 9); q.x += (k.x - q.x) * s; q.y += (Math.max(k.y, 1) - q.y) * s;
-        if (Math.abs(q.x - this.def.sty) < 3.4) { q.state = 'in'; q.t = 0; q.slot = this.home; }
+        const k = P[Math.max(0, P.length - 1 - this.step * ++n)], s = Math.min(1, dt * 9); q.x += (k.x - q.x) * s; q.y += (Math.max(k.y, 1) - q.y) * s;
+        if (Math.abs(q.x - this.def.sty) < this.reach) { q.state = 'in'; q.t = 0; q.slot = this.home; }
       } else if (q.state === 'in') {
-        const goal = this.def.sty + (q.slot - 1) * 1.25 - 0.4, d = goal - q.x; q.x += Math.sign(d) * Math.min(Math.abs(d), 6 * dt); q.y += (GROUND - q.y) * Math.min(1, dt * 12); q.p.g.position.z += (-0.35 - q.p.g.position.z) * Math.min(1, dt * 5);
-        if (Math.abs(d) < 0.05) { q.state = 'home'; q.dir = 1; this.home++; q.p.talk = 1.2; q.p.squash(5); w.audio.oink(this.home); if (this.home === this.list.length) this.party(w); }
+        const goal = this.def.sty + (q.slot - 1) * this.gap - 0.4, d = goal - q.x; q.x += Math.sign(d) * Math.min(Math.abs(d), 6 * dt); q.y += (GROUND - q.y) * Math.min(1, dt * 12); q.p.g.position.z += (-0.35 - q.p.g.position.z) * Math.min(1, dt * 5);
+        if (Math.abs(d) < 0.05) { q.state = 'home'; q.dir = 1; this.home++; q.p.talk = 1.2; q.p.squash(5); this.voice(w, q, this.home); if (this.home === this.list.length) this.party(w); }
       } else if (!w.reduced && Math.sin(q.t * 1.3 + q.slot * 2) > 0.86) { q.y = GROUND + Math.abs(Math.sin(q.t * 9)) * 0.3; if (Math.random() < dt) q.p.talk = 0.6; } else q.y = GROUND;
       const v = (q.x - ox) / Math.max(dt, 1e-3); if (Math.abs(v) > 0.4) { walk = Math.min(4, Math.abs(v)); q.dir = Math.sign(v); }
       q.p.g.position.x = q.x; q.p.g.position.y = q.y; q.p.g.scale.x = q.dir; q.p.update(dt, { walk, still: w.reduced });

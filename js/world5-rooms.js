@@ -3,16 +3,21 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { catapult } from './world3-parts.js?v=86';
-import { hill, boltHill, indoors } from './land-parts.js?v=86';
-import { cart } from './cart-parts.js?v=86';
-import { rest, athome } from './rest-parts.js?v=86';
-import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates } from './parts.js?v=86';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=86';
+import { catapult } from './world3-parts.js?v=87';
+import { hill, boltHill, indoors } from './land-parts.js?v=87';
+import { cart } from './cart-parts.js?v=87';
+import { rest, athome } from './rest-parts.js?v=87';
+import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=87';
+import { horse, dog, rooster, herd, stack } from './yard-parts.js?v=87';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=87';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
 const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [168.5, 0]];
+
+const DOWNS = [[30, 0], [35, 2.8], [38, 1.2], [42, 3.2], [46.5, 0]];
+const BANK = [[99, 6], [101, 6], [110, 0]];
+const LAWN = [[156, 6], [158, 6], [166, 0]];
 
 export const WORLD5_ROOMS = [
   {
@@ -98,8 +103,7 @@ export const WORLD5_ROOMS = [
       cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
       crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
-      flagAt(179, true),
-      exitAt(182.5),
+      flagAt(179),
 
       shot(4, 23, { z: 39, y: 3.6, lead: 3 }),
       shot(23, 41, { z: 41, y: 5, lead: 2, minW: 12 }),
@@ -107,6 +111,49 @@ export const WORLD5_ROOMS = [
       shot(60, 98, { z: 41, y: 3.8, lead: 5, minW: 14 }),
       shot(98, 111, { z: 40, y: 3.4, lead: 3 }),
       shot(146, 186, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+    ],
+  },
+  {
+    name: 'LEVEL 15 — THE NEW BARN',
+    idea: 'everybody comes along, and everybody gets home',
+    w: 192,
+    parts: [
+      ground(), startAt(4.5),
+
+      // ── 1 · GOOD MORNING ── somebody is up already, and somebody wants to play
+      rooster(8.5, GROUND + 2), dog(14), boltRun(5, 7, 18), boltArc(6, 10, 14, 1),
+
+      // ── 2 · THE HORSE ── over the hills and over the fences
+      horse(21, 57, 28, 47.5),
+      hill(...DOWNS), boltHill(DOWNS, 31, 45), boltRun(5, 23, 27), boltRun(7, 27, 29),
+      pit(51, 53), boltArc(5, 50, 54, 2), golden(8, [39]),
+
+      // ── 3 · THE BALES ── three of them, and a wall
+      checkpoint(64),
+      machine('baler', 70, [66, 90]),
+      stack([76.5, 81, 85.5], 90),
+      boltRun(5, 65, 71), boltRun(5, 77, 85), boltCol(90, 7, 8), boltCol(92, 9, 10), boltRun(11, 94, 98), golden(13, [96]),
+      hill(...BANK), boltHill(BANK, 100, 108),
+
+      // ── A BREATH ──
+      ...rest(113, 'grandpa', 3),
+
+      // ── 4 · THE OLD BARN ── up over a sheep, and out at the top
+      indoors('barn', 139, 156, 14, { way: [GROUND, 10], up: 146.5 }),
+      sheep(143, 141.5, 144.5), boltCol(143, 7, 10), ladder(146, 4, 9), ledge(147, 155, 9), boltRun(10, 147, 154), boltRun(5, 147, 154), boltRun(6, 147, 154),
+      robot(149, 154, 'hopper', 10), golden(11, [141]), hens(148, 151),
+      hill(...LAWN), boltHill(LAWN, 158, 163),
+
+      // ── 5 · THE NEW BARN ── red, and big enough for all of them
+      herd([['cow', 60], ['goat', 168], ['duck', 137]], 174),
+      boltRun(5, 167, 173), flagAt(182, true),
+      exitAt(185.5),
+
+      shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
+      shot(20, 60, { z: 42, y: 3.6, lead: 4, minW: 13 }),
+      shot(60, 100, { z: 43, y: 4.4, lead: 5, minW: 14 }),
+      shot(100, 112, { z: 40, y: 3.8, lead: 3 }),
+      shot(166, 192, { z: 42, y: 4.4, lead: 4, minW: 13 }),
     ],
   },
 ];

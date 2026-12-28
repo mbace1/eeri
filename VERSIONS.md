@@ -1,5 +1,13 @@
 # EERI — versions
 
+## v19.8 — The new barn
+
+- **The farm has a third level.** A rooster wakes everybody up, and it ends at a big new barn.
+- **A dog** that comes along the whole way, and fetches the ball.
+- **A horse to ride**, over the hills and over the fences.
+- **A blue bale loader.** Pick up three bales, stack them, and they are steps up a high wall.
+- **A cow, a goat and a duck** walk behind him, and go in when the barn doors swing open.
+
 ## v19.7 — Things to ride
 
 - **Soapbox cars.** Three cardboard cars roll down the hills. Hop in, jump the gaps, and send

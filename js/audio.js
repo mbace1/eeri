@@ -94,6 +94,12 @@ export class AudioKit {
     for (const [f, d, w, g, to, at] of V) setTimeout(() => this._blip(f, d, w, g, to), at);
   }
   oink(k = 0) { for (const i of [0, 1]) setTimeout(() => { this._noise(0.11, 0.13, 520 + i * 160 + k * 90, 5); this._blip(150 + i * 45 + k * 25, 0.11, 'sawtooth', 0.09, 1.4); }, i * 150); }
+  moo()     { this._blip(118, 0.7, 'sawtooth', 0.08, 1.35); this._blip(177, 0.65, 'triangle', 0.09, 1.3); }
+  neigh()   { for (let i = 0; i < 7; i++) setTimeout(() => this._blip(720 - i * 62 + (i % 2) * 70, 0.08, 'sawtooth', 0.05, 0.94), i * 62); }
+  bleat()   { for (let i = 0; i < 6; i++) setTimeout(() => this._blip(520 - i * 12, 0.07, 'sawtooth', 0.06, 1.05), i * 66); }
+  quack()   { for (const i of [0, 1]) setTimeout(() => { this._blip(330 - i * 30, 0.12, 'sawtooth', 0.08, 0.7); this._noise(0.08, 0.05, 1200, 4); }, i * 170); }
+  bark()    { for (const i of [0, 1]) setTimeout(() => { this._blip(300 + i * 40, 0.08, 'square', 0.06, 0.55); this._noise(0.06, 0.08, 900, 2); }, i * 150); }
+  crow()    { [[520, 0.12], [660, 0.12], [780, 0.2], [700, 0.45]].forEach(([f, d], i) => setTimeout(() => this._blip(f, d, 'sawtooth', 0.06, i === 3 ? 0.6 : 1.1), [0, 130, 260, 460][i])); }
   moose()   { this._blip(150, 0.34, 'sawtooth', 0.09, 0.62); this._blip(226, 0.3, 'triangle', 0.09, 0.6); }
   snore()   { this._noise(0.5, 0.05, 210, 3); }
   growl()   { this._blip(120, 0.4, 'sawtooth', 0.07, 0.7); this._noise(0.35, 0.06, 260, 2); }

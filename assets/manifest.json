@@ -1,5 +1,5 @@
 {
-  "v": 46,
+  "v": 47,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -697,6 +697,11 @@
     },
     "forest_cast": {
       "file": "2d/forest_cast_v1.webp",
+      "status": "live",
+      "_note": "moose, bear, fox, hare, squirrel and badger in pieces (js/farm-cast.js)"
+    },
+    "farm_cast2": {
+      "file": "2d/farm_cast2_v1.webp",
       "status": "live",
       "_note": "moose, bear, fox, hare, squirrel and badger in pieces (js/farm-cast.js)"
     },

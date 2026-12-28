@@ -8,13 +8,13 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=86';
-import { craftMat } from './craft.js?v=86';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=86';
-import { buildExcavatorModel } from './excavator.js?v=86';
-import { buildCraneModel } from './crane.js?v=86';
-import { buildFlattenerModel } from './flattener.js?v=86';
-import { pair, chair, treads } from './wheels.js?v=86';
+import { PAL } from './palette.js?v=87';
+import { craftMat } from './craft.js?v=87';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=87';
+import { buildExcavatorModel } from './excavator.js?v=87';
+import { buildCraneModel } from './crane.js?v=87';
+import { buildFlattenerModel } from './flattener.js?v=87';
+import { pair, chair, treads } from './wheels.js?v=87';
 
 const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);
@@ -427,5 +427,32 @@ export function buildCombineModel() {
   const sp = made.spout = new THREE.Group(); sp.position.set(X(690), 3.16, -0.62); b.add(sp); pin(sp, 0.24, 0.3, Y1, 0, 0); can(sp, 0.17, 0.7, Y2, 0, -0.35);
   bar(sp, [0, 0], [-2.35, 0.1], 0.3, 0.3, Y1); bar(sp, [-2.35, 0.1], [-2.72, -0.32], 0.34, 0.34, Y1); const lip = ring(sp, 0.17, 0.05, Y2, -2.78, -0.42); lip.rotation.set(Math.PI / 2, 0, 0); lip.rotation.y = 0.7;
   made.mouth = [X(690) + 2.78, 2.7];
+  n.boom.position.set(0, 0, 0); return made;
+}
+
+// ---- World 5: the bale loader ------------------------------------------------------------
+// `made.arm` turns at `made.pivot`; `inner` slides out of it; `wrist` is the end of it, with
+// the two `jaws` hanging under. js/baler.js says where the wrist has to be.
+export function buildBalerModel() {
+  const { made, n, b } = bare(buildLoaderModel()), D = drawing(597, 960, 226), { X, Y } = D, B = '#2a63c8', BD = '#1f4fa8', SKY = '#4aa3ea', Y1 = '#f6bf2b', Y2 = '#dda01a';
+  axles(n, D, SKY, [[346, 798, 162, 1.9], [848, 798, 162, 1.9]]);
+  D.shape(b, [[165, 480], [260, 480], [300, 560], [600, 560], [610, 500], [985, 500, 0.3], [1000, 690], [165, 690]], 1.12, B, 0, 0.14); D.block(b, 300, 640, 900, 800, 0.8, BD);
+  D.block(b, 985, 530, 1012, 660, 0.8, CREAM, 0, 0.06); D.block(b, 990, 700, 1035, 790, 1.3, Y1, 0, 0.08);
+  for (const z of [-1, 1]) {
+    D.guard(b, 346, 798, 176, 232, 0.35, 2.85, 0.5, B, z * 0.7); D.guard(b, 848, 798, 176, 232, 0.3, 2.8, 0.5, B, z * 0.7);
+    D.block(b, 530, 705, 708, 828, 0.2, Y1, z * 0.62, 0.08); for (const p of [655, 690, 725]) D.block(b, p - 9, 540, p + 9, 600, 0.03, BD, z * 0.575, 0.03);
+  }
+  bar(b, [X(110), Y(610)], [X(190), Y(610)], 0.17, 0.17, Y1); const eye = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.055, 10, 24), M(Y1)); eye.position.set(X(100), Y(610), 0); b.add(eye);
+  cab(b, n, { back: X(262), front: X(580), sill: [1.9, 1.75], top: 3.4, c: B, wide: 1.08, glass: 2.35 }); seat(n, X(400), 1.45, Y1);
+  // the arm
+  const P = made.pivot = [X(741), Y(428)]; D.shape(b, [[660, 520], [700, 385, 0.2], [790, 385, 0.2], [830, 520]], 0.62, B, 0, 0.1);
+  const arm = made.arm = new THREE.Group(); arm.position.set(P[0], P[1], 0); b.add(arm); made.long = 1.75;
+  bar(arm, [0, 0], [1.6, 0], 0.5, 0.52, B); pin(arm, 0.2, 0.62, Y1, 0, 0);
+  const inner = made.inner = new THREE.Group(); arm.add(inner); bar(inner, [-0.3, 0], [1.75, 0], 0.3, 0.34, SKY); bar(inner, [-1.4, 0], [0, 0], 0.28, 0.3, SKY);
+  const wr = made.wrist = new THREE.Group(); arm.add(wr); pin(wr, 0.26, 0.42, B, 0, 0); pin(wr, 0.13, 0.5, Y1, 0, 0); bar(wr, [0, 0], [0, -0.34], 0.26, 0.3, Y1);
+  made.jaws = [-1, 1].map((s) => {
+    const j = new THREE.Group(); j.position.set(s * 0.16, -0.36, 0); wr.add(j); pin(j, 0.17, 0.44, Y2, 0, 0);
+    const P2 = [[0, 0], [s * 0.62, -0.16], [s * 1.0, -0.62], [s * 1.02, -1.12], [s * 0.84, -1.42]]; for (let k = 1; k < P2.length; k++) bar(j, P2[k - 1], P2[k], 0.24 - k * 0.015, 0.4, Y1); return j;
+  });
   n.boom.position.set(0, 0, 0); return made;
 }
