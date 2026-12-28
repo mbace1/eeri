@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=99';
+import { GLYPHS } from './glyphs.js?v=100';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -66,6 +66,8 @@ const PIC = {
   flag: () => svg('<rect x="4" y="2" width="2.600" height="20" rx="1"/><path d="M7 3h14l-4 4.500 4 4.500H7z"/>'),
   pipe: () => svg(`<path d="M10 7h13v12H10z" opacity="0.55"/><ellipse cx="10" cy="13" rx="4" ry="8"/>
     <path d="M1 13h5M4 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>`),
+  // a horn, and what comes out of it
+  horn: () => svg('<path d="M2 9.500h5L16 4v16l-9-5.500H2z"/><path d="M18.500 8.500q2.500 3.500 0 7M21 6q4 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   // a balloon, and up
   float: () => svg('<path d="M9 2a7 7 0 0 1 7 7q0 4-4.500 7h-5Q2 13 2 9a7 7 0 0 1 7-7zM6.500 18h5v4h-5z"/><path d="M20 20V6M17 9.500 20 5l3 4.500" fill="none" stroke="currentColor" stroke-width="2.200"/>'),
   toss: () => svg('<circle cx="6" cy="17" r="4.500"/><path d="M8 9q6-7 11 1" fill="none" stroke="currentColor" stroke-width="2.200" stroke-dasharray="3 2"/><circle cx="19" cy="16" r="4.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="16" r="1.600"/>'),
@@ -99,6 +101,7 @@ const SHOW = {
   aimDown:   { pic: ['shine'], call: ['tD'], hold: true },
   hoseUp:    { pic: ['hose'], call: ['tU'], hold: true },
   hoseDown:  { pic: ['hose'], call: ['tD'], hold: true },
+  toot:      { pic: ['horn'], call: ['tJ'] },
   bubble:    { call: ['tL', 'tR', 'tJ'] },
   float:     { pic: ['float'], call: ['tJ'], hold: true },
   basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },

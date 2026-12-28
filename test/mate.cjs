@@ -1,5 +1,5 @@
 // EERI: ADE, the second player (js/mate.js), with two pretend controllers on a stepped clock.
-//   node test/mate.cjs [group …]        groups: pads, drive, lift, crane, ends, rides, holes, things
+//   node test/mate.cjs [group …]        groups: pads, drive, lift, crane, ends, rides, holes, boat, things
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
@@ -95,6 +95,20 @@ const G = {
       }, [him, her]);
       ok(`the trench that fills: ${n}, and everybody gets out`, r.n < 60, r);
     }
+  },
+  // the harbour (js/harbour-events.js): it waits for whoever is late, and takes them both
+  async boat(open) {
+    const p = await open(4);
+    const r = await p.evaluate(() => {
+      const H = D().siteEvents().find((e) => e.constructor.name === 'Harbour'), d = H.def, on = (q) => q.carrier === H.raft, out = {}; D().setPos(d.c0 - 3, 4.1, true); settle();
+      // he goes aboard, she takes a while
+      play(['right'], [], 200, () => P().x > d.c0 + 1.5); out.him = on(P()); play([], [], 60); out.wait = +(H.raft.x - H.a).toFixed(2); play([], ['right'], 200, () => M().x > d.c0 + 1); play([], [], 20); out.her = on(M().player);
+      out.gate = play([], [], 500, () => H.debug().say); const t = H.toots; play([], ['jump'], 12); out.toot = H.toots - t; play([], [], 40); out.deck = [on(P()), on(M().player)];
+      out.over = play([], [], 700, () => H.raft.x > H.b - 0.05); out.both = [on(P()), on(M().player)]; out.fly = M().fly; out.soaked = H.soaked;
+      out.off = play(['right'], ['right'], 200, () => P().x > d.c1 + 1.5 && M().x > d.c1 + 1.5); out.y = [P().y, M().y]; return out;
+    });
+    ok('the boat waits for her', r.him && r.wait < 1.2 && r.her, r); ok('…her jump toots as well as his, and the gate opens', r.toot === 1 && r.deck.every(Boolean), r);
+    ok('…and it takes them both, under the waterfall and over', r.over < 600 && r.both.every(Boolean) && !r.fly && r.soaked === 2 && r.off < 200 && r.y.every((y) => Math.abs(y - 4) < 0.1), r);
   },
   async things(open) {
     let p = await open(0), r = await p.evaluate(() => {

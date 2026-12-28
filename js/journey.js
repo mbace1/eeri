@@ -8,18 +8,18 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=99';
-import { PAL, mix } from './palette.js?v=99';
-import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=99';
-import { getLayerTexture, manifestData } from './assets.js?v=99';
-import { LAYER_RECTS } from './layers.js?v=99';
-import { FolkPuppet } from './folk-cast.js?v=99';
-import { piece, HERS } from './farm-cast.js?v=99';
-import { paperRow } from './distance.js?v=99';
-import { COLOUR } from './stage.js?v=99';
-import { sheet, printOn, hang as cutEdge } from './crust.js?v=99';
-import { groundPalette } from './ground.js?v=99';
-import { grass } from './paper.js?v=99';
+import { LINE } from './levelid.js?v=100';
+import { PAL, mix } from './palette.js?v=100';
+import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=100';
+import { getLayerTexture, manifestData } from './assets.js?v=100';
+import { LAYER_RECTS } from './layers.js?v=100';
+import { FolkPuppet } from './folk-cast.js?v=100';
+import { piece, HERS } from './farm-cast.js?v=100';
+import { paperRow } from './distance.js?v=100';
+import { COLOUR } from './stage.js?v=100';
+import { sheet, printOn, hang as cutEdge } from './crust.js?v=100';
+import { groundPalette } from './ground.js?v=100';
+import { grass } from './paper.js?v=100';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {

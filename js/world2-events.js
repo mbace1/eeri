@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=99';
-import { craftMat, craftBox } from './craft.js?v=99';
+import { PAL } from './palette.js?v=100';
+import { craftMat, craftBox } from './craft.js?v=100';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -17,13 +17,13 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const near = (v, to, by) => (v < to ? Math.min(to, v + by) : Math.max(to, v - by));
 
 // the same blue card as the pump's trench (Flood, js/pieces.js): blue is deep
-const FOAM = '#d8f4fa', BLUE = ['#45b4dc', '#2f8fc4', '#2272a8'];
-const wet = (c) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.22, side: THREE.DoubleSide });
+export const FOAM = '#d8f4fa', BLUE = ['#45b4dc', '#2f8fc4', '#2272a8'];
+export const wet = (c) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.22, side: THREE.DoubleSide });
 // …and the same thing made of wood chips, out of the sawmill's chipper
 const WOOD = ['#ffe9bd', '#f2b96a', '#d98a4a'];
-const cut = (g, shape, c, z) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 6), wet(c)); m.position.z = z; g.add(m); return m; };
+export const cut = (g, shape, c, z) => { const m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 6), wet(c)); m.position.z = z; g.add(m); return m; };
 // a sheet of card, waves cut along the top, `top(k)` high from left (0) to right (1)
-const sheet = (x0, x1, foot, step, high, top) => {
+export const sheet = (x0, x1, foot, step, high, top) => {
   const s = new THREE.Shape(), n = Math.max(1, Math.round((x1 - x0) / step)), k = (x1 - x0) / n;
   s.moveTo(x0, foot); s.lineTo(x0, top(0));
   for (let q = 0; q < n; q++) s.quadraticCurveTo(x0 + (q + 0.5) * k, top((q + 0.5) / n) + high * 2, x0 + (q + 1) * k, top((q + 1) / n));
@@ -62,10 +62,14 @@ export class Drops {
 // Boards on two orange barrels. A floor that moves (the hoist's contract), which
 // takes him along with it, and which he cannot run off the end of on the way.
 const HW = 2, RUN_IN = 0.28;
-class Raft {
+export class Raft {
   constructor(scene, x, y) {
     this.x = x; this.y = y; this.hw = HW; this.vx = 0; this.t = 0;
-    const g = this.group = new THREE.Group(), wood = [PAL.EARTH[3], PAL.EARTH[2]].map((c) => M(c)), barrel = M(PAL.MACHINE), band = M(PAL.HAZARD);
+    const g = this.group = new THREE.Group(); this.dress(g); this.place(0); scene.add(g);
+  }
+
+  dress(g) {
+    const wood = [PAL.EARTH[3], PAL.EARTH[2]].map((c) => M(c)), barrel = M(PAL.MACHINE), band = M(PAL.HAZARD);
     for (let k = 0; k < 5; k++) add(g, 0.76, 0.18, 1.5, wood[k % 2], (k - 2) * 0.8, -0.09, 0, (k % 2 ? 1 : -1) * 0.012);
     for (const bx of [-1.35, 1.35]) {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 1.4, 16), barrel); c.rotation.x = Math.PI / 2; c.position.set(bx, -0.4, 0); g.add(c);
@@ -73,7 +77,6 @@ class Raft {
     }
     add(g, 0.08, 1.25, 0.08, wood[1], -1.8, 0.6, -0.6);
     this.flag = add(g, 0.62, 0.4, 0.05, band, -1.46, 1.02, -0.6);
-    this.place(0); scene.add(g);
   }
 
   top() { return this.y; }
@@ -86,8 +89,8 @@ class Raft {
   }
 
   // after the player's own step: he goes where it goes
-  carry(dx, w, held) {
-    const p = w.player, on = p.carrier === this;
+  carry(dx, w, held, p = w.player) {
+    const on = p.carrier === this;
     if (on || held) p.x = w.level.moveX(p.box(), dx).x;
     if (held) {
       const a = this.x - this.hw + RUN_IN, b = this.x + this.hw - RUN_IN;

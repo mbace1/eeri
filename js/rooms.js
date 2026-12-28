@@ -27,19 +27,20 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=99';
-import { cart } from './cart-parts.js?v=99';
-import { zip, boltZip } from './zip-parts.js?v=99';
-import { rest } from './rest-parts.js?v=99';
+import { hill, boltHill, indoors } from './land-parts.js?v=100';
+import { cart } from './cart-parts.js?v=100';
+import { zip, boltZip } from './zip-parts.js?v=100';
+import { rest } from './rest-parts.js?v=100';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=99';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=99';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=99';
+} from './parts.js?v=100';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=100';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=100';
+import { harbour } from './harbour-parts.js?v=100';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -382,12 +383,11 @@ export const ROOMS = [
   {
     name: 'LEVEL 5 — THE PIPE RUN',
     idea: 'the pipes burst',
-    w: 186,
+    w: 216,
     parts: [
       ground(),
       startAt(4.5),
       boltRun(5, 6, 13),
-      boltRun(6, 6, 13),
 
       // ── 1 · ONE LID ── and a deck to be thrown on to
       spout(15.5, 8),
@@ -396,7 +396,6 @@ export const ROOMS = [
       boltRun(9, 17, 22),
       boltRun(10, 18, 21),
       hopper(18, 22),
-      golden(11, [20]),
 
       // ── 2 · AND AGAIN, HIGHER ── the second one is up on the deck
       ledge(24, 27, 7),
@@ -408,9 +407,7 @@ export const ROOMS = [
       golden(15, [31]),
       blueprint(14, 34),                  // world 2's, up where only water goes
       roller(29, 36),
-      boltRun(5, 29, 35),
       crates(38, 3),
-      checkpoint(44.8),
 
       // ── 3 · THROUGH IT ── the pipe under the deep water, or the jump over
       pipe({ c: 46, cy: GROUND }, { c: 54, cy: GROUND }),
@@ -421,6 +418,8 @@ export const ROOMS = [
       boltRun(5, 54, 60),
       boltRun(6, 54, 60),
 
+      checkpoint(60.6),
+
       // ── 4 · BATH TIME ── there is somebody under all that mud. Hose them
       // off, hop across, and what was in the big pipe comes too
       machine('washer', 65.5, [62, 69]),
@@ -428,7 +427,7 @@ export const ROOMS = [
       ducks(71, 77, [[72, 5], [75, 5]]),
       wave(79.5, 81.5, 91),
       boltRun(5, 79, 83),
-      boltRun(6, 84, 91),
+      boltRun(6, 86, 89),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(93, 'crab', 0),
@@ -442,7 +441,12 @@ export const ROOMS = [
       golden(13, [146]),
       // …and out of the window at the top: a swim ring, and the whole of the overflow to ride it down
       hill(...OUTFALL), boltHill(OUTFALL, 155, 176, 1.3, 3), cart(152.6, 178.4, { ring: true }),
-      flagAt(181.8),
+
+      // ── 6 · THE HARBOUR ── slowly, over the lake: a boat that toots when he jumps, a lock that opens
+      // for it, and a waterfall that opens like a curtain
+      harbour(184, 209, 194, 203), boltArc(5, 184, 190, 2), boltArc(6, 196, 201, 1), boltArc(5, 205, 208, 1), boltRun(5, 210, 211),
+      golden(7, [203]),                   // …and what is behind it: hop as you go under
+      flagAt(212.8),
 
       shot(10, 26, { z: 38, y: 4.0, lead: 2.2 }),
       shot(26, 44, { z: 43, y: 5.4, lead: 2.2 }),
@@ -452,7 +456,9 @@ export const ROOMS = [
       shot(70.5, 78, { z: 40, y: 3.7, lead: 2.6 }),
       shot(78, 96, { z: 38, y: 3.2, lead: 2.6 }),
       shot(130, 151, { z: 41, y: 4.2, lead: 2.2, minW: 12 }),
-      shot(151, 186, { z: 41, y: 3.8, lead: 4, minW: 13 }),
+      shot(151, 182, { z: 41, y: 3.8, lead: 4, minW: 13 }),
+      shot(182, 209, { z: 45, y: 5, lead: 3, minW: 13 }),
+      shot(209, 216, { z: 40, y: 3.6, lead: 2, minW: 13 }),
     ],
   },
 

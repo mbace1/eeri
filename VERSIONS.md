@@ -1,5 +1,17 @@
 # EERI — versions
 
+## v21.1 — The harbour
+
+- **A harbour at the bottom of the swim-ring slide.** A little red boat waits at the quay and takes
+  them over the lake, slowly. It goes the way he faces, and it waits for Ade.
+- **Every jump on deck toots the horn.** Smoke puffs, fish leap, and an octopus on a big red wheel
+  hears it and winds the lock gate up. If nobody toots it opens after a while all the same.
+- **A waterfall made of felt** parts like curtains when the boat goes under it, and washes off any
+  mud. There is a star behind it: hop as you go under.
+- A turtle swims along, ducks and lifebuoys bob out of the way, and three fish stay down in the deep.
+- Nobody can sink. The water lifts whoever falls in, and the boat comes back for them.
+- The second Pipes level is longer, and it ends in a calm bit.
+
 ## v21.0 — Bath time in the Pipes
 
 - **Mud.** He runs through it and he is muddy to the knees. He jumps in it and all of him is. It
