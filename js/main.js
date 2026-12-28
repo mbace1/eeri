@@ -1299,7 +1299,7 @@ async function boot() {
     if (want !== diorama.world) {
       diorama.dispose();
       diorama = await buildLayers(scene, want, REDUCED);
-      applyCastLight(want); stage.setWorld(want); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
+      applyCastLight(want); paleWorker(want); stage.setWorld(want); stage.setFloods(diorama.floods); magic.setWorld(diorama.world, diorama.standing, diorama.walls);
     }
 
     // the cast walks on: same kid, but each room's machine is the room's

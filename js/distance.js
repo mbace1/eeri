@@ -102,7 +102,7 @@ const WORLDS = {
     tufts: (g) => along(g, 45, 4, [8, 14], (x, a, b, i) => (i % 3 === 1 ? P.cone(g, x, 3.9) : P.bush(g, '#2f7a80', x, 3.8, 1.8 + a, 0.9 + b * 0.3))),
   },
   yard: {
-    ridge: (g) => { roll(g, '#a9cbe8', land(7.4, 1, [2, 1], [5, 0.4])); along(g, 47, 5, [13, 19], (x, a, b, i) => P.crane(g, '#9fb4e0', x, 5, 7 + a * 2, i % 2 ? 1 : -1)); roll(g, '#bcc4e8', land(5.8, 5, [3, 0.7])); },
+    ridge: (g) => { roll(g, '#a9cbe8', land(7.4, 1, [2, 1], [5, 0.4])); along(g, 47, 5, [13, 19], (x, a, b, i) => P.crane(g, '#9fb4e0', x, 5, 5.4 + a * 2, i % 2 ? 1 : -1)); roll(g, '#bcc4e8', land(5.8, 5, [3, 0.7])); },
     row: (g) => { along(g, 29, 3, [5.4, 9], (x, a, b, i) => P.crates(g, ['#e8836a', '#5fa6cf', '#f0bd5c', '#7cc0a0'], x, 3.7, 4 + a * 0.6, 1 + ((b * 3.2) | 0), i)); roll(g, '#d9c9b4', land(4.3, 2, [4, 0.25])); },
     hedge: (g) => { along(g, 31, 3, [6, 10], (x, a, b, i) => (i % 3 === 2 ? P.crates(g, ['#f0bd5c', '#e8836a'], x, 3.8, 3, 1, i) : P.heap(g, ['#e9b765', '#b9bec9'][i % 2], x, 3.8, 5 + a * 2, 1.8 + b, i % 2 === 0))); roll(g, '#e6cfa4', land(4.15, 3, [6, 0.14])); },
     tufts: (g) => along(g, 49, 4, [9, 15], (x, a, b, i) => (i % 2 ? P.cone(g, x, 3.9) : P.heap(g, '#c9a366', x, 3.85, 2.2 + a, 0.9 + b * 0.3))),

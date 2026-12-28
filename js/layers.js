@@ -862,7 +862,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     vary,
     lay: (def) => { const land = crowded(def); for (const s of streets) s.lay(land, def.w); },
     streets,
-    look: (x, dt) => { deep.look(x, dt); front?.slide(x); over?.slide(x); for (const o of fore?.group.children || []) o.position.x = o.userData.x + (o.userData.x - x) * AHEAD * 0.6; },
+    look: (x, dt) => {
+      deep.look(x, dt);
+      // a lit window on the horizon goes by with the horizon. (Not `deep.stand`: a power cut looks for its lamps in the scene itself.)
+      for (const m of lamps) { const z = m.position.z, k = z < -26 ? FOLLOW.skyline : z < -18 ? FOLLOW.row : z < -12 ? FOLLOW.far : 0; if (k) { const at = m.userData.x0 ??= m.position.x; m.position.x = at + (x - at) * k; } }
+      front?.slide(x); over?.slide(x); for (const o of fore?.group.children || []) o.position.x = o.userData.x + (o.userData.x - x) * AHEAD * 0.6; },
     fore: (k, high = k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;

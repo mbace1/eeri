@@ -227,6 +227,7 @@ NODE_PATH=$(npm root -g) node test/body.cjs         # his size, hands and feet
 NODE_PATH=$(npm root -g) node test/playthrough.cjs  # a bot finishes every level
 NODE_PATH=$(npm root -g) node test/readable.cjs     # World 1, for a kid who can almost read
 NODE_PATH=$(npm root -g) node test/clockout.cjs     # a WORLD plays to clock-out (Gate C)
+NODE_PATH=$(npm root -g) node test/distance.cjs     # ten sheets in every world, each at its own pace
 ```
 
 `playthrough.cjs` and `clockout.cjs` ask different questions and neither

@@ -407,7 +407,7 @@ export class Excavator {
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {
         p.life = 0;
-        this.n.house.getWorldPosition(p.position);
+        this.n.house.getWorldPosition(p.position); p.parent?.worldToLocal(p.position);      // the one in the distance stands on a sheet that moves
         p.position.x -= 0.75 * this.face; p.position.y += 1.35;
         p.scale.setScalar(1);
       }
