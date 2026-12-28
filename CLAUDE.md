@@ -232,6 +232,7 @@ NODE_PATH=$(npm root -g) node test/life.cjs         # small animals, the farm's 
 NODE_PATH=$(npm root -g) node test/farm-toys.cjs    # hay, the tyre swing, the well, the sawmill, the seesaw, the hay lift, the hot-air balloon (hay|swing|well|mill|seesaw|lift|balloon)
 NODE_PATH=$(npm root -g) node test/bath.cjs         # the Pipes: mud, the car wash, the soap bubble, the sprinkler and the mill (mud|bubble|scenery)
 NODE_PATH=$(npm root -g) node test/harbour.cjs      # the harbour in 2-2: the boat, the horn, the lock and the waterfall (trip|wait|swim)
+NODE_PATH=$(npm root -g) node test/night.cjs        # a night out in 5-1, 5-2 and 5-3: the lanterns, the clock, the moon and the kiosk (lanterns|clock|moon|kiosk)
 ```
 
 `playthrough.cjs` and `clockout.cjs` ask different questions and neither

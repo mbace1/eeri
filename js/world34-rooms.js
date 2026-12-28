@@ -18,20 +18,21 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=100';
-import { cart } from './cart-parts.js?v=100';
-import { zip, boltZip } from './zip-parts.js?v=100';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=100';
-import { rest } from './rest-parts.js?v=100';
+import { hill, boltHill, indoors } from './land-parts.js?v=101';
+import { cart } from './cart-parts.js?v=101';
+import { zip, boltZip } from './zip-parts.js?v=101';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=101';
+import { rest } from './rest-parts.js?v=101';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=101';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=100';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=100';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=100';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=100';
+} from './parts.js?v=101';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=101';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=101';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=101';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -288,7 +289,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 10 — THE NIGHT SHIFT',
     idea: 'the lights go out',
-    w: 169,
+    w: 214,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 11), boltRun(6, 6, 11),
@@ -308,7 +309,6 @@ export const WORLD34_ROOMS = [
       pit(42, 44),
       boltArc(5, 41, 45, 2),
       golden(7, [43]),
-      checkpoint(47),
       boltRun(5, 46, 50), boltRun(6, 47, 50),
 
       // 3 · THE BUTTON ── and the belt behind it starts with the lamps
@@ -316,6 +316,7 @@ export const WORLD34_ROOMS = [
       boltCol(52, 6, 7),
       belt(55, 62, GROUND - 1, 1),
       boltRun(5, 54, 62), boltRun(6, 55, 62),
+      checkpoint(63.4),
       crates(65.4, 4),
       roller(67, 70),
 
@@ -334,15 +335,23 @@ export const WORLD34_ROOMS = [
       roller(140, 148), boltCol(136, 5, 8), boltCol(137, 6, 8),
       hoist(136, 137, GROUND, 8, 4), ledge(138, 140, 8), belt(141, 146, 8, 1), ledge(147, 150, 8), boltRun(10, 139, 146),
       golden(11, [148]),
-      hill(...RAMP), boltHill(RAMP, 154, 158), crates(164, 3),
-      flagAt(166.8),
+      hill(...RAMP), boltHill(RAMP, 154, 158), 
+
+      // 6 · THE LANTERNS ── each of them sings when he lands on it, and all of them are one song. Then buns
+      crates(165, 3),
+      lanterns([[171, 6], [173.2, 6.5], [175.4, 7], [177.6, 6.5], [179.8, 7], [182, 7.5], [184.2, 7]]),
+      lanterns([[187.5, 6], [189.7, 6.5], [191.9, 7], [194.1, 7.5], [196.3, 7], [198.5, 6.5], [200.7, 6]], 7),
+      kiosk(207.5),
+      flagAt(211.2),
 
       shot(10, 26, { z: 36, y: 3.2, lead: 2.6 }),
       shot(26, 50, { z: 34, y: 3.2, lead: 2.8 }),
       shot(50, 66, { z: 38, y: 3.4, lead: 3 }),
       shot(66, 96, { z: 42, y: 3.6, lead: 2.6 }),
       shot(129, 152, { z: 40, y: 3.8, lead: 2.4, minW: 12 }),
-      shot(152, 169, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(152, 166, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(166, 205, { z: 36, y: 3, lead: 3, minW: 13 }),
+      shot(205, 214, { z: 38, y: 3.4, lead: 2, minW: 13 }),
     ],
   },
 
@@ -354,7 +363,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 11 — THE LIT SCAFFOLD',
     idea: 'he paints the way with lamps',
-    w: 167,
+    w: 192,
     parts: [
       ground(), startAt(4.5),
       lights({ dark: true, eyes: [34.6, 86] }),
@@ -377,7 +386,7 @@ export const WORLD34_ROOMS = [
 
       // 3 · ALONG ── and the big lamps come on. A lift, for whoever wants it.
       bulbs(33.5, 43.1, 7.8, [0, 72]),
-      boltRun(5, 32, 44), boltRun(6, 33, 37),
+      boltRun(5, 32, 44),
       roller(36, 41),
       hoist(45, 46, GROUND, 9, 4.4),
       ledge(39, 44, 9),
@@ -400,7 +409,7 @@ export const WORLD34_ROOMS = [
       garden(72, 79, [[73, 4], [77, 4]]),
       boltRun(5, 73, 79),
       bulbs(81.5, 91.1, 7.8, [0, 1e3]),
-      boltRun(5, 82, 90), boltRun(6, 84, 88),
+      boltRun(5, 82, 90), boltRun(6, 84, 84),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(93, 'bat', 0),
@@ -411,7 +420,11 @@ export const WORLD34_ROOMS = [
       pit(141, 143), boltArc(5, 140, 144, 2),
       hill(...DARK_B), boltHill(DARK_B, 147, 153),
       golden(11, [151]),
-      flagAt(163.5),
+
+      // 6 · THE CLOCK ── up on one of its hands, a bell at the top, and off over the shelf
+      clock(169.5),
+      ledge(174, 180, 9), boltRun(11, 174, 179), ledge(182, 184, 6), boltRun(8, 182, 184), roller(176, 181),
+      flagAt(188.5),
 
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
       shot(20, 34, { z: 39, y: 4.2, lead: 2.6 }),
@@ -419,7 +432,9 @@ export const WORLD34_ROOMS = [
       shot(56, 63, { z: 43, y: 3.8, lead: 2.4 }),
       shot(63, 80, { z: 41, y: 3.4, lead: 3.4, minW: 14 }),
       shot(80, 96, { z: 43, y: 3.8, lead: 2.4 }),
-      shot(128, 167, { z: 41, y: 3.6, lead: 4, minW: 13 }),
+      shot(128, 163, { z: 41, y: 3.6, lead: 4, minW: 13 }),
+      shot(163, 183, { z: 46, y: 6.4, lead: 2.4, minW: 13 }),
+      shot(183, 192, { z: 40, y: 3.6, lead: 2, minW: 13 }),
     ],
   },
 
@@ -431,7 +446,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 12 — LAST LIGHTS',
     idea: 'the dark runs after him',
-    w: 174,
+    w: 214,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 9), boltRun(6, 6, 9),
@@ -453,7 +468,7 @@ export const WORLD34_ROOMS = [
       // 2 · RUN ── up on the block is the one that starts it
       mound(44, 47, 2),
       button(45, [40, 62], { cy: 6, chase: true }),
-      checkpoint(49.5),
+      checkpoint(51.6),
       boltCol(46, 8, 8),
       boltRun(5, 48, 51), boltRun(6, 48, 51),
       pit(53, 55),
@@ -483,15 +498,20 @@ export const WORLD34_ROOMS = [
       girderBeam(134, 142, 7), robot(136, 140, 'skitter', 8), boltRun(9, 135, 141),
       bulbs(132.5, 157.5, 13.6, [0, 1e3]),
       hill(...PARADE), boltHill(PARADE, 144, 153),
-      flagAt(158.5, true),
-      exitAt(163.1, 7),
+
+      // 5 · THE MOON ── the last ride home, slowly, over all the roofs, and stars to touch on the way
+      moon(163, 194),
+      flagAt(198.5, true),
+      exitAt(203.1, 7),
 
       shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
       shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),
       shot(46, 64, { z: 38, y: 3.4, lead: 1.4 }),
       shot(64, 80, { z: 45, y: 4.2, lead: 4, minW: 14 }),
       shot(80, 96, { z: 45, y: 4.2, lead: 2.6 }),
-      shot(128, 166, { z: 43, y: 4.2, lead: 3.4, minW: 13 }),
+      shot(128, 159, { z: 43, y: 4.2, lead: 3.4, minW: 13 }),
+      shot(159, 195, { z: 41, y: 5.6, lead: 3, minW: 13 }),
+      shot(195, 214, { z: 43, y: 4.2, lead: 3, minW: 13 }),
     ],
   },
 ];

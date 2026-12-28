@@ -18,7 +18,7 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=100';
+import { GLYPHS } from './glyphs.js?v=101';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -66,6 +66,8 @@ const PIC = {
   flag: () => svg('<rect x="4" y="2" width="2.600" height="20" rx="1"/><path d="M7 3h14l-4 4.500 4 4.500H7z"/>'),
   pipe: () => svg(`<path d="M10 7h13v12H10z" opacity="0.55"/><ellipse cx="10" cy="13" rx="4" ry="8"/>
     <path d="M1 13h5M4 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>`),
+  // a star, up there
+  star: () => svg('<path d="M12 2.200l2.900 6.300 6.900.800-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800L2.200 9.300l6.900-.800z"/>'),
   // a horn, and what comes out of it
   horn: () => svg('<path d="M2 9.500h5L16 4v16l-9-5.500H2z"/><path d="M18.500 8.500q2.500 3.500 0 7M21 6q4 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   // a balloon, and up
@@ -102,6 +104,7 @@ const SHOW = {
   hoseUp:    { pic: ['hose'], call: ['tU'], hold: true },
   hoseDown:  { pic: ['hose'], call: ['tD'], hold: true },
   toot:      { pic: ['horn'], call: ['tJ'] },
+  stars:     { pic: ['star'], call: ['tJ'] },
   bubble:    { call: ['tL', 'tR', 'tJ'] },
   float:     { pic: ['float'], call: ['tJ'], hold: true },
   basket:    { pic: ['rise', 'machine'], call: ['tU', 'tR'] },

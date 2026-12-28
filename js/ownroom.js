@@ -13,18 +13,19 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=100';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=100';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=100';
-import { hill, boltHill, indoors } from './land-parts.js?v=100';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=100';
-import { toss } from './play-parts.js?v=100';
-import { zip, boltZip } from './zip-parts.js?v=100';
-import { bear, fox, badger } from './forest-parts.js?v=100';
-import { sheep, hens, wheat } from './farm-parts.js?v=100';
-import { dog } from './yard-parts.js?v=100';
-import { hay, swing, well } from './works-parts.js?v=100';
-import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=100';
+} from './parts.js?v=101';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=101';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=101';
+import { hill, boltHill, indoors } from './land-parts.js?v=101';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=101';
+import { toss } from './play-parts.js?v=101';
+import { zip, boltZip } from './zip-parts.js?v=101';
+import { bear, fox, badger } from './forest-parts.js?v=101';
+import { sheep, hens, wheat } from './farm-parts.js?v=101';
+import { dog } from './yard-parts.js?v=101';
+import { hay, swing, well } from './works-parts.js?v=101';
+import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=101';
+import { lanterns, clock, kiosk } from './night-parts.js?v=101';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -114,11 +115,16 @@ export const PIECES = {
   V: { id: 'wash', make: (s) => [carwash(s + 4), boltRun(5, s + 2, s + 5), wide(s)] },
   W: { id: 'bubble', make: (s) => [bubble(s + 2.6, 10, 1.6), ledge(s + 6, s + 7, 8), boltCol(s + 2, 7, 9), golden(11, [s + 6]), tall(s)] },
   X: { id: 'bubbles', make: (s) => [bubble(s + 2, 9.4, 1), ledge(s + 4, s + 7, 7), bubble(s + 5.9, 12.4, 1, 8), boltCol(s + 2, 7, 8), boltCol(s + 5, 11, 12), golden(14, [s + 5]), tall(s, 48)] },
+  // A NIGHT OUT (v21.2): paper lanterns that sing, a clock to ride round, a kiosk with buns.
+  // Y and Z are the last of the letters; `_` is a letter to an address too
+  Y: { id: 'lanterns', make: (s) => [lanterns([[s + 1, 6], [s + 3.2, 6.5], [s + 5.4, 7]]), boltCol(s + 7, 7, 9), boltArc(8, s + 1, s + 5, 1)] },
+  Z: { id: 'clock', make: (s) => [clock(s + 4), boltCol(s + 7, 9, 11), golden(12, [s + 7]), tall(s, 48)] },
+  _: { id: 'kiosk', make: (s) => [kiosk(s + 4), boltCol(s + 1, 5, 7), boltCol(s + 6, 5, 7)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
 // six shelves on the table: what happens, who is there, up and down and inside,
 // where he goes, the farm, and everything wet
-export const SHELVES = [[...'y8pq4ruvwx'], [...'lm7z0hi65jk'], [...'ABCDEFGHJKL'], [...'bcd1e32ga', EMPTY], [...'MNOPQRST'], [...'UVWXstf9nI']];
+export const SHELVES = [[...'y8pq4ruvwxY_'], [...'lm7z0hi65jk'], [...'ABCDEFGHJKL'], [...'bcd1e32gaZ', EMPTY], [...'MNOPQRST'], [...'UVWXstf9nI']];
 export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --
@@ -130,7 +136,7 @@ export const RULES = { m: 'moon', s: 'snow', t: 'tiny' };
 export const ruleIn = (code) => code[BAYS + 1] || '';
 export const setRule = (code, r) => code.slice(0, BAYS + 1) + (RULES[r] ? r : '');
 export function clean(code) {
-  const m = /^([1-6])([a-z0-9]{10})([mst]?)$/i.exec(String(code || '').trim());
+  const m = /^([1-6])([a-z0-9_]{10})([mst]?)$/i.exec(String(code || '').trim());
   if (!m) return null;
   let out = m[1] + EMPTY.repeat(BAYS);
   [...m[2]].forEach((ch, k) => { const low = ch.toLowerCase(); out = put(out, k, PIECES[ch] ? ch : PIECES[low] ? low : EMPTY); });

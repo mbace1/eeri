@@ -8,14 +8,14 @@
 // Everything is a tap. Nothing is dragged into place, nothing needs reading,
 // nothing asks "are you sure": the arrow in the corner takes back the last
 // thing, as many times as he likes.
-import { t } from './lang.js?v=100';
-import { LINE } from './levelid.js?v=100';
-import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=100';
+import { t } from './lang.js?v=101';
+import { LINE } from './levelid.js?v=101';
+import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=101';
 
-const CARDS = new URL('../assets/2d/maker_cards_v8.webp', import.meta.url).href;
-const COLS = 6, ROWS = 10;
+const CARDS = new URL('../assets/2d/maker_cards_v9.webp', import.meta.url).href;
+const COLS = 6, ROWS = 11;
 // where each card's picture is on the sheet, in the order they were taken
-const SHEET = [...'y8pq4rstuvwxlm7nz0hi65jkbc9d1e32gfaoABCDEFGHIJKLMNOPQRSTUVWX'];
+const SHEET = [...'y8pq4rstuvwxlm7nz0hi65jkbc9d1e32gfaoABCDEFGHIJKLMNOPQRSTUVWXYZ_'];
 const MAGIC = SHELVES.length;                   // …and a shelf after the last one: the rule for the whole site
 const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448', farm: '#ffd977', yard: '#8fd0f2' };
 

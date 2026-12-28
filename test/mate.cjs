@@ -1,5 +1,5 @@
 // EERI: ADE, the second player (js/mate.js), with two pretend controllers on a stepped clock.
-//   node test/mate.cjs [group …]        groups: pads, drive, lift, crane, ends, rides, holes, boat, things
+//   node test/mate.cjs [group …]        groups: pads, drive, lift, crane, ends, rides, holes, boat, night, things
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
@@ -64,12 +64,12 @@ const G = {
     ok('on the train map both faces ride the engine', r.n === 2 && r.pic && r.w.every((w) => w > 15), r);
   },
   async rides(open) {
-    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon'], [3, 'Bubble']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
+    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon'], [3, 'Bubble'], [11, 'Moon']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
       const p = await open(room);
       const r = await p.evaluate((kind) => {
         D().robotsLive().length = 0;      // nobody who bumps him off the spot he is put down on
         const ev = () => D().events().more.find((e) => e.type === kind), out = {}, def = __eeri.level.def.events?.find?.((e) => e.type === kind);
-        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' || kind === 'Balloon' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
+        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' || kind === 'Balloon' || kind === 'Moon' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
         const go = (who, far) => {
           D().setPos(x0 - (far ? 14 : 3.2), y0, true); settle(() => E.state === 'wait'); D().setPos(x0 - (far ? 14 : 3.6), y0, true); beside(M().player, x0 - 3, y0); play([], [], 25);
           const mine = () => (who ? M().player : P()); play(who ? [] : ['right'], who ? ['right'] : [], 110, () => mine().cart); const on = !!mine().cart; play([], [], 3); const both = !!(P().cart && M().player.cart);
@@ -109,6 +109,20 @@ const G = {
     });
     ok('the boat waits for her', r.him && r.wait < 1.2 && r.her, r); ok('…her jump toots as well as his, and the gate opens', r.toot === 1 && r.deck.every(Boolean), r);
     ok('…and it takes them both, under the waterfall and over', r.over < 600 && r.both.every(Boolean) && !r.fly && r.soaked === 2 && r.off < 200 && r.y.every((y) => Math.abs(y - 4) < 0.1), r);
+  },
+  async night(open) {
+    let p = await open(10), r = await p.evaluate(() => {
+      const C = D().siteEvents().find((e) => e.constructor.name === 'Clock'), out = {}, at = (k) => C.hands.find((q) => q.at === k); D().setPos(C.x - 5, 4.05, true); settle(); play([], [], 600, () => at(6) && !C.u && C.wait > 0.7);
+      // he on the one at the bottom, she on the next one up: two different hands, going round
+      const mine = at(6), hers = at(10), q = M().player; P().x = mine.d.x; P().y = mine.d.y + 0.3; P().vx = P().vy = 0; beside(q, hers.d.x, hers.d.y + 0.3); play([], [], 14); out.on = [P().carrier === mine.d, q.carrier === hers.d]; let lost = 0; const k = C.k; out.rung = C.rings;
+      play([], [], 700, () => { if (P().carrier !== mine.d || q.carrier !== hers.d) lost++; return C.k >= k + 6; }); Object.assign(out, { lost, turned: C.k - k, rung: C.rings - out.rung, y: [+P().y.toFixed(1), +q.y.toFixed(1)], fly: !!M().fly }); return out;
+    });
+    ok('the clock carries them both, each on a hand of their own', r.on.every(Boolean) && r.lost === 0 && r.turned === 6 && !r.fly, r); ok('…and the bell rings for the one who gets to the top', r.rung >= 1, r); await p.close();
+    p = await open(9); r = await p.evaluate(() => {
+      const L = D().siteEvents().find((e) => e.constructor.name === 'Lanterns'), a = L.list[1].d, b = L.list[3].d; D().setPos(a.x - 6, 4.05, true); settle(); const n = L.n; P().x = a.x; P().y = a.y + 0.6; P().vx = P().vy = 0; beside(M().player, b.x, b.y + 0.6); play([], [], 40);
+      return { on: [P().carrier === a, M().player.carrier === b], lit: L.lit, notes: L.n - n };
+    });
+    ok('each of them lights a lantern', r.on.every(Boolean) && r.lit === 2 && r.notes === 2, r); await p.close();
   },
   async things(open) {
     let p = await open(0), r = await p.evaluate(() => {

@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=100';
+import { cutMat, craftMat } from './craft.js?v=101';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -41,7 +41,9 @@ export const HERS = { adeBalloon: [8, 8, 466, 702], adeBasket: [288, 718, 233, 1
 const BATH = { brush: [8, 8, 215, 406], buckets: [1518, 8, 261, 302], chute: [1211, 422, 533, 198], coil: [993, 422, 210, 200], curtain: [8, 422, 367, 274], fan: [8, 704, 316, 196], foam: [796, 704, 804, 125], frame: [625, 8, 407, 339], friend: [771, 422, 214, 200], grate: [8, 908, 445, 86], hose: [697, 908, 306, 57], roller: [332, 704, 456, 176], spin: [461, 908, 228, 86], splash: [383, 422, 380, 249], stand: [1040, 8, 470, 307], wheel: [231, 8, 386, 393] };
 // …and the harbour: art-src/tools/build-harbour.py prints it
 const PORT = { barrel: [8, 1216, 257, 173], duck: [981, 1004, 267, 196], fall: [8, 8, 452, 768], funnel: [273, 1216, 110, 106], gate: [1033, 8, 353, 533], gold: [1256, 1004, 248, 187], hull: [8, 1004, 698, 204], lily: [609, 784, 210, 208], lip: [1046, 784, 806, 206], lock: [468, 8, 557, 723], octopus: [1394, 8, 346, 269], planks: [279, 784, 322, 210], puffer: [714, 1004, 259, 202], ring: [1748, 8, 232, 233], stripy: [8, 784, 263, 212], turn: [827, 784, 211, 208], turtle: [1512, 1004, 310, 186] };
-const SHEET = { harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// …and a night out: art-src/tools/build-night.py prints it
+const NIGHT = { belfry: [8, 752, 375, 289], bell: [1230, 752, 131, 174], cloud: [391, 752, 239, 265], face: [647, 8, 377, 423], foot: [842, 752, 380, 190], kiosk: [8, 8, 631, 736], moon: [1032, 8, 301, 406], roof: [1341, 8, 408, 340], star: [638, 752, 196, 200] };
+const SHEET = { nightout: [NIGHT, 2048, 1280], harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** a part of a picture under a name of its own: [from the left, from the top, wide, tall] in its own pixels */
 export const part = (sheet, name, as, [x, y, w, h]) => { const T = SHEET[sheet][0], q = T[name]; T[as] ??= [q[0] + x, q[1] + y, w, h]; return as; };

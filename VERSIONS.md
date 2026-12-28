@@ -1,5 +1,22 @@
 # EERI — versions
 
+## v21.2 — A night out
+
+- **Paper lanterns that sing.** Two rows of them at the end of the first Night shift level. Each one
+  lights up under his feet, and every landing is the next note of Twinkle Twinkle. Hold right and
+  keep jumping and he gets over all of them; go carefully and every one is lit.
+- **A kiosk** with a striped awning after the lanterns. Its lamps come on, the pot steams, and there
+  is a bun for everybody. Hop for another.
+- **A clock tower to ride.** Three hands with a balcony on each, and they tick round an hour at a
+  time. He hops on at the bottom, goes up past nine o'clock, and at twelve the big bell rings. He
+  can step off on the shelves at the side. Two children can go round on two hands.
+- **The last Night shift level ends on the moon.** He climbs into a paper moon and it carries him
+  over the site, past stars on strings. A jump makes it hop, and the stars he touches stay lit
+  behind him. Ade sits beside him.
+- All three Night shift levels are longer.
+- **The level maker has three new cards:** lanterns, clock and kiosk.
+- Nothing hangs in the way over the lanterns, the clock, the moon or the harbour's waterfall any more.
+
 ## v21.1 — The harbour
 
 - **A harbour at the bottom of the swim-ring slide.** A little red boat waits at the quay and takes

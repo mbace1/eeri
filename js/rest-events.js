@@ -2,13 +2,13 @@
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=100';
-import { craftMat, craftBox } from './craft.js?v=100';
-import { piece } from './farm-cast.js?v=100';
-import { Person, isFamily } from './family.js?v=100';
-import { rise } from './land-parts.js?v=100';
-import { GROUND } from './parts.js?v=100';
-import { t as tr } from './lang.js?v=100';
+import { mix, PAL } from './palette.js?v=101';
+import { craftMat, craftBox } from './craft.js?v=101';
+import { piece } from './farm-cast.js?v=101';
+import { Person, isFamily } from './family.js?v=101';
+import { rise } from './land-parts.js?v=101';
+import { GROUND } from './parts.js?v=101';
+import { t as tr } from './lang.js?v=101';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
