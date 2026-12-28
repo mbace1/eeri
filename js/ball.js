@@ -12,21 +12,32 @@ import * as THREE from 'three';
 export const R = 0.3;
 const G = 26, OUT = 1.5;                 // how long it stays out, in seconds
 // felt, and the white line that goes round it
-let felt = null;
-function feltMap() {
-  if (felt) return felt;
+const felts = {};
+function feltMap(kind) {
+  if (felts[kind]) return felts[kind]; let felt;
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const g = c.getContext('2d'); g.fillStyle = '#d7ec3a'; g.fillRect(0, 0, 256, 128);
+  const g = c.getContext('2d');
+  if (kind === 'star') return (felts[kind] = starMap(c, g));
+  g.fillStyle = '#d7ec3a'; g.fillRect(0, 0, 256, 128);
   for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? '#c3d92b' : '#e6f56a'; g.fillRect((i * 97.3) % 256, (i * 53.7) % 128, 2, 1); }
   g.strokeStyle = '#fffdf0'; g.lineWidth = 9; g.beginPath();
   for (let x = -4; x <= 260; x += 4) g.lineTo(x, 64 + Math.sin(x / 256 * Math.PI * 4) * 34);
   g.stroke();
-  felt = new THREE.CanvasTexture(c); felt.colorSpace = THREE.SRGBColorSpace; return felt;
+  felt = new THREE.CanvasTexture(c); felt.colorSpace = THREE.SRGBColorSpace; return (felts[kind] = felt);
+}
+// ADE'S (art PR #39, ade/ball.png): coral felt, a cream band round the middle sewn down on both sides, a violet star on it
+function starMap(c, g) {
+  const speck = (a, b, y0, y1) => { for (let i = 0; i < 1800; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect((i * 97.3) % 256, y0 + (i * 53.7) % (y1 - y0), 2, 1); } };
+  g.fillStyle = '#ff6f68'; g.fillRect(0, 0, 256, 128); speck('#ee5f5a', '#ff8a82', 0, 128);
+  g.fillStyle = '#fbeccb'; g.fillRect(0, 42, 256, 44); speck('#f1dfb8', '#fff6e0', 42, 86);
+  g.fillStyle = '#fffaf0'; for (const y of [40, 85]) for (let x = 2; x < 256; x += 11) g.fillRect(x, y, 7, 3);
+  for (const x of [32, 96, 160, 224]) { g.fillStyle = '#6d4aa0'; g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 6.5 : 16, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(x + Math.cos(a) * r * 0.9, 65 + Math.sin(a) * r); } g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 export class Ball {
-  constructor(scene) {
-    this.g = new THREE.Mesh(new THREE.SphereGeometry(R, 22, 14), new THREE.MeshLambertMaterial({ map: feltMap(), emissive: '#6b7a10', emissiveIntensity: 0.45 }));
+  constructor(scene, kind = 'line') {
+    this.g = new THREE.Mesh(new THREE.SphereGeometry(R, 22, 14), new THREE.MeshLambertMaterial({ map: feltMap(kind), emissive: kind === 'star' ? '#7a2a28' : '#6b7a10', emissiveIntensity: 0.45 }));
     this.g.name = 'ball'; this.g.castShadow = true; this.g.visible = false; scene.add(this.g);
     this.state = 'pocket'; this.x = this.y = this.z = this.vx = this.vy = 0; this.hw = R; this.ball = true;
   }

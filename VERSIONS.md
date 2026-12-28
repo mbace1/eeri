@@ -1,5 +1,19 @@
 # EERI — versions
 
+## v20.9 — Ade's own things, and home by hot-air balloon
+
+- **Ade has a balloon of her own.** Purple, coral and cream, with a green basket to stand in. Her
+  ball is her own as well: coral, with a star on it.
+- **Who is who.** When Ade joins in, a round felt face pops up over each of them. On the train map
+  the same faces ride the little engine: one when he plays alone, two when they are two.
+- She no longer blinks when she has just stepped out of her balloon.
+- **The harvest ends in the air.** Eeri steps into a hot-air balloon and it lifts off by itself. Hold
+  jump for a flame and it climbs, let go and it sinks. It always sets him down on the far side, and
+  then it flies back for another go. Walking past it over the hills is a way on too.
+- **A seesaw.** Flour sacks drop on the far end and up he goes, on to the hayloft beam.
+- **A hay lift.** A deck on a rope goes up and down by itself, and a sack goes the other way.
+- The second farm level is longer.
+
 ## v20.8 — Things to play with on the farm, and a sawmill at work
 
 - **Hay that throws him higher every time.** Three bounces and he is up among the bolts.

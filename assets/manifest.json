@@ -1,5 +1,5 @@
 {
-  "v": 58,
+  "v": 59,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -880,6 +880,16 @@
       "file": "2d/works2_v1.webp",
       "status": "live",
       "_note": "hay to bounce on, a tyre, a well, the sawmill's machines, signs and crates (js/works-events.js), art PR #39"
+    },
+    "fair": {
+      "file": "2d/fair_v1.webp",
+      "status": "live",
+      "_note": "the seesaw, the hay lift and the hot-air balloon (js/fair-events.js), art PR #39"
+    },
+    "ade": {
+      "file": "2d/ade_v1.webp",
+      "status": "live",
+      "_note": "Ade's balloon and basket, and the two face badges (js/mate.js, js/journey.js), art PR #39"
     },
     "farm_home": {
       "file": "2d/farm_home_v1.webp",

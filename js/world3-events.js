@@ -7,12 +7,12 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=97';
-import { buildFriend } from './friends.js?v=97';
-import { PAL, mix } from './palette.js?v=97';
-import { craftMat, craftBox, cutMat } from './craft.js?v=97';
-import { piece, leafage } from './farm-cast.js?v=97';
-import { buildLogLorry } from './toys.js?v=97';
+import { LORRY } from './world3-parts.js?v=98';
+import { buildFriend } from './friends.js?v=98';
+import { PAL, mix } from './palette.js?v=98';
+import { craftMat, craftBox, cutMat } from './craft.js?v=98';
+import { piece, leafage } from './farm-cast.js?v=98';
+import { buildLogLorry } from './toys.js?v=98';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -288,8 +288,12 @@ export class Topple {
 const BL = 6, TIP = 0.2;
 export class Catapult {
   constructor(scene, level, def) {
-    this.def = def; this.state = 'up'; this.a = 0; this.v = 0; this.t = 0; this.flying = 0; this.shots = 0;
-    const b = this.board = new THREE.Group(), wood = M(PAL.MACHINE), red = M(PAL.HAZARD), pale = M(PAL.CLOUD, 'card');
+    this.def = def; this.state = 'up'; this.a = 0; this.v = 0; this.t = 0; this.flying = 0; this.shots = 0; this.tilt = TIP;
+    this.build(scene);
+  }
+
+  build(scene) {
+    const def = this.def, b = this.board = new THREE.Group(), wood = M(PAL.MACHINE), red = M(PAL.HAZARD), pale = M(PAL.CLOUD, 'card');
     add(b, BL, 0.26, 1.3, wood, 0, -0.03);
     add(b, 1.6, 0.28, 1.34, red, -BL / 2 + 0.82, -0.02); add(b, 0.5, 0.29, 1.36, pale, -BL / 2 + 0.82, -0.02);  // stand here
     b.position.set(def.x + BL / 2, 4.62, -0.25); scene.add(b);
@@ -300,7 +304,6 @@ export class Catapult {
     this.base = def.x + BL + def.tall - 0.4; g.position.set(this.base, 4, -1.1); scene.add(g);
     const s = this.strings = new THREE.Group(); g.add(s); s.visible = false;
     for (const y of [def.tall / 2, def.tall]) add(s, 0.035, 14, 0.035, M(PAL.CLOUD), 0, y + 7, 0.3);
-    this.tilt = TIP;
   }
 
   debug() { return { is: 'catapult', x: this.def.x, state: this.state, shots: this.shots }; }
@@ -353,16 +356,19 @@ export class Catapult {
         if (!w.riding && w.y < d.top - 1 && w.x > d.x - 1 && w.x < d.x + BL + 0.6) this.throw_(w);
       }
     } else if (this.state === 'down') {
-      if (this.t > 2.4) { this.state = 'back'; this.t = 0; this.strings.visible = true; }
+      if (this.t > 2.4) { this.state = 'back'; this.t = 0; if (this.strings) this.strings.visible = true; }
     } else if (this.state === 'back') {
       const k = Math.min(1, this.t / 1.1); this.a = (FLAT - 0.12) * (1 - k) ** 2;
-      if (k === 1) { this.state = 'up'; this.v = 0; this.strings.visible = false; }
+      if (k === 1) { this.state = 'up'; this.v = 0; if (this.strings) this.strings.visible = false; }
     } else {
       this.v += ((want - this.a) * 40 - this.v * 8) * dt; this.a += this.v * dt;
     }
     const down = this.state === 'down' || (this.state === 'back' && this.t < 0.5);
     this.tilt += ((down ? -TIP : TIP) - this.tilt) * Math.min(1, dt * (down ? 34 : 7));
-    this.board.rotation.z = this.tilt; this.lift(dt, w);
+    this.board.rotation.z = this.tilt; this.lift(dt, w); this.pose();
+  }
+
+  pose() {
     this.group.rotation.z = this.a + (this.state === 'hang' ? Math.sin(this.t * 30) * 0.008 : 0);
     this.group.position.z = -1.1 + 0.75 * Math.max(0, this.a / FLAT);
     this.group.position.y = 4 + 0.35 * Math.max(0, this.a / FLAT);

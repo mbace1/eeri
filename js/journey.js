@@ -8,18 +8,18 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=97';
-import { PAL, mix } from './palette.js?v=97';
-import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=97';
-import { getLayerTexture, manifestData } from './assets.js?v=97';
-import { LAYER_RECTS } from './layers.js?v=97';
-import { FolkPuppet } from './folk-cast.js?v=97';
-import { piece } from './farm-cast.js?v=97';
-import { paperRow } from './distance.js?v=97';
-import { COLOUR } from './stage.js?v=97';
-import { sheet, printOn, hang as cutEdge } from './crust.js?v=97';
-import { groundPalette } from './ground.js?v=97';
-import { grass } from './paper.js?v=97';
+import { LINE } from './levelid.js?v=98';
+import { PAL, mix } from './palette.js?v=98';
+import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=98';
+import { getLayerTexture, manifestData } from './assets.js?v=98';
+import { LAYER_RECTS } from './layers.js?v=98';
+import { FolkPuppet } from './folk-cast.js?v=98';
+import { piece, HERS } from './farm-cast.js?v=98';
+import { paperRow } from './distance.js?v=98';
+import { COLOUR } from './stage.js?v=98';
+import { sheet, printOn, hang as cutEdge } from './crust.js?v=98';
+import { groundPalette } from './ground.js?v=98';
+import { grass } from './paper.js?v=98';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
@@ -62,6 +62,9 @@ const LOAD = {
   yard: ['coach', 0.2, [['door', 0.85, 2.33, 0.6, -0.05]]],
 };
 const HOOKS = 6.98;                          // from one hook to the next: how long a wagon is
+
+// whoever is on it, as a felt badge over the small engine (assets/2d/ade_v1.webp)
+const face = (n, w = 34) => { const [x, y, p, q] = HERS[n], f = w / p; return `<s style="width:${w}px;height:${q * f}px;background-size:${1024 * f}px auto;background-position:${-x * f}px ${-y * f}px"></s>`; };
 
 export async function buildJourney(from, to, kid, reduced = false, been = [], kid2 = null) {
   const j = new Journey(from, to, kid, reduced, been, kid2);
@@ -165,10 +168,10 @@ class Journey {
   sign() {
     if (!document.getElementById('lineCss')) { const c = document.createElement('style'); c.id = 'lineCss'; c.textContent = CSS; document.head.appendChild(c); }
     const el = this.el = document.createElement('div'); el.id = 'line'; el.setAttribute('aria-hidden', 'true'); const a = LINE.indexOf(this.from), b = LINE.indexOf(this.to);
-    el.innerHTML = `<div class="rail"><i class="done"></i></div>${LINE.map((w, k) => { const [x, y, p, q] = MARKS[1][OF[w].mark], f = 66 / Math.max(p, q); return `<span class="stop${k <= a || this.been.includes(w) ? ' been' : ''}" style="left:${k * STEP}%"><u style="width:${p * f}px;height:${q * f}px;background-size:${MARKS[0][0] * f}px auto;background-position:${-x * f}px ${-y * f}px"></u><b>${k <= a ? '✓' : k + 1}</b></span>`; }).join('')}<div class="engine"></div>`;
+    el.innerHTML = `<div class="rail"><i class="done"></i></div>${LINE.map((w, k) => { const [x, y, p, q] = MARKS[1][OF[w].mark], f = 66 / Math.max(p, q); return `<span class="stop${k <= a || this.been.includes(w) ? ' been' : ''}" style="left:${k * STEP}%"><u style="width:${p * f}px;height:${q * f}px;background-size:${MARKS[0][0] * f}px auto;background-position:${-x * f}px ${-y * f}px"></u><b>${k <= a ? '✓' : k + 1}</b></span>`; }).join('')}<div class="engine">${this.kid2 ? face('badgeEeri') + face('badgeAde') : face('badgeEeri')}</div>`;
     document.body.appendChild(el); document.documentElement.classList.add('travelling');
     this.at = (k) => { const v = (a + (b - a) * k) * STEP; el.querySelector('.engine').style.left = `${v}%`; el.querySelector('.done').style.width = `${v}%`; if (k >= 1) el.children[b + 1].classList.add('here'); };
-    for (const n of [new URL('../assets/2d/', import.meta.url).href]) { el.querySelector('.engine').style.backgroundImage = `url("${n}train_v1.webp?v=${manifestData()?.v}")`; el.querySelectorAll('u').forEach((u) => { u.style.backgroundImage = `url("${n}map_v1.webp?v=${manifestData()?.v}")`; }); }
+    for (const n of [new URL('../assets/2d/', import.meta.url).href]) { el.querySelector('.engine').style.backgroundImage = `url("${n}train_v1.webp?v=${manifestData()?.v}")`; el.querySelectorAll('s').forEach((u) => { u.style.backgroundImage = `url("${n}ade_v1.webp?v=${manifestData()?.v}")`; }); el.querySelectorAll('u').forEach((u) => { u.style.backgroundImage = `url("${n}map_v1.webp?v=${manifestData()?.v}")`; }); }
     this.tap = () => { if (this.t > 0.7) this.over = true; }; addEventListener('pointerdown', this.tap);
   }
 
@@ -229,6 +232,7 @@ html.travelling #hud, html.travelling #hint, html.travelling #menuBtn, html.trav
 #line .stop u { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); background-repeat: no-repeat; filter: saturate(0.35) opacity(0.55); }
 #line .stop b { position: absolute; right: 0; bottom: -12px; min-width: 20px; height: 20px; border-radius: 10px; background: #1a1410; color: #fff; display: grid; place-items: center; }
 #line .been u, #line .here u { filter: none; } #line .been b { background: #2a9a44; } #line .here b { background: #d9480f; } #line .here u { transform: translateX(-50%) scale(1.16); transform-origin: 50% 100%; transition: transform 0.3s; }
-#line .engine { position: absolute; bottom: 2px; width: 62px; height: 32px; margin-left: -31px; background-size: 62px auto; background-repeat: no-repeat; }
+#line .engine { position: absolute; bottom: 2px; width: 62px; height: 32px; margin-left: -31px; background-size: 62px auto; background-repeat: no-repeat; display: flex; justify-content: center; align-items: flex-end; }
+#line .engine s { flex: none; margin: 0 -3px 25px; background-repeat: no-repeat; filter: drop-shadow(0 2px 0 #1a141055); }
 @media (max-width: 560px) { #line { width: 66vw; height: 66px; } #line .stop { transform: scale(0.62); transform-origin: 50% 100%; } #line .engine { transform: scale(0.8); transform-origin: 50% 100%; } }
 `;

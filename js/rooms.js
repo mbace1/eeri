@@ -27,18 +27,18 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=97';
-import { cart } from './cart-parts.js?v=97';
-import { zip, boltZip } from './zip-parts.js?v=97';
-import { rest } from './rest-parts.js?v=97';
+import { hill, boltHill, indoors } from './land-parts.js?v=98';
+import { cart } from './cart-parts.js?v=98';
+import { zip, boltZip } from './zip-parts.js?v=98';
+import { rest } from './rest-parts.js?v=98';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=97';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=97';
+} from './parts.js?v=98';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=98';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.

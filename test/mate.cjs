@@ -20,6 +20,8 @@ const G = {
     r = await p.waitForFunction(() => __eeri.debug.mateReady(), null, { timeout: 30000, polling: 100 }).then(() => 1, () => 0); ok('a press on the second one, and Ade is made', r);
     r = await p.evaluate(() => { const out = {}; play([], [], 3); out.fly = M()?.fly; out.n = play([], [], 420, () => M() && !M().fly && M().player.grounded); out.d = Math.abs(M().x - P().x); return out; });
     ok('she comes down on her balloon, next to him', r.fly && r.n < 400 && r.d < 2, r);
+    r = await p.evaluate(() => { const on = M().badges, seen = []; for (let i = 0; i < 40; i++) { play([], [], 1); seen.push(M().player.kid.group.visible); } const n = play([], [], 400, () => !M().badges.some(Boolean)); return { on, seen: seen.every(Boolean), n }; });
+    ok('…with a face over each of them, that goes again, and she does not blink', r.on.every(Boolean) && r.seen && r.n < 200, r);
     r = await p.evaluate(() => { const a = [P().x, M().x]; play([], ['right'], 25); const b = [P().x, M().x]; play([], [], 20); const c = [P().x, M().x]; play(['right'], [], 25); return [a, b, c, [P().x, M().x]]; });
     ok('her controller moves her and only her', Math.abs(r[1][0] - r[0][0]) < 0.02 && r[1][1] > r[0][1] + 1, r);
     ok('…and his moves him and only him', r[3][0] > r[2][0] + 1 && Math.abs(r[3][1] - r[2][1]) < 0.05, r);
@@ -58,14 +60,16 @@ const G = {
     ok('Ade at the end of the level is the end of the level', r.end && r.now < r.f - 5, r);
     r = await p.evaluate(async () => { for (let n = 0; n < 500 && (n < 5 || D().transitioning()); n++) { play([], [], 2); await new Promise((q) => setTimeout(q, 15)); } const n = play([], [], 500, () => M() && !M().fly && M().player.grounded); return { n, at: location.hash, m: !!M(), d: M() && Math.abs(M().x - P().x), same: M()?.player.level === D().levelObj() }; });
     ok('in the next level both of them are there', /1-2/.test(r.at) && r.m && r.d < 2.2 && r.same, r);
+    r = await p.evaluate(async () => { D().goSite(3, true); for (let n = 0; n < 500 && !D().journey(); n++) { play([], [], 2); await new Promise((q) => setTimeout(q, 15)); } play([], [], 30); const f = [...document.querySelectorAll('#line .engine s')]; return { n: f.length, pic: f.every((s) => /ade_v/.test(s.style.backgroundImage)), w: f.map((s) => s.getBoundingClientRect().width) }; });
+    ok('on the train map both faces ride the engine', r.n === 2 && r.pic && r.w.every((w) => w > 15), r);
   },
   async rides(open) {
-    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip']]) {
+    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
       const p = await open(room);
       const r = await p.evaluate((kind) => {
         D().robotsLive().length = 0;      // nobody who bumps him off the spot he is put down on
         const ev = () => D().events().more.find((e) => e.type === kind), out = {}, def = __eeri.level.def.events?.find?.((e) => e.type === kind);
-        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
+        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' || kind === 'Balloon' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
         const go = (who, far) => {
           D().setPos(x0 - (far ? 14 : 3.2), y0, true); settle(() => E.state === 'wait'); D().setPos(x0 - (far ? 14 : 3.6), y0, true); beside(M().player, x0 - 3, y0); play([], [], 25);
           const mine = () => (who ? M().player : P()); play(who ? [] : ['right'], who ? ['right'] : [], 110, () => mine().cart); const on = !!mine().cart; play([], [], 3); const both = !!(P().cart && M().player.cart);

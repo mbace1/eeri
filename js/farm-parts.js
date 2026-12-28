@@ -1,7 +1,7 @@
 // EERI: World 5's own parts (the farm). Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the
 // set is js/farm-events.js, and the animals are js/farm-cast.js.
-import { GROUND, H } from './parts.js?v=97';
+import { GROUND, H } from './parts.js?v=98';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 

@@ -3,18 +3,20 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { catapult } from './world3-parts.js?v=97';
-import { hill, boltHill, indoors } from './land-parts.js?v=97';
-import { cart } from './cart-parts.js?v=97';
-import { rest, athome } from './rest-parts.js?v=97';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=97';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=97';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=97';
-import { hay, swing, well, prop } from './works-parts.js?v=97';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=98';
+import { hill, boltHill, indoors } from './land-parts.js?v=98';
+import { cart } from './cart-parts.js?v=98';
+import { rest, athome } from './rest-parts.js?v=98';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=98';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=98';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=98';
+import { hay, swing, well, prop } from './works-parts.js?v=98';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
 const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [168.5, 0]];
+
+const FAR = [[206, 0], [211, 3], [214.5, 1.4], [219, 3.4], [226, 0]];
 
 const DOWNS = [[30, 0], [35, 2.8], [38, 1.2], [42, 3.2], [46.5, 0]];
 const BANK = [[99, 6], [101, 6], [110, 0]];
@@ -83,15 +85,15 @@ export const WORLD5_ROOMS = [
   {
     name: 'LEVEL 14 — THE HARVEST',
     idea: 'eat the field, and pour the road',
-    w: 206,
+    w: 240,
     parts: [
       ground(), startAt(4.5),
 
       // ── 1 · THE WHEAT ── taller than he is, and somebody is in there
-      wheat(8, 19), boltRun(5, 9, 18), boltRun(6, 9, 18), hens(13, 16, 18),
+      wheat(8, 19), boltRun(5, 9, 18), hens(13, 16, 18),
 
-      // ── 2 · THE BOARD ── the favourite thing in the wood, on the farm
-      catapult(24, 32.5, 10, 3.7),
+      // ── 2 · THE SEESAW ── flour sacks on the far end, and up he goes
+      seesaw(24, 32.5, 10),
       ledge(31, 38, 9), boltRun(10, 32, 38), golden(12, [37]),
       boltRun(5, 29, 39), bucketBot(36, 38),
       hill(...RISE), boltHill(RISE, 42, 57),
@@ -101,26 +103,31 @@ export const WORLD5_ROOMS = [
       prop(61.4, 'signTractor'), machine('combine', 63.5, [60.5, 97]),
       harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
-      boltRun(5, 99, 105), robot(107, 109),
+      boltRun(5, 99, 103), robot(107, 109),
 
       // ── A BREATH ──
       ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
+      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), 
       crates(173, 4), boltRun(5, 170, 172),
 
       // ── 5 · THE WELL ── stand still in the bucket. There is a cellar down there
-      prop(178.4, 'signDrop'), well(180, 192), boltRun(1, 184, 189), boltRun(2, 184, 189), hay(191.5, 1, true), boltCol(191, 4, 6), golden(9, [191]),
-      flagAt(199),
+      prop(178.4, 'signDrop'), well(180, 192), boltRun(1, 184, 189), boltRun(2, 184, 189), hay(191.5, 1, true), boltCol(191, 4, 6),
+
+      // ── 6 · HOME BY BALLOON ── up on the hay lift, or straight into the basket. Nothing to do up there but look, and hold the flame
+      hoist(195, 196, GROUND, 8, 4), ledge(197, 200, 8), boltRun(9, 197, 200),
+      hill(...FAR), balloon(204, 229), boltSky(207, 223, 8.6, 1.9, 9), golden(13, [217]),
+      flagAt(233),
 
       shot(4, 23, { z: 39, y: 3.6, lead: 3 }),
       shot(23, 41, { z: 41, y: 5, lead: 2, minW: 12 }),
       shot(41, 60, { z: 40, y: 3.8, lead: 3 }),
       shot(60, 98, { z: 41, y: 3.8, lead: 5, minW: 14 }),
       shot(98, 111, { z: 40, y: 3.4, lead: 3 }),
-      shot(146, 206, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+      shot(146, 193, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+      shot(193, 240, { z: 44, y: 4.6, lead: 4, minW: 14 }),
     ],
   },
   {

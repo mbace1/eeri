@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v20.8';
+export const VERSION = 'v20.9';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -106,7 +106,7 @@ export const STRINGS = {
     hRise: '▲  UP YOU GO!',
     hAimUp: '▲  SHINE ON IT!',
     hAimDown: '▼  SHINE ON IT!', hHoseUp: '▲  WASH IT!', hHoseDown: '▼  WASH IT!',
-    hBasket: '▲ ▼  UP     ▶  DRIVE',
+    hFloat: 'Ⓐ  UP, UP!', hBasket: '▲ ▼  UP     ▶  DRIVE',
     hSling: 'Ⓐ  LIFT!',
     hCarry: '▶  CARRY IT!',
     hSeat: 'Ⓐ  LOWER IT!',
@@ -184,7 +184,7 @@ export const STRINGS = {
     hRise: '▲  YLÖS!',
     hAimUp: '▲  VALAISE!',
     hAimDown: '▼  VALAISE!', hHoseUp: '▲  PESE!', hHoseDown: '▼  PESE!',
-    hBasket: '▲ ▼  YLÖS     ▶  AJA',
+    hFloat: 'Ⓐ  YLÖS!', hBasket: '▲ ▼  YLÖS     ▶  AJA',
     hSling: 'Ⓐ  NOSTA!',
     hCarry: '▶  VIE!',
     hSeat: 'Ⓐ  LASKE!',
@@ -265,7 +265,7 @@ export const STRINGS = {
     hRise: '▲  うえへ！',
     hAimUp: '▲  てらそう！',
     hAimDown: '▼  てらそう！', hHoseUp: '▲  あらおう！', hHoseDown: '▼  あらおう！',
-    hBasket: '▲ ▼  うえへ     ▶  すすめ',
+    hFloat: 'Ⓐ  うえへ！', hBasket: '▲ ▼  うえへ     ▶  すすめ',
     hSling: 'Ⓐ  つりあげよう！',
     hCarry: '▶  はこぼう！',
     hSeat: 'Ⓐ  おろそう！',

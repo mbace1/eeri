@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=97';
+import { PAL } from './palette.js?v=98';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=97';
-import { Actor } from './acting.js?v=97';
+import { outlineShell, rimLight } from './craft.js?v=98';
+import { Actor } from './acting.js?v=98';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -397,7 +397,7 @@ export class Player {
   // knocked back by a hazard: the cost is never death (ART_BRIEF hazards)
   struck(fromX) {
     if (this.mercyT > 0) return false;
-    this.mercyT = 1.3;
+    this.mercyT = 1.3; this.calm = false;
     this.vx = (this.x < fromX ? -1 : 1) * 7.5;
     this.vy = 7;
     this.justStruck = true;
@@ -675,7 +675,7 @@ export class Player {
     k.group.position.set(this.x, this.y, this.visZ);
     k.group.rotation.z = 0;
     // mercy flicker — the one place the kid is allowed to disappear
-    k.group.visible = this.mercyT <= 0 || Math.floor(this.mercyT * 18) % 2 === 0;
+    k.group.visible = this.mercyT <= 0 || this.calm || Math.floor(this.mercyT * 18) % 2 === 0;
     const speed = Math.abs(this.vx), A = k.actor;
     const state = this.climbing ? 'climb'
       : !this.grounded ? 'air'

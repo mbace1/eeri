@@ -1,5 +1,6 @@
 // EERI: js/works-events.js, played for real: the farm's hay, tyre and well, and the sawmill at work.
-// `node test/farm-toys.cjs [hay|swing|well|mill]`
+// …and the fair (js/fair-events.js): the seesaw, the hay lift and the balloon home.
+// `node test/farm-toys.cjs [hay|swing|well|mill|seesaw|lift|balloon]`
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
@@ -98,6 +99,43 @@ const only = process.argv.slice(2), on = (n) => !only.length || only.includes(n)
     if (!still) ok(n + 'a log goes in whole, comes out in two, and the boards pile up', r.cut >= 2 && r.n.length >= 2, J);
     ok(n + 'he walks past the blades, and nothing happens to him', r.walk, J); ok(n + 'the chips blow him up to the beam', r.beam, J); await p.context().close();
   } };
-  await Promise.all([on('mill') && mill(), on('hay') && hay(), on('swing') && swing(), on('well') && well()]);
+  // the seesaw: however he comes on to it, up he goes, and the sacks are hauled up for another go
+  const seesaw = async () => { for (const [slug, d] of where('Seesaw')) for (const still of [false, true]) {
+    const p = await open(slug, still), r = await p.evaluate(([x, top]) => {
+      const E = __eeri, P = E.player, S = () => E.debug.siteEvents().find((e) => e.constructor.name === 'Seesaw'), out = { land: [], miss: [], high: S().sacks.position.y };
+      for (const keys of [['right'], []]) {
+        E.debug.setPos(x - 6, 4.05); const n = S().shots; play([], 400, () => S().state === 'hang'); play(['right'], 240, () => S().shots > n || P.x > x + 1.2); play(keys, 240, () => S().shots > n); out.low ??= S().sacks.position.y;
+        play(keys, 12); play(keys, 200, () => P.grounded); out.land.push(+P.y.toFixed(2)); E.debug.setPos(x - 14, 4.05); play([], 320, () => S().state === 'up');
+      }
+      for (let off = -4; off <= 1.4; off += 0.9) { E.debug.setPos(x - 14, 4.05); play([], 320, () => S().state === 'up'); E.debug.setPos(x - 6.5, 4.05); const n = S().shots; play(['right'], 200, () => P.x > x + off); play(['right', 'jump'], 18); play(['right'], 70, () => S().shots > n); play(['right'], 14); play([], 140, () => P.grounded); if (S().shots === n || Math.abs(P.y - top) > 0.1) out.miss.push(+off.toFixed(1)); }
+      E.debug.setPos(x - 14, 4.05); play([], 400, () => S().state === 'up'); play([], 60); out.up = S().sacks.position.y; return out;
+    }, [d.x, d.top]), J = JSON.stringify(r), k = `${slug}${still ? ', standing still' : ''}: `;
+    ok(`${k}the seesaw throws him up on the deck, running or waiting`, r.land.every((y) => Math.abs(y - d.top) < 0.1), J); ok(`${k}…or jumping, whenever he jumps`, !r.miss.length, J);
+    ok(`${k}…the sacks come down on the board, and are hauled up again`, r.low < 5.2 && r.high > 8.8 && Math.abs(r.up - r.high) < 0.4, J); await p.context().close();
+  } };
+  // the hay lift: up with him and off on to the beam, and down again. It is the yard's lift in other clothes
+  const lift = async () => {
+    const h = R[1].parts.flat().find((q) => q.kind === 'hoist') || R[1].parts.flat().find((q) => q.hoist || q.hoists), d = h.hoist || h.hoists?.[0] || h, mid = (d.c0 + d.c1 + 1) / 2, p = await open('eeri-farm-2');
+    const r = await p.evaluate(([x, x1]) => { const E = __eeri, P = E.player, out = {}; E.debug.setPos(x, 4.4); play([], 40); out.on = +P.y.toFixed(2); out.n = play([], 500, () => P.y > 7.95); play([], 10); out.up = +P.y.toFixed(2); play(['right'], 90, () => P.x > x1 + 1.6); play([], 20); out.off = [+P.x.toFixed(1), +P.y.toFixed(2), P.grounded];
+      play([], 500, () => E.debug.hoists()[0].y > 8.9); play(['left'], 90, () => P.x < x); play([], 5); out.again = +P.y.toFixed(2); play([], 500, () => P.y < 4.2); out.down = +P.y.toFixed(2); return out; }, [mid, d.c1]), J = JSON.stringify(r);
+    ok('eeri-farm-2: the hay lift takes him up on the beam', r.on < 4.3 && r.up > 7.9 && r.n < 480 && r.off[0] > d.c1 + 1 && Math.abs(r.off[1] - 9) < 1.05 && r.off[2], J); ok('eeri-farm-2: …and down again', r.again > 7.9 && r.down < 4.3, J); await p.context().close();
+  };
+  // the balloon: it always gets him there, whatever he does with the flame, and it is back for the next one
+  const balloon = async () => { for (const [slug, d] of where('Balloon')) for (const still of [false, true]) {
+    const p = await open(slug, still), r = await p.evaluate(([x0, x1]) => {
+      const E = __eeri, P = E.player, B = () => T('Balloon'), out = {}, solid = () => E.level.solidCell(Math.floor(P.x), Math.floor(P.y + 0.5));
+      const go = (keys) => { E.debug.setPos(x0 - 2.5, 4.05); play([], 60); const on = play(['right'], 120, () => !!P.cart) < 120; let hi = 0, low = 99, bad = 0, jolt = 0, py = P.y, n = 3; play([], 3); const cue = document.getElementById('hint').textContent;
+        while (P.cart && n < 1500) { play(keys(n), 3); n += 3; if (!P.cart) break; hi = Math.max(hi, P.y); jolt = Math.max(jolt, Math.abs(P.y - py)); py = P.y; if (P.x > x0 + 4 && P.x < x1 - 6) low = Math.min(low, P.y - E.level.groundTop(P.x, P.y + 0.5)); if (solid()) bad++; }
+        play([], 90, () => P.grounded); const r = { on, n, hi: +hi.toFixed(1), low: +low.toFixed(2), bad, jolt: +jolt.toFixed(2), x: +P.x.toFixed(1), y: +P.y.toFixed(2), foot: E.mode() === 'foot' && P.grounded && P.kid.group.rotation.z === 0 && P.kid.group.visible, cue }; play([], 900, () => B().state === 'wait'); r.back = B().state === 'wait' && Math.abs(B().x - x0) < 0.1; play([], 70); return r; };
+      out.none = go(() => []); out.held = go(() => ['jump']); out.half = go((n) => (n % 60 < 24 ? ['jump'] : [])); out.down = go(() => ['down', 'left']);
+      // under it, on his own two feet: over the hills and out at the other side
+      E.debug.setPos(x0 - 3.6, 4.05); play([], 20); play(['right'], 60, () => P.x > x0 - 1.9); play(['right', 'jump'], 26); play(['right'], 60, () => P.x > x0 + 1.4 || P.cart); out.past = !P.cart; play(['right'], 500, () => P.x > x1 + 2 || P.cart); out.walk = !P.cart && P.x > x1 + 1.5;
+      return out;
+    }, [d.x0, d.x1]), J = JSON.stringify(r), k = `${slug}${still ? ', standing still' : ''}: `;
+    for (const [n, q] of [['doing nothing', r.none], ['holding it all the way', r.held], ['a bit at a time', r.half], ['pulling the wrong way', r.down]]) ok(`${k}${n}, the balloon carries him over and sets him down`, q.on && q.n < 1100 && !q.bad && q.low > 0.1 && q.jolt < 0.6 && q.x > d.x1 - 0.3 && Math.abs(q.y - 4) < 0.1 && q.foot && q.back, JSON.stringify(q));
+    ok(`${k}holding jump is what takes it up, and never out of the picture`, r.held.hi > r.none.hi + 3.5 && r.held.hi < 13 && r.half.hi > r.none.hi + 0.5, J); ok(`${k}…and a picture says so, till he has done it`, /UP, UP/.test(r.none.cue), J);
+    ok(`${k}over the basket and along the hills is a way on as well`, r.past && r.walk, J); await p.context().close();
+  } };
+  await Promise.all([on('seesaw') && seesaw(), on('lift') && lift(), on('balloon') && balloon(), on('mill') && mill(), on('hay') && hay(), on('swing') && swing(), on('well') && well()]);
   ok('no page errors', !errs.length, errs[0]); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 })();

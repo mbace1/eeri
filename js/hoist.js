@@ -23,8 +23,9 @@
 // run — a much larger argument, and one nothing needs yet.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=97';
-import { craftMat, craftBox } from './craft.js?v=97';
+import { PAL, mix } from './palette.js?v=98';
+import { craftMat, craftBox } from './craft.js?v=98';
+import { hayLift } from './fair-events.js?v=98';
 
 const REST = 0.8;            // seconds it stands at the top, and at the bottom
 
@@ -57,10 +58,11 @@ export class Hoist {
     // look right"): two posts, a beam across the top with a wheel on it, ropes, and a
     // wooden cage that rides between them. The wheel turns when it moves, and a
     // stone goes down the back as he comes up.
-    const top = this.cy1 - def.cy0 + 3.3, wood = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.35)), dark = M(PAL.EARTH[1]), yel = M(PAL.MACHINE), red = M(PAL.HAZARD);
+    const top = this.cy1 - def.cy0 + 3.3, shaft = this.shaft = new THREE.Group(); this.cableH = top - 0.42; shaft.position.set(this.x, def.cy0, 0); scene.add(shaft, this.group);
+    if (level.world === 'farm') { hayLift(this, w, top); return; }              // the same lift, dressed for the farm (js/fair-events.js)
+    const wood = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.35)), dark = M(PAL.EARTH[1]), yel = M(PAL.MACHINE), red = M(PAL.HAZARD);
     const box = (g, a, b, c, m, x, y, z = 0, r = 0) => { const o = craftBox(a, b, c, m); o.position.set(x, y, z); o.rotation.z = r; g.add(o); return o; };
     const rod = (g, r, len, m, x, y, z, ax = 'z') => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 20), m); o.position.set(x, y, z); if (ax === 'z') o.rotation.x = Math.PI / 2; g.add(o); return o; };
-    const shaft = this.shaft = new THREE.Group(); shaft.position.set(this.x, def.cy0, 0); scene.add(shaft);
     const px = w / 2 + 0.26;
     for (const s of [-1, 1]) {
       box(shaft, 0.26, top, 0.26, wood, s * px, top / 2, -0.95); box(shaft, 0.62, 0.3, 0.62, dark, s * px, 0.1, -0.95);
@@ -77,12 +79,10 @@ export class Hoist {
     box(this.group, w + 0.1, 0.14, 1.3, dark, 0, -0.26, 0);
     for (const s of [-1, 1]) { box(this.group, 0.1, 2.15, 0.1, yel, s * (w / 2 - 0.08), 1.05, -0.62); box(this.group, 0.3, 0.3, 0.4, yel, s * (w / 2 + 0.12), 0.25, -0.75); }
     box(this.group, w, 0.12, 0.12, yel, 0, 2.12, -0.62); box(this.group, w, 0.08, 0.08, yel, 0, 0.85, -0.62);
-    this.cableH = top - 0.42;
     this.cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 8), M(PAL.CLOUD)); this.group.add(this.cable);
     this.stone = new THREE.Group(); shaft.add(this.stone); box(this.stone, 0.5, 0.62, 0.3, M(PAL.STEEL[1]), 0, 0, 0); box(this.stone, 0.54, 0.1, 0.34, yel, 0, 0.14, 0);
     this.rope = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 8), M(PAL.CLOUD)); shaft.add(this.rope);
 
-    scene.add(this.group);
   }
 
   // where the shaft's head sits, in world y
