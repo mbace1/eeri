@@ -324,3 +324,19 @@ Owner-authorized artist self-QA delivery. Revised brief at 35da295 requests 378 
 - `scenery/skyline-site.png` (2172×724 RGBA) two-tone blue/gray/terracotta town with trees and chimney, clear gaps, no scaffold or crane. Full-bleed aligned slab edges y184–663, double-repeat inspected.
 - `scenery/skyline-night.png` (2172×724 RGBA) blue sleeping port silhouette, solid buildings, water tower, two chimneys, crane with red lamp, warm window squares, no sky/water/moon. Edge y532–723 vs y533–723, repeat inspected against dark sky.
 - Actual dimensions, alpha, source identity, atlas count/clearances, repeat silhouette and contrasted previews checked. No in-game implementation or collider/rig verification.
+
+## AA water and AB older-world midground scenery (28 Dec 2026)
+
+16 new requested paths; artist self-QA / pending final owner review. Original pipe, forest and site examples provide material reference. Flat orthogonal cutout objects, actual felt/card/balsa craft textures. No game code or runtime integration.
+
+- `water/waterfall.png` (1024×1536 RGBA), vertically continuous blue/white felt strips. Cropped aligned interior endpoints to full vertical bleed, preserving transparent side margins; stacked twice and checked. Small paper edge variations at seam, suitable for subtle looping movement.
+- `water/waterfall-ends.png` (1536×1024 RGBA), distinct horizontal brass-pinned grey outlet lip with short matching felt fringe and low white foam cushion. Regenerated the initial incorrect basin; 337 px gap. Slightly overlap lip fringe with waterfall at assembly and attach pipe outlet to infrastructure.
+- `water/boat.png` (1024² RGBA), right-facing red hull, wide flat cream deck, short blue chimney and porthole.
+- `water/floats.png` (1536×1024 RGBA), five separate cutouts (lily, barrel, ring, four-plank rope raft, classic yellow floating duck without feet). 59px minimum primary bbox clearance.
+- `water/sluice.png` (1024×1536 RGBA), grey posts, blue movable gate with cream reinforcing bars and large circular red wheel.
+- `water/fish.png` (1536×1024 RGBA), five separate orange/striped/puffer fish, turtle and eight-arm octopus with two raised arms; regenerated to remove extraneous separate rays. 53px minimum primary bbox clearance.
+- `more/site-halfhouse.png` (1024×1536 RGBA) open unfinished timber frame and sparse blue wall card, no roof, ladder and window sun.
+- Pipe scenery: `more/pipes-watertower.png` (1024×1536 RGBA) blue tank cream roof, cross-braced near legs, round dial and pipe; `more/pipes-pumphouse.png` (1024² RGBA) turquoise house/round window two gears/curved pipe/red wheel; `more/pipes-aquarium.png` (1024² RGBA), wide wooden tank with three paper fish, felt plants, treasure chest.
+- Forest scenery: `more/forest-treehouse.png`, `more/forest-lookout.png` (1024×1536 RGBA), treehouse and moss trunk, round door, warm window, bucket and rope ladder; high lookout with felt roof, central ladder and binoculars. `more/forest-hut.png` (1024² RGBA), red cabin, flower-studded turf roof, stacked log wood and skis.
+- Night scenery: `more/night-kiosk.png` (1024² RGBA), dark blue kiosk, yellow/cream awning, coffee pot and buns behind lit window, bulbs. `more/night-crane.png`, `more/night-clock.png` (1024×1536 RGBA), dark blue dock crane with cream cab and one orange container hanging on two chains; clock tower with unnumbered cream dial and bell.
+- All sixteen target dimensions, transparent backgrounds, atlas counts and main component gaps verified; composite previews on contrasting cyan. A separate local pipe-world visual composition using original Eeri v5 model and selected existing/new source art was rendered (not included here, no gameplay verification).
