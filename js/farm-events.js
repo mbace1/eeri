@@ -146,7 +146,7 @@ export class Bales {
   update(dt, w) {
     const p = w.player, [a, b] = this.list; this.straw.update(dt);
     // he leans on it, and it goes. It is twice as tall as he is: nobody walks through it
-    if (a.state === 'on' && w.mode === 'foot' && p.x > a.x - R - 0.35 && p.x < a.x + 0.4 && p.y < a.y + R - 0.2) {
+    if (a.state === 'on' && w.mode === 'foot' && p.x > a.x - R - 0.35 && p.x < a.x + 0.4) {
       if (!this.pushed && p.vx > 0.4) { this.pushed = true; a.v = 2.4; w.audio._noise?.(0.4, 0.16, 500, 0.7); this.straw.puff(a.x - R, GROUND + 0.6, 8); }
       p.x = a.x - R - 0.35;
     }

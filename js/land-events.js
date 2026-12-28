@@ -114,13 +114,13 @@ const outside = (C, f, s, K, at) => {
 // #39). [what, how tall, how far along the room, how far up the wall, what it does]: `sway`
 // hangs from its top and swings when he goes by, `hop` jumps. `up` is for the floor upstairs,
 // and is only put where there is one.
-const papered = (g, name, y0, y1, s) => { const h = y1 - y0, w = s.b - s.a, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, uv.getX(k) * w / h); const o = new THREE.Mesh(geo, cutMat(name, { transparent: false, alphaTest: 0 })); o.position.set((s.a + s.b) / 2, (y0 + y1) / 2, -0.98); o.receiveShadow = true; g.add(o); };
+const papered = (g, name, y0, y1, s, whole) => { const h = y1 - y0, w = s.b - s.a, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) if (!whole) uv.setX(k, uv.getX(k) * w / h); const o = new THREE.Mesh(geo, cutMat(name, { transparent: false, alphaTest: 0 })); o.position.set((s.a + s.b) / 2, (y0 + y1) / 2, -0.98); o.receiveShadow = true; g.add(o); };
 const floorOf = (g, x0, x1, c) => {
   add(g, x1 - x0, 0.44, 1.98, M(c, 'balsa'), (x0 + x1) / 2, GROUND - 0.2, 0.03);
   for (let x = x0 + 1; x < x1 - 0.2; x += 2) { add(g, 0.045, 0.3, 0.02, M(mix(c, '#3a2414', 0.55)), x, GROUND - 0.2, 1.02); for (const q of [-0.2, 0.2]) disc(g, 0.05, M('#e0b14a'), x + q, GROUND - 0.19, 1.026, 10); }
 };
 const furnish = (g, s, K, wall, list, up = []) => {
-  papered(g, wall, GROUND, s.top, s); K.loose = K.loose || [];
+  papered(g, wall, GROUND, s.top, s, K.bark); K.loose = K.loose || [];
   const at = (u) => s.a + 1.4 + (s.b - s.a - 2.8) * u, put = ([n, h, u, dy = 0, how = '', sheet = 'rooms'], y, k) => {
     const x = at(u), sway = how === 'sway', o = piece(sheet, n, 0, 0.5, sway ? 0 : 1, h); if (y + dy + (sway ? 0 : h) > s.top + 0.05) return;
     o.position.set(x, y + dy, -0.8 + (k % 5) * 0.012); g.add(o); if (how) K.loose.push({ g: o, x, y: y + dy, a: 0, s: k % 2 ? 1 : -1, t: -1, how, floor: y });
@@ -208,20 +208,13 @@ const KIND = {
       for (const [n, x, yy, r] of [['oakTop', -0.47, -0.9, 0.44], ['oakTop', 0.47, -0.95, 0.4]]) { const o = piece('trees', n, w * r, 0.5, 0.5); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); g.add(o); }
     },
     inside(g, s) {
-      const w = s.b - s.a, m = (s.a + s.b) / 2;
-      // the rings of it, going up
-      for (let k = 0; k < 7; k++) { const x = s.a + 1.4 + k * (w - 2.8) / 6; add(g, 0.16, s.top - GROUND, 0.04, M(k % 2 ? '#94684a' : '#6a4530'), x, (s.top + GROUND) / 2, -0.97, (k - 3) * 0.008); }
-      for (let y = GROUND + 1.6, k = 0; y < s.top - 0.5; y += 2.7, k++) {
-        const x = m + (k % 2 ? 1 : -1) * w * (0.2 + (k % 3) * 0.06);
-        disc(g, 0.62, M('#7a5038'), x, y, -0.93); disc(g, 0.44, glow('#ffe7a0', 0.85), x, y, -0.92);
-        // a toadstool with a light in it, growing out of the wall
-        const X = x + (k % 2 ? -1 : 1) * 3.1, cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 10, 0, 6.3, 0, 1.5), glow('#f0702a', 0.35)); cap.scale.y = 0.7; cap.position.set(X, y + 0.55, -0.55); g.add(cap);
-        for (const [dx, dy] of [[-0.2, 0.17], [0.14, 0.22], [0.02, 0.08], [0.3, 0.06]]) disc(g, 0.055, M(PAL.CLOUD), X + dx, y + 0.55 + dy, -0.14);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.5, 14), glow('#ffe7a0', 0.8)); stem.position.set(X, y + 0.32, -0.55); g.add(stem);
-      }
-      for (let k = 0; k < 9; k++) {                                     // what grows in there
-        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), o = piece('bigtree', ['shelf', 'pair', 'leaves'][k % 3], [1.1, 0.8, 1.3][k % 3], 0.5, 0.5); o.position.set(x, y, -0.85); if (k % 2) o.scale.x = -1; g.add(o);
-      }
+      furnish(g, s, this, 'wall_tree', [['treeClock', 2.5, 0.26], ['treeStove', 2.6, 0.42], ['treeTable', 1.9, 0.62], ['treeBooks', 2.4, 0.86], ['treeLantern', 1.7, 0.36, 5.2, 'sway'], ['treeLantern', 1.7, 0.66, 8.4, 'sway']],
+        [['treeBed', 1.6, 0.5], ['treeBooks', 2, 0.64]]);
+      // an owl at home, in its reading glasses. It looks at whoever is there
+      const o = new THREE.Group(), put = (n, w, x, y, z, px = 0.5, py = 0.5, to = o) => { const q = piece('rooms', n, w, px, py); q.position.set(x, y, z); to.add(q); return q; };
+      put('owlFeet', 0.62, 0, 0.12, 0.06); put('owlWingL', 0.62, -0.42, 1.02, -0.04, 0.8, 0.1); put('owlWingR', 0.62, 0.42, 1.02, -0.04, 0.2, 0.1); put('owlBody', 1.02, 0, 0.65, 0);
+      const head = new THREE.Group(); head.position.set(0, 1.12, 0.05); o.add(head); const open = put('owlHead', 1.12, 0, 0.36, 0, 0.5, 0.5, head), shut = put('owlWink', 1.12, 0, 0.36, 0, 0.5, 0.5, head); put('owlSpecs', 0.9, 0, 0.36, 0.04, 0.5, 0.5, head);
+      const x = s.a + 1.4 + (s.b - s.a - 2.8) * 0.74; o.position.set(x, GROUND, -0.72); g.add(o); this.owl = { x, head, open, shut, t: 0 }; shut.visible = false;
     },
   },
   // World 3: the sawmill
@@ -345,12 +338,16 @@ export class Indoors {
     if (inn && !this.was) w.audio._noise?.(0.25, 0.05, 900, 0.4);
     this.was = inn; this.k += ((inn ? 1 : 0) - this.k) * Math.min(1, dt * (w.reduced ? 60 : 9));
     if ((inn || this.k > 0.02) && this.kind.loose) for (const b of this.kind.loose) {
-      const near = Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1 && p.y > b.floor - 1 && p.y < b.floor + (b.how === 'sway' ? 9 : 2);
+      const near = Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1 && (b.how === 'sway' ? p.y < b.y : p.y > b.floor - 1 && p.y < b.floor + 2);
       if (b.t < 0 && inn && near) { b.t = 0; b.s = Math.sign(p.vx); if (!w.reduced && b.how === 'hop') w.audio._blip?.(170 + (b.x % 3) * 40, 0.09, 'triangle', 0.12, 1.5); }
       if (b.t < 0) continue; b.t += dt; if (w.reduced) { b.t = -1; continue; }
       if (b.how === 'sway') { b.g.rotation.z = b.s * Math.sin(b.t * 5) * 0.2 * Math.exp(-b.t * 1.1); if (b.t > 4) { b.t = -1; b.g.rotation.z = 0; } continue; }
       const u = Math.min(1, b.t / 0.42), up = Math.sin(u * Math.PI);
       b.g.position.y = b.y + up * 0.62; b.g.rotation.z = b.a + up * 0.2 * b.s; b.g.scale.y = 1 + (u > 0.85 ? -Math.sin((u - 0.85) / 0.15 * Math.PI) * 0.14 : 0); if (b.t > 1.1) b.t = -1;
+    }
+    if (inn && this.kind.owl) {
+      const q = this.kind.owl, dx = p.x - q.x; q.t += dt; const blink = q.t % 3.7 > 3.52; q.open.visible = !blink; q.shut.visible = blink;
+      const to = w.reduced ? 0 : Math.max(-0.22, Math.min(0.22, -dx * 0.05)); q.head.rotation.z += (to - q.head.rotation.z) * Math.min(1, dt * 4); q.head.position.x = -q.head.rotation.z * 0.3;
     }
     if (this.kind.saw && !w.reduced) this.kind.saw.rotation.z -= dt * 1.4;
     if (inn && !w.reduced) { this.t = (this.t || 0) + dt; this.signs.forEach((q, k) => { const u = Math.max(0, Math.sin(this.t * 4 - k * 0.8)) * 0.16, { a, r } = q.userData; a.position.x = -Math.sin(r) * u; a.position.y = Math.cos(r) * u; }); }

@@ -861,6 +861,11 @@
       "status": "live",
       "_note": "the barn: red and brown card, seen from inside"
     },
+    "wall_tree": {
+      "file": "2d/wall_tree_v1.webp",
+      "status": "live",
+      "_note": "the giant tree: the hollow of it, seen from inside"
+    },
     "farm_home": {
       "file": "2d/farm_home_v1.webp",
       "status": "live",

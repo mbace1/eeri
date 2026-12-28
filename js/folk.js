@@ -149,7 +149,7 @@ export class Folk extends Robot {
       for (const n of ['wheel1', 'wheel2']) p[n].rotation.z -= this.dx * this.face / 0.33; face('eyes'); p.box.rotation.z = sin(a * 9) * 0.03 * go; pup.it.rotation.z = sin(a * 17) * 0.008 * go;
       const g = (a * 1.7) % 1; p.grass.scale.setScalar(max(0.01, w * sin(g * PI) * 0.8 * go)); p.grass.position.set(pup.home.grass.x - g * 0.35, pup.home.grass.y + sin(g * PI) * 0.2, pup.home.grass.z);
     } else if (who === 'can') {                                                      // asleep with his spout on the ground until somebody lands beside him
-      const zz = off || this.state === 'sleep' || this.state === 'settle', pour = this.state === 'chase'; pup.look('face', zz || wink ? 1 : 0); swing('leg', 0, 0.7); swing('farleg', PI, 0.7);
+      const zz = off || this.state === 'sleep', pour = this.state === 'chase'; pup.look('face', zz || wink ? 1 : 0); swing('leg', 0, 0.7); swing('farleg', PI, 0.7);
       this.tip = ease(this.tip || 0, zz ? -0.16 : pour ? -0.2 : this.state === 'wake' ? 0.2 : 0, dt * 9); pup.it.rotation.z = this.tip + (zz ? sin(a * 1.8) * 0.02 * go : 0); p.spout.rotation.z = zz ? -0.35 : pour ? sin(a * 14) * 0.12 * go : 0.15;
       pup.show('wet', pour); p.wet.scale.setScalar(0.8 + sin(a * 22) * 0.2 * go);
     }

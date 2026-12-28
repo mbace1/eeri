@@ -27,7 +27,7 @@ const HOME = {
   nightshift: ['mouse', 'hedgehog', 'snail'],
   yard: ['sparrow', 'dove', 'lady', 'mouse'],
 };
-const NEED = { bird: 0, flier: 0.8, curler: 1.4, runner: 2.4, hopper: 1.6, crawler: 1.2 }, SEEN = 17;          // how much ground each of them wants
+const NEED = { bird: 0, flier: 0.8, curler: 1.4, runner: 2.4, hopper: 1.6, crawler: 1.2 }, SEEN = 24;          // how much ground each of them wants
 
 export class Life {
   constructor(scene, reduced = false) { this.g = new THREE.Group(); this.g.name = 'life'; scene.add(this.g); this.all = []; this.reduced = reduced; this.geo = {}; }
@@ -45,7 +45,7 @@ export class Life {
     this.g.clear(); this.all = [];
     const names = HOME[world] || HOME.groundworks, rnd = (k) => { const s = sin((k + 1) * 71.3 + n * 37.7 + world.length * 9.1) * 43758.5; return s - Math.floor(s); };
     const night = world === 'nightshift'; this.mat ??= {}; const mat = this.mat[night] ??= cutMat('life', night ? { color: '#aeb8dc' } : {});
-    const top = this.top = (x) => level.groundTop(x, 8), free = (x, y) => abs(top(x) - y) < 0.36 && !busy.some((b) => abs(b.x - x) < (b.hard ? b.r : max(0.9, b.r - 2.6)));
+    const top = this.top = (x) => level.groundTop(x, 8), free = (x, y) => abs(top(x) - y) < 0.36 && !level.solidCell?.(Math.floor(x), Math.floor(y + 0.4)) && !busy.some((b) => abs(b.x - x) < (b.hard ? b.r : max(0.9, b.r - 2.6)));
     for (let x = 11 + rnd(0) * 4, i = 0; x < level.w - 6; i++) {
       const name = names[i % names.length], [how, wide, rest, act, other] = KIND[name], y = top(x); let a = x, b = x;
       if (y > 1 && free(x, y)) { while (x - a < 4 && free(a - 0.4, top(a))) a -= 0.4; while (b - x < 4 && free(b + 0.4, top(b))) b += 0.4; }
@@ -64,7 +64,7 @@ export class Life {
       if (!seen && !o.up && !o.gone) continue;
       o.t += dt; const dx = p.x - o.x, near = abs(dx) < 2.4 && abs(p.y - o.top) < 3, away = -sign(dx) || 1; let pic = 0, lift = 0, tilt = 0, squash = 1;
       if (o.how === 'bird') {
-        if (o.gone) { if (abs(p.x - o.home) > 12) { o.gone = false; o.up = 0; o.x = o.home; o.y = o.top; } else continue; }
+        if (o.gone) { if (abs(camX - o.home) > SEEN) { o.gone = false; o.up = 0; o.x = o.home; o.y = o.top; } else continue; }
         if (!o.up && near) { o.up = 1; o.face = away; o.vx = away * 2.6; o.vy = 2.2; }
         if (o.up) {
           o.vy += dt * 3; o.vx += o.face * dt * 2; o.x += o.vx * dt; o.y += o.vy * dt; const f = sin(o.t * 26);

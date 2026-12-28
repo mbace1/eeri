@@ -83,7 +83,7 @@ export function grass(world, x0, x1, y, z) {
   const geo = new THREE.PlaneGeometry(x1 - x0, TALL), uv = geo.attributes.uv;
   for (let k = 0; k < uv.count; k++) uv.setX(k, (x0 + uv.getX(k) * (x1 - x0)) / SPAN);
   const m = new THREE.Mesh(geo, grassSheet(world));
-  m.position.set((x0 + x1) / 2, y - 0.24 + TALL / 2 + 0.02, z); m.userData.noShadow = true;
+  m.name = 'grass';   m.position.set((x0 + x1) / 2, y - 0.24 + TALL / 2 + 0.02, z); m.userData.noShadow = true;
   return m;
 }
 

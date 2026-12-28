@@ -2,6 +2,9 @@
 
 ## v20.7 — Somebody lives here
 
+- **The houses have real rooms.** Wallpaper, a sofa, a fish tank, a workbench, a robot asleep on
+  a bench, and a floor to walk on. Lamps swing and small things hop when he runs by.
+- **An owl reads in the giant tree**, by the stove, and looks up when he comes in.
 - **Small animals in every world.** Sparrows and swallows peck and fly up when he comes, a mouse
   runs, a hedgehog and a snail curl up, butterflies and bees go about their business. They stand
   behind the path and never touch him.

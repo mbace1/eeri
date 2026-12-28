@@ -766,7 +766,7 @@ async function boot() {
     friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
     for (const e of site.events) for (const q of e.flowers || []) q.f.visible = !friends.all.some((o) => Math.abs(o.x - q.x) < 1.2);     // no flower in front of the eyes in a box
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
-    life.setLevel(worldOf(siteIndex), siteIndex, site.level, [...busy, ...crowd, ...friends.all.map((o) => ({ x: o.x, r: 1.6 })), ...d.robots.map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1 }))]);
+    life.setLevel(worldOf(siteIndex), siteIndex, site.level, [...busy, ...crowd, ...friends.all.map((o) => ({ x: o.x, r: 1.6 })), ...d.robots.map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1 })), ...[...d.loose, ...d.lids].map((l) => ({ ...mid(l, 0.8), hard: true }))]);      // …and on no floor that falls away
     // the set belongs to the world and the holes belong to the level: nothing
     // that stands on the ground stands over one
     diorama.lay(d);
@@ -1741,7 +1741,7 @@ async function boot() {
       for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
       for (const v of site.vents) v.update(dt, REDUCED);
       diorama.fore?.(0);      // nothing stands between him and what he is making
-      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); site.nap?.update(dt, player.x);
+      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); life.update(dt, { x: -99, y: 0 }, cam.aimX); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);

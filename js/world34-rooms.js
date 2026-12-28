@@ -180,7 +180,7 @@ export const WORLD34_ROOMS = [
       // and a door at the top, out on to a branch
       indoors('tree', 134, 149, 15, { way: [GROUND, 11], up: 135.4 }),
       tarp(137, 138, GROUND - 1), boltCol(137, 6, 8),
-      ledge(140, 148, 7), robot(141, 144, 'hopper', 8), boltRun(9, 140, 144),
+      ledge(140, 148, 7), robot(141, 144, 'roller', 8), boltRun(9, 140, 144),
       ladder(145, 8, 10), ledge(146, 148, 10), boltRun(12, 146, 148),
       golden(13, [144]),
       ledge(150, 156, 10), boltRun(12, 150, 155), squirrel(152.6, 154.8, 11),
@@ -205,7 +205,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 9 — ROOT WORKS',
     idea: 'up with the trees, and everything down',
-    w: 189,
+    w: 198,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -262,7 +262,7 @@ export const WORLD34_ROOMS = [
       chips(168.5, 9), girderBeam(170, 176, 8), boltRun(10, 171, 175),
       robot(171, 175, 'hopper', 9),
       flagAt(182, true),
-      exitAt(186.6),
+      exitAt(186.6, 7),
 
       shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 13 }),
       shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
@@ -424,7 +424,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 12 — LAST LIGHTS',
     idea: 'the dark runs after him',
-    w: 166,
+    w: 174,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 9), boltRun(6, 6, 9),
@@ -477,7 +477,7 @@ export const WORLD34_ROOMS = [
       bulbs(132.5, 157.5, 13.6, [0, 1e3]),
       hill(...PARADE), boltHill(PARADE, 144, 153),
       flagAt(158.5, true),
-      exitAt(163.1),
+      exitAt(163.1, 7),
 
       shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
       shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),

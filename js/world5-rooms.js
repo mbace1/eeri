@@ -94,7 +94,7 @@ export const WORLD5_ROOMS = [
       machine('combine', 63.5, [60.5, 97]),
       harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
-      boltRun(5, 99, 105), boltRun(6, 100, 104), robot(106, 109),
+      boltRun(5, 99, 105), boltRun(6, 100, 104), robot(107, 109),
 
       // ── A BREATH ──
       ...rest(110, 'grandma', 1),
@@ -116,7 +116,7 @@ export const WORLD5_ROOMS = [
   {
     name: 'LEVEL 15 — THE NEW BARN',
     idea: 'everybody comes along, and everybody gets home',
-    w: 192,
+    w: 198,
     parts: [
       ground(), startAt(4.5),
 
@@ -149,7 +149,7 @@ export const WORLD5_ROOMS = [
       // ── 5 · THE NEW BARN ── red, and big enough for all of them
       herd([['cow', 60], ['goat', 168], ['duck', 137]], 174),
       boltRun(5, 167, 173), flagAt(182, true),
-      exitAt(186.6),
+      exitAt(186.6, 7),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 60, { z: 42, y: 3.6, lead: 4, minW: 13 }),
