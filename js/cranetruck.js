@@ -85,7 +85,8 @@ export class Bridge {
     if (hit(1.05)) { A.sling.add(g); g.position.set(0, -0.62, 0); w.audio.clank(); A.legs.visible = true; } if (hit(1.45)) w.audio._blip(150, 0.7, 'sawtooth', 0.04, 0.8);
     if (hit(2.95)) {
       this.group.add(g); g.position.set(this.mid(j.k), GROUND, 0); g.rotation.set(0, 0, 0); A.legs.visible = false; const c = this.def.c0 + j.k * BRIDGE.long; this.level.fillRow(c, c + BRIDGE.long - 1, GROUND - 1, 'G');
-      this.done++; w.audio.thunk(); w.audio.clank(); w.shake(0.9); for (const x of [c, c + BRIDGE.long]) this.dust.puff(x, GROUND, 9, 1.1); w.magic.nudge(this.mid(j.k), 6, 1);
+      this.done++; exc.track = [exc.track[0], c + BRIDGE.long - exc.hw - 0.2];            // it comes when it is called, on to its own bridge too
+      w.audio.thunk(); w.audio.clank(); w.shake(0.9); for (const x of [c, c + BRIDGE.long]) this.dust.puff(x, GROUND, 9, 1.1); w.magic.nudge(this.mid(j.k), 6, 1);
       if (this.cleared) { w.audio.friend(); w.paper((this.def.c0 + this.def.c1) / 2, GROUND + 3, 70, 1.2); }
     }
     if (t > 3.3) this.job = null;

@@ -9,13 +9,14 @@
 // nothing asks "are you sure": the arrow in the corner takes back the last
 // thing, as many times as he likes.
 import { t } from './lang.js?v=89';
+import { LINE } from './levelid.js?v=89';
 import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=89';
 
 const CARDS = new URL('../assets/2d/maker_cards_v6.webp', import.meta.url).href;
 const COLS = 6, ROWS = 8;
 // where each card's picture is on the sheet: the first thirty-six, then the newer ones
 const SHEET = [...SHELVES[0], ...SHELVES[1], ...SHELVES[3], ...SHELVES[2]];
-const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448' };
+const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448', farm: '#ffd977', yard: '#8fd0f2' };
 
 const CSS = `
 #maker { position: fixed; left: 0; right: 0; bottom: 0; height: var(--maker-h); z-index: 9; box-sizing: border-box;
@@ -27,7 +28,9 @@ const CSS = `
 #maker button:active { transform: translateY(2px); }
 #maker button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 #maker .head, #maker .foot { display: flex; gap: 7px; align-items: center; }
-#maker .head { gap: 3px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+#maker .head { gap: 6px 3px; flex-wrap: wrap; padding: 3px; margin: -3px; }
+/* six worlds and four sites are wider than a phone: the worlds go under, together */
+#maker .skies { display: flex; gap: 3px; }
 #maker .head button { height: 44px; flex: 0 0 44px; }
 #maker .head .gap { flex: 1; }
 #maker .own[aria-pressed="true"] { background-color: #ffb01f; }
@@ -125,7 +128,9 @@ export function openMakerPanel(api) {
   for (let k = 0; k < api.slots(); k++) button(head, 'own', `${t('own')} ${k + 1}`, k === 3 ? '✉' : String(k + 1), () => api.setSlot(k), { k });
   if (api.slot() >= EXTRA_AT) button(head, 'own', `★ ${api.slot() - EXTRA_AT + 1}`, `★${api.slot() - EXTRA_AT + 1}`, () => {}, { k: api.slot() });
   head.appendChild(Object.assign(document.createElement('span'), { className: 'gap' }));
-  WORLD_KEYS.forEach((w, k) => { button(head, 'sky', `${t('mLevels')} ${k + 1}`, '', () => api.setWorld(k), { k }).style.cssText = `background: ${SKY[w]} url("${api.art(k)}") 42% 70% / auto 190%`; });
+  const skies = head.appendChild(Object.assign(document.createElement('span'), { className: 'skies' }));
+  // in the order he plays them; `k` is the world's own number, and it is in the link
+  LINE.forEach((w, n) => { const k = WORLD_KEYS.indexOf(w); if (k < 0) return; button(skies, 'sky', `${t('mLevels')} ${n + 1}`, '', () => api.setWorld(k), { k }).style.cssText = `background: ${SKY[w]} url("${api.art(k)}") 42% 70% / auto 190%`; });
   for (let k = 0; k < BAYS; k++) button(bays, 'pic', String(k + 1), '', () => api.setBay(k), { k });
   if (shelf < 0) shelf = Math.max(0, SHELVES.findIndex((s) => s.includes(pieceIn(api.code(), api.bay()))));
   SHELVES.forEach((_, k) => button(shelves, 'shelf', t('shelf' + k), ICON['s' + k], () => { shelf = k; stockTray(); }, { k }));

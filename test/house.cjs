@@ -30,7 +30,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       play([], 90); out.rows = [];
       for (let k = 0; k < 3; k++) {
         play(['left'], 700, () => D.excPos().x < 70); play([], 60); out.rows.push(D.cue()); tap('down'); play([], 20); out.quiet = D.cue(); play([], 150); out.rows.push(B().held);
-        play(['right'], 900, () => D.cue() === 'seat'); play([], 30); out.rows.push(D.cue()); tap('down'); play([], 170); out.rows.push(B().done);
+        play(['right'], 900, () => D.cue() === 'seat'); play([], 30); out.rows.push(D.cue()); tap('down'); play([], 170); out.rows.push(B().done); if (k === 1) out.deck = [85, 88, 91].map(G);
       }
       out.top = [85, 88, 91, 94].map(G); play([], 30); out.done = D.cue(); out.x = +D.excPos().x.toFixed(1);
       tap('action'); play([], 10); out.wait = E.mode(); play([], 120, () => E.mode() === 'foot'); out.foot = E.mode(); out.y = +P.y.toFixed(1);
@@ -42,6 +42,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     ok(n + 'the block is too high to climb, and the crane says climb in', r.wall && r.sign === 'near' && r.mode === 'riding', J);
     ok(n + 'a press takes a room, a press sets it in, three times', JSON.stringify(r.rows) === '["sling",true,"seat",1,"sling",true,"seat",2,"sling",true,"seat",3]', J);
     ok(n + 'it shows no sign while the rope is out', r.quiet === null, J);
+    ok(n + 'two rooms and no hole behind them: he can always get back', JSON.stringify(r.deck) === '[6,8,8]', J);
     ok(n + 'three rooms are a stair', JSON.stringify(r.top) === '[6,8,10,12]', J);
     ok(n + 'then he is told to get out, and the cab comes down first', r.done === 'hop' && r.wait === 'riding' && r.foot === 'foot' && r.y < 5, J);
     ok(n + 'he goes up his own stair to the roof', r.roof, J);

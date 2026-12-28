@@ -24,7 +24,7 @@ import { bear, fox } from './forest-parts.js?v=89';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
-export const WORLD_KEYS = ['groundworks', 'pipeworks', 'grove', 'nightshift'];
+export const WORLD_KEYS = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm', 'yard'];
 /** the left edge of bay k, and its middle */
 export const bayX = (k) => FIRST + k * BAY;
 export const bayMid = (k) => bayX(k) + BAY / 2;
@@ -34,7 +34,7 @@ const wide = (s) => shot(s - 5, s + 9, { z: 40, y: 3.2, lead: 2, minW: 14 });
 // a house is tall, and he should see the roof of it
 const tall = (s, z = 46) => shot(s - 4, s + 9, { z, y: 5.8, lead: 2.4, minW: 13 });
 // each world digs with its own machine
-const DIGGER = ['excavator', 'excavator', 'skidder', 'loader'];
+const DIGGER = ['excavator', 'excavator', 'skidder', 'loader', 'loader', 'excavator'];
 
 // `one` marks what a level can only hold one of: one thing to ride, one ball,
 // one power cut.
@@ -112,7 +112,7 @@ export const RULES = { m: 'moon', s: 'snow', t: 'tiny' };
 export const ruleIn = (code) => code[BAYS + 1] || '';
 export const setRule = (code, r) => code.slice(0, BAYS + 1) + (RULES[r] ? r : '');
 export function clean(code) {
-  const m = /^([1-4])([a-z0-9]{10})([mst]?)$/i.exec(String(code || '').trim());
+  const m = /^([1-6])([a-z0-9]{10})([mst]?)$/i.exec(String(code || '').trim());
   if (!m) return null;
   let out = m[1] + EMPTY.repeat(BAYS);
   [...m[2]].forEach((ch, k) => { const low = ch.toLowerCase(); out = put(out, k, PIECES[ch] ? ch : PIECES[low] ? low : EMPTY); });

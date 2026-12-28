@@ -14,11 +14,11 @@ const ok = (n, v, x = '') => { v ? pass++ : fail++; console.log(`  ${v ? 'ok  ' 
 const first = (codes) => { for (const c of codes) { const w = wrong(c); if (w.length) return `${c}: ${w[0]}`; } return ''; };
 
 const alone = [], pairs = [], random = [];
-for (const w of [0, 1, 2, 3]) for (const ch of ORDER) for (let k = 0; k < BAYS; k++) alone.push(setWorld(put(BLANK, k, ch), w));
+for (const w of [0, 1, 2, 3, 4, 5]) for (const ch of ORDER) for (let k = 0; k < BAYS; k++) alone.push(setWorld(put(BLANK, k, ch), w));
 for (const a of ORDER) for (const b of ORDER) for (const k of [0, 4, 8]) pairs.push(put(put(BLANK, k, a), k + 1, b));
 let seed = 7; const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
-for (let i = 0; i < 2000; i++) { let c = setWorld(BLANK, rnd(4)); for (let k = 0; k < BAYS; k++) c = put(c, k, ORDER[rnd(ORDER.length)]); random.push(c); }
-for (const [n, set] of [['every piece in every bay, in all four worlds', alone], ['every pair of neighbours', pairs], ['2000 levels at random', random]]) {
+for (let i = 0; i < 2000; i++) { let c = setWorld(BLANK, rnd(6)); for (let k = 0; k < BAYS; k++) c = put(c, k, ORDER[rnd(ORDER.length)]); random.push(c); }
+for (const [n, set] of [['every piece in every bay, in all six worlds', alone], ['every pair of neighbours', pairs], ['2000 levels at random', random]]) {
   const e = first(set); ok(`${n} can be finished (${set.length})`, !e, e);
 }
 ok('the example can be finished', !wrong(SAMPLE).length, wrong(SAMPLE)[0]);
@@ -26,7 +26,7 @@ ok('a second ride moves the first one', put(put(BLANK, 1, 'l'), 5, 'm') === put(
 ok('…and never leaves a level with two', random.every((c) => compile(ownRoom(c)).machines.length <= 1));
 ok('a link comes back as the same level', random.every((c) => parseOwn('#' + ownSlug(c)) === c));
 ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === null && clean('1aa') === null && clean('1----------') === null && clean('1ooooooooooq') === null && parseOwn('#eeri-1-2') === null);
-{ const rolls = Array.from({ length: 800 }, (_, i) => dice(i % 4, () => rnd(9973) / 9973)); const e = first(rolls);
+{ const rolls = Array.from({ length: 800 }, (_, i) => dice(i % 6, () => rnd(9973) / 9973)); const e = first(rolls);
   ok('whatever the dice throws can be finished (800)', !e, e);
   ok('…and it always has something to ride, and never the same twice running', rolls.every((c) => compile(ownRoom(c)).machines.length === 1 && ![...c.slice(1, 11)].some((q, k, a) => q === a[k + 1])));
   ok('…and is a link like any other', rolls.every((c) => clean(c) === c)); }

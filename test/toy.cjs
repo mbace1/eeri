@@ -71,6 +71,13 @@ const errs = [];
     await p.context().close();
   };
 
+  // HE FINISHED IT BEFORE THERE WAS A SIXTH WORLD: carry on is the new one
+  const grown = async () => {
+    const lv = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [i, { b: 1, g: [], f: [], done: true }]));
+    const p = await open('?skip', {}, { v: 1, at: 0, seen: true, ended: true, lv, plans: [] });
+    ok('a game finished before the yard was built carries on in the yard', await p.evaluate(() => window.__eeri.site()) === 15);
+    ok('every world\'s building has its name, in all three languages', await p.evaluate(async () => { const { LANGS, STRINGS } = await import(document.querySelector('script[src*="main.js"]').src.replace('main.js', 'lang.js')); return LANGS.every((l) => [0, 1, 2, 3, 4, 5].every((k) => STRINGS[l][`b${k}`])); })); await p.context().close();
+  };
   const title = async () => {
     const p = await open('', {}, { v: 1, at: 3, seen: true, ended: false, lv: { 0: { b: 5, g: [0], f: [0, 1], done: true } }, plans: [] });
     ok('the title stands on the real set', await until(p, () => window.__eeri.debug.titled() && document.getElementById('intro').classList.contains('live')));
@@ -129,7 +136,7 @@ const errs = [];
     await p.context().close();
   };
 
-  await Promise.all((process.argv[2] === "help" ? [help()] : process.argv[2] === "moon" ? [moon()] : [help(), toy(), title(), end(), moon()]).map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
+  await Promise.all((process.argv[2] === "help" ? [help()] : process.argv[2] === "moon" ? [moon()] : process.argv[2] === "grown" ? [grown()] : [grown(), help(), toy(), title(), end(), moon()]).map((x) => x.catch((e) => ok('ran to the end', false, e.message.slice(0, 200)))));
   ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   await b.close(); srv.close();
   console.log(`\n${pass} passed, ${fail} failed`);

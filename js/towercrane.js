@@ -62,6 +62,8 @@ export class House {
     // the frame: a post at each corner, and a floor waiting where each room goes
     for (let k = 0; k <= HOUSE.n; k++) { const x = c0 + k * W, h = Math.min(HOUSE.n, k + 0.35) * T; if (k < HOUSE.n) for (const z of [-0.86, 0.86]) box(0.16, h + (k ? 0 : 0.5), 0.14, steel, x + 0.02, G + (h + (k ? 0 : 0.5)) / 2, z); }
     for (let k = 1; k < HOUSE.n; k++) { const x = c0 + (k + 0.5) * W, y = G + k * T; box(W, 0.16, 0.12, lit, x, y - 0.08, 0.88); box(W, 0.16, 0.12, steel, x, y - 0.08, -0.88); for (let q = 0; q < k; q++) for (const s of [-1, 1]) { const o = box(Math.hypot(W, T) - 0.2, 0.09, 0.06, deep, x, G + (q + 0.5) * T, -0.88); o.rotation.z = s * Math.atan2(T, W); } }
+    // the planks where the last room goes: there once the second is in, or it is a hole he cannot jump out of
+    this.deck = new THREE.Group(); g.add(this.deck); this.deck.visible = false; for (let k = 0; k < 4; k++) box(W - 0.06, 0.12, 0.4, k % 2 ? tie : craftMat('#c08a54', 'balsa'), c0 + 2.5 * W, G + 2 * T - 0.06, (k - 1.5) * 0.43, this.deck);
     // the tall block: four floors of windows, and a yellow edge you can run along
     const long = w1 - w0 + 1, tones = ['#8cc4e2', '#a5d3ea', '#8cc4e2', '#a5d3ea'], glass = new THREE.MeshBasicMaterial({ color: '#fff0c0' }), dim = craftMat('#4d7f9f', 'card');
     for (let f = 0; f < HOUSE.high / 2; f++) {
@@ -115,6 +117,7 @@ export class House {
     if (hit(1.4)) {
       this.held = null; Object.assign(b, { state: 'in', x: s.x, y: s.y, z: 0 }); b.v += 3.2; this.done++;
       for (let y = 0; y < T; y++) this.level.fillRow(s.c, s.c + W - 1, s.cy + y, 'G');
+      if (this.done === 2) { const q = this.slots[2]; this.level.fillRow(q.c, q.c + W - 1, q.cy - 1, 'G'); this.deck.visible = true; }
       w.audio.thunk(); w.audio.clank(); w.shake(0.9); w.magic.nudge(s.x, 7, 1); for (const x of [s.x - 1.4, s.x + 1.4]) this.dust.puff(x, s.y, 10, 1.2);
       if (this.cleared) { w.audio.friend(); w.paper(s.x, s.y + 3, 80, 1.3); }
     }

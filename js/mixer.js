@@ -17,7 +17,7 @@ const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k
 export class Mixer extends Truck {
   constructor(level, x, y, asset) {
     super(level, x, y, asset);
-    this.hw = 2.5; this.h = 3.5; this.full = 0; this.out = 0; this.pouring = false; this.near = null; this.spin = 0; this.shadow.scale.set(3, 1, 0.85);
+    this.hw = 2.5; this.h = 3.5; this.full = 0; this.out = 0; this.pouring = false; this.near = null; this.spin = 0; this.stop = Infinity; this.shadow.scale.set(3, 1, 0.85);
   }
   doze() {}
   mouth() { const [x, y] = this.suit.mouth; return { x: this.x + x, y: this.y + y }; }
@@ -25,7 +25,8 @@ export class Mixer extends Truck {
   top() { const [x, y] = this.suit.lid; return { x: this.x + x, y: this.y + y }; }
   update(dt, controls) {
     this.t += dt; this.manned = !!controls && 'boomUp' in controls; const A = this.suit;
-    this.roll(dt, controls && !this.busy ? controls.drive : 0); this.animate(dt, this.vx, Infinity, 2.7);
+    if (this.x > this.stop) { this.x = this.stop; this.vx = Math.min(0, this.vx); }
+    this.roll(dt, controls && !this.busy ? controls.drive : 0); if (this.x > this.stop) { this.x = this.stop; this.vx = 0; } this.animate(dt, this.vx, Infinity, 2.7);
     for (const w of this.n.wheels.children) w.rotation.z -= this.vx * dt / w.userData.r;
     const want = this.manned ? 0.7 + this.full * 1.6 + (this.near === 'pour' && this.pouring ? 2 : 0) : 0; this.spin += (want - this.spin) * Math.min(1, 3 * dt); A.drum.rotation.x += this.spin * dt;
     const to = this.manned && this.near === 'pour' ? 1 : 0; this.out += Math.sign(to - this.out) * Math.min(Math.abs(to - this.out), dt * 2);
@@ -104,6 +105,7 @@ export class Road {
     const exc = w.exc?.kind === 'mixer' && w.riding ? w.exc : null; if (exc) this.truck = exc; const T = this.truck || w.exc;
     this.want = T && T.full > 0.02 ? 'pour' : 'load'; let loads = false, pours = false;
     if (exc) {
+      exc.stop = this.cleared ? Infinity : D.c0 - exc.hw - 0.1;               // three rows are one step down, and it would drive in
       const off = D.silo - exc.top().x, under = off > -2.6 && off < 4.6;      // anywhere about the silo will do: it finds the spout by itself
       exc.near = this.cleared ? null : exc.full > 0.02 && exc.x + exc.hw > D.c0 - 1.6 && exc.x < D.c0 ? 'pour' : under && exc.full < 0.02 ? 'load' : null;
       if (exc.near === 'load' && exc.pouring) this.fillT = Math.max(this.fillT, 0.001);
@@ -121,7 +123,9 @@ export class Road {
     if (landed) {
       this.pourT += dt; exc.full = Math.max(0.03, 1 - (this.rows + this.pourT / POUR) / ROWS); if ((this.hiss = (this.hiss || 0) - dt) < 0) { this.hiss = 0.1; w.audio._noise(0.14, 0.09, 380 + this.rows * 90, 0.7); this.spray.puff(this.mx.x + 0.9, this.top + 0.1, 2, 0.6); }
       if (this.pourT >= POUR) {
-        this.pourT = 0; this.press = exc.pouring; this.level.fillRow(D.c0, D.c1, this.rows, 'G'); this.rows++; w.audio.thunk(); w.shake(0.4);
+        this.pourT = 0; this.press = exc.pouring;
+        // one row is not a floor yet: he goes through and is put back. Stood on, it was a pit too deep to jump out of
+        if (this.rows) this.level.fillRow(D.c0, D.c1, this.rows, 'G'); this.rows++; w.audio.thunk(); w.shake(0.4);
         if (this.cleared) { exc.full = 0; exc.near = null; this.wet = WET; w.audio.friend(); w.paper(this.mid, GROUND + 1, 50, 1); w.magic.nudge(this.mid, 7, 1); }
       }
     }

@@ -411,7 +411,9 @@ async function boot() {
 
   const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
   const PLAY = playOrder(SHOWN);            // every dressed room, in the order he meets them
-  const LAST_LEVEL = PLAY[PLAY.length - 1], nextOf = (i) => (PLAY.includes(i) ? PLAY[PLAY.indexOf(i) + 1] : undefined), back = () => (PLAY.includes(save.at()) ? save.at() : PLAY[0]);
+  const LAST_LEVEL = PLAY[PLAY.length - 1], nextOf = (i) => (PLAY.includes(i) ? PLAY[PLAY.indexOf(i) + 1] : undefined), 
+    // the end parks him at the start. If a world has been built since, that is where he goes on
+    back = () => (save.ended() && save.at() === PLAY[0] ? PLAY.find((i) => !save.level(i).done) : PLAY.includes(save.at()) ? save.at() : null) ?? PLAY[0];
   const inWorld = (i) => PLAY.filter((k) => worldOf(k) === worldOf(i)).length;
 
   async function buildSite(i) {
@@ -835,7 +837,7 @@ async function boot() {
     const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     const field = site.events.find((e) => e.reap && !e.cleared); if (field) return over(field.mid + 1.2, G + 3.7);
     const lane = site.events.find((e) => e.road && !e.cleared); if (lane) return mode !== 'riding' && player.x > lane.def.c0 - 6 ? over(lane.mid, G + 3) : lane.at;
-    const home = site.events.find((e) => e.storeys && !e.cleared); if (home) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 1.5, G + 3) : home.at;
+    const home = site.events.find((e) => e.storeys && !e.cleared); if (home) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 5, G + 3) : home.at;
     const span = site.events.find((e) => e.bridge && !e.cleared); if (span) return mode !== 'riding' && player.x > span.def.c0 - 6 ? over(span.def.c0 + 2, G + 3) : span.at;
     const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return mode !== 'riding' && player.x > pile.def.c0 - 6 ? over(pile.def.c0 + 3, G + 3) : pile.at;      // at the foot of the wall it is the wall
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);

@@ -12,6 +12,8 @@
   room off the pile, a press sets it into the house, and three rooms are the stair to the roof.
   When he wants out, the cab comes down first.
 - Blue girders to walk on, heaps of sand, slabs with a blue rail for the ground.
+- **The farm and the yard are on the maker's table**, as places to build in.
+- Finished the game already? CARRY ON goes to the yard.
 
 ## v19.9 — The windmill
 
