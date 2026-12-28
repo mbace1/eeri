@@ -405,7 +405,7 @@ async function boot() {
 
   const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
   const PLAY = playOrder(SHOWN);            // every dressed room, in the order he meets them
-  const LAST_LEVEL = PLAY[PLAY.length - 1], nextOf = (i) => PLAY[PLAY.indexOf(i) + 1], back = () => (PLAY.includes(save.at()) ? save.at() : PLAY[0]);
+  const LAST_LEVEL = PLAY[PLAY.length - 1], nextOf = (i) => (PLAY.includes(i) ? PLAY[PLAY.indexOf(i) + 1] : undefined), back = () => (PLAY.includes(save.at()) ? save.at() : PLAY[0]);
   const inWorld = (i) => PLAY.filter((k) => worldOf(k) === worldOf(i)).length;
 
   async function buildSite(i) {
