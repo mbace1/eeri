@@ -124,7 +124,7 @@ export const WORLD5_ROOMS = [
       rooster(8.5, GROUND + 2), dog(14), boltRun(5, 7, 18), boltArc(6, 10, 14, 1),
 
       // ── 2 · THE HORSE ── over the hills and over the fences
-      horse(21, 57, 28, 47.5),
+      horse(21, 57, 28, 50.7),
       hill(...DOWNS), boltHill(DOWNS, 31, 45), boltRun(5, 23, 27), boltRun(7, 27, 29),
       pit(51, 53), boltArc(5, 50, 54, 2), golden(8, [39]),
 

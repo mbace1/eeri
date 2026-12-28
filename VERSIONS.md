@@ -6,6 +6,10 @@
   other side. There is a golden bolt at the very top. Nobody has to: the hill goes past it.
 - **The farm's car is a hay wagon** with red wheels.
 - **The farm's boxes are crates of apples**, and the apples go everywhere.
+- **The picture signs are back on the farm.** They never showed in the harvest or the new barn;
+  now they say when to climb in, and point back at the loader from the foot of the wall.
+- The horse clears the last fence and the hole behind it in one leap. The dog no longer gets
+  stuck down a hole.
 
 ## v19.8 — The new barn
 

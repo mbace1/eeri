@@ -69,16 +69,16 @@ export class Stack {
   }
   get cleared() { return this.done === 3; }
   /** where the cue goes: over the next bale, or over the place for this one */
-  get at() { const s = this.slots[this.done]; if (this.held) return { x: s.x, y: s.y + 2 }; const b = this.next(); return b && { x: b.x, y: GROUND + 2.6 }; }
+  get at() { const s = this.slots[this.done]; if (this.held) return { x: s.x, y: s.y + 2 }; const b = (this.job?.grab && this.job.b) || this.reach || this.next(); return b && { x: b.x, y: GROUND + 2.6 }; }
   next(x = -1e9) { return this.list.filter((b) => b.state === 'on').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; }
 
   update(dt, w) {
     this.t += dt; this.straw.update(dt); const exc = w.exc?.kind === 'baler' ? w.exc : null;
     if (exc) {
-      exc.stop = this.def.c0 - exc.hw - 0.1; const on = w.riding, hand = exc.x + REACH; exc.near = null;
+      exc.stop = this.def.c0 - exc.hw - 0.1; const on = w.riding, hand = exc.x + REACH; exc.near = null; this.reach = null;
       if (this.job) this.work(dt, w, exc);
       else if (on && !this.cleared) {
-        if (!this.held) { const b = this.next(hand); if (b && Math.abs(b.x - hand) < 1.7) { exc.near = 'sling'; if (exc.press) this.job = { b, t: 0, grab: true }; } }
+        if (!this.held) { const b = this.next(hand); if (b && Math.abs(b.x - hand) < 1.7) { exc.near = 'sling'; this.reach = b; if (exc.press) this.job = { b, t: 0, grab: true }; } }
         else if (exc.x > exc.stop - 2.2) { exc.near = 'seat'; if (exc.press) this.job = { b: this.held, t: 0, s: this.slots[this.done], from: exc.wrist() }; }
       }
       exc.busy = !!this.job;

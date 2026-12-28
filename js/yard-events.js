@@ -33,7 +33,7 @@ export class Horse extends Moose {
   greet(w) { w.audio.neigh(); this.p.talk = 0.9; this.p.squash(5); }
   drive(p, dt, input) {
     // it takes a fence by itself, a stride before; a press only takes it higher
-    if (this.state === 'ride' && !this.air) for (const b of this.bars) if (b.x - this.x > 0.4 && b.x - this.x < 0.4 + this.v * 0.17) { this.buf = 0.1; this.rt += 0; b.t = 0; }
+    if (this.state === 'ride' && !this.air) for (const b of this.bars) if (b.x - this.x > 0.4 && b.x - this.x < 0.4 + this.v * 0.17) { this.buf = 0.1; this.v = Math.max(this.v, 7.8); b.t = 0; }
     return super.drive(p, dt, input);
   }
   update(dt, w) {
@@ -46,15 +46,15 @@ export class Horse extends Moose {
 // ---- the dog -----------------------------------------------------------------------------
 export class Dog {
   constructor(scene, level, def) {
-    this.level = level; this.p = new Puppet('dog'); scene.add(this.p.g); Object.assign(this, { x: def.x, y: GROUND, vx: 0, vy: 0, dir: -1, met: false, hush: 0, got: 0, home: def.x, sit: 0 });
+    this.level = level; this.p = new Puppet('dog'); scene.add(this.p.g); Object.assign(this, { x: def.x, y: GROUND, vx: 0, vy: 0, dir: -1, met: false, quiet: 0, got: 0, home: def.x, sit: 0 });
     this.dust = new Fluff(scene, bit(new THREE.CircleGeometry(0.1, 8), ['#e8d9b8', '#d9c69a']), 14);
   }
   floor(x) { const y = this.level.groundTop(x, Math.max(this.y, GROUND) + 1.2); return y; }
   update(dt, w) {
-    const p = w.player, ride = w.mode !== 'foot' && w.exc, X = ride ? w.exc.x : w.x, Y = ride ? w.exc.y : w.y, ball = w.toy, chase = this.met && ball.flying && !ball.at && Math.abs(ball.x - this.x) < 16; this.hush -= dt; this.dust.update(dt);
-    if (!this.met) { this.dir = X > this.x ? 1 : -1; if (Math.abs(X - this.x) < 2.2) { this.met = true; this.bark(w); this.vy = 7; } else if (Math.abs(X - this.x) < 7 && this.hush < 0) { this.hush = 2.4; this.bark(w); } }
+    const p = w.player, ride = w.mode !== 'foot' && w.exc, X = ride ? w.exc.x : w.x, Y = ride ? w.exc.y : w.y, ball = w.toy, chase = this.met && ball.flying && !ball.at && Math.abs(ball.x - this.x) < 16; this.quiet -= dt; this.dust.update(dt);
+    if (!this.met) { this.dir = X > this.x ? 1 : -1; if (Math.abs(X - this.x) < 2.2) { this.met = true; this.bark(w); this.vy = 7; } else if (Math.abs(X - this.x) < 7 && this.quiet < 0) { this.quiet = 2.4; this.bark(w); } }
     // the ball first; then him; and when it is hopelessly behind it takes the short way
-    const goal = chase ? ball.x : X - Math.sign(X - this.x || 1) * (p.cart ? 3 : ride ? 3.4 : 1.7), d = goal - this.x, top = chase ? 15 : Math.min(13.5, 2 + Math.abs(d) * 3.2);
+    const by = X - Math.sign(X - this.x || 1) * (p.cart ? 3 : ride ? 3.4 : 1.7), goal = chase ? ball.x : this.floorNear(by) < GROUND - 1 ? X : by, d = goal - this.x, top = chase ? 15 : Math.min(13.5, 2 + Math.abs(d) * 3.2);
     const want = this.met && Math.abs(d) > (chase ? 0.15 : 0.5) ? Math.sign(d) * top : 0; this.vx += (want - this.vx) * Math.min(1, dt * 9);
     if (this.met && (Math.abs(X - this.x) > 15 || (Math.abs(Y - this.y) > 6 && this.y <= GROUND && !chase))) { this.lost = (this.lost || 0) + dt; if (this.lost > 1.1 && p.grounded !== false) { this.lost = 0; this.x = X - (p.face || 1) * 11; this.y = Math.max(GROUND, this.floorNear(this.x)) + 0.2; this.vy = 0; } } else this.lost = 0;
     const nx = this.x + this.vx * dt, ahead = this.level.solidCell(Math.floor(nx + Math.sign(this.vx) * 0.5), Math.floor(this.y + 0.4)), floor = this.floor(this.x), land = this.y <= floor + 0.03;
@@ -62,7 +62,7 @@ export class Dog {
     if (!ahead) this.x = nx;
     if (land && this.level.groundTop(this.x + Math.sign(this.vx) * 0.8, this.y + 0.5) < GROUND - 1 && Math.abs(this.vx) > 2) this.vy = 9.5;
     if (chase && land && ball.y - this.y > 0.9 && Math.abs(ball.x - this.x) < 2.2) this.vy = 9.5;
-    this.vy -= 30 * dt; this.y += this.vy * dt; if (this.y <= this.floor(this.x) && this.vy <= 0) { const f = this.floor(this.x); if (this.vy < -7) { this.p.squash(3); this.dust.puff(this.x, f + 0.1, 3, 0.5); } this.y = f; this.vy = 0; } if (this.y < -4) { this.y = GROUND + 3; this.x = X - 2; this.vy = 0; }
+    this.vy -= 30 * dt; this.y += this.vy * dt; if (this.y <= this.floor(this.x) && this.vy <= 0) { const f = this.floor(this.x); if (this.vy < -7) { this.p.squash(3); this.dust.puff(this.x, f + 0.1, 3, 0.5); } this.y = f; this.vy = 0; } if (this.y < 0.9) { this.x = X - (p.face || 1) * 2; if (this.floorNear(this.x) < GROUND - 1) this.x = X; this.y = Math.max(GROUND, this.floorNear(this.x)) + 1; this.vy = 0; }      // down a hole: it is back at his heels
     if (chase && Math.hypot(ball.x - this.x, ball.y - this.y - 0.4) < 0.95) { ball.t = 9; this.got++; this.bark(w); this.p.squash(5); w.paper(this.x, this.y + 1, 14, 0.5); }
     if (Math.abs(this.vx) > 0.6) this.dir = Math.sign(this.vx); else if (this.met) this.dir = X > this.x ? 1 : -1;
     const g = this.p.g; g.position.set(this.x, this.y, 0.46); g.scale.x = this.dir; g.rotation.z = this.y > floor + 0.2 ? Math.max(-0.4, Math.min(0.4, this.vy * 0.03)) * this.dir : 0;
@@ -77,12 +77,12 @@ export class Dog {
 // ---- the rooster -------------------------------------------------------------------------
 export class Rooster {
   constructor(scene, level, def) {
-    this.def = def; this.hush = 0; this.p = new Puppet('rooster'); this.p.g.position.set(def.x, def.y, -0.55); this.p.g.scale.x = -1; scene.add(this.p.g);
+    this.def = def; this.quiet = 0; this.p = new Puppet('rooster'); this.p.g.position.set(def.x, def.y, -0.55); this.p.g.scale.x = -1; scene.add(this.p.g);
     if (def.y > GROUND) { const g = new THREE.Group(); scene.add(g); box(g, 0.3, def.y - GROUND, 0.3, M('#fff3d6'), def.x, GROUND + (def.y - GROUND) / 2, -0.6); box(g, 0.9, 0.14, 0.5, M('#d9503f'), def.x, def.y - 0.05, -0.6); }
   }
   update(dt, w) {
-    this.hush -= dt; const d = Math.abs(w.x - this.def.x); if (d > 30) return;
-    if (d < 6 && this.hush < 0) { this.hush = 7; this.p.talk = 1.2; this.p.squash(6); w.audio.crow(); }
+    this.quiet -= dt; const d = Math.abs(w.x - this.def.x); if (d > 30) return;
+    if (d < 6 && this.quiet < 0) { this.quiet = 7; this.p.talk = 1.2; this.p.squash(6); w.audio.crow(); }
     this.p.update(dt, { nod: this.p.talk > 0 ? -0.5 : 0, still: w.reduced });
   }
   debug() { return { type: 'Rooster', x: this.def.x }; }

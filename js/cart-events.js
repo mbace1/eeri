@@ -145,7 +145,8 @@ export class Cart {
     if (left < 3) this.v = Math.min(this.v, 3 + left * 3);
     if (!this.air && this.hole(this.x + 0.7)) { this.buf = 0.1; this.v = Math.max(this.v, 7.5); }      // it jumps a hole by itself
     this.x += this.v * dt;
-    this.vy -= G * dt; this.y += this.vy * dt;
+    this.vy -= G * dt; if (this.vy < -2 && this.y < GROUND + 1 && this.hole(this.x)) this.vy = -2;      // nobody lands on a hole: it carries on over
+    this.y += this.vy * dt;
     const top = this.floor(this.x);
     p.justLanded = false;
     if (this.y <= top) {
@@ -198,6 +199,9 @@ export class Cart {
       if (w.mode === 'foot' && !w.riding && p.mercyT <= 0 && near < 0.95 && p.y < this.y + 1.5 && !p.climbing) this.start(p, w);
     } else if (this.state === 'done') {
       if (this.bump) { this.bump = false; w.audio.boing(); w.shake(0.6); w.paper(this.x + 1, this.y + 0.8, 26, 0.8); this.twang = 1; }
+      const f = this.floor(this.x);                                             // he got off while it was in the air: down it comes
+      if (this.y > f) { this.vy = Math.min(this.vy, 0) - G * dt; this.y = Math.max(f, this.y + this.vy * dt); }
+      if (this.y <= f) { this.y = f; this.vy = 0; this.air = 0; }
     } else {
       if (p.cart !== this) { this.state = 'done'; this.v = 0; }                  // the level took him out of it
       if (this.land) { if (this.drops) { this.drops.throw(this.x, this.y + 0.3, 14, this.v * 0.3, 9); w.audio._noise(0.5, 0.12, 620, 0.5); } else w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }

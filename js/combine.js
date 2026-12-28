@@ -49,7 +49,7 @@ function stalkGeo(ear = true) {
 
 export class Harvest {
   constructor(scene, level, def) {
-    this.def = def; this.level = level; this.t = 0; this.cut = 0; this.rows = 0; this.top = 0; this.pourT = 0; this.flow = [0, 0]; this.hush = 0;
+    this.def = def; this.level = level; this.t = 0; this.cut = 0; this.rows = 0; this.top = 0; this.pourT = 0; this.flow = [0, 0]; this.quiet = 0;
     const g = this.group = new THREE.Group(); g.name = 'harvest'; scene.add(g); this.reap = def.c0 !== undefined;
     // ---- the field
     const S = this.stalks = [], rnd = (k) => { const v = Math.sin(k * 91.7 + def.w0) * 4375.5; return v - Math.floor(v); };
@@ -108,9 +108,9 @@ export class Harvest {
       const to = near + (w.reduced ? 0 : Math.sin(T * 1.5 + s.x * 0.55 + s.p * 0.2) * 0.055 + Math.sin(T * 3.7 + s.p) * 0.015);
       s.v += ((to - s.a) * 80 - s.v * 9) * step; s.a += s.v * step; this.lay(k, s);
     });
-    this.mesh.instanceMatrix.needsUpdate = true; this.straw.update(dt); this.hush -= dt;
-    if (fresh) { exc.full = Math.min(1, this.cut / this.stalks.length * 1.04) * (1 - this.rows / ROWS); this.straw.puff(hx, GROUND + 1.1, 1, 0.8); if (fresh % 2) this.straw.puff(exc.x - 2.5, GROUND + 1.4, 1, 0.7); if (this.hush < 0) { this.hush = 0.11; w.audio._noise(0.13, 0.07, 1500 + (this.cut % 5) * 260, 1.4); } }
-    else if (foot && this.hush < 0 && Math.abs(w.player.vx) > 1.5 && X > D.w0 && X < D.w1 + 1 && this.stalks.some((s) => s.c < 0 && Math.abs(s.x - X) < 0.5)) { this.hush = 0.17; w.audio._noise(0.12, 0.03, 2100 + Math.random() * 700, 1.2); }
+    this.mesh.instanceMatrix.needsUpdate = true; this.straw.update(dt); this.quiet -= dt;
+    if (fresh) { exc.full = Math.min(1, this.cut / this.stalks.length * 1.04) * (1 - this.rows / ROWS); this.straw.puff(hx, GROUND + 1.1, 1, 0.8); if (fresh % 2) this.straw.puff(exc.x - 2.5, GROUND + 1.4, 1, 0.7); if (this.quiet < 0) { this.quiet = 0.11; w.audio._noise(0.13, 0.07, 1500 + (this.cut % 5) * 260, 1.4); } }
+    else if (foot && this.quiet < 0 && Math.abs(w.player.vx) > 1.5 && X > D.w0 && X < D.w1 + 1 && this.stalks.some((s) => s.c < 0 && Math.abs(s.x - X) < 0.5)) { this.quiet = 0.17; w.audio._noise(0.12, 0.03, 2100 + Math.random() * 700, 1.2); }
     if (this.reap) this.pour(dt, w, on ? exc : null);
   }
 

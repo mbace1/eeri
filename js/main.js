@@ -825,7 +825,7 @@ async function boot() {
     if (exc?.lights && exc.want) return over(exc.lamp().x + 0.6, exc.lamp().y + 2);
     const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     const field = site.events.find((e) => e.reap && !e.cleared); if (field) return over(field.mid + 1.2, G + 3.7);
-    const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return pile.at;
+    const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return mode !== 'riding' && player.x > pile.def.c0 - 6 ? over(pile.def.c0 + 3, G + 3) : pile.at;      // at the foot of the wall it is the wall
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
     if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
     return null;
@@ -1250,6 +1250,7 @@ async function boot() {
       press: (n) => input.press(n),
       release: (n) => input.release(n),
       setPos: (x, y, cut) => { player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
+      cue: () => cue.id,
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
       // what has happened so far, of the things that happen (js/events.js)
       events: () => {
