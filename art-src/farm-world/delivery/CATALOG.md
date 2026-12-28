@@ -414,3 +414,14 @@ Five complete farm craft robots (1024² RGBA) and five separable plates (1536×1
 - `robots/mower-whole.png`: low red dome with yellow button, two yellow round wheels, left green grass catcher and connected felt grass tuft; removed extraneous construction stripe/rays and detached grass. `mower-parts.png`: six groups, body with top button, circular wheel, grass bag with hinge, connected open/sleep eye pairs, connected green grass puff. Corrected detached eye discs and grass fragments.
 - `robots/crowbot-whole.png`: side-facing friendly sack-head, straw hat, patched blue shirt on wooden cross, straw hands and one wheel. `crowbot-parts.png`: six groups, shirt body, matching right-profile open and closed heads with one visible eye, hat, pointing arm and wheel/pole. Rejected initial front-facing heads and regenerated to match whole.
 - All five parts passed connected-component count and ≥44px gap. Visual comparisons against the corresponding whole checked identity, orientation and pivot placement. No runtime changes.
+
+## L–M: small farm life and hanging craft scenery (28 Dec 2026)
+
+Six 1536×1024 transparent PNG sheets, artist self-QA / pending final owner review. Each named cutout inspected on cyan, all groups separate with actual minimum 44px bounding-box gaps.
+- `life/flying.png`: exactly eight poses, yellow butterfly (two matching right-profile wings-open and folded poses, corrected and packed from a separate generated pair), bee wings up/down, ladybird shut/open wings, blue dragonfly up/down.
+- `life/birds.png`: exactly eight, swallow up/down/sitting, sparrow sitting/up, magpie sitting/up, white dove sitting. Matching body profile, wing pivots.
+- `life/crawling.png`: exactly eight, walking/rolled hedgehog, snail extended and retracted into same orange shell (corrected initial slug mistake), standing/run mouse, stretched/bunched caterpillar.
+- `life/pond.png`: exactly eight, sitting/jumping frog, orange and blue fish, tadpole, flat side-view lily leaf, pink lily blossom, bulrush.
+- `hang/farm-day.png`: six hanging elements, sun, plain white felt cloud (removed incorrect rain drops), kite, swallow, bee, clover; one top suspension loop each.
+- `hang/weather.png`: six hanging elements, grey cloud with three attached blue drops, seven-band rainbow, half sun/cloud, sleeping moon, star, white dandelion; one top loop each.
+No gameplay or runtime changes; actual newly generated images, not procedural craft drawings.
