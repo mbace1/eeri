@@ -57,10 +57,10 @@ export class Hens {
     this.egg = piece('farm_cast', 'egg', 0.34); this.egg.visible = false; scene.add(this.egg); this.et = 9;
   }
   update(dt, w) {
-    const X = w.mode === 'riding' && w.exc ? w.exc.x : w.x;
+    const ride = w.mode === 'riding' && w.exc, X = ride ? w.exc.x : w.x;
     for (const h of this.list) {
       h.calm -= dt; h.peck += dt;
-      if (Math.abs(h.x - X) < 2.1 && w.y < GROUND + 2.6 && h.calm < 0 && h.y === 0) {
+      if (Math.abs(h.x - X) < (ride ? 5.5 : 2.1) && (ride || w.y < GROUND + 2.6) && h.calm < 0 && h.y === 0) {
         // off she goes, away from him, and as far as there is grass
         const s = h.x >= X ? 1 : -1; h.vx = s * rnd(6.5, 8); h.vy = rnd(5.5, 7); h.dir = s; h.calm = 0.75; h.p.talk = 0.9; h.t = 0.9;
         w.audio.cluck(); this.fluff.puff(h.x, GROUND + 0.7, 5, 0.8);

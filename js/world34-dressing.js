@@ -178,25 +178,19 @@ function forestSite(THREE, scene, site) {
     // into a cut clearing around the machine. Root pockets visually underline
     // the two tarp beats without sitting on top of their collision.
     cutout(THREE, root, 'forestTunnel', 8, 6.6, 8.2, -0.97, 0.96);
-    rootPocket(THREE, root, 31, 5.2, false, 1.05);
-    rootPocket(THREE, root, 61, 5.0, true, 0.95);
     cutout(THREE, root, 'forestClearing', 75, 5.9, 7.5, -0.90, 0.98);
   } else if (site === 7) { // 3-2 THE TIMBER LIFT — hoists own the composition
     cutout(THREE, root, 'forestClearing', 8, 5.7, 6.3, -0.94, 0.94);
     // Timber work frames sit BEHIND the real hoist so the moving platforms
     // read like purposeful forestry machinery rather than generic elevators.
     timberFrame(THREE, root, 15, 4.1, 6.0, 5.2, -0.84);
-    rootPocket(THREE, root, 57, 4.8, true, 0.85);
-    cutout(THREE, root, 'forestTunnel', 51, 6.5, 8.2, -0.96, 0.91, true);
     // Final chasm gets a felled-log visual promise before the machine solves it.
     logBeam(THREE, root, 65.5, 3.4, 9.4, -0.89);
   } else { // 3-3 ROOT WORKS — denser clearing / world peak
     cutout(THREE, root, 'forestTunnel', 3, 6.5, 8.4, -0.98, 0.94);
     cutout(THREE, root, 'forestClearing', 49, 5.8, 7.5, -0.92, 0.95);
-    rootPocket(THREE, root, 61, 4.9, true, 1.10);
     // The machine/wall end now sits in an obvious ROOT-CLEARING zone so the
     // familiar crane mechanic no longer reads as a random return to World 1.
-    for (const x of [53, 57]) rootPocket(THREE, root, x, 5.0, x % 2 === 0, 1.0);
     cutout(THREE, root, 'forestClearing', 65, 5.4, 6.1, -0.93, 0.88, true);
   }
   return root;
@@ -281,7 +275,6 @@ function eveningSite(THREE, scene, site) {
     for (const x of [17, 31, 51]) dockSlab(THREE, root, x, 3.8, 8.0, -0.58);
     cutout(THREE, root, 'barriers', 8, 4.3, 2.2, -0.53, 0.98);
     cutout(THREE, root, 'reel', 63, 4.6, 2.6, -0.52, 0.98);
-    cutout(THREE, root, 'worklamp', 84, 5.8, 4.0, -0.50, 1);
     crateStack(THREE, root, 88, 4.4, 4, -0.56);
   } else if (site === 10) { // 4-2 THE LIT SCAFFOLD — warehouse/service decks
     loadingDock(THREE, root, { x0: 3, width: 88, blue: true, bays: 3 });
@@ -290,8 +283,6 @@ function eveningSite(THREE, scene, site) {
     serviceDeck(THREE, root, 18, 7.7, 8.5, -0.51);
     serviceDeck(THREE, root, 34, 10.2, 9.0, -0.51);
     dockSlab(THREE, root, 51, 4.0, 11.0, -0.57);
-    cutout(THREE, root, 'worklamp', 10, 5.9, 4.1, -0.48, 1);
-    cutout(THREE, root, 'worklamp', 52, 6.0, 4.2, -0.48, 1);
     cutout(THREE, root, 'barriers', 89, 4.3, 2.1, -0.49, 0.96);
     crateStack(THREE, root, 79, 4.4, 5, -0.56);
   } else { // 4-3 LAST LIGHTS — gantry owns the finale
@@ -300,8 +291,6 @@ function eveningSite(THREE, scene, site) {
     panel(THREE, root, 72, 26.25, 280, 47.5, 0x0f1f30, -0.72, 0.46);
     dockSlab(THREE, root, 18, 3.9, 13.0, -0.58);
     dockSlab(THREE, root, 36, 3.9, 11.0, -0.58);
-    gantry(THREE, root);
-    cutout(THREE, root, 'worklamp', 45, 5.8, 4.1, -0.24, 1);
     cutout(THREE, root, 'barriers', 94, 4.4, 2.1, -0.23, 0.96);
     crateStack(THREE, root, 50, 4.3, 3, -0.25);
   }

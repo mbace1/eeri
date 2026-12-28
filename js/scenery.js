@@ -132,7 +132,6 @@ export const SCENERY = {
 
     // TRENCH / SERVICE WALL — one built connector and one valve, then
     // negative space around the actual water reads.
-    { prop: 'standpipe', x: 29.6, y: 0, h: 2.15 },
 
     // MIDPOINT — pump hardware sells the treatment plant while the
     // checkpoint stays unobscured in front of it.
@@ -140,21 +139,14 @@ export const SCENERY = {
     { prop: 'buriedPipe', x: 28.0, y: 2.2, s: 0.9, rot: 0.12 },
 
     // BACK HALF — elevated infrastructure frames the pipe/hoist sequences.
-    { prop: 'walkway', x: 57.0, y: 9.6, w: 8.2 },
     { prop: 'pipeStack', x: 69.2, y: 3.55, s: 0.72 },
-    { prop: 'standpipe', x: 76.4, y: 0, h: 2.8 },
 
     // FINAL SCREEN — one large junction, leaving the ride/wall/flag
     // silhouette clear at play height.
-    { prop: 'serviceWall', x: 85.5, y: 0, w: 6.0, h: 2.0 },
-    { prop: 'pipeMouth', x: 87.2, y: 4.95, r: 0.72 },
-    { prop: 'pipeMouth', x: 90.0, y: 4.95, r: 0.72 },
-    { prop: 'valve', x: 93.0, y: 5.35, r: 0.52 },
 
     // …and the pump hall is lit, because it is the one interior read in a
     // world of open trenches.
     { prop: 'lamp', x: 43.1, y: 6.9, r: 7.5, i: 0.2, z: -0.9, colour: '#ffdca8' },
-    { prop: 'lamp', x: 61.0, y: 10.6, r: 6.0, i: 0.16, z: -1.4, colour: '#d8ecff' },
   ],
 
   // WORLD 3 — the forest is lit by gaps in the canopy, so the lamps are
@@ -184,6 +176,10 @@ export const SCENERY = {
     { prop: 'treePine',   x: 71, y: 3.5, h: 7.8, flip: 1 },
     { prop: 'treeSpruce', x: 84, y: 3.5, h: 8.4 },
     { prop: 'treeOak',    x: 97, y: 3.5, h: 7.4, flip: 1 },
+    { prop: 'treeSpruce', x: 112, y: 3.5, h: 8.6 },
+    { prop: 'treeOak',    x: 126, y: 3.5, h: 7.2, flip: 1 },
+    { prop: 'treePine',   x: 158, y: 3.5, h: 8.0 },
+    { prop: 'treeSpruce', x: 183, y: 3.5, h: 8.8 },
 
     { prop: 'lamp', x: 18.0, y: 13.5, r: 13, i: 0.55, z: -22, colour: '#cfe6c8' },
     { prop: 'lamp', x: 52.0, y: 14.0, r: 15, i: 0.5, z: -22, colour: '#cfe6c8' },
@@ -227,6 +223,10 @@ export const SCENERY = {
     { prop: 'setFloodlight', x: 52.0, y: 4, h: 5.2, z: -1.7, flood: 1 },
     { prop: 'setFloodlight', x: 70.5, y: 4, h: 5.2, z: -1.7, flood: 1 },
     { prop: 'setFloodlight', x: 81.6, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 110, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'setFloodlight', x: 128.5, y: 4, h: 5.2, z: -1.7, flood: 1 },
+    { prop: 'lamp', x: 120.0, y: 8.0, r: 9.0, i: 0.35, z: -1.0, colour: '#ffd08a' },
+    { prop: 'lamp', x: 158.0, y: 8.5, r: 9.5, i: 0.4, z: -1.0, colour: '#fff0c8' },
     { prop: 'setGenerator', x: 5.6, y: 4 },
     { prop: 'setCableDrum', x: 35.6, y: 4, rot: 0.4 },
     { prop: 'setGasCart', x: 49.8, y: 4 },

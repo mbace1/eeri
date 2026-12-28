@@ -43,7 +43,7 @@ import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=85';
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
 const HILLS_1 = [[128, 0], [133, 3], [136, 3], [139.5, 1], [144, 4], [146, 4], [153, 0]];
-const GARDEN = [[150, 5], [153, 5], [162, 0]];
+const GARDEN = [[150, 5], [153, 5], [160, 0]];
 const MOUNTAIN = [[151, 8], [153, 8], [164.5, 0]];
 const POND_A = [[130, 0], [134, 2.6], [137, 2.6], [141, 0]];
 const POND_B = [[146, 0], [151, 3.6], [153, 3.6], [158, 0]];
@@ -194,11 +194,11 @@ export const ROOMS = [
       // ── 5 · THE HOUSE ── in at the front door, up the ladder, and out of the
       // window at the top, down the garden
       indoors('house', 133, 149, 13, { way: [GROUND, 9], up: 135.6 }),
-      hopper(139, 146), boltRun(5, 138, 145),
+      hopper(139, 146), boltCol(137, 5, 8), boltRun(5, 139, 142),
       ladder(137, 4, 8), ledge(138, 148, 8),
       robot(141, 147, 'skitter', 9), boltRun(10, 140, 145),
       golden(11, [135]),
-      hill(...GARDEN), boltHill(GARDEN, 153, 158),
+      hill(...GARDEN), boltHill(GARDEN, 153, 158), crates(162, 3),
       flagAt(164.5),
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
@@ -263,12 +263,11 @@ export const ROOMS = [
       machine('crane', 73, [40, 92]),
       crates(68.5, 3),
       boltRun(5, 64, 75),
-      boltRun(6, 66, 75),
+      boltRun(6, 69, 75),
 
       brickWall(80, 84, 4),               // four tiles of brick
       roller(85, 91),
       boltRun(5, 86, 91),
-      boltRun(6, 86, 91),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(93, 'mixer', 2),
@@ -277,7 +276,7 @@ export const ROOMS = [
       // very top, and all the way down the mountain to the flag
       tarp(131, 133, GROUND - 1), boltCol(132, 6, 8),
       girderBeam(135, 140, 7), boltRun(9, 135, 140),
-      ladder(141, 4, 12), girderBeam(142, 150, 12),
+      ladder(141, 4, 12), boltCol(141, 5, 13), girderBeam(142, 150, 12),
       robot(143, 149, 'hopper', 13), boltRun(14, 143, 149),
       golden(15, [146]),
       hill(...MOUNTAIN),
@@ -517,7 +516,7 @@ export const ROOMS = [
       hill(...SAND_A), boltHill(SAND_A, 129, 136),
       tarp(141, 143, GROUND - 1), boltCol(142, 6, 8),
       girderBeam(145, 152, 8), boltRun(10, 146, 151),
-      bucketBot(148, 151),
+      bucketBot(148, 151), crates(146.2, 4),
       golden(11, [151]),
       hill(...SAND_B), boltHill(SAND_B, 156, 158),
       flagAt(166, true),

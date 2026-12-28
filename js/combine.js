@@ -7,6 +7,7 @@
 // The field is worth something on foot as well: it is taller than he is, it parts for
 // him, and it closes behind.
 import * as THREE from 'three';
+import { arrowCard } from './gizmos.js?v=85';
 import { craftMat, craftBox } from './craft.js?v=85';
 import { Truck } from './picker.js?v=85';
 import { Puppet } from './farm-cast.js?v=85';
@@ -52,7 +53,7 @@ export class Harvest {
     const g = this.group = new THREE.Group(); g.name = 'harvest'; scene.add(g); this.reap = def.c0 !== undefined;
     // ---- the field
     const S = this.stalks = [], rnd = (k) => { const v = Math.sin(k * 91.7 + def.w0) * 4375.5; return v - Math.floor(v); };
-    [[-0.95, 2.5, 0.27], [-0.5, 2.25, 0.29], [0.72, 1.3, 0.6]].forEach(([z, h, step], r) => { for (let x = def.w0 + r * 0.13, k = r * 500; x < def.w1 + 1; x += step, k++) S.push({ x: x + (rnd(k) - 0.5) * 0.2, z: z + (rnd(k + 7) - 0.5) * 0.22, h: h * (0.88 + rnd(k + 3) * 0.2), a: 0, v: 0, p: rnd(k + 1) * 6, c: -1 }); });
+    [[-0.95, 2.5, 0.27], [-0.5, 2.25, 0.29], [0.72, 0.85, 0.6]].forEach(([z, h, step], r) => { for (let x = def.w0 + r * 0.13, k = r * 500; x < def.w1 + 1; x += step, k++) S.push({ x: x + (rnd(k) - 0.5) * 0.2, z: z + (rnd(k + 7) - 0.5) * 0.22, h: h * (0.88 + rnd(k + 3) * 0.2), a: 0, v: 0, p: rnd(k + 1) * 6, c: -1 }); });
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.mesh = new THREE.InstancedMesh(stalkGeo(), mat, S.length); this.mesh.frustumCulled = false; this.mesh.castShadow = false; this.mesh.userData.noShadow = true; g.add(this.mesh);
     const stub = new THREE.InstancedMesh(stalkGeo(false), mat, S.length), m = this.m = new THREE.Matrix4(), tint = new THREE.Color(); stub.frustumCulled = false; stub.userData.noShadow = true; g.add(stub);
@@ -79,6 +80,12 @@ export class Harvest {
     const K = this.K = 16, geo = this.band = new THREE.BufferGeometry(), ix = []; geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((K + 1) * 6), 3)); for (let k = 0; k < K; k++) { const a = k * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(ix);
     this.stream = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#f0bd45', side: THREE.DoubleSide })); this.stream.frustumCulled = false; this.stream.userData.noShadow = true; g.add(this.stream); this.stream.visible = false;
     this.fall = new THREE.InstancedMesh(seed, new THREE.MeshLambertMaterial({ color: '#ffe28a' }), 54); this.fall.frustumCulled = false; this.fall.userData.noShadow = true; this.fall.visible = false; g.add(this.fall);
+    // …and over the empty bin a sign: an ear of wheat, and which way it goes
+    const s = this.say = new THREE.Group(); s.position.set(mid, GROUND + 4.5, -0.7); g.add(s);
+    const disc = (r, c, z) => { const o = new THREE.Mesh(new THREE.CircleGeometry(r, 30), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.25 })); o.position.z = z; s.add(o); };
+    disc(1.02, '#8f5930', 0); disc(0.92, '#fff3cf', 0.02);
+    for (const [x, r] of [[-0.42, 0.22], [-0.12, 0], [-0.7, 0.42]]) { const e = new THREE.Mesh(stalkGeo(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); e.scale.setScalar(1.15); e.position.set(x + 0.12, -0.62, 0.06); e.rotation.z = r; s.add(e); }
+    const down = arrowCard(0.95, '#e8922a', '#7a3f12'); down.rotation.z = Math.PI; down.position.set(0.42, 0, 0.1); s.add(down); this.arrow = down;
     this.hen = new Puppet('hen', 1.05); this.hen.g.position.set(mid - 1.2, 0, -0.35); g.add(this.hen.g); this.hen.g.scale.x = -1;
   }
 
@@ -91,6 +98,7 @@ export class Harvest {
   get cleared() { return this.rows >= ROWS; }
   update(dt, w) {
     const D = this.def, X = w.x, end = D.c1 ?? D.w1; if (X < D.w0 - 26 || X > end + 26) return;
+    if (this.say) { const k = this.cleared ? 0 : 1; this.say.scale.setScalar(Math.max(0.001, this.say.scale.x + (k - this.say.scale.x) * Math.min(1, dt * 6))); this.say.visible = this.say.scale.x > 0.02; if (!w.reduced) this.arrow.position.y = Math.sin(this.t * 4) * 0.12; }
     this.t += dt; const T = this.t, exc = w.exc?.suit?.reel ? w.exc : null, on = exc && w.riding && this.reap, hx = on ? exc.x + REEL : -99, step = Math.min(dt, 0.03), foot = w.mode === 'foot' && w.y < GROUND + 1.6; let fresh = 0;
     this.stalks.forEach((s, k) => {
       if (s.c > 0.4) return;

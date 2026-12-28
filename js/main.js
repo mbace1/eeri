@@ -45,6 +45,7 @@ import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.j
 import { WreckingBall } from './hazards.js?v=85';
 import { AudioKit } from './audio.js?v=85';
 import { goldStar } from './gizmos.js?v=85';
+import { buildGate } from './gate.js?v=85';
 import { buildBoard } from './board.js?v=85';
 import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=85';
 import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=85';
@@ -360,6 +361,7 @@ async function boot() {
   });
   const paleWorker = (world) => {
     const k = world === 'groundworks' ? 0.62 : 0;
+    bg.group.visible = k > 0; for (const p of bg.puffs || []) p.visible = k > 0;       // it works on the building site, and nowhere else
     bg.group.traverse((o) => {
       const m = o.isMesh && o.material;
       if (!m?.userData.base) return;
@@ -546,14 +548,7 @@ async function boot() {
     // THE GATE is the WORLD's ending, not a level's (DESIGN §4.2) — Eeri
     // clocking out and walking through — so it is built only where a room
     // declares one, which is the last level of a world.
-    if (def.gate) {
-      for (const dx of [-0.6, 0.6]) {
-        const post = craftBox(0.22, 2.6, 0.22, craftMat(PAL.MACHINE, 'balsa'));
-        post.position.set(def.gate.x + dx, def.gate.y + 1.3, 0); group.add(post);
-      }
-      const bar = craftBox(1.6, 0.26, 0.26, craftMat(PAL.MACHINE_DK, 'balsa'));
-      bar.position.set(def.gate.x, def.gate.y + 2.6, 0); group.add(bar);
-    }
+    const gate = def.gate ? buildGate(group, def.gate.x, def.gate.y) : null;
 
     // bolts: the collectable (3D slow spinners, §6). The model comes through
     // the seam like everything else — and the seam's contract is that the
@@ -648,7 +643,7 @@ async function boot() {
     scene.add(group);
     return {
       def, level, group, bank, buried, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, nap, board, checkpoint, checkpoints, flag, hoists, planks, events,
+      robots, vents, machine, nap, board, checkpoint, checkpoints, flag, gate, hoists, planks, events,
     };
   }
 
@@ -731,15 +726,19 @@ async function boot() {
       d.flag && { x: d.flag.x, r: 4 }, d.gate && { x: d.gate.x, r: 7 }, ...d.checkpoints.map((c) => ({ x: c.x, r: 3 })),
       ...(d.ladders || []).map((l) => ({ x: l.c, r: 2.5 })), ...site.vents.map((v) => ({ x: v.x, r: 2.5 })),
       ...(d.pipes || []).flatMap((q) => [{ x: q.a.c, r: 2.5 }, { x: q.b.c, r: 2.5 }]),
-      ...d.crates.map((c) => ({ x: c.x, r: 3 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
+      ...d.crates.map((c) => ({ x: c.x, r: 2 + c.n * 0.45 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
       ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
-    friends.setLevel(siteIndex, site.level, was.friends, busy);
+    // a friend's box stands on the flat: in a hill it was in to its eyes, among piglets nobody saw it
+    const crowd = d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4 }] : e.type === 'Piglets' ? e.xs.map((x) => ({ x, r: 2.5 })) : []));
+    friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
     // the set belongs to the world and the holes belong to the level: nothing
     // that stands on the ground stands over one
     if (laid !== siteIndex) { diorama.vary(siteIndex % 3); laid = siteIndex; }
+    // …nor does anything hang across what he is looking up at
+    const shown = [...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
     const homes = (site.def.events || []).filter((e) => e.type === 'Indoors');      // …nor inside a house somebody is about to walk into
-    scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5); if (o.name === 'front') { const { x, half } = o.userData; o.visible = !doodles.finds.some(([a, b]) => a < x + half && b > x - half); for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
+    scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5) && !shown.some((x) => Math.abs(x - o.userData.x) < 4.5); if (o.name === 'front') { const { x, half } = o.userData; o.visible = !doodles.finds.some(([a, b]) => a < x + half && b > x - half); for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
     tidy(busy);
     goldenGot = was.gold.length;
     // one he already has is still there to touch, as a ghost of itself
@@ -1670,7 +1669,7 @@ async function boot() {
       else if (pipeHere) cue.set('pipe', over(player.x, player.y + 2.1));
       else if (player.climbing) cue.set('ladder', over(player.x, player.y + 2.1));
       else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
-          && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
+          && Math.abs(player.x - site.flag.x) < 12 && !site.events.some((e) => e.signs && e.was)) cue.set('flag', over(site.flag.x, site.flag.y + (site.flag.big ? 5.4 : 4.2)));
       else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
       else if (shy && player.y > 3) point('friend', over(shy.x, 6.1));
       else if (exc?.asleep && hears() && Math.abs(player.x - exc.x) < 11) point('machine', overExc());
@@ -1989,8 +1988,9 @@ async function boot() {
     // is done. A post across the thing you are being asked to climb into is
     // the first thing a kid cannot read past.
     const jobOn = exc && jobAt() && Math.abs(player.x - exc.x) < 16;
-    diorama.fore?.(jobOn ? 0 : player.climbing || nearLadder ? 0.24 : 1);
+    diorama.fore?.(jobOn ? 0 : player.climbing || nearLadder ? 0.24 : 1, jobOn ? 0 : 1);
 
+    if (!REDUCED) site.gate?.update(dt, site.flag?.raised);
     if (site.flag) {
       const ev = site.flag.update(dt, mode === 'riding' && exc ? exc.x : player.x);
       if (ev === 'phase') audio.clank();
@@ -2269,7 +2269,7 @@ async function boot() {
     if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
     magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
-    cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
+    cue.place(camera, renderer.domElement.getBoundingClientRect(), v3, mode === 'foot' && !player.climbing ? player : null);
 
     renderer.render(scene, camera);
   });

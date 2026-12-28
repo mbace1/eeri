@@ -12,7 +12,7 @@ import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=8
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
-const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [167.5, 1.6], [171.5, 4], [173, 4], [179, 0]];
+const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [168.5, 0]];
 
 export const WORLD5_ROOMS = [
   {
@@ -56,7 +56,7 @@ export const WORLD5_ROOMS = [
 
       // ── 7 · THE MEADOW ── one more bounce, and home over the hills
       sheep(154, 153, 155.5), boltCol(154, 7, 9), golden(11, [154]),
-      hill(...MEADOW), boltHill(MEADOW, 158, 178),
+      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172), crates(175, 4), boltRun(5, 170, 177), boltRun(6, 174, 175),
       flagAt(181.5),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
@@ -87,15 +87,15 @@ export const WORLD5_ROOMS = [
       // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
       checkpoint(60),
       machine('combine', 63.5, [60.5, 97]),
-      harvest(68, 92, 99, 105),
+      harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
       boltRun(5, 99, 105), boltRun(6, 100, 104),
 
       // ── A BREATH ──
-      ...rest(110, 'field', 1),
+      ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      cart(130, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
+      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
       crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
       flagAt(179, true),

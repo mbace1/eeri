@@ -33,7 +33,7 @@ export class Buried {
     const w = rect.c1 - rect.c0 + 1;
     this.list = Array.from({ length: rect.rows }, (_, r) => {
       const g = new THREE.Group(), k = (seed + r) % MAKE.length; MAKE[k](g); g.name = 'buried';
-      const it = { g, r, state: 'in', x: rect.c0 + w / 2 + (r % 2 ? 0.45 : -0.4), y: rect.cy0 + r + 0.45, z: 0.86, tilt: r % 2 ? 0.35 : -0.3, vx: 0, vy: 0 };
+      const it = { g, r, state: 'in', x: rect.c0 + w * [0.26, 0.7, 0.44, 0.8][r % 4], y: rect.cy0 + r + 0.45, z: 0.86, tilt: r % 2 ? 0.35 : -0.3, vx: 0, vy: 0 };
       g.position.set(it.x, it.y, it.z); g.rotation.z += it.tilt; g.rotation.y = -0.25; it.rest = g.rotation.z - it.tilt; parent.add(g); return it;
     });
   }
@@ -41,7 +41,7 @@ export class Buried {
   /** The top row has gone: whatever was in it is loose. */
   out(row, away = -1) {
     const it = this.list.find((o) => o.r === row && o.state === 'in'); if (!it) return null;
-    Object.assign(it, { state: 'fly', vx: away * (2.2 + row * 0.8), vy: 11, vz: 0.5, n: 0 }); return it;
+    Object.assign(it, { state: 'fly', vx: away * (3.2 + row * 2), vy: 11, vz: 0.5, n: 0 }); return it;
   }
 
   update(dt, armed, reduced) {

@@ -178,7 +178,7 @@ export const WORLD34_ROOMS = [
 
       // 5 · THE GIANT TREE ── in between the roots. There is a way up inside it,
       // and a door at the top, out on to a branch
-      indoors('tree', 134, 149, 15, { way: [GROUND, 11] }),
+      indoors('tree', 134, 149, 15, { way: [GROUND, 11], up: 135.4 }),
       tarp(137, 138, GROUND - 1), boltCol(137, 6, 8),
       ledge(140, 148, 7), robot(141, 144, 'hopper', 8), boltRun(9, 140, 144),
       ladder(145, 8, 10), ledge(146, 148, 10), boltRun(12, 146, 148),
@@ -252,7 +252,7 @@ export const WORLD34_ROOMS = [
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(98, 'hedgehog', 3), fox(100.5, 109.6, 121),
 
-      lorry(127, 146), boltRun(7, 132, 143),
+      lorry(127, 146), boltRun(7, 132, 143), crown(133.5, 8.6, 1.9), crown(141, 8.6, 1.9),
       golden(8, [137]),
 
       // 6 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
@@ -324,11 +324,11 @@ export const WORLD34_ROOMS = [
       // 5 · THE DEPOT ── in under the shelves, up in the goods lift, along the
       // belt, and out over the roof of the loading bay
       indoors('shed', 133, 151, 13, { way: [GROUND, 9], up: 134.9 }),
-      roller(140, 148), boltRun(5, 140, 146),
+      roller(140, 148), boltCol(136, 5, 8), boltCol(137, 6, 8),
       hoist(136, 137, GROUND, 8, 4), ledge(138, 140, 8), belt(141, 146, 8, 1), ledge(147, 150, 8), boltRun(10, 139, 146),
       golden(11, [148]),
-      hill(...RAMP), boltHill(RAMP, 154, 158),
-      flagAt(165),
+      hill(...RAMP), boltHill(RAMP, 154, 158), crates(164, 3),
+      flagAt(166.8),
 
       shot(10, 26, { z: 36, y: 3.2, lead: 2.6 }),
       shot(26, 50, { z: 34, y: 3.2, lead: 2.8 }),

@@ -72,9 +72,10 @@ export class Crates {
       b.vy -= 24 * dt;
       p.x += b.vx * dt; p.y += b.vy * dt; p.z = Math.max(-0.5, Math.min(0.5, p.z + b.vz * dt));   // on the table: past its edge they fell down the front of the soil
       b.g.rotation.x += b.sx * dt; b.g.rotation.z += b.sz * dt;
-      // a heap of earth in the way is a wall: it bounces off (it went in, had no floor there, and fell out of the bottom of the world)
-      if (w.level.groundTop(p.x, 9) + S / 2 > p.y + 0.9) { p.x -= b.vx * dt * 1.5; b.vx *= -0.45; }
-      const floor = Math.max(0, w.level.groundTop(p.x, 9)) + S / 2;
+      // a heap of earth in the way is a wall: it bounces off. And the floor is looked for from
+      // the box, not from over his head: under a deck it found the deck, and fell for ever
+      if (p.y > 4 && w.level.solidCell(Math.floor(p.x), Math.floor(p.y))) { p.x -= b.vx * dt * 1.5; b.vx *= -0.45; }
+      const floor = Math.max(0, w.level.groundTop(p.x, p.y + 0.35)) + S / 2;
       if (p.y < floor && b.vy < 0 && p.y > floor - 1) { p.y = floor; b.vy *= -0.42; b.vx *= 0.6; b.vz *= 0.5; b.sx *= 0.4; b.sz *= 0.4; b.down = true; }
       // a box that has landed lies down on the nearest side, not on a corner
       if (b.down) for (const k of ['x', 'z']) { const q = Math.PI / 2; b.g.rotation[k] += (Math.round(b.g.rotation[k] / q) * q - b.g.rotation[k]) * Math.min(1, dt * 11); }

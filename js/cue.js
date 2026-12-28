@@ -154,7 +154,7 @@ export class Cue {
 
   /** Once a frame, after the camera has moved. `stage` is the picture's own
    *  rectangle on the page, `ndc` a scratch vector. */
-  place(camera, stage, ndc) {
+  place(camera, stage, ndc, him = null) {
     const el = this.el, at = this.at;
     el.classList.toggle('at', !!at);
     if (!at) {
@@ -167,9 +167,15 @@ export class Cue {
     const wy = stage.top + (1 - ndc.y) / 2 * stage.height;
     const w = el.offsetWidth, h = el.offsetHeight, m = 10;
     const lo = stage.left + w / 2 + m, hi = stage.right - w / 2 - m;
-    const x = Math.max(lo, Math.min(hi, wx));
+    let x = Math.max(lo, Math.min(hi, wx));
     // clear of the HUD at the top, and never down over the pad
     const y = Math.max(stage.top + 96 + h, Math.min(stage.bottom - m, wy));
+    // and never over him: it steps to the side, and its tail goes on pointing
+    if (him) {
+      ndc.set(him.x, him.y + 0.9, 0).project(camera);
+      const px = stage.left + (ndc.x + 1) / 2 * stage.width, py = stage.top + (1 - ndc.y) / 2 * stage.height, clear = w / 2 + 30;
+      if (Math.abs(x - px) < clear && y > py - 44 && y - h < py + 44) { const s = px > (lo + hi) / 2 ? -1 : 1; x = Math.max(lo, Math.min(hi, px + s * (clear + 8))); }
+    }
     el.classList.toggle('off-l', wx < stage.left - 4);
     el.classList.toggle('off-r', wx > stage.right + 4);
     // ease along with the camera, but land at once when it is a new cue

@@ -38,8 +38,8 @@ import { mix } from './palette.js?v=85';
 // the right tint without this table knowing it exists.
 export const MOOD = {
   groundworks: null,
-  pipeworks: { far: '#c8d4e4', near: '#fff6e6', amount: 0.5 },
-  grove: { far: '#9fb8c9', near: '#fff2d8', amount: 0.7 },
+  pipeworks: { far: '#c8d4e4', near: '#fff6e6', amount: 0.25 },
+  grove: { far: '#9fb8c9', near: '#fff2d8', amount: 0.35 },
   // The night shift is the whole reason this exists: far lanes go deep and
   // cold so that a work lamp has something to be brighter THAN.
   farm: null,

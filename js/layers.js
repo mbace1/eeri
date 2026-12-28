@@ -609,7 +609,7 @@ function backgroundEvents(scene, world) {
     stack.position.y = 1.7; g.add(stack);
     const wheel = new THREE.Mesh(new THREE.CircleGeometry(0.5, 10), M(T(PAL.MACHINE_DK, LAYER_TINT.FAR)));
     wheel.position.set(0, 3.6, 0.01); g.add(wheel);
-    const puff = new THREE.Mesh(new THREE.CircleGeometry(1, 12),
+    const puff = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
       M(T(PAL.CLOUD, LAYER_TINT.FAR), { transparent: true, opacity: 0 }));
     puff.position.set(0, 4.3, 0.02); puff.scale.setScalar(0.2); g.add(puff);
     g.position.set(46, 3.2, LAYER_Z.FAR + 0.25);
@@ -647,34 +647,6 @@ function backgroundEvents(scene, world) {
     moment = { x: 45, radius: 18 };
   }
 
-  // nightshift — a floodlight sweeps the depot's dark silhouette. The one
-  // explicit "silhouette beat" example PHASING names, and the clearest
-  // payoff for MOOD.nightshift's cold-far/warm-near split (light.js): a
-  // warm beam is only dramatic against a scene already read as dark.
-  if (world === 'nightshift') {
-    const g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.9), M(T(PAL.DARK, LAYER_TINT.FAR)));
-    base.position.set(0, 4.6, 0); g.add(base);
-    // pivoted at its OWN bottom edge (the geometry is shifted, not the
-    // mesh), sitting at the floodlight's y, so rotating the mesh sweeps
-    // the beam through the base rather than around the screen's origin
-    // a real cone of light: thin at the lamp, wide and gone at the far end. It was
-    // a plank (owner, 2026-12-27: "the background spot light thing doesn't work")
-    const c = document.createElement('canvas'), N = 128; c.width = c.height = N;
-    const k2 = c.getContext('2d'), img = k2.createImageData(N, N);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = 1 - y / (N - 1), e = Math.max(0, 1 - Math.abs(x / (N - 1) - 0.5) / (0.03 + 0.44 * v)), o = (y * N + x) * 4; img.data.set([255, 226, 168, 255 * e * e * (3 - 2 * e) * (1 - v) ** 1.3 * 0.75], o); }
-    k2.putImageData(img, 0, 0);
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 14),
-      M('#ffffff', { map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    beam.geometry.translate(0, 7, 0);
-    beam.position.set(0, 4.6, 0.01);
-    g.add(beam);
-    g.position.set(50, 0, LAYER_Z.FAR + 0.25);
-    scene.add(g);
-    events.push({ kind: 'sweep', obj: g, beam, angle: 0 });
-    moment = { x: 50, radius: 12 };
-  }
-
   return {
     // every event's meshes belong to whichever world mounted them — see
     // buildLayers().dispose. `e.obj` is always the top GROUP a world adds
@@ -705,7 +677,7 @@ function backgroundEvents(scene, world) {
           const k = e.phase < e.hold ? rel : Math.max(0, 1 - (e.phase - e.hold) / (1 - e.hold));
           e.puff.scale.setScalar(0.2 + k * 1.6);
           e.puff.material.opacity = k * 0.55;
-          e.puff.position.y += dt * 0.3 * (e.phase < e.hold + 0.05 ? 1 : 0);
+          e.puff.position.y = 4.3 + k * 0.9;
         } else if (e.kind === 'bird') {
           e.obj.position.x += e.speed * e.dir * dt;
           if (e.obj.position.x > e.x1) e.dir = -1;
@@ -778,11 +750,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // what stands and hangs close to the lens is laid again for every level, or three
   // levels running have the same barrier at the same place (js/front.js)
   let front = null, over = null;
-  const strike = () => { for (const q of [front, over?.group]) if (q) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); const k = foreMeshes.indexOf(o); if (k >= 0) foreMeshes.splice(k, 1); } }); } };
+  const strike = () => { for (const q of [front?.group, over?.group]) if (q) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); const k = foreMeshes.indexOf(o); if (k >= 0) foreMeshes.splice(k, 1); } }); } };
   const vary = (n) => {
     strike();
     front = frontRow(scene, world, FORE_OCC_Z, n); over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x), n);
-    over.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
+    over.group.traverse((o) => { if (o.isMesh) { o.userData.pulled = true; foreMeshes.push(o); } });
   };
   vary(0);
   if (fore) {
@@ -798,7 +770,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // night world costs one assignment per lane. LAMPS are additive quads
   // placed from the same scenery rows every other prop comes from, which
   // is the whole point: a light now has an (x, y) an editor can drag.
-  applyMood(world, mounted);
+  // not on the sky: it turned blue paper to navy, and white clouds to dirty grey. The night keeps it
+  applyMood(world, world === 'nightshift' ? mounted : mounted.filter((m) => m.position.z > -40));
   const lamps = [];
   const artMade = [];
   const setMade = [];
@@ -867,14 +840,14 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // and this repo has written down what happens when one number lives in
     // two files. Eased, because a foreground that snaps is a glitch.
     vary,
-    fore: (k) => {
+    fore: (k, high = k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;
-        m.material.opacity += (k - m.material.opacity) * 0.14;
+        m.material.opacity += ((m.userData.pulled ? high : k) - m.material.opacity) * 0.14;       // what hangs on cords is pulled up instead (js/front.js)
       }
     },
     update: (dt, who) => {
-      over.update(dt, who, reduced);
+      over.update(dt, who, reduced); if (!reduced) front.update(dt, who);
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
       fore?.update(dt);

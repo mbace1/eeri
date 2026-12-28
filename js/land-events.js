@@ -268,6 +268,13 @@ const KIND = {
     },
     inside(C, g, s) {
       const c = '#f3b93a', X = within(C, s, this, { c: '#2f4468', tex: 'ribs' }), box = ['#e3b77c', '#d98a4a', '#5aa0d0', '#e0604c', '#7cc063'];
+      // the ones along the floor are real, and jump when somebody runs by
+      this.parcels = [];
+      for (let x = s.a + 5.4, k = 0; x < s.b - 2.4; x += 1.75, k++) {
+        const q = new THREE.Group(), w = 0.86 + (k % 2) * 0.16, hh = 0.62 + (k % 3) * 0.14; g.add(q);
+        const b0 = craftBox(w, hh, 0.5, M(box[(k * 2) % 5], 'card')); b0.position.y = hh / 2; const t0 = craftBox(0.17, hh + 0.02, 0.52, M('#fffaf0', 'card')); t0.position.y = hh / 2; q.add(b0, t0);
+        const y = GROUND + 0.04, a = (k % 2 ? 1 : -1) * 0.03; q.position.set(x, y, -0.52); q.rotation.z = a; this.parcels.push({ g: q, x, y, a, s: k % 2 ? 1 : -1, t: -1 });
+      }
       for (let y = GROUND + 0.3, q = 0; y < s.top - 1.6; y += 2.1, q++) {
         if (q) C.beam(s.a, y - 0.08, s.b, y - 0.08, { t: 0.2, d: 0.5, z: -0.72, c: '#7f8fb0' });
         for (let x = s.a + 0.9, k = 0; x < s.b - 0.7; x += 1.25, k++) if ((k * 7 + q * 3) % 5) {
@@ -358,6 +365,11 @@ export class Indoors {
     const d = this.def, p = w.player, inn = p.x > d.c0 + 0.1 && p.x < d.c1 + 0.9 && p.y < d.top - 0.2;
     if (inn && !this.was) w.audio._noise?.(0.25, 0.05, 900, 0.4);
     this.was = inn; this.k += ((inn ? 1 : 0) - this.k) * Math.min(1, dt * (w.reduced ? 60 : 9));
+    if (inn && this.kind.parcels) for (const b of this.kind.parcels) {
+      if (b.t < 0 && p.y < GROUND + 2 && Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1) { b.t = 0; if (!w.reduced) w.audio._blip?.(170 + (b.x % 3) * 40, 0.09, 'triangle', 0.12, 1.5); }
+      if (b.t < 0) continue; b.t += dt; const u = Math.min(1, b.t / 0.42), up = w.reduced ? 0 : Math.sin(u * Math.PI);
+      b.g.position.y = b.y + up * 0.62; b.g.rotation.z = b.a + up * 0.3 * b.s; b.g.scale.y = 1 + (u > 0.85 ? -Math.sin((u - 0.85) / 0.15 * Math.PI) * 0.14 : 0); if (b.t > 1.1) b.t = -1;
+    }
     if (this.kind.saw && !w.reduced) this.kind.saw.rotation.z -= dt * 1.4;
     if (inn && !w.reduced) { this.t = (this.t || 0) + dt; this.signs.forEach((q, k) => { const u = Math.max(0, Math.sin(this.t * 4 - k * 0.8)) * 0.16, { a, r } = q.userData; a.position.x = -Math.sin(r) * u; a.position.y = Math.cos(r) * u; }); }
     const a = 1 - this.k; this.front.visible = a > 0.02;
