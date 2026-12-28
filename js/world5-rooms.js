@@ -37,7 +37,7 @@ export const WORLD5_ROOMS = [
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),
-      indoors('farmhouse', 64, 80, 13, { way: [GROUND, 9] }), athome(75.6, 'grandma'),
+      indoors('farmhouse', 64, 80, 13, { way: [GROUND, 9], up: 66.4 }), athome(75.6, 'grandma'),
       boltRun(5, 65, 67), boltRun(5, 70, 73), boltRun(6, 70, 73), boltRun(7, 70, 73), boltRun(5, 77, 78), boltRun(6, 77, 78),
       ladder(68, 4, 8), ledge(69, 79, 8),
       robot(72, 78, 'skitter', 9), boltRun(10, 70, 77), golden(11, [66]), blueprint(12, 74),

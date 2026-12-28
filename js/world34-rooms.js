@@ -257,7 +257,7 @@ export const WORLD34_ROOMS = [
 
       // 6 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
       // him up to the loft
-      indoors('mill', 155, 177, 13, { way: [GROUND, 9] }),
+      indoors('mill', 155, 177, 13, { way: [GROUND, 9], up: 166.8 }),
       belt(158, 164, GROUND - 1, 1), hazard(162, 'saw'), boltRun(5, 157, 159),
       chips(168.5, 9), girderBeam(170, 176, 8), boltRun(10, 171, 175),
       robot(171, 175, 'hopper', 9),
@@ -323,7 +323,7 @@ export const WORLD34_ROOMS = [
 
       // 5 · THE DEPOT ── in under the shelves, up in the goods lift, along the
       // belt, and out over the roof of the loading bay
-      indoors('shed', 133, 151, 13, { way: [GROUND, 9] }),
+      indoors('shed', 133, 151, 13, { way: [GROUND, 9], up: 134.9 }),
       roller(140, 148), boltRun(5, 140, 146),
       hoist(136, 137, GROUND, 8, 4), ledge(138, 140, 8), belt(141, 146, 8, 1), ledge(147, 150, 8), boltRun(10, 139, 146),
       golden(11, [148]),

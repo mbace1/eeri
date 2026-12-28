@@ -193,7 +193,7 @@ export const ROOMS = [
 
       // ── 5 · THE HOUSE ── in at the front door, up the ladder, and out of the
       // window at the top, down the garden
-      indoors('house', 133, 149, 13, { way: [GROUND, 9] }),
+      indoors('house', 133, 149, 13, { way: [GROUND, 9], up: 135.6 }),
       hopper(139, 146), boltRun(5, 138, 145),
       ladder(137, 4, 8), ledge(138, 148, 8),
       robot(141, 147, 'skitter', 9), boltRun(10, 140, 145),
@@ -430,7 +430,7 @@ export const ROOMS = [
       ...rest(93, 'crab', 0),
 
       // ── 5 · THE PUMPING STATION ── indoors, and up through it on what bursts
-      indoors('pump', 132, 150, 15, { way: [GROUND, 11] }),
+      indoors('pump', 132, 150, 15, { way: [GROUND, 11], up: 134.6 }),
       spout(136.5, 8), boltCol(136, 6, 7),
       girderBeam(138, 141, 7), boltRun(9, 138, 139),
       spout(140.5, 11, 8), boltCol(140, 10, 10),

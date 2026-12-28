@@ -53,7 +53,7 @@ export const boltHill = (pts, c0, c1, up = 1.3, step = 1) => {
 // `way` in and out are the floors of the two doors (null: no door on that side).
 // What is in it is put there by the room, with the same ledges and ladders as ever.
 export const DOOR = 3;
-export const indoors = (kind, c0, c1, top, { way = [GROUND, GROUND], tall = 0 } = {}) => ({
+export const indoors = (kind, c0, c1, top, { way = [GROUND, GROUND], tall = 0, up = null } = {}) => ({
   kind: 'indoors', c0, c1,
   stamp: (g) => {
     const wall = (c, door) => { for (let cy = GROUND; cy < top; cy++) if (door === null || cy < door || cy >= door + DOOR) g[H - 1 - cy][c] = WALL_CHAR; };
@@ -61,7 +61,7 @@ export const indoors = (kind, c0, c1, top, { way = [GROUND, GROUND], tall = 0 } 
     for (let c = c0; c <= c1; c++) if (top < H) g[H - 1 - top][c] = WALL_CHAR;
   },
   event: {
-    type: 'Indoors', kind, c0, c1, top, way, tall, asks: [c0, c1], busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 2 },
+    type: 'Indoors', kind, c0, c1, top, way, tall, up, asks: [c0, c1], busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 2 },
     check: (r, solidAt, note) => {
       for (const [c, d, s] of [[c0, way[0], -1], [c1, way[1], 1]]) {
         if (d === null) continue;

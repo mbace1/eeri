@@ -44,7 +44,7 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     const off = await p.evaluate(() => [...document.querySelectorAll('#maker .head button, #maker .shelves button, #maker .tray button, #maker .foot button, #makerSwipe .exit')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5; }).length);
     ok('and none of it is off the glass', off === 0, String(off));
     const shelves = await p.evaluate(() => [0, 1, 2, 3].map((k) => { document.querySelector(`#maker .shelf[data-k="${k}"]`).click(); const s = [...document.querySelectorAll('#maker .tray span')]; return { n: s.filter((e) => e.textContent && !/^p_/.test(e.textContent)).length, cut: s.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) }; }));
-    ok('four shelves of cards, each with a word', shelves.map((s) => s.n).join() === '12,12,9,12', JSON.stringify(shelves));
+    ok('four shelves of cards, each with a word', shelves.map((s) => s.n).join() === '12,12,12,12', JSON.stringify(shelves));
     ok('no card word is cut off', shelves.every((s) => !s.cut.length), JSON.stringify(shelves));
     // …and on an upright iPad, a small phone, and a low one held sideways
     for (const [width, height] of [[768, 1024], [375, 667], [667, 375], [740, 360]]) {

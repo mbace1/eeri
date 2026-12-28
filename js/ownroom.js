@@ -19,6 +19,8 @@ import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=85';
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
 import { lights, button, bulbs, garden } from './world4-parts.js?v=85';
 import { toss } from './play-parts.js?v=85';
+import { zip, boltZip } from './zip-parts.js?v=85';
+import { bear, fox } from './forest-parts.js?v=85';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -90,11 +92,15 @@ export const PIECES = {
   G: { id: 'shed', make: (s) => [indoors('shed', s, s + 6, 10), roller(s + 1, s + 5), boltArc(5, s + 1, s + 5, 2), tall(s, 42)] },
   H: { id: 'feller', one: 'ride', make: (s) => [machine('skidder', s + 1.5, [s, s + 7]), stand(s + 4, s + 6), wide(s)] },
   I: { id: 'washer', one: 'ride', make: (s) => [machine('washer', s + 0.4, [s - 1, s + 0.8]), ducks(s + 3, s + 6, [[s + 4, 5]]), boltRun(8, s + 4, s + 5), wide(s)] },
+  // …and the three that came with 19.7: a tummy to bounce on, a wire to ride, a fox to find
+  J: { id: 'bear', make: (s) => [bear(s + 4), boltCol(s + 4, 7, 9), golden(11, [s + 4]), wide(s)] },
+  K: { id: 'wire', make: (s) => [ladder(s, GROUND, 8), ledge(s + 1, s + 2, 8), zip(s + 2, 9, s + 6.8, GROUND), boltZip(s + 2, 9, s + 6.8, GROUND, s + 3, s + 5), boltRun(5, s + 1, s + 2), tall(s)] },
+  L: { id: 'fox', make: (s) => [fox(s + 1.2, s + 4, s + 6.6), boltRun(5, s + 1, s + 6)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
 // four shelves on the table: what happens, who is there, up and down and inside,
 // and where he goes
-export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGHI'], [...'bc9d1e32gfa', EMPTY]];
+export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGHIJKL'], [...'bc9d1e32gfa', EMPTY]];
 export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --
