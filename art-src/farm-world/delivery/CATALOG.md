@@ -425,3 +425,17 @@ Six 1536×1024 transparent PNG sheets, artist self-QA / pending final owner revi
 - `hang/farm-day.png`: six hanging elements, sun, plain white felt cloud (removed incorrect rain drops), kite, swallow, bee, clover; one top suspension loop each.
 - `hang/weather.png`: six hanging elements, grey cloud with three attached blue drops, seven-band rainbow, half sun/cloud, sleeping moon, star, white dandelion; one top loop each.
 No gameplay or runtime changes; actual newly generated images, not procedural craft drawings.
+
+## N: repeatable farm ground edges and strata (28 Dec 2026)
+
+Nine new PNGs, artist self-QA / pending final owner review. All actual generated papercraft. Transparent edge strips 2048×512 except tall wheat 2048×1024; only hill-layers is opaque RGB 2048×1024. Cropped generated material at matching lateral phases, no stretched fake material or painted-over geometry. Two copies of each placed side-by-side and visually inspected at gameplay scale. Trimmed the final few soft bottom pixels from furrows/vegetables/mud to maintain a straight opaque floor contact.
+- Grass: felt fringe with clover and daisies, full-width bottom-aligned.
+- Stubble: regenerated as short CUT stalks, no ripe wheat ears. Dense repeating golden chopped straw.
+- Tall wheat: regenerated as continuous overlapping paper ears (no gaps between bundles).
+- Furrows: six shallow rounded corrugated mounds with evenly spaced sprouts; corrected double sprout seam and deep soil cross-section.
+- Vegetables: patch of cabbage, carrot foliage with buried roots, leeks, lettuce; corrected exposed orange roots and deep strata.
+- Mud: flat felt brown puddle silhouette, two attached bubbles, no layers/rivets.
+- Pond: three layered paper wave bands, lily leaves.
+- Stone: grey/ochre torn-card stone rows, moss along top. Minor texture join visible at extreme close zoom, no silhouette gap.
+- Hill: opaque full-bleed green/olive/brown/ochre card cross-section with no white sky or objects; phase seam resolved using a mirrored crop of the actual generated wave material, first/last column identical.
+No runtime integration or edits to original art.
