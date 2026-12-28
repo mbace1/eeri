@@ -11,7 +11,8 @@ module.exports = async ({ open, ok }) => {
         X().group.traverse((q) => { if (!q.isMesh || q === X().shadow) return; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld); y = Math.min(y, b.min.y - X().y); right = Math.max(right, b.max.x - X().x); });
         return [+y.toFixed(2), +right.toFixed(1)];
       };
-      __eeri.debug.setPos(X().x - 0.6, 4.02); play([], 20); o.asleep = low()[0];
+      o.asleep = 0; for (let k = 0; k < 30; k++) { play([], 22); o.asleep = Math.min(o.asleep, low()[0]); }      // …all the way round its swing
+      __eeri.debug.setPos(X().x - 0.6, 4.02); play([], 20); o.asleep = Math.min(o.asleep, low()[0]);
       play(['action'], 3); play([], 90); o.mode = __eeri.mode(); o.low = low()[0]; o.reach = low()[1];
       const k = P.kid.group.getWorldPosition(P.kid.group.position.clone()); o.dx = +(k.x - X().x).toFixed(2); o.dy = +(k.y - X().y).toFixed(2);
       const w = X().n.wheels.children, was = w.map((q) => q.rotation.z), x = X().x; play(['right'], 40); if (Math.abs(X().x - x) < 0.3) play(['left'], 60); o.moved = +(X().x - x).toFixed(2); o.turned = w.length && w.every((q, i) => q.rotation.z !== was[i]);

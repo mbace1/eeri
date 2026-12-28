@@ -31,7 +31,7 @@ export class Baler extends Truck {
     this.animate(dt, this.vx, Infinity, 2.2);
     for (const w of this.n.wheels.children) w.rotation.z -= this.vx * dt / w.userData.r;
     // the claw goes where the job wants it, and hangs over the bonnet when there is none
-    const nap = !this.manned && !this.to && this.grip < 0.5, tx = this.to ? this.to.x - this.x : nap ? REACH - 0.5 : REACH, ty = this.to ? this.to.y - this.y : (nap ? 1.9 : this.grip > 0.5 ? 4.75 : 3.3) + Math.sin(this.t * 2.2) * 0.05, k = Math.min(1, dt * (this.to ? 9 : 5));
+    const nap = !this.manned && !this.to && this.grip < 0.5, tx = this.to ? this.to.x - this.x : nap ? REACH - 0.5 : REACH, ty = this.to ? this.to.y - this.y : (nap ? 2.2 : this.grip > 0.5 ? 4.75 : 3.3) + Math.sin(this.t * 2.2) * 0.05, k = Math.min(1, dt * (this.to ? 9 : 5));
     c.x += (tx - c.x) * k; c.y += (ty - c.y) * k;
     this.shut += (this.grip - this.shut) * Math.min(1, dt * 14);
     const [px, py] = A.pivot, dx = c.x - px, dy = c.y - py, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);

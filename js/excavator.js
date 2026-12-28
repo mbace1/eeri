@@ -202,7 +202,9 @@ export class Excavator {
     const ph = this.t * 0.62;
     this.boomTarget = 0.5 + Math.sin(ph) * 0.42;      // low = bucket in the dirt
     this.stickTarget = -1.2 + Math.sin(ph + 0.9) * 0.34;
-    if (this.kind === 'skidder') this.boomTarget = Math.max(0.33, this.boomTarget);      // a saw head hangs lower than a bucket: not into the ground
+    // a saw head hangs lower than a bucket: the lower the arm, the further out it holds it, and never into the ground
+    if (this.kind === 'pump') this.boomTarget = Math.max(0.16, this.boomTarget);
+    if (this.kind === 'skidder') { this.boomTarget = Math.max(0.33, this.boomTarget); this.stickTarget = Math.max(-0.82 - (this.boomTarget - 0.33) * 2.2, this.stickTarget); }
     if (this.waits) { this.boomTarget = 0.86; this.stickTarget = -1.05; }
     if (this.asleep) this.doze();
     this.vx = 0;
