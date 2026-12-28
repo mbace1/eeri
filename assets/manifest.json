@@ -26,6 +26,13 @@
         "confused"
       ]
     },
+    "ade": {
+      "file": "3d/ade_v1.glb",
+      "status": "live",
+      "rig": "skinned",
+      "height": 1.61,
+      "_note": "The second player: Eeri's build and skeleton, her own head, hair and clothes. Made by art-src/tools/build-ade.py from the look the owner picked. No clips: js/acting.js poses the bones."
+    },
     "excavator": {
       "file": "3d/ride/excavator.glb",
       "status": "placeholder",
