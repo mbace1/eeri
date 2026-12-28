@@ -23,21 +23,21 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=93';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=94';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, daySky, dropCatcher } from './stage.js?v=93';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=93';
-import { getLayerTexture } from './assets.js?v=93';
-import { buildGroundworksDressing } from './world1-dressing.js?v=93';
-import { buildPipeworksDressing } from './world2-dressing.js?v=93';
-import { craftMat, craftBox } from './craft.js?v=93';
-import { placeScenery } from './scenery.js?v=93';
-import { Street, crowded } from './street.js?v=93';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=93';
-import { applyMood, buildLamp, flicker } from './light.js?v=93';
-import { hangings } from './paper.js?v=93';
-import { frontRow, overhead } from './front.js?v=93';
-import { stepBack } from './quiet.js?v=93';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=94';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=94';
+import { getLayerTexture } from './assets.js?v=94';
+import { buildGroundworksDressing } from './world1-dressing.js?v=94';
+import { buildPipeworksDressing } from './world2-dressing.js?v=94';
+import { craftMat, craftBox } from './craft.js?v=94';
+import { placeScenery } from './scenery.js?v=94';
+import { Street, crowded } from './street.js?v=94';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=94';
+import { applyMood, buildLamp, flicker } from './light.js?v=94';
+import { hangings } from './paper.js?v=94';
+import { frontRow, overhead } from './front.js?v=94';
+import { stepBack } from './quiet.js?v=94';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -717,6 +717,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
   // PNG through the same seam, and drawSky stays as its code placeholder
+  strikeSet();
   const liveSky = await getLayerTexture(world, 'sky');
   const sky = mountLayer(scene, LAYER_RECTS.sky,
     liveSky || paintCanvas({ ...LAYER_RECTS.sky, tint: 0, draw: drawSky }),

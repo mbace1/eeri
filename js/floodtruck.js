@@ -7,8 +7,8 @@
 // Near something that is asleep the lamp leans toward it by itself, a little. A
 // child who is roughly right is right.
 import * as THREE from 'three';
-import { mix } from './palette.js?v=93';
-import { Truck } from './picker.js?v=93';
+import { mix } from './palette.js?v=94';
+import { Truck } from './picker.js?v=94';
 
 export const BEAM = { up: 1.05, down: -1.12, speed: 0.95, wide: 0.15, long: 17 };
 export class FloodTruck extends Truck {

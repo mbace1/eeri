@@ -90,6 +90,9 @@ srv.listen(0, '127.0.0.1', async () => {
     // level with no golden bolts cannot put up a third of a building.
     ok(`${name} carries bolts to count (${before.ofBolts})`, before.ofBolts > 0, JSON.stringify(before));
     ok(`${name} carries its three golden bolts`, before.ofGolden === 3, JSON.stringify(before));
+    // the building site is a morning, a day and an evening (js/stage.js), and nowhere else is yet
+    const hour = await page.evaluate(() => [window.__eeri.debug.world(), window.__eeri.debug.hour()]);
+    ok(`${name} has its own time of day (${hour[1]})`, hour[1] === (hour[0] === 'groundworks' ? ['morning', 'day', 'evening'][at % 3] : 'day'), hour.join(' '));
 
     // On the gated level, seed the building's FULL reading before the bot
     // reaches the gate — see the header. Read the real banked figure first

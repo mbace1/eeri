@@ -1,5 +1,11 @@
 # EERI — versions
 
+## v20.5 — Morning, day and evening
+
+- **The building site has three times of day.** Its first level is a morning, the second a day and
+  the third an evening, with a pink sky and orange light. The other worlds wait for a yes.
+- **Bolts are clean hexagonal nuts.** The old shape was chewed at the edges.
+
 ## v20.4 — A more colourful set
 
 - **The ground is layers of craft paper now**, a different set in every world: stripes, stitches,

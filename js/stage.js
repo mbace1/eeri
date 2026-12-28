@@ -80,8 +80,12 @@ export class Stage {
     this.setHigh(PIN ? PIN === 'high' : remembered() !== 'low');
   }
 
-  setWorld(world) {
-    const [sun, k, sky, floor, fill] = LIGHT[world] || LIGHT.groundworks;
+  setWorld(world, hour = 'day') {
+    const h = HOURS[world]?.[hour], hue = h?.lanes || COLOUR[world] || COLOUR.groundworks;
+    this.hour = h ? hour : 'day';
+    for (const { own, name } of sheets) hang(own, name, hue);
+    for (const own of skies) { own.uHour.value = h ? 1 : 0; h?.sky.forEach((c, i) => own.uBand.value[i].set(...c)); }
+    const [sun, k, sky, floor, fill] = h?.light || LIGHT[world] || LIGHT.groundworks;
     this.sun.color.set(sun); this.sun.intensity = k;
     this.hemi.color.set(sky); this.hemi.groundColor.set(floor); this.hemi.intensity = fill;
     for (const s of this.spots) s.visible = world === 'nightshift';
@@ -195,14 +199,40 @@ const COLOUR = {
 // THE CLOUDS ARE COTTON, and cotton in the sun is white: photographed, they were grey. What
 // has no colour of its own in a day sky is lifted; the blue stays what it was.
 export function daySky(planes) {
+  const own = { uHour: { value: 0 }, uBand: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } }; skies.push(own);
   for (const { material: m } of planes) {
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, own); sh.fragmentShader = `uniform float uHour; uniform vec3 uBand[4];\n${sh.fragmentShader}`.replace('#include <map_fragment>', `#include <map_fragment>
       float most = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), least = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
       float plain = 1.0 - smoothstep( 0.2, 0.36, ( most - least ) / max( most, 0.001 ) );
-      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.985, 0.95 ) * sqrt( most ), plain );`); };
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.985, 0.95 ) * sqrt( most ), plain );
+      float high = clamp( ( vMapUv.y - 0.18 ) / 0.5, 0.0, 1.0 ), ink = dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) );
+      vec3 band = high > 0.5 ? mix( uBand[1], uBand[2], high * 2.0 - 1.0 ) : mix( uBand[0], uBand[1], high * 2.0 );
+      diffuseColor.rgb = mix( diffuseColor.rgb, mix( band * ( 0.8 + 0.6 * ink ), uBand[3] * ( 0.55 + 0.5 * ink ), plain ), uHour );`); };
     m.customProgramCacheKey = () => 'daysky'; m.needsUpdate = true;
   }
 }
+
+// ---- THE HOUR ------------------------------------------------------------------
+// Three levels of one world were three walks along one picture. Now they are a morning, a
+// day and an evening (owner, 2026-12-28: "only some worlds"; the building site is first).
+// Nothing is repainted: the sky is printed over in three bands from its foot to its top,
+// the lanes are dyed again and the sun changes colour. A world that is not here has one hour.
+// sky: [foot, middle, top, clouds]
+const HOURS = {
+  groundworks: {
+    morning: { light: ['#fff2c8', 2.9, '#dff0f4', '#d8b48a', 1.6], sky: [[1, 0.86, 0.62], [0.62, 0.83, 0.86], [0.32, 0.68, 0.86], [1, 0.95, 0.86]],
+      lanes: { near: [1.6, 0], mid: [1.5, 0.02, '#fff0c4'], far: [1.4, 0.06, '#ffc98e'], skyline: [1.1, 0.3, '#ffd0b4'], sky: '#cfeee6' } },
+    evening: { light: ['#ffb878', 3.1, '#d9b4e6', '#c98870', 1.5], sky: [[1, 0.62, 0.26], [0.86, 0.3, 0.34], [0.2, 0.16, 0.52], [1, 0.72, 0.62]],
+      lanes: { near: [1.7, 0, '#ffdcc0'], mid: [1.6, 0.02, '#ffc890'], far: [1.4, 0.14, '#ff9a6a'], skyline: [1.2, 0.42, '#d07ab0'], sky: '#f08a78' } },
+  },
+};
+const LEVEL_HOUR = ['morning', 'day', 'evening'];
+/** What time it is in level `k` (0, 1, 2) of a world. */
+export const hourOf = (world, k) => (HOURS[world] && LEVEL_HOUR[k]) || 'day';
+let sheets = [], skies = [];
+/** A new set is being hung: forget the old one's sheets. */
+export function strikeSet() { sheets = []; skies = []; }
+function hang(own, name, hue) { own.uHue.value.set(hue[name][0], hue[name][1]); own.uDye.value.set(hue[name][2] || '#ffffff'); own.uSky.value.set(hue.sky); }
 
 /** Turn a painted lane's planes into sheets of cut paper. */
 export function paperLane(scene, name, planes, rect, world) {
@@ -210,7 +240,6 @@ export function paperLane(scene, name, planes, rect, world) {
   if (!s) return [];
   const extra = [];
   const hue = COLOUR[world] || COLOUR.groundworks;
-  const sky = new THREE.Color(hue.sky);
   const night = world === 'nightshift' ? 0.45 : 1;
   for (const mesh of planes) {
     const w = mesh.geometry.parameters.width, h = mesh.geometry.parameters.height;
@@ -218,9 +247,10 @@ export function paperLane(scene, name, planes, rect, world) {
     const own = {
       uDrop: { value: new THREE.Vector2(-s.drop / w, (s.drop * 1.1) / h) },
       uEdge: { value: new THREE.Vector2(-s.edge / w, s.edge / h) },
-      uHue: { value: new THREE.Vector2(hue[name][0], hue[name][1]) }, uDye: { value: new THREE.Color(hue[name][2] || '#ffffff') }, uSky: { value: sky },
+      uHue: { value: new THREE.Vector2() }, uDye: { value: new THREE.Color() }, uSky: { value: new THREE.Color() },
       uSheet: { value: new THREE.Vector3(s.shade, s.rim * night, s.blur) },
     };
+    hang(own, name, hue); sheets.push({ own, name });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, own);
       sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`

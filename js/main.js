@@ -9,64 +9,64 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=93';
-import { Input, PadInput, pads } from './input.js?v=93';
-import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=93';
-import { Level, ROOMS, LAB } from './level.js?v=93';
+import { PAL, LAYER_Z } from './palette.js?v=94';
+import { Input, PadInput, pads } from './input.js?v=94';
+import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=94';
+import { Level, ROOMS, LAB } from './level.js?v=94';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=93';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=93';
-import { Camera } from './camera.js?v=93';
-import { buildKidModel, Kid, Player } from './kid.js?v=93';
-import { Excavator } from './excavator.js?v=93';
-import { Crane } from './crane.js?v=93';
-import { Cue } from './cue.js?v=93';
-import { Stage } from './stage.js?v=93';
-import { Magic } from './magic.js?v=93';
-import { Magical } from './rules.js?v=93';
-import { Ball } from './ball.js?v=93';
-import { Buried } from './buried.js?v=93';
-import { EVENTS } from './world-events.js?v=93';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=93';
-import { Nap } from './sleep.js?v=93';
-import { Picker } from './picker.js?v=93';
-import { FloodTruck } from './floodtruck.js?v=93';
-import { buildHayModel, overgrown } from './farm-cast.js?v=93';
-import { Washer } from './washer.js?v=93';
-import { Combine } from './combine.js?v=93';
-import { Baler } from './baler.js?v=93';
-import { Mixer } from './mixer.js?v=93';
-import { CraneTruck } from './cranetruck.js?v=93';
-import { TowerCrane } from './towercrane.js?v=93';
-import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=93';
-import { SawBench, SteamVent } from './robots.js?v=93';
-import { buildJourney } from './journey.js?v=93';
-import { Folk } from './folk.js?v=93';
-import { Hoist } from './hoist.js?v=93';
-import { Plank } from './plank.js?v=93';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=93';
-import { WreckingBall } from './hazards.js?v=93';
-import { AudioKit } from './audio.js?v=93';
-import { goldStar } from './gizmos.js?v=93';
-import { buildGate } from './gate.js?v=93';
-import { buildBoard } from './board.js?v=93';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=93';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=93';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=93';
-import { FXPool, attach as attachFX } from './fx.js?v=93';
-import { t as tr } from './lang.js?v=93';
-import { showIntro } from './intro.js?v=93';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=93';
-import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=93';
-import { save } from './save.js?v=93';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=93';
-import { Doodles } from './doodles.js?v=93';
-import { padCard, padCardOpen } from './padcard.js?v=93';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=93';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=93';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=93';
+} from './pieces.js?v=94';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=94';
+import { Camera } from './camera.js?v=94';
+import { buildKidModel, Kid, Player } from './kid.js?v=94';
+import { Excavator } from './excavator.js?v=94';
+import { Crane } from './crane.js?v=94';
+import { Cue } from './cue.js?v=94';
+import { Stage, hourOf } from './stage.js?v=94';
+import { Magic } from './magic.js?v=94';
+import { Magical } from './rules.js?v=94';
+import { Ball } from './ball.js?v=94';
+import { Buried } from './buried.js?v=94';
+import { EVENTS } from './world-events.js?v=94';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=94';
+import { Nap } from './sleep.js?v=94';
+import { Picker } from './picker.js?v=94';
+import { FloodTruck } from './floodtruck.js?v=94';
+import { buildHayModel, overgrown } from './farm-cast.js?v=94';
+import { Washer } from './washer.js?v=94';
+import { Combine } from './combine.js?v=94';
+import { Baler } from './baler.js?v=94';
+import { Mixer } from './mixer.js?v=94';
+import { CraneTruck } from './cranetruck.js?v=94';
+import { TowerCrane } from './towercrane.js?v=94';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=94';
+import { SawBench, SteamVent } from './robots.js?v=94';
+import { buildJourney } from './journey.js?v=94';
+import { Folk } from './folk.js?v=94';
+import { Hoist } from './hoist.js?v=94';
+import { Plank } from './plank.js?v=94';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=94';
+import { WreckingBall } from './hazards.js?v=94';
+import { AudioKit } from './audio.js?v=94';
+import { goldStar } from './gizmos.js?v=94';
+import { buildGate } from './gate.js?v=94';
+import { buildBoard } from './board.js?v=94';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=94';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=94';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=94';
+import { FXPool, attach as attachFX } from './fx.js?v=94';
+import { t as tr } from './lang.js?v=94';
+import { showIntro } from './intro.js?v=94';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=94';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=94';
+import { save } from './save.js?v=94';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=94';
+import { Doodles } from './doodles.js?v=94';
+import { padCard, padCardOpen } from './padcard.js?v=94';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=94';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=94';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=94';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -414,8 +414,14 @@ async function boot() {
     });
   }
 
-  const boltGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.12, 6);
-  const hubGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.14, 6);
+  // A BOLT IS A NUT: six flat sides, a round hole, and a chamfer for the light to run along.
+  // The model of it had been cut down to so few faces that it came out chewed (v20.5).
+  const boltGeo = (() => {
+    const s = new THREE.Shape(), hole = new THREE.Path();
+    for (let k = 0; k < 6; k++) s[k ? 'lineTo' : 'moveTo'](Math.cos(k * Math.PI / 3) * 0.29, Math.sin(k * Math.PI / 3) * 0.29);
+    s.closePath(); hole.absarc(0, 0, 0.13, 0, Math.PI * 2, true); s.holes.push(hole);
+    return new THREE.ExtrudeGeometry(s, { depth: 0.09, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 1, curveSegments: 8 }).translate(0, 0, -0.045);
+  })();
 
   const SITES = [...ROOMS, LAB, null];           // the last one is his: see OWN
   const PLAY = playOrder(SHOWN);            // every dressed room, in the order he meets them
@@ -581,11 +587,7 @@ async function boot() {
     // other. A bolt is a PICKUP: origin at its centre, cloned per cell.
     const boltModel = (await getModel('bolt', () => {
       const g = new THREE.Group();
-      const m1 = craftMat(PAL.MACHINE, 'balsa', { transparent: true });
-      const m2 = craftMat(PAL.MACHINE_DK, 'balsa', { transparent: true });
-      const nut = new THREE.Mesh(boltGeo, m1); nut.rotation.x = Math.PI / 2;
-      const hub = new THREE.Mesh(hubGeo, m2); hub.rotation.x = Math.PI / 2;
-      g.add(nut, hub);
+      g.add(new THREE.Mesh(boltGeo, new THREE.MeshLambertMaterial({ color: PAL.MACHINE })));
       return { root: g };
     })).root;
     const bolts = level.boltCells.map((cell, bi) => {
@@ -602,7 +604,7 @@ async function boot() {
         // gold with a shine that runs over it as it turns.
         const lamb = new THREE.MeshPhongMaterial({ color: '#ffc21f', emissive: '#d98200', emissiveIntensity: 0.55,
           specular: '#fff3b8', shininess: 26, flatShading: true, transparent: true });
-        if (o.material.map) o.material = lamb;
+        o.material = lamb;
       });
       g.position.set(cell.x, cell.y, 0);
       g.baseY = cell.y; g.phase = bi * 0.7; g.state = 'up'; g.popT = 0;
@@ -764,6 +766,7 @@ async function boot() {
     // that stands on the ground stands over one
     diorama.lay(d);
     if (laid !== siteIndex) { diorama.vary(siteIndex % 3); laid = siteIndex; }
+    stage.setWorld(diorama.world, real(siteIndex) ? hourOf(diorama.world, siteIndex % 3) : 'day');       // morning, day, evening
     // …nor does anything hang across what he is looking up at
     const shown = [...(d.ladders || []).filter((l) => l.cy1 > 9).map((l) => l.c + 0.5), ...site.hoists.map((h) => h.x), ...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'timber' ? [e.c0] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
     const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })));      // …nor inside a house somebody is about to walk into
@@ -1429,6 +1432,7 @@ async function boot() {
       job: () => jobAt(),
       fold: () => magic.fold(),            // lay the scenery flat and let it open again
       // what one frame costs to draw, shadows included
+      hour: () => stage.hour,
       cost: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, high: stage.high }),
       robots: () => site.robots.map((r) => ({
         x: +r.x.toFixed(2), y: +r.y.toFixed(2), h: r.h, kind: r.kind,

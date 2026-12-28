@@ -1,6 +1,6 @@
 // EERI: THE WIRE. From the top of a level to the end of it, hanging from a handle.
 // Data only: node imports this to prove the rooms. What it looks like is js/zip-events.js.
-import { H } from './parts.js?v=93';
+import { H } from './parts.js?v=94';
 
 export const HANG = 1.98;                       // from the wire down to his boots
 /** how high the wire is at `x`: a straight line, and a little slack in it */
