@@ -25,7 +25,7 @@
 import * as THREE from 'three';
 import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=95';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow } from './distance.js?v=95';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=95';
 import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=95';
 import { buildSetBuilders, disposeSet } from './setpieces.js?v=95';
 import { getLayerTexture } from './assets.js?v=95';
@@ -742,6 +742,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     mounted.push(...planes);
     const clear = paperLane(scene, name, planes, rect, world);
     glass.push(...clear);
+    if (FOLLOW[name]) planes.forEach(trim);           // …the two nearest are cut up by js/street.js
     // THE SET GOES ON. The levels are half as long again as the sheets were painted
     // for (v18.2), so each one is hung a second time, turned over, edge to edge with
     // itself: a mirrored join is a join nobody sees.
@@ -759,7 +760,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   }
   // …and the sheets in between, which nobody painted: they are cut here (js/distance.js)
   for (const name of Object.keys(LANES)) {
-    const m = paperRow(world, name); deep.hang(name, m); mounted.push(m); paperLane(scene, name, [m], null, world);
+    const m = paperRow(world, name); deep.hang(name, m); mounted.push(m); paperLane(scene, name, [m], null, world); trim(m);
     if (name === 'hedge' || name === 'tufts') walls.push({ name: 'mid', sheets: [m] });
   }
   const before = new Set(scene.children), events = backgroundEvents(scene, world);

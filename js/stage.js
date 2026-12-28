@@ -264,6 +264,16 @@ export function paperLane(scene, name, planes, rect, world) {
       uSheet: { value: new THREE.Vector3(s.shade, s.rim * night, s.blur) },
     };
     hang(own, name, hue); sheets.push({ own, name });
+    // the ones that are cut here have their edges and shadows drawn in already: one look at the picture is enough
+    if (LANES[name]) {
+      mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, own);
+        sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec3 uSheet;\n${sh.fragmentShader}`.replace('#include <map_fragment>', `
+          vec4 ink = texture2D( map, vMapUv, uSheet.z ); if ( ink.a < 0.004 ) discard;
+          diffuseColor *= vec4( mix( ink.rgb * uDye, uSky, uHue.y ), ink.a );`);
+      };
+      mat.customProgramCacheKey = () => 'cut'; mat.needsUpdate = true; continue;
+    }
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, own);
       sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`

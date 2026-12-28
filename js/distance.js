@@ -139,6 +139,27 @@ export function paperRow(world, name) {
   return m;
 }
 
+/** Cut a sheet to what is on it. A lane is a rectangle a hundred tiles long and most of it is
+ *  nothing, and nothing costs as much to draw as a tree does: these are the biggest things on
+ *  the screen, one behind another (v20.6: eleven lanes cut out cost less than five whole ones). */
+export function trim(mesh) {
+  const { width: w, height: h } = mesh.geometry.parameters, img = mesh.material.map?.image; if (!img?.width) return;
+  const cols = Math.round(w), rows = Math.round(h * 2), K = 4, c = document.createElement('canvas'); c.width = cols * K; c.height = rows * K;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+  const a = g.getImageData(0, 0, c.width, c.height).data, top = [], foot = [];
+  for (let x = 0; x < cols; x++) { let hi = -1, lo = -1; for (let y = 0; y < c.height; y++) for (let k = 0; k < K; k++) if (a[(y * c.width + x * K + k) * 4 + 3] > 1) { if (hi < 0) hi = y; lo = y; break; } top.push(hi < 0 ? -1 : Math.floor(hi / K)); foot.push(Math.ceil((lo + 1) / K)); }
+  // a shadow falls a little way off the thing it is the shadow of: one column and one tile more, all round
+  const round = [-1, 0, 1], full = mesh.geometry.attributes.uv, n = Math.round(full.getX(1)), pos = [], uv = [], nor = [], idx = [], W = w * n;
+  for (let t = 0; t < n; t++) for (let x = 0; x < cols; x++) {
+    const near = round.map((d) => (x + d + cols) % cols).filter((k) => top[k] >= 0); if (!near.length) continue;
+    const hi = Math.max(0, Math.min(...near.map((k) => top[k])) - 2) / rows, lo = Math.min(rows, Math.max(...near.map((k) => foot[k])) + 2) / rows, at = pos.length / 3;
+    for (const [q, v] of [[0, hi], [1, hi], [0, lo], [1, lo]]) { const u = t + (x + q) / cols; pos.push(u * w - W / 2, h / 2 - v * h, 0); uv.push(u, 1 - v); nor.push(0, 0, 1); }
+    idx.push(at, at + 2, at + 1, at + 1, at + 2, at + 3);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
+  geo.parameters = mesh.geometry.parameters; mesh.geometry.dispose(); mesh.geometry = geo;
+}
+
 /** Everything that travels with the lens. */
 export class Distance {
   constructor(scene) { this.scene = scene; this.groups = {}; this.own = []; this.t = 0; this.x = 0; }
