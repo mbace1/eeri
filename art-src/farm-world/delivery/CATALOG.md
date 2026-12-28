@@ -263,3 +263,18 @@ Forest animal pack Q01 — artist self-QA, pending final owner review (28 Decemb
 - `animals/badger-parts.png` — matching head states, tail-root pin and heap of earth.
 
 Artist self-QA art delivery only, as authorized by owner. No runtime, animation rig, scene integration or gameplay claims; all original files preserved.
+
+## Fifth brief kickoff / farm level 3 (28 Dec 2026)
+
+Owner-authorized artist self-QA delivery. Revised brief at 35da295 requests 378 named paths including four retired; this batch adds 12 active requested paths (174 of 374 active, 174 of 378 listed), plus the existing revised tree-feller reference. The six-world order and Ade direction follow PROMPTS-5 and the current BRIEF.
+
+- `ade/looks.png` — RGB 2172×724, four equal-height toy figures (existing Eeri identity and three variants of Ade) against light grey; reviewed at 100 px. **Awaiting Mikael's selection of the canonical look; no additional Ade model references promoted until he chooses.** This contact sheet includes options, not three separate characters.
+- `works/barn-build.png` — 1536×1024 RGBA, six separated groups: frame, left/right wall panels, roof + ropes, door, round loft window. Match panel/frame registration in runtime; visual references, not a literal pixel decomposition.
+- `works/haylift-parts.png` — 1536×1024 RGBA, five groups in reading order (beam, pulley, rope, platform, counterweight). Brass pin, flat standing floor and rope ends.
+- `works/sail-basket.png` — 1024×1024 RGBA, one standalone wicker basket with two ropes and brass hanging hook; corrected first rejected attached-windmill image. True clear central opening.
+- `works/crates.png` — 1536×1024 RGBA, six crate groups in reading order: red apples, green apples, empty, spilled, blank label, eyes. Slightly visible opening lip on crates; flat façade reads at gameplay scale.
+- `works/balloon-parts.png` — 1536×1024 RGBA, nine pieces ordered envelope, basket, four ropes, two bags, flame. Cloth stitching and readable contours.
+- `works/windmill-whole.png` — 1024×1536 RGBA close playable windmill matching distant established mill design; balcony, round window, four cream lattice sails, central brass pivot. `works/windmill-parts.png` — 1536×1024, four isolated components (tower, rotor, green door, flour sack). Repacked rotor to better match whole dimensions; align hub to brass pin and fit door during game assembly.
+- `works/haywagon-whole.png` — 1024² RGBA, two red wheels and papercraft yarn-straw bed, side view. `works/haywagon-parts.png` — 1536×1024 RGBA three groups: wheel-less body with two brass axle markers, one spoked wheel, hay heap; resized pieces proportionally to match wheel and bed widths.
+- `inside/barn-wall.png` — 1536² RGB barn planks/beams, horizontally tiled twice and visually inspected. `inside/barn-things.png` — 1536×1024 RGBA, exactly eight grouped props in order: ladder, shelf, bales, collar, lantern, rounded pitchfork, coiled rope, swallow nest.
+- All sheets inspected composited against cyan, with ≥40px main group bbox separation and alpha cleanup for haze; target dimensions checked. No runtime alterations or physical device/rig pass claimed. All original art retained.
