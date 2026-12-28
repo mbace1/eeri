@@ -309,6 +309,7 @@ export class Actor {
     } else this.since += dt;
     if (at.edge !== this.wasEdge) { this.wasEdge = at.edge; if (state === 'idle') this.since = 0; }
     const snap = this.choose(state, t, speed, at, dt);
+    if (this.holds && !this.act && this.hurtT <= 0 && (state === 'idle' || state === 'run' || state === 'air')) this.aim_({ as: 14, ao: 5, ae: 44, ai: 16, bs: 18, bo: 5, be: 44, bi: 16, yaw: 8, twist: 0 }, state === 'air' ? 0.8 : 0.9);      // in a box: hands on the sides of it
     // the springs: small steps, so a slow phone gets the same boy as a fast one
     for (let left = dt; left > 1e-5; left -= 1 / 120) {
       const h = min(left, 1 / 120);
@@ -349,9 +350,10 @@ export class Actor {
     const o = r.getWorldPosition(V()), yaw = r.getWorldQuaternion(Q()), inv = yaw.clone().invert();
     const face = yaw.clone().multiply(q.setFromAxisAngle(Y, -M * G('yaw') * RAD)).clone();
     const body = face.clone().multiply(q.setFromAxisAngle(Z, M * G('roll') * RAD)).multiply(q.setFromAxisAngle(X, (G('pitch') + over) * RAD));
+    const mid = over ? 0.34 : 0, oz = over * RAD;            // …about the middle of him, big head and all
+    this.wearAt = { hip: m.hip, y: m.hip - G('drop') + mid * (1 - cos(oz)), z: G('shift') - mid * sin(oz), yaw: -M * G('yaw') * 0.22, roll: M * G('roll') * 0.6, tip: G('pitch') + over + clamp(G('lean'), -30, 40) * 0.35 };      // js/costumes.js
     const hips = this.b.Hips, w = (x, y, z, f = face) => V().set(x, y, z).applyQuaternion(f);
     // hips: where they are, and the whole of him turned about them
-    const mid = over ? 0.34 : 0, oz = over * RAD;            // …about the middle of him, big head and all
     const h = o.clone().add(w(0, m.hip - G('drop') + mid * (1 - cos(oz)), G('shift') - mid * sin(oz)));
     hips.position.copy(hips.parent.worldToLocal(h.clone())); hips.updateWorldMatrix(false, true);
     this.turn(hips, body.clone().multiply(inv));

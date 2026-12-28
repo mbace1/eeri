@@ -9,7 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=103';
+import { GIFT, COSTUMES } from './costume-parts.js?v=104';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=104';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
@@ -49,5 +50,16 @@ export const save = {
   level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, seen: !!s.lv[i] }; },
   /** golden bolts found across one world: what its building is made of */
   worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },
+  // ---- the prize machine (js/prize-events.js). Every bolt he picks up is money as well, on a
+  // second visit too; what he has found in a level is a different number and never goes down.
+  purse() { return Number.isInteger(s.purse) ? s.purse : (s.purse = Math.min(GIFT, this.total('bolts'))); },
+  earn(n = 1) { s.purse = this.purse() + n; write(); },
+  spend(n) { if (this.purse() < n) return false; s.purse -= n; write(); return true; },
+  /** what he has won, in the order he won it */
+  dress: () => list(s.dress).filter((n) => COSTUMES.includes(n)),
+  gotDress(n) { s.dress = list(s.dress); if (!s.dress.includes(n)) { s.dress.push(n); write(); } },
+  /** what they have on: 0 is Eeri, 1 is Ade */
+  worn(k) { const n = list(s.worn)[k]; return this.dress().includes(n) ? n : null; },
+  wear(k, n) { s.worn = [this.worn(0), this.worn(1)]; s.worn[k] = n; write(); },
   total(k) { return Object.keys(s.lv).reduce((n, i) => n + (k === 'bolts' ? this.level(i).bolts : this.level(i)[k].length), 0); },
 };

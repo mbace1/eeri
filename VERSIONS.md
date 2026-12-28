@@ -1,5 +1,20 @@
 # EERI — versions
 
+## v21.5 — Dressing up
+
+- **Bolts buy something now.** Every level has a prize machine, up on the hill in its calm stretch. He
+  jumps on the big button, fifty bolts go in, it rattles, and a capsule flies over and opens: a
+  cardboard costume.
+- **Twenty-four of them**: a digger, a cow, a steam train, a fox, a barn, a duck, a tractor, a moose, a
+  boat and more. He wears it round his middle, like a car made out of a box. The heads nod, the
+  tails wag, the wheels go round, and he holds on to the sides.
+- A costume takes the first three bumps for him, with a strip of tape for each. Then it falls off,
+  and the next flag puts it right again.
+- Ade can win and wear them too. What one of them wins belongs to both.
+- What he wears stays on in the next level and the next day. The pause menu has a "dress up" row to
+  change it, with an empty place for each one still to win.
+- Bolts he collected before this version count, up to 300. A level's own count never goes down.
+
 ## v21.4 — Something to build
 
 - **The first level ends with building a house.** Half a house stands there with three big red nails

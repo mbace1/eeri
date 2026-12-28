@@ -9,12 +9,13 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=103';
+import { PAL } from './palette.js?v=104';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=103';
-import { muddy } from './mud.js?v=103';
-import { Actor } from './acting.js?v=103';
+import { outlineShell, rimLight } from './craft.js?v=104';
+import { muddy } from './mud.js?v=104';
+import { Wear } from './costumes.js?v=104';
+import { Actor } from './acting.js?v=104';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -156,7 +157,7 @@ export class Kid {
 
     if (asset.skinned && Actor.fits(asset.root)) {
       this.actor = new Actor(asset.root, matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-      asset.root.rotation.y = SKIN_YAW; this.mud = muddy(asset.root);
+      asset.root.rotation.y = SKIN_YAW; this.mud = muddy(asset.root); this.wear = new Wear(this);
     }
     // remember rest offsets so a GLB with its own base positions poses right
     this.baseBodyY = this.n.body ? this.n.body.position.y : 0;
@@ -224,7 +225,7 @@ export class Kid {
     if (this.actor) {
       const at = this.at || (this.at = { x: 0, y: 0 });
       at.face = state === 'ride' || state === 'mount' ? 1 : this.face;
-      return this.actor.update(state, t, speed, at);
+      this.actor.holds = !!this.wear?.holds; const r = this.actor.update(state, t, speed, at); this.wear?.update(state, at); return r;
     }
 
     const n = this.n;
@@ -398,6 +399,7 @@ export class Player {
   // knocked back by a hazard: the cost is never death (ART_BRIEF hazards)
   struck(fromX) {
     if (this.mercyT > 0) return false;
+    if (this.kid?.wear?.bump(fromX > this.x === (this.kid.face > 0) ? -1 : 1)) { this.mercyT = 1.3; this.calm = false; return true; }      // the box takes it (js/costumes.js)
     this.mercyT = 1.3; this.calm = false;
     this.vx = (this.x < fromX ? -1 : 1) * 7.5;
     this.vy = 7;

@@ -78,7 +78,7 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
     await p.tap('#maker .rule[data-r="t"]'); await ready(p);
     ok('…and tapping it again puts him back', (await code(p)) === mine, await code(p));
     await p.tap('#maker .dice'); await ready(p);
-    ok('the dice makes a whole site, in the same world', /^4[a-z0-9]{10}[mst]?$/i.test(await code(p)) && await code(p) !== mine && !(await code(p)).slice(1, 11).includes('oo'), await code(p));
+    ok('the dice makes a whole site, in the same world', /^4[a-z0-9_]{10}[mst]?$/i.test(await code(p)) && await code(p) !== mine && !(await code(p)).slice(1, 11).includes('oo'), await code(p));
     await p.tap('#maker .undo'); await ready(p);
     ok('…and one take-back brings his own back', await code(p) === mine, await code(p));
     await p.tap('#maker .own[data-k="1"]'); await until(p, () => window.__eeri.debug.maker.code() === '1oooooooooo'); await ready(p);

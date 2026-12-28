@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=103';
+import { cutMat, craftMat } from './craft.js?v=104';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -47,7 +47,9 @@ const NIGHT = { belfry: [8, 752, 375, 289], bell: [1230, 752, 131, 174], cloud: 
 const RAISING = { beam: [878, 8, 810, 279], chain: [815, 8, 55, 293], face: [8, 1046, 810, 215], half: [8, 8, 799, 1030], hook: [1696, 8, 159, 278], spread: [826, 1046, 334, 177] };
 // a village up in the trees, off art-src/tools/build-treetop.py
 const TREETOP = { bucket: [8, 1003, 288, 389], house: [8, 8, 721, 987], hut: [1343, 8, 573, 501], shelf: [478, 1003, 440, 212], tower: [737, 8, 598, 977], wheel: [304, 1003, 166, 249] };
-const SHEET = { raise: [RAISING, 2048, 1280], treetop: [TREETOP, 2048, 1536], nightout: [NIGHT, 2048, 1280], harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// what they dress up as, off art-src/tools/build-costumes.py
+const DRESSES = { badgerBody: [656, 661, 195, 146], badgerHead: [859, 661, 163, 145], badgerTail: [489, 967, 110, 102], barn: [776, 273, 203, 183], bearBody: [1518, 483, 196, 151], bearHead: [653, 820, 143, 134], bearTail: [996, 967, 64, 63], boat: [338, 820, 307, 136], chest: [1460, 8, 204, 210], coach: [326, 661, 322, 147], cowBody: [1030, 661, 201, 144], cowGift: [210, 661, 108, 149], cowHead: [8, 820, 167, 139], cowTail: [949, 483, 100, 159], digger: [8, 273, 236, 202], dogBody: [1239, 661, 201, 144], dogHead: [804, 820, 157, 133], dogTail: [969, 820, 126, 133], duckBody: [363, 483, 201, 165], duckHead: [987, 273, 177, 180], duckTail: [1253, 820, 129, 126], engine: [1448, 661, 330, 143], engineBig: [1068, 967, 55, 57], engineRod: [1243, 967, 145, 25], foxBody: [1390, 820, 195, 119], foxHead: [183, 820, 147, 138], foxTail: [1881, 8, 137, 207], goatBody: [1722, 483, 203, 151], goatHead: [422, 273, 167, 198], goatTail: [392, 967, 89, 103], hareBody: [1782, 820, 175, 112], hareHead: [1786, 661, 195, 141], hareTail: [8, 967, 96, 112], henBody: [1172, 273, 209, 174], henHead: [597, 273, 171, 186], henTail: [1103, 820, 142, 130], horseBody: [1672, 8, 201, 209], horseGift: [112, 967, 157, 108], horseHead: [764, 483, 177, 162], horseTail: [908, 8, 147, 216], mooseBody: [1315, 483, 195, 151], mooseHead: [572, 483, 184, 162], mooseTail: [607, 967, 86, 101], mower: [1057, 483, 250, 154], mowerEyes: [1131, 967, 104, 55], mowerWheel: [277, 967, 107, 107], pigBody: [625, 8, 275, 219], pigHead: [8, 483, 204, 170], pigTail: [701, 967, 119, 82], roosterBody: [8, 661, 194, 151], roosterHead: [252, 273, 162, 201], roosterTail: [1063, 8, 185, 214], sheepBody: [8, 8, 339, 257], sheepHead: [1719, 273, 208, 171], sheepTail: [828, 967, 88, 68], squirrelBody: [1593, 820, 181, 118], squirrelHead: [220, 483, 135, 166], squirrelTail: [1256, 8, 196, 211], tank: [1389, 273, 322, 173], tankWheel: [924, 967, 64, 66], tractor: [355, 8, 262, 236] };
+const SHEET = { costumes: [DRESSES, 2048, 1280], raise: [RAISING, 2048, 1280], treetop: [TREETOP, 2048, 1536], nightout: [NIGHT, 2048, 1280], harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** a part of a picture under a name of its own: [from the left, from the top, wide, tall] in its own pixels */
 export const part = (sheet, name, as, [x, y, w, h]) => { const T = SHEET[sheet][0], q = T[name]; T[as] ??= [q[0] + x, q[1] + y, w, h]; return as; };
@@ -75,7 +77,7 @@ export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
 /** where a piece is on its sheet, as shares of it: left, top, wide and tall, and in pixels */
 export const pieceRect = (sheet, name) => { const [T, W, H] = SHEET[sheet], [x, y, w, h] = T[name]; return { u: x / W, du: w / W, v: 1 - y / H, dv: h / H, w, h }; };
 const mats = {};
-const BACK = { raise: '#8a6440', bigtree: '#33201a', treetop: '#5b4630', trees: '#3d4a2c' };
+const BACK = { costumes: '#b98a55', raise: '#8a6440', bigtree: '#33201a', treetop: '#5b4630', trees: '#3d4a2c' };
 const mat = (sheet, back) => (mats[sheet + !!back] ??= cutMat(sheet, back ? { color: BACK[sheet] || '#a5805c' } : {}));
 /** …and as a cut-out: the picture, and the edge of the card it is glued to */
 export function piece(sheet, name, w, px, py, h) {
@@ -128,6 +130,10 @@ Object.assign(BUILD, {
   duck: yard(0.92, 0.622, [0.779, 0.296, 0.853, 0.36, 0.3], [0.305, 0.77, 0.593, -0.45, 0.02], [0.31, 0.46, 0.135, [-0.255, 0.21], -0.25, 0.405]),
   rooster: yard(0.86, 0.563, [0.735, 0.244, 0.635, 0.25, 0.38], [0.71, 0.864, 0.68, -0.38, 0.15], [0.213, 0.455, 0.155, [-0.29, 0.155], -0.261, 0.36]),
 });
+
+/** …the same joints, for somebody who only wears it (js/costumes.js) */
+export const joints = (kind) => BUILD[kind];
+export const rectOf = (sheet, name) => SHEET[sheet][0][name];
 
 export class Puppet {
   /** `size` makes the whole of it bigger; its feet are at the origin */
