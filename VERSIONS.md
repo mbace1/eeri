@@ -4,6 +4,9 @@
 
 - **The houses have real rooms.** Wallpaper, a sofa, a fish tank, a workbench, a robot asleep on
   a bench, and a floor to walk on. Lamps swing and small things hop when he runs by.
+- **The train is new.** Each world sends its own wagon: bricks, a water tank, hay, logs, a
+  carriage with lamps. It passes that world's landmark and stops at the next one's station.
+- **The map at the top shows a small model of every world.** Those he has finished are in colour.
 - **An owl reads in the giant tree**, by the stove, and looks up when he comes in.
 - **Small animals in every world.** Sparrows and swallows peck and fly up when he comes, a mouse
   runs, a hedgehog and a snail curl up, butterflies and bees go about their business. They stand

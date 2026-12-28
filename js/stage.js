@@ -196,7 +196,7 @@ const SHEET = {
 // painted white and grey, so no amount of "richer" found a colour in them and they read as a
 // faded blueprint. Dyed, they are painted wood and painted pipe, each lane its own. Three numbers instead of a colour can also
 // brighten: the yard's girders were blue in front of blue, and are painted red lead now.
-const COLOUR = {
+export const COLOUR = {
   groundworks: { near: [1.7, 0], mid: [1.55, 0, '#ffe3b0'], far: [1.35, 0.06, '#ffb56e'], skyline: [1.1, 0.26, '#ff9f8a'], sky: '#8fd2f6' },
   pipeworks:   { near: [1.75, 0],  mid: [1.7, 0, '#fff0cf'], far: [1.4, 0.06, '#ffc49a'], skyline: [1.2, 0.3, '#d9c8ff'], sky: '#8fd6f4' },
   grove:       { near: [1.4, 0], mid: [1.45, 0], far: [1.4, 0.08], skyline: [1.3, 0.18], sky: '#a6e2cf' },

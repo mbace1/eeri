@@ -866,6 +866,16 @@
       "status": "live",
       "_note": "the giant tree: the hollow of it, seen from inside"
     },
+    "train2": {
+      "file": "2d/train2_v1.webp",
+      "status": "live",
+      "_note": "the wagons and what is on them (js/journey.js), art PR #39"
+    },
+    "map": {
+      "file": "2d/map_v1.webp",
+      "status": "live",
+      "_note": "a landmark for each world, the station and two signals (js/journey.js), art PR #39"
+    },
     "farm_home": {
       "file": "2d/farm_home_v1.webp",
       "status": "live",
