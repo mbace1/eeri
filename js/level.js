@@ -532,7 +532,9 @@ export class Level {
             // straight top is the last machine-perfect thing in the lane, and
             // it is the line the player's feet are on.
             // (it was a photo of felt, and its join showed every two tiles)
-            group.add(grass(this.world, gl, gr, cy + 1, 0.852));
+            // (and none of it grows indoors: js/land-events.js lays a floor there)
+            let from = gl; for (const h of cy === 3 ? this.def.events.filter((e) => e.type === 'Indoors' && e.kind !== 'tree') : []) { if (h.c1 < from || h.c0 >= gr) continue; if (h.c0 > from) group.add(grass(this.world, from, h.c0, cy + 1, 0.852)); from = h.c1 + 1; }
+            if (from < gr) group.add(grass(this.world, from, gr, cy + 1, 0.852));
           }
           // THE CUT EDGE IS THE MATERIAL. Where a run of earth meets air on
           // its side, what you see is a section through card, and a section

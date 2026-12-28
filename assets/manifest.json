@@ -1,5 +1,5 @@
 {
-  "v": 56,
+  "v": 57,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -830,6 +830,36 @@
       "file": "2d/barnroof_v1.webp",
       "status": "live",
       "_note": "the barn: corrugated card in rows"
+    },
+    "rooms": {
+      "file": "2d/rooms_v1.webp",
+      "status": "live",
+      "_note": "what stands in the houses of Worlds 1, 2 and 4, the sawmill and the depot (js/land-events.js), art PR #39"
+    },
+    "wall_house": {
+      "file": "2d/wall_house_v1.webp",
+      "status": "live",
+      "_note": "the finished house: striped paper, seen from inside"
+    },
+    "wall_station": {
+      "file": "2d/wall_station_v1.webp",
+      "status": "live",
+      "_note": "the pumping station: tiles, seen from inside"
+    },
+    "wall_mill": {
+      "file": "2d/wall_mill_v1.webp",
+      "status": "live",
+      "_note": "the sawmill: planks, seen from inside"
+    },
+    "wall_depot": {
+      "file": "2d/wall_depot_v1.webp",
+      "status": "live",
+      "_note": "the depot: blue card and shelves, seen from inside"
+    },
+    "wall_barn": {
+      "file": "2d/wall_barn_v1.webp",
+      "status": "live",
+      "_note": "the barn: red and brown card, seen from inside"
     },
     "farm_home": {
       "file": "2d/farm_home_v1.webp",
