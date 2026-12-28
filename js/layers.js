@@ -748,8 +748,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // itself: a mirrored join is a join nobody sees.
     const again = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.scale.x *= -1; q.position.x = 2 * rect.x1 - m.position.x; m.parent.add(q); return q; };
     const more = planes.map(again), moreClear = clear.map(again);
-    // the two nearest move with the level the most, so they run out first: their first half once more, the right way round
-    if (name === 'near' || name === 'mid') {
+    // the nearest move with the level the most, so they run out first: their first half once more, the right way round
+    // (…and the hills behind them too, since the farm got a level 240 long)
+    if (name !== 'skyline') {
       const on = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.position.x += 2 * (rect.x1 - rect.x0); m.parent.add(q); return q; };
       more.push(on(planes[0])); if (clear[0]) moreClear.push(on(clear[0]));
     }
