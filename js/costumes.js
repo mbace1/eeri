@@ -83,9 +83,9 @@ export class Wear {
     const on = state !== 'ride' && state !== 'mount' && state !== 'dismount' && !(this.gone >= 1) && !!W; this.rig.visible = on; if (!on || !dt) return;
     // it follows his hips, a little late
     const vx = (at.vx ?? 0) * (at.face ?? 1), vy = at.vy ?? 0;
-    for (let h = dt; h > 1e-5; h -= 1 / 120) { const q = min(h, 1 / 120); this.v += ((1 - this.s) * 420 - this.v * 17) * q; this.s = clamp(this.s + this.v * q, 0.05, 1.3); this.tv += (-this.tip * 190 - this.tv * 11 - (vx - (this.vx ?? vx)) * 26 * (still ? 0 : 1)) * q; this.tip = clamp(this.tip + this.tv * q, -16, 16); this.dv += ((clamp(-vy * 0.009, -0.09, 0.1) - this.dy) * 300 - this.dv * 15) * q; this.dy += this.dv * q; }
+    for (let h = dt; h > 1e-5; h -= 1 / 120) { const q = min(h, 1 / 120); this.v += ((1 - this.s) * 420 - this.v * 17) * q; this.s = clamp(this.s + this.v * q, 0.05, 1.3); this.tv += (-this.tip * 190 - this.tv * 11 - (vx - (this.vx ?? vx)) * 26 * (still ? 0 : 1)) * q; this.tip = clamp(this.tip + this.tv * q, -16, 16); this.dv += ((clamp(-vy * 0.009, -0.09, 0.05) - this.dy) * 300 - this.dv * 15) * q; this.dy += this.dv * q; }
     this.vx = (this.vx ?? vx) + (vx - (this.vx ?? vx)) * min(1, dt * 9);
-    const r = this.rig, back = at.blocked && state !== 'climb' ? -0.24 : 0; this.back = (this.back || 0) + (back - (this.back || 0)) * min(1, dt * 10);
+    const r = this.rig, back = at.blocked && state !== 'climb' ? -0.15 : 0; this.back = (this.back || 0) + (back - (this.back || 0)) * min(1, dt * 10);
     r.quaternion.setFromEuler(E.set((W.tip + this.tip) * RAD, (W.yaw + (state === 'climb' ? 0 : near0(this.kid.group.rotation.y))) * RAD, W.roll * RAD, 'YZX')); r.scale.set(this.s, this.s, this.s);
     // turned about his hips, so a somersault takes it along
     V.set(0, -W.hip * this.s, 0).applyQuaternion(r.quaternion); r.position.set(V.x, W.y + V.y + (still ? 0 : this.dy), W.z + V.z + this.back);
