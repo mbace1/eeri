@@ -128,6 +128,6 @@ export class Harbour {
   }
 
   get hush() { return !!this.was && !this.tells; }
-  debug() { return { type: 'Harbour', boat: +this.raft.x.toFixed(2), shut: +this.shut.toFixed(2), end: +this.b.toFixed(2), open: +this.open.toFixed(2), toots: this.toots, rides: this.rides, part: +this.part.toFixed(2), leaps: this.leaps, soaked: this.soaked, aboard: !!this.was, say: !!this.say }; }
+  debug() { return { type: 'Harbour', boat: +this.raft.x.toFixed(2), shut: +this.shut.toFixed(2), end: +this.b.toFixed(2), open: +this.open.toFixed(2), toots: this.toots, rides: this.rides, part: +this.part.toFixed(2), leaps: this.leaps, soaked: this.soaked, aboard: !!this.was, say: !!this.tells }; }
 }
 export const HARBOUR = { Harbour };
