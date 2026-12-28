@@ -9,7 +9,7 @@
 // wherever that leaves flat ground empty another one is put down. Nothing is painted twice: the pieces are
 // windows on the same picture.
 import * as THREE from 'three';
-import { rise } from './land-parts.js?v=91';
+import { rise } from './land-parts.js?v=92';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing

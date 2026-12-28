@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=91';
+import { PAL } from './palette.js?v=92';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=91';
-import { Actor } from './acting.js?v=91';
+import { outlineShell, rimLight } from './craft.js?v=92';
+import { Actor } from './acting.js?v=92';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -623,7 +623,7 @@ export class Player {
     // room's third ladder — so every fall in every level landed there,
     // skipping checkpoints and sometimes whole sections. `fallRespawn` was
     // written for exactly this and was simply never called.
-    if (this.y < 0.9) {
+    if (this.y < 0.9 && !this.fetched?.()) {        // (a balloon comes for Ade: js/mate.js)
       const r = this.level.fallRespawn(this.x);
       // THE HELPING HAND. The same hole twice running, and from then on he
       // carries further through the air, just as far as the other side. Nothing says so:
@@ -670,7 +670,7 @@ export class Player {
     // his head was the only part of him not cut in half by a bar. He rides a
     // little in front of the ladder now, which is where a person on a ladder
     // is, and eases there so stepping on and off is not a jump in depth.
-    const wantZ = this.climbing ? 0.82 : 0;
+    const wantZ = this.climbing ? 0.82 : (this.z0 || 0);
     this.visZ = (this.visZ ?? 0) + (wantZ - (this.visZ ?? 0)) * 0.35;
     k.group.position.set(this.x, this.y, this.visZ);
     k.group.rotation.z = 0;
@@ -700,7 +700,7 @@ export class Player {
     const z = this.size || 1;
     k.group.scale.set((1 - q * 0.5) * z, (1 + q) * z, (1 - q * 0.5) * z);
     const gy = this.level.groundTop(this.x, this.y + 0.1);
-    k.shadow.position.set(this.x, gy + 0.02, 0);
+    k.shadow.position.set(this.x, gy + 0.02, this.z0 || 0);
     const drop = Math.max(0, this.y - gy);
     k.shadow.scale.setScalar(Math.max(0.35, 1 - drop * 0.12) * z);
     k.shadow.material.opacity = Math.max(0.08, 0.28 - drop * 0.03);

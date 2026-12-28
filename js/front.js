@@ -7,9 +7,9 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=91';
-import { grassOver, grassTop } from './paper.js?v=91';
-import { mix } from './palette.js?v=91';
+import { cutMat, craftMat } from './craft.js?v=92';
+import { grassOver, grassTop } from './paper.js?v=92';
+import { mix } from './palette.js?v=92';
 
 // [sheet, its size, the scenes at the foot, and what hangs: where the cords go (shares of its width)]
 const PARTS = {

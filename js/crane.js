@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=91';
-import { craftMat, craftBox, snugBox } from './craft.js?v=91';
+import { PAL, mix } from './palette.js?v=92';
+import { craftMat, craftBox, snugBox } from './craft.js?v=92';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);

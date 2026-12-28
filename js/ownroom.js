@@ -13,14 +13,14 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=91';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=91';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=91';
-import { hill, boltHill, indoors } from './land-parts.js?v=91';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=91';
-import { toss } from './play-parts.js?v=91';
-import { zip, boltZip } from './zip-parts.js?v=91';
-import { bear, fox } from './forest-parts.js?v=91';
+} from './parts.js?v=92';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=92';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=92';
+import { hill, boltHill, indoors } from './land-parts.js?v=92';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=92';
+import { toss } from './play-parts.js?v=92';
+import { zip, boltZip } from './zip-parts.js?v=92';
+import { bear, fox } from './forest-parts.js?v=92';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';

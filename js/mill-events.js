@@ -2,15 +2,15 @@
 // into one at the bottom and it takes him up, over the top and down the other side. Missing
 // one costs nothing, the hill is right under it and the next one is on its way.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=91';
-import { piece } from './farm-cast.js?v=91';
-import { GROUND } from './parts.js?v=91';
-import { slab } from './land-events.js?v=91';
-import { rise } from './land-parts.js?v=91';
-import { groundPalette } from './ground.js?v=91';
-import { grassOver } from './paper.js?v=91';
-import { mix, PAL } from './palette.js?v=91';
-import { MILL } from './yard-parts.js?v=91';
+import { craftMat, craftBox } from './craft.js?v=92';
+import { piece } from './farm-cast.js?v=92';
+import { GROUND } from './parts.js?v=92';
+import { slab } from './land-events.js?v=92';
+import { rise } from './land-parts.js?v=92';
+import { groundPalette } from './ground.js?v=92';
+import { grassOver } from './paper.js?v=92';
+import { mix, PAL } from './palette.js?v=92';
+import { MILL } from './yard-parts.js?v=92';
 
 const at = (g, n, w, x, y, z, px = 0.5, py = 0.5, h) => { const o = piece('farm_cast3', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };
 const HANG = 1.95, BASKET = 2.25;                 // from the hook to the floor of the basket, and how wide it is

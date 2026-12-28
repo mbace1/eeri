@@ -8,13 +8,13 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=91';
-import { PAL, mix } from './palette.js?v=91';
-import { craftMat, craftBox, cutMat } from './craft.js?v=91';
-import { getLayerTexture, manifestData } from './assets.js?v=91';
-import { LAYER_RECTS } from './layers.js?v=91';
-import { FolkPuppet } from './folk-cast.js?v=91';
-import { RESIDENTS, piece } from './farm-cast.js?v=91';
+import { LINE } from './levelid.js?v=92';
+import { PAL, mix } from './palette.js?v=92';
+import { craftMat, craftBox, cutMat } from './craft.js?v=92';
+import { getLayerTexture, manifestData } from './assets.js?v=92';
+import { LAYER_RECTS } from './layers.js?v=92';
+import { FolkPuppet } from './folk-cast.js?v=92';
+import { RESIDENTS, piece } from './farm-cast.js?v=92';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
@@ -52,13 +52,14 @@ const LOAD = {
   farm(g) { const h = craftMat('#e5b545', 'flutecoarse'); for (const x of [-1.6, 0, 1.6]) rod(g, 0.75, 1.1, h, x, 0.75, 0, 'z'); },
 };
 
-export async function buildJourney(from, to, kid, reduced = false, been = []) {
-  const j = new Journey(from, to, kid, reduced, been);
+export async function buildJourney(from, to, kid, reduced = false, been = [], kid2 = null) {
+  const j = new Journey(from, to, kid, reduced, been, kid2);
   await j.hang(); return j;
 }
 
 class Journey {
-  constructor(from, to, kid, reduced, been) {
+  constructor(from, to, kid, reduced, been, kid2) {
+    this.kid2 = kid2;                       // Ade, when she is along (js/mate.js)
     this.been = been;                       // every world he has finished, wherever it is on the line
     this.from = from; this.to = to; this.kid = kid; this.reduced = reduced; this.t = 0; this.d = 0; this.v = 0; this.over = false; this.turn = 0; this.toot = 0; this.puffT = 0; this.textures = [];
     // standing still, for anybody the moving is not good for: there already, and the line says so
@@ -102,6 +103,7 @@ class Journey {
     const brass = craftMat('#d9a441'); this.rod = box(engine, 6.5, 0.2, 0.08, brass, 0, 0, 0.78); this.pins = this.big.map(() => rod(engine, 0.13, 0.12, craftMat('#f3cf74'), 0, 0, 0.84, 'z'));
     box(engine, 2.7, 0.3, 0.9, craftMat('#24507f', 'card'), ...at(258, 292), 0.05);            // the floor he stands on
     engine.add(kid.group); kid.group.scale.setScalar(1.42); kid.group.position.set(-2.35, 1.42, 0.12); kid.group.rotation.set(0, 0, 0); if (kid.shadow) kid.shadow.visible = false; kid.setFace(1); kid.at = null;
+    if (kid2) { engine.add(kid2.group); kid2.group.scale.setScalar(1.42); kid2.group.position.set(-3.25, 1.42, 0.3); kid2.group.rotation.set(0, 0, 0); kid2.group.visible = true; kid2.shadow.visible = false; kid2.setFace(1); kid2.at = null; }
 
     this.cars = []; this.riders = [];
     const car = (x, c) => {
@@ -174,6 +176,7 @@ class Journey {
     for (const { p, k: i } of this.riders) { p.g.position.y = max(0, sin(T * 5.2 + i * 2.2)) * 0.22 * go; p.g.rotation.z = sin(T * 2.6 + i * 1.7) * 0.07 * go; if (p.p.head) p.p.head.rotation.z = sin(T * 3 + i) * 0.1 * go; for (const n of ['wing', 'farwing']) if (p.p[n]) p.p[n].rotation.z = (n === 'wing' ? 1 : -1) * sin(T * 8) * 0.3 * go; }
     if (!this.waved && T > 0.5) { this.waved = 1; this.kid.act('wave'); } if (this.waved === 1 && T > 5.4) { this.waved = 2; this.kid.act('wave'); }
     this.kid.pose('idle', T);
+    if (this.kid2) { if (!this.waved2 && T > 0.9) { this.waved2 = 1; this.kid2.act('wave'); } this.kid2.pose('idle', T + 0.7); }
     if (dt && go && (this.puffT -= dt * (0.4 + v)) < 0) { this.puffT = 0.42; const p = this.puffs.find((q) => q.life <= 0); if (p) { p.life = 1; p.visible = true; p.position.set(this.engine.position.x + 3.55, RAIL + 5.1, 0.4); p.size = 0.75 + (this.puffN = ((this.puffN || 0) + 1) % 3) * 0.2; audio?.chuff(v); } }
     for (const p of this.puffs) if (p.life > 0) { p.life -= dt * 0.55; const u = 1 - p.life; p.position.x -= dt * (0.6 + this.v * 0.42); p.position.y += dt * (2.2 - u * 1.5); p.scale.setScalar(p.size * (0.5 + u * 1.5)); p.material.opacity = min(1, p.life * 2.4); if (p.life <= 0) p.visible = false; }
   }
@@ -188,6 +191,7 @@ class Journey {
 
   dispose() {
     removeEventListener('pointerdown', this.tap); this.el.remove(); document.documentElement.classList.remove('travelling'); this.kid.group.scale.setScalar(1); this.engine.remove(this.kid.group);
+    if (this.kid2) { this.kid2.group.scale.setScalar(1); this.engine.remove(this.kid2.group); }
     this.scene.traverse((o) => { o.geometry?.dispose(); }); this.textures.forEach((t) => t.dispose()); this.scene.clear();
   }
 }

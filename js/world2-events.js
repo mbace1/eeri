@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=91';
-import { craftMat, craftBox } from './craft.js?v=91';
+import { PAL } from './palette.js?v=92';
+import { craftMat, craftBox } from './craft.js?v=92';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -155,11 +155,13 @@ export class Fill {
     // where the raft wants to be: under him, or taking him the way he faces, or waiting on his side
     // (a hop on the way does not count as getting off)
     const on = p.carrier === r, sunk = inside && !on && p.y < this.s + 0.1, aboard = on || (!!this.was && inside && !sunk);
+    // whoever is in the water is who it goes to, and there may be two of them (js/mate.js)
+    const q = w.other, wading = (k) => !!k && foot && k.x > d.c0 - 0.1 && k.x < d.c1 + 1.1 && k.carrier !== r && k.y < this.s + 0.1, wet = wading(p) ? p : wading(q) ? q : null;
     // a look back is not a change of mind: it turns round once he has meant it a while
     this.turn = aboard && !rising && p.kid.face !== this.dir ? this.turn + dt : 0;
     if (this.turn > 0.18 || (aboard && !this.was && !rising)) { this.dir = p.kid.face; this.turn = 0; }
     if (!this.was && rising) this.dir = 1;
-    const shore = this.dir < 0 ? this.a : this.b, to = aboard ? shore : sunk ? p.x : p.x < d.c0 ? this.a : this.b, top = sunk ? 11 : aboard ? 4.4 : 4;
+    const shore = this.dir < 0 ? this.a : this.b, to = wet ? wet.x : aboard ? shore : p.x < d.c0 ? this.a : this.b, top = wet ? 11 : aboard ? 4.4 : 4;
     const want = Math.max(-top, Math.min(top, (Math.max(this.a, Math.min(this.b, to)) - r.x) * 7));
     r.vx += (want - r.vx) * Math.min(1, dt * 6);
     const wasX = r.x; r.x = Math.max(this.a, Math.min(this.b, r.x + r.vx * dt));
@@ -167,8 +169,10 @@ export class Fill {
     r.y = Math.max(BED + 0.67, this.s + 0.14) + (home || w.reduced ? 0 : Math.sin(this.t * 4) * 0.04);
     if (foot) { if (aboard && !this.was) this.rides++; r.carry(r.x - wasX, w, aboard && !home); }
     // water lifts: he bobs up like a cork, and the raft is there when he does
-    if (sunk && this.s > BED + 0.5) p.vx = Math.max(-3.2, Math.min(3.2, p.vx));       // wading, up to his neck
-    if (sunk && p.y < this.s - 0.3) { p.vy = Math.min(6.4, p.vy + 75 * dt); if (!w.reduced && Math.random() < dt * 8) this.drops.throw(p.x, this.s, 2, 0, 4); }
+    for (const k of [p, q]) if (wading(k)) {
+      if (this.s > BED + 0.5) k.vx = Math.max(-3.2, Math.min(3.2, k.vx));       // wading, up to his neck
+      if (k.y < this.s - 0.3) { k.vy = Math.min(6.4, k.vy + 75 * dt); if (!w.reduced && Math.random() < dt * 8) this.drops.throw(k.x, this.s, 2, 0, 4); }
+    }
     r.group.rotation.z = w.reduced || home ? 0 : Math.sin(this.t * 3.1) * 0.02;
     r.place(dt); this.was = aboard;
   }

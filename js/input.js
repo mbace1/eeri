@@ -10,8 +10,8 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { art } from './glyphs.js?v=91';
-import { t } from './lang.js?v=91';
+import { art } from './glyphs.js?v=92';
+import { t } from './lang.js?v=92';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {
@@ -33,33 +33,20 @@ const KEYS = {
 
 const DEAD = 0.4;   // generous: a six-year-old rests a thumb on the stick
 
-export class Input {
+/** Every controller that is there, in order: the first is Eeri's, the second is Ade's (js/mate.js) */
+export const pads = () => [...(navigator.getGamepads?.() || [])].filter((p) => p && p.connected);
+
+/** One controller, and nothing else: what a second child has in her hands */
+export class PadInput {
   constructor() {
     this.down = {};      // held state by name
     this.pressed = {};   // edge: went down since last consume
     this.padSeen = false;
-    addEventListener('keydown', (e) => {
-      const n = KEYS[e.code]; if (!n) return;
-      if (!this.down[n]) this.pressed[n] = true;
-      this.down[n] = true;
-      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
-    });
-    addEventListener('keyup', (e) => {
-      const n = KEYS[e.code]; if (n) this.down[n] = false;
-    });
-    // A THUMB TAKES THE CONTROLS BACK. `padSeen` strips the on-screen pad
-    // (main.js), and a pad that has gone quiet is not a pad that has gone
-    // away — only a touch says that. Without this, unplugging a controller
-    // mid-run leaves a phone with no way to move.
-    addEventListener('touchstart', () => { this.padSeen = false; }, { passive: true });
   }
 
   // The Gamepad API has no press events, so this is polled once a frame.
   // D-pad OR left stick for direction; A = jump, B (or X) = action.
-  pollGamepad() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    let gp = null;
-    for (const p of pads) if (p && p.connected) { gp = p; break; }
+  read(gp) {
     // a pad that has gone (flat battery, out of the room) lets go of everything
     // it was holding, or he runs on by himself with nobody at the controls
     if (!gp) { for (const k in this._pad || {}) if (this._pad[k]) { this._pad[k] = false; this.release(k); } this.gp = null; return; }
@@ -78,6 +65,9 @@ export class Input {
       // 8 = Select/Back, 9 = Start/Menu on every standard mapping
       menu:   b(8) || b(9),
     };
+    // another pad has taken this seat: what is held on it already is not a press
+    if (this.idx != null && gp.index !== this.idx) for (const k in now) { prev[k] = now[k]; this.down[k] = now[k]; }
+    this.idx = gp.index;
     for (const k in now) {
       if (now[k] === prev[k]) continue;
       prev[k] = now[k];
@@ -99,6 +89,29 @@ export class Input {
   // programmatic path — the touch buttons and the smoke test both use it
   press(name)   { if (!this.down[name]) this.pressed[name] = true; this.down[name] = true; }
   release(name) { this.down[name] = false; }
+}
+
+/** Eeri's: the first controller, the keys and the buttons on the glass */
+export class Input extends PadInput {
+  constructor() {
+    super();
+    addEventListener('keydown', (e) => {
+      const n = KEYS[e.code]; if (!n) return;
+      if (!this.down[n]) this.pressed[n] = true;
+      this.down[n] = true;
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+    });
+    addEventListener('keyup', (e) => {
+      const n = KEYS[e.code]; if (n) this.down[n] = false;
+    });
+    // A THUMB TAKES THE CONTROLS BACK. `padSeen` strips the on-screen pad
+    // (main.js), and a pad that has gone quiet is not a pad that has gone
+    // away — only a touch says that. Without this, unplugging a controller
+    // mid-run leaves a phone with no way to move.
+    addEventListener('touchstart', () => { this.padSeen = false; }, { passive: true });
+  }
+
+  pollGamepad() { this.read(pads()[0] || null); }
 
   // Touch: four fixed buttons (≥44px, styled in index.html). pointerdown/up,
   // never click — the shell.js lesson.

@@ -125,6 +125,9 @@ export class Camera {
     // …and the portrait floor on the dolly (MIN_W above), applied after
     // every other opinion so a punch cannot dip under it either
     z = Math.max(z, want.minW * near * pad / (2 * Math.tan((fov * Math.PI) / 360) * aspect));
+    // …AND THE OTHER CHILD (js/mate.js): a little further back, so there is room for two
+    const m = this.also;
+    if (m) z = Math.max(z, Math.min(z * 1.22, (Math.abs(m.x - focus.x) * 0.62 + 2.5) / (Math.tan((fov * Math.PI) / 360) * aspect)));
     if (!this.reduced) yOff += Math.sin(this.t * 0.17 + 1.3) * 0.22;
 
     // ease the framing itself, so crossing into a shot is a move, not a cut.
@@ -152,13 +155,15 @@ export class Camera {
     this.f.lead += (want.lead - this.f.lead) * Math.min(1, 2.2 * dt);
 
     // follow
-    const tx = focus.x + face * this.f.lead;
+    const wide = 0.3 * (this.halfW || 10);
+    const tx = focus.x + face * this.f.lead + (m ? Math.max(-wide, Math.min(wide, (m.x - focus.x) * 0.4)) : 0);
     const ty = Math.max(focus.y + yOff, want.floor);
     this.x += (tx - this.x) * Math.min(1, 3.2 * dt);
     this.y += (ty - this.y) * Math.min(1, 2.6 * dt);
 
     // never show past the ends of the room
     const halfW = this.f.z * Math.tan((fov * Math.PI) / 360) * aspect;
+    this.halfW = halfW;
     const cx = Math.max(halfW * 0.85, Math.min(levelW - halfW * 0.85, this.x));
 
     // LOOKING DOWN ONTO THE TABLE, a little. The lens used to sit level with
