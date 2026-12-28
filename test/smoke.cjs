@@ -1098,9 +1098,9 @@ s.listen(0, '127.0.0.1', async () => {
       && await p.evaluate(() => location.hash) === '#eeri-1-3',
       await p.evaluate(() => location.hash));
 
-    await p.goto(base + '/?skip&a=3#eeri-6-1', { waitUntil: 'load' });
+    await p.goto(base + '/?skip&a=3#eeri-7-1', { waitUntil: 'load' });
     await p.waitForFunction(() => !!window.__eeri, null, { timeout: ms(20000) }).catch(() => {});
-    // 6-1: there are FIVE worlds, so this one cannot exist. It was 5-1 until the farm, 2-1 until
+    // 7-1: there are SIX worlds, so this one cannot exist. It was 6-1 until the yard, 5-1 until the farm, 2-1 until
     // World 2 was built and 3-1 until the greyboxes landed — an address test
     // written against the edge of what exists has to move as that edge does.
     ok('an address for a level that is not built yet falls back to 1-1',
@@ -1341,7 +1341,7 @@ s.listen(0, '127.0.0.1', async () => {
   // fetch check fails on `bucket_v1.glb` alone. Kept while it is still
   // `placeholder` because the gap is in the tour, not in the asset, and
   // finding it again the hard way is worth more than one `goSite`.
-  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift'], [12, 'farm'], [13, 'farm']]) {
+  for (const [i, want] of [[0, 'groundworks'], [3, 'pipeworks'], [4, 'pipeworks'], [6, 'grove'], [7, 'grove'], [9, 'nightshift'], [8, 'grove'], [10, 'nightshift'], [11, 'nightshift'], [12, 'farm'], [13, 'farm'], [15, 'yard'], [17, 'yard']]) {
     await p.evaluate((n) => { window.__eeri.debug.goSite(n, n === 3); }, i);
     // …once by train, which is how he gets there (test/journey.cjs looks at the ride itself)
     if (i === 3) {
