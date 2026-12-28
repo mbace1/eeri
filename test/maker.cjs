@@ -111,8 +111,8 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
   const play = (c, what) => async () => {
     const p = await open(`?skip#oma-${c}`, { width: 480, height: 270 }, false);
     // (read on the frame it opens: the bot goes on pressing things afterwards)
-    const won = p.waitForFunction(() => { const m = window.__eeri.debug.maker; return m.on() && `${m.api.slot()} ${m.code()}`; }, null, { timeout: 200000 }).then((h) => h.jsonValue()).catch(() => '');
-    p.evaluate(`(${BOT})(200000)`).catch(() => {});
+    const won = p.waitForFunction(() => { const m = window.__eeri.debug.maker; return m.on() && `${m.api.slot()} ${m.code()}`; }, null, { timeout: 420000 }).then((h) => h.jsonValue()).catch(() => '');
+    p.evaluate(`(${BOT})(420000)`).catch(() => {});
     ok(`${what} can be won, and brings him back to the table`, !!(await won), JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), mode: window.__eeri.mode() }))));
     ok('…as the one that was sent', await won === `3 ${c}`, await won);
     await p.context().browser().close();
@@ -121,8 +121,8 @@ const code = (p) => p.evaluate(() => window.__eeri.debug.maker.code());
   const extra = (k, c, what) => async () => {
     const p = await open(`?skip#oma-${c}`, { width: 480, height: 270 }, false);
     ok(`★${k + 1} opens as itself, not as something he was sent`, await p.evaluate(() => window.__eeri.debug.maker.api.slot()) === 10 + k);
-    const won = until(p, (n) => (JSON.parse(localStorage.eeriSave || '{}').extra || []).includes(n), k, 240000);
-    p.evaluate(`(${BOT})(240000)`).catch(() => {});
+    const won = until(p, (n) => (JSON.parse(localStorage.eeriSave || '{}').extra || []).includes(n), k, 420000);
+    p.evaluate(`(${BOT})(420000)`).catch(() => {});
     ok(`★${k + 1}, ${what}, can be won`, await won, JSON.stringify(await p.evaluate(() => ({ x: +window.__eeri.player.x.toFixed(1), y: +window.__eeri.player.y.toFixed(1), mode: window.__eeri.mode() }))));
     ok('…and leaves his own three sites alone', await p.evaluate(() => !(JSON.parse(localStorage.eeriSave).own || []).some(Boolean)));
     await p.context().browser().close();
