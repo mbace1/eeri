@@ -34,7 +34,7 @@ export class Folk extends Robot {
       const me = this; this.carries = true; this.high = (who === 'mixer' ? 1.3 : 1.36) * BIG; this.stompable = false;
       this.deckTop = { vy: 0, get y() { return me.y + me.high; }, overlaps: (x, hw) => !me.dead && abs(x - me.x) < 0.9 + hw, top: () => me.y + me.high };
     }
-    if (this.deck === null) this.y = this.baseY = level.groundTop(this.x, 6.9);        // on the ground, not on the shelf over it
+    if (this.deck === null) this.y = this.baseY = level.groundTop(this.x, 5.9);        // on the ground, not on the shelf over it
     if (who === 'mole') {                                                           // the earth he comes up out of
       this.group.add(this.hole = new THREE.Group()); this.hole.add(pup.earth()); this.hole.position.z = 0.2;
     }

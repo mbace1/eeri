@@ -699,8 +699,9 @@ export class Level {
           // ends, an honest raw CUT EDGE where the paint stops, a bracket
           // under each end holding it up, and a little imperfection — no
           // two panels sit at quite the same height.
-          // on a farm it is a shelf of planks: the same build, in balsa
-          const wood = this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
+          // on a farm it is a shelf of planks: the same build, in balsa. So is a single
+          // step, anywhere: in steel, its two bolts and two brackets were a robot's face
+          const one = w === 1, wood = one || this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
           const nP = Math.max(1, Math.round(w / 2)), pw = w / nP, frame = of('#b98350', mat.girder);
           for (let i = 0; i < nP; i++) {
             const x0 = c + pw * i - (i > 0 ? 0.1 : 0), x1 = c + pw * (i + 1);
@@ -723,13 +724,13 @@ export class Level {
           for (const ex of [c + 0.06, e + 0.94]) {        // the raw edge
             box(0.12, 0.5, 1.46, of('#a5713f', mat.steelEdge), ex, cy + 0.74, 0);
           }
-          for (const bx of [c + 0.35, e + 0.65]) {        // angle brackets
+          for (const bx of one ? [cx] : [c + 0.35, e + 0.65]) {        // angle brackets
             box(0.34, 0.12, 0.9, frame, bx, cy + 0.42, 0);
             box(0.12, 0.3, 0.9, frame, bx, cy + 0.32, 0);
           }
           // bolt heads — the shared detail motif (§3.6) — at the ends AND
           // at every lap, so the panels read as bolted down, not laid on
-          const bolts = [c + 0.3, e + 0.7];
+          const bolts = one ? [cx] : [c + 0.3, e + 0.7];
           for (let i = 1; i < nP; i++) bolts.push(c + pw * i - 0.02);
           for (const bx of bolts) {
             const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 6), mat.bolt);
