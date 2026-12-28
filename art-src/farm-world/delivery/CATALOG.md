@@ -293,3 +293,20 @@ Owner-authorized artist self-QA delivery. Revised brief at 35da295 requests 378 
 - `yard/girder-hanging.png` (1536×1024 RGBA): four groups, 4-bay top platform with two lift rings, hook/block, vertical chain and red triangular pivot. 52 px min group gap.
 - `yard/bolts.png` (1536×1024 RGBA): 6 groups, plain grey bolt and nut, orange spanner, open red toolbox, orange rope and yellow helmet. 41 px minimum group gap. Rounded nut opening is slightly visible for legibility.
 - Correct target dimensions/backgrounds, actual count of atlas groups, alpha clearance and geometry checked by format analysis and contrasting backdrop. No runtime/game code changed; no claim of game integration or 3D mesh, device performance, or in-level collider verification.
+
+## Construction yard AF + AG (28 Dec 2026)
+
+13 requested pictures, artist self-QA / pending final owner review; original yard concept, previous approved cutouts and the AD/AE girders define the materials. Building site brown earth is not used in the yard. 
+
+- `more/site-tower.png` (1024×1536 RGBA), yellow/cream mixing drum over braced steel-blue legs, clearance under funnel and ladder. Side view shows near legs, as expected.
+- `more/site-cabin.png` (1024² RGBA), two storeys, exterior stairs, doors, cream windows, row of helmets.
+- `yard/lift-parts.png` (1536×1024 RGBA) four: open wire-backed orange cage, stackable mast, gray motor with round yellow wheel, gated landing. 102px group clearance.
+- `yard/conveyor-parts.png` (1536×1024 RGBA) five: square-cut horizontal belt section with cream arrows, detached roller, supporting legs, feed funnel and grey felt gravel. Rejected rounded-end belt; regenerated square joins. 42px minimum group clearance.
+- `yard/heaps.png`, `yard/stacks.png`, `yard/equipment.png` (1536×1024 RGBA), respectively 3 (gravel/sand/stones), 4 (three open pipes in rack, rods, bricks, bags), 6 (generator, cable drum, compressor, small mixer, workbench, lamp). 64/49/54px group clearance, open pipe holes and flat stack tops.
+- `yard/dumptruck.png` (1536×1024 RGBA), four separate groups: right-facing wheel-less chassis, empty ribbed tipper, one repeatable wheel and gravel. Corrected rear hinge placement and uniformly resized separate wheel, bed, load for closer assembly scale (141px clearance). Actual gameplay pivot and axle fitting remain implementation checks.
+- `ground/yard-concrete.png` (1024² RGB), grey painted card, two blue rods, bolt and pebble detail. Phase-matched square crop, checked 2×2 repeat; minor paper-texture variation still visible at close seam inspection, not a gameplay validation.
+- `ground/yard-top.png` (2172×724 RGBA), grey edge with flat slab tops and steel-blue bolt rail. Regenerated to remove brown earth; half-bolt phase crop, double-repeat checked.
+- `sky/yard-morning.png` (2172×724 RGB), exactly four white clouds, layered blue and peach, no sun.
+- `scenery/skyline-yard.png` (2172×724 RGBA), five separate blue cranes, building silhouettes, flat full-bleed base. Corrected four-crane candidate. Double-repeat checked.
+- `scenery/far-yard.png` (2172×724 RGBA), open girders, fence, two gravel heaps and yellow roller; full-bleed frame sections fit at repeat boundary. Double-repeat checked.
+- All dimensions, backgrounds, actual part counts and group clearances checked. Review composited onto cyan. No code, level or integration changes.
