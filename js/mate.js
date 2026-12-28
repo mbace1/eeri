@@ -44,7 +44,7 @@ export async function buildAde(scene, level, pad, warm) {
 }
 
 // ---- where she is put down ------------------------------------------------------------
-const free = (L, x, y) => [-0.28, 0.28].every((d) => [0.1, 1.1].every((h) => !L.solidCell(Math.floor(x + d), Math.floor(y + h))));
+export const free = (L, x, y) => [-0.28, 0.28].every((d) => [0.1, 1.1].every((h) => !L.solidCell(Math.floor(x + d), Math.floor(y + h))));
 /** Beside him: behind, else in front, else right where he stands (a hoist, a raft). */
 export function spot(p, L, exc) {
   const bx = exc ? exc.x : p.x, by = exc ? exc.y : p.y, f = (exc ? exc.face : p.kid.face) || 1, off = exc ? exc.hw + 1 : 1.3, vx = (exc ? exc.vx : p.vx) || 0;
@@ -72,7 +72,7 @@ export class Flight {
     this.x += this.vx * dt; this.y += this.vy * dt; this.draw(still);
     if (this.leaving) return this.out > 1.6 ? 'gone' : null;
     const h = this.y - s.g;
-    return ready && Math.abs(s.x - this.x) < 0.6 && (h < 0.8 || (h < 4 && this.c.input.take('jump'))) ? 'down' : null;
+    return ready && Math.abs(s.x - this.x) < 0.4 && (h < 0.8 || (h < 4 && this.c.input.take('jump') && free(this.c.player.level, s.x, this.y))) ? 'down' : null;
   }
   draw(still) {
     const { kid, balloon } = this.c, a = still ? 0 : Math.sin(this.t * 2.1) * 0.06 - clamp(this.vx, -8, 8) * 0.012;
@@ -94,7 +94,7 @@ export class Pillion {
       Object.assign(p, { x: r.x - 0.5, y: r.y, vx: r.vx, vy: r.vy, cutJump: false, grounded: false, justLanded: false });
       return false;
     }
-    if (input.take('jump')) this.rider.input.pressed.jump = true;      // either of them can make it hop
+    if (input.take('jump') && !this.of.handle) this.rider.input.pressed.jump = true;      // either of them can make it hop (on a wire it would drop them both)
     Object.assign(p, { x: r.x - 0.75, y: r.y, vx: r.vx, vy: r.vy, grounded: r.grounded, groundedT: 0, carrier: null, climbing: false, falls: 0 });
     const e = (1 - Math.min(1, this.t / 0.25)) ** 2, at = r.kid.group.position;
     k.setFace(1); Object.assign(k.at, { x: p.x, y: p.y, vx: p.vx, vy: p.vy, lever: 0, drive: 0.5, look: null });
@@ -108,24 +108,26 @@ export class Pillion {
 // ---- which of the two an event is looking at ----------------------------------------------
 // An event has one update a frame and knows one child. These are the ones that answer to
 // whoever is nearest. Every event not named here watches the lead, as it always has.
-const point = (e) => [e.x, e.x], cells = (e) => [e.def.c0, e.def.c1 + 1], ball = (e) => { const x = e.group.visible ? e.group.position.x : e.def.x ?? e.lid?.c0 ?? 0; return [x, x]; };
+const point = (e) => [e.x, e.x], wide = (h) => (e) => [e.x - h, e.x + h], cells = (e) => [e.def.c0, e.def.c1 + 1], ball = (e) => { const x = e.group.visible ? e.group.position.x : e.def.x ?? e.lid?.c0 ?? 0; return [x, x]; };
 const SPAN = {
   Lid: (e) => [e.c0, e.c1 + 1], Loose: cells, Drum: ball, Runaway: ball,
-  Sheep: point, Bear: point, Bales: (e) => [e.list[0].x - 1.6, e.def.c1 + 1], Indoors: cells,
-  Fill: cells, Spout: point, Button: point, Lorry: point, Mill: (e) => [e.x - 7, e.x + 7],
+  Sheep: wide(1.25), Bear: wide(1.45), Bales: (e) => [e.list[0].x - 1.6, e.def.c1 + 1], Indoors: cells,
+  Fill: cells, Spout: wide(0.8), Button: wide(1.3), Lorry: point, Mill: (e) => [e.x - 7, e.x + 7],
   Cart: point, Moose: point, Horse: point, Zip: point,
 };
+// …and the ones that are stood on: how far above or below it somebody is counts as well
+const TOP = { Sheep: (e) => e.top, Bear: (e) => e.top, Spout: (e) => e.y, Button: (e) => e.def.cy + 1 };
 const has = (e, p) => p.cart === e || p.carrier === e || (!!e.raft && p.carrier === e.raft);
 export function pick(e, lead, m, mode) {
   const span = SPAN[e.constructor.name]; if (!span) return lead;
   const now = e.whose === m ? m : lead, o = now === m ? lead : m;
-  if (has(e, now.player) || (e.grab && e.whose)) return (e.whose = now);
+  if (has(e, now.player) || (e.grab === true && e.whose)) return (e.whose = now);
   if (has(e, o.player)) return (e.whose = o);
   if (e.drive) {                                         // a ride starts for either, but only with both there to go
     const a = lead.player, b = m.player;
     if (mode !== 'foot' || a.cart || !a.grounded || Math.abs(a.x - b.x) > 4 || Math.abs(a.y - b.y) > 3) return (e.whose = lead);
   }
-  const [a, b] = span(e), d = (c) => Math.max(0, a - c.player.x, c.player.x - b), dn = d(now), od = d(o);
+  const [a, b] = span(e), top = TOP[e.constructor.name]?.(e), d = (c) => Math.max(0, a - c.player.x, c.player.x - b) + (top === undefined ? 0 : Math.abs(c.player.y - top)), dn = d(now), od = d(o);
   return (e.whose = od < dn - 0.5 || (od === 0 && dn > 0) ? o : now);
 }
 

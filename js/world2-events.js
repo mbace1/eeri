@@ -136,7 +136,8 @@ export class Fill {
     const d = this.def, p = w.player, r = this.raft, foot = w.mode === 'foot', inside = foot && p.x > d.c0 - 0.1 && p.x < d.c1 + 1.1;
     this.drops.update(dt);
     if (!this.on) {
-      if (!inside || p.y > 2.4) { r.place(dt); return; }
+      const low = (k) => !!k && foot && k.x > d.c0 - 0.1 && k.x < d.c1 + 1.1 && k.y <= 2.4;      // either of them, at the bottom
+      if (!low(p) && !low(w.other)) { r.place(dt); return; }
       this.on = true; w.audio.warn(); w.scare();
     }
     this.t += dt; this.drops.floor = this.s;

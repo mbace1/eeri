@@ -99,7 +99,8 @@ for (const [name, m] of Object.entries(manifest.models)) {
       !m.nodes?.length && !m.clips?.length);
   } else {
     ok(`model "${name}" declares its ${skinned ? 'clip' : 'node'} contract`,
-      Array.isArray(skinned ? m.clips : m.nodes) && (skinned ? m.clips : m.nodes).length > 0);
+      // (or says that js/acting.js moves its bones, which is how the kids do it)
+      m.poses === 'acting' || (Array.isArray(skinned ? m.clips : m.nodes) && (skinned ? m.clips : m.nodes).length > 0));
   }
   if (skinned) {
     ok(`skinned "${name}" declares its height in TILES`,
@@ -1368,6 +1369,14 @@ s.listen(0, '127.0.0.1', async () => {
   await p.evaluate(() => window.__eeri.debug.goSite(0));
   await p.waitForFunction(() => window.__eeri.debug.world() === 'groundworks'
     && !window.__eeri.debug.transitioning(), null, { timeout: ms(15000) }).catch(() => {});
+
+  // (Ade's body is only fetched for a second controller: pick one up, and put it down again)
+  ok('a second controller brings Ade', await p.evaluate(async () => {
+    const pad = (i) => ({ connected: true, index: i, id: 'Xbox Wireless Controller', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) });
+    const real = navigator.getGamepads, two = [pad(0), pad(1)]; navigator.getGamepads = () => two; two[1].buttons[0].pressed = true;
+    for (let n = 0; n < 300 && !window.__eeri.debug.mateReady(); n++) await new Promise((r) => setTimeout(r, 100));
+    navigator.getGamepads = () => []; await new Promise((r) => setTimeout(r, 1500)); navigator.getGamepads = real; return window.__eeri.debug.mateReady();
+  }));
 
   // every asset the manifest calls live must actually have been requested
   {

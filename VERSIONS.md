@@ -1,5 +1,16 @@
 # EERI — versions
 
+## v20.3 — Ade plays too
+
+- **A second player: Ade**, with the hair puffs and the purple overalls. Pick up a second
+  controller and press a button, and she floats in on a paper balloon. Eeri is always the first.
+- With one controller nothing is different.
+- She runs, jumps, throws, climbs, picks things up and drives the machines, just as he does. Either
+  of them can end a level, and nobody has to wait.
+- Fall in a hole or get left behind, and the balloon fetches her. Put her controller down for good
+  and she floats away.
+- The car, the moose, the horse and the wire take both of them. The camera makes room for two.
+
 ## v20.2 — Everything stands on the ground
 
 - **No building stands behind a hill any more**, in any world. Every level puts the barns, pump

@@ -30,6 +30,7 @@ export class Sheep {
     this.wool = new Fluff(scene, () => piece('farm_cast', 'wool', 0.3), 14);
   }
   update(dt, w) {
+    if (this.who && this.who !== w.player) this.was = w.player.y; this.who = w.player;        // the other child: where THEY were
     const p = w.player, near = w.mode === 'foot' && Math.abs(p.x - this.x) < 1.25, on = near && p.vy <= 0 && this.was >= this.top - 0.06 && p.y <= this.top + 0.04;
     if (on) {
       p.y = this.top; p.vy = UP; p.cutJump = false; p.justBounced = true; p.grounded = false; p.kid?.actor?.flung();

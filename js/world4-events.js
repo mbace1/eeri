@@ -282,7 +282,7 @@ export class Button {
       this.arrow.position.set(0, 2.15 + beat * 0.35, 0.1); this.glow.material.opacity = 0.26 + beat * 0.14;
       const on = !w.riding && Math.abs(w.x - this.x) < 1 + w.hw && w.grounded && Math.abs(w.y - top) < 0.12;
       // sailed clean over it? Then it goes down by itself: nothing here is a lock
-      if (!on && w.x < this.x + 3.2) return;
+      if (!on && Math.max(w.x, w.other ? w.other.x : -1e9) < this.x + 3.2) return;
       this.down = true; this.t = 0; this.level.clearRow(this.def.c, this.def.c + 1, this.def.cy);
       if (on) w.player.bounce();
       w.audio.stomp(); w.audio.thunk(); w.shake(1.1); w.magic.nudge(this.x, 9, 1); w.paper(this.x, top + 0.6, 60, 0.9);

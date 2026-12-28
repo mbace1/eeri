@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { PAL, LAYER_Z } from './palette.js?v=92';
 import { Input, PadInput, pads } from './input.js?v=92';
-import { buildAde, Flight, Pillion, pick, unbury, spot } from './mate.js?v=92';
+import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=92';
 import { Level, ROOMS, LAB } from './level.js?v=92';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
@@ -781,7 +781,7 @@ async function boot() {
 
   // ---- THE SECOND CHILD (js/mate.js) -------------------------------------------------
   const E = { player, kid, input: pad1, toy, on: true, fly: null, pipe: null, cool: 0, lost: 0 };
-  let A = null, lead = E, here = false, asked = false, caller = E;
+  let seat = -1, seatT = 0, A = null, lead = E, here = false, asked = false, caller = E;
   const other = () => (lead === E ? A : E);
   /** the other one, when there is one with both feet in the level */
   const second = () => { const c = other(); return c && c.on && !c.fly && !c.pipe ? c : null; };
@@ -833,8 +833,8 @@ async function boot() {
       const s = spot(P, L, mode === 'foot' || mode === 'piping' ? null : exc), ev = c.fly.step(dt, s, ready, REDUCED);
       if (ev === 'gone') return stow();
       if (ev === 'down') {
-        Object.assign(p, { x: c.fly.x, y: Math.max(c.fly.y, s.g + 0.02), vx: 0, vy: 0, mercyT: 1.2, carrier: null, climbing: false, grounded: false, falls: 0, cutJump: false });
-        c.fly = null; c.drift = REDUCED ? 0.01 : 2; c.kid.group.rotation.z = 0; audio.jump(); magic.burst(p.x, p.y + 2.6, 12, 0.5);
+        Object.assign(p, { x: s.x, y: free(L, s.x, c.fly.y) ? Math.max(c.fly.y, s.g + 0.02) : s.g + 0.02, vx: 0, vy: 0, mercyT: 1.2, carrier: null, climbing: false, grounded: false, falls: 0, cutJump: false });
+        c.fly = null; c.drift = REDUCED ? 0.01 : 2; c.kid.group.rotation.z = 0; audio.jump(); magic.burst(p.x, p.y + 2.6, 12, 0.5); c.input.rumble(0.35, 120);
       }
       if (c === A) pad2.pressed = {};
       return;
@@ -856,7 +856,8 @@ async function boot() {
     if (mode === 'foot' && exc && unmannedStrike(p) && p.struck(exc.x)) { audio.splat(); shove(0.7, c); exc.waits = true; }
 
     // out of the picture, or a floor away from him while he stands still enough to say so
-    const gone = !p.cart && (Math.abs(p.x - cam.aimX) > (cam.halfW || 12) + 0.3 || (c === A && mode === 'foot' && P.grounded && Math.abs(p.y - P.y) > 8));
+    const H = cam.f.z * Math.tan((camera.fov * Math.PI) / 360), mid = cam.y - 0.4;
+    const gone = !p.cart && (Math.abs(p.x - cam.aimX) > (cam.halfW || 12) + 0.3 || p.y + p.h < mid - H || p.y > mid + H || (c === A && mode === 'foot' && P.grounded && Math.abs(p.y - P.y) > 8));
     c.lost = gone ? c.lost + dt : 0;
     if (c === A && c.lost > 0.8) return lift(p.x, p.y);
 
@@ -1304,6 +1305,7 @@ async function boot() {
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
     mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
+    piping = null; pipeCool = 0; kid.group.visible = true;      // …and half way down a pipe is not a place in the next level
     player.climbing = false; player.cart = null;     // a ride belongs to the level it was in
     any('action'); any('jump');
     setSiteName();
@@ -1374,7 +1376,7 @@ async function boot() {
       // …and the second child's (js/mate.js, test/mate.cjs)
       press2: (n) => pad2.press(n), release2: (n) => pad2.release(n),
       mate: () => (A && A.on ? { x: (A.fly || A.player).x, y: (A.fly || A.player).y, fly: !!A.fly, pipe: !!A.pipe, lead: lead === A, cart: !!A.player.cart, player: A.player } : null),
-      mateReady: () => !!A, also: () => !!cam.also,
+      siteEvents: () => site.events, mateReady: () => !!A, also: () => !!cam.also,
       setPos: (x, y, cut) => { const player = E.player; player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
       cue: () => cue.id,
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
@@ -1640,8 +1642,12 @@ async function boot() {
     // a pad that cannot reach the menu is a pad that cannot start the game
     pad1.pollGamepad();
     // the second one is Ade's. A real pad: some report their motion sensor as another
-    const two = pads().slice(1).find((g) => g.buttons.length >= 10 && g.axes.length >= 2) || null;
-    pad2.read(two); here = !!two;
+    // controller, and some browsers list one pad twice. So she comes when a button is
+    // pressed on it with nothing pressed on the first
+    const [one, ...rest] = pads(), two = rest.find((g) => g.buttons.length >= 10 && g.axes.length >= 2) || null;
+    if (!two || two.index !== seat) { seat = two ? two.index : -1; seatT = 0; }
+    if (two && seatT < 4) seatT = [0, 1, 2, 3, 9].some((k) => two.buttons[k]?.pressed) && !one.buttons.some((k) => k.pressed) ? seatT + 1 : 0;
+    here = !!two && seatT >= 4; pad2.read(here ? two : null);
     if (!here && !A) asked = false;
     if (here && !asked && !making) {
       asked = true;

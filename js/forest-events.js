@@ -51,6 +51,7 @@ export class Bear {
   update(dt, w) {
     this.puff.update(dt); if (Math.abs(w.x - this.x) > 30) return; this.t += dt;
     const p = w.player, over = w.mode === 'foot' && Math.abs(p.x - this.x) < 1.45;
+    if (this.who && this.who !== p) this.was = p.y; this.who = p;        // the other child: where THEY were
     if (over && p.vy <= 0 && this.was >= this.top - 0.06 && p.y <= this.top + 0.04) {
       p.y = this.top; p.vy = UP; p.cutJump = false; p.justBounced = true; p.grounded = false; p.kid?.actor?.flung();
       this.p.squash(9); this.p.talk = 0.8; this.awake = 2.6; this.bounced++; this.puff.puff(this.x, this.top, 8); w.audio.boing(); w.audio.growl(); w.shake(0.3);
