@@ -405,12 +405,12 @@ Nine new requested assets, artist self-QA / pending final owner review. Existing
 - `works/hay-bounce.png`: three side-by-side states with common base and similar width, checked cloth and golden hay, rest/compressed/raised.
 - `works/farm-signs.png`: exactly six posted picture signs, carrot, pig, tractor, hen, drop, right arrow, no text.
 
-## K: little farm robots, verified first seven (28 Dec 2026)
+## K: little farm robots, complete (28 Dec 2026)
 
-Five complete farm craft robots (1024² RGBA) and two separable plates (1536×1024 RGBA), artist self-QA / pending final owner review. This is paper/felt/card scenery rather than the separate rideable molded 3D machines. All front-side drawings face right. Exact path names and alpha checked.
+Five complete farm craft robots (1024² RGBA) and five separable plates (1536×1024 RGBA), artist self-QA / pending final owner review. This is paper/felt/card scenery rather than the separate rideable molded 3D machines. All front-side drawings face right. Exact path names and alpha checked.
 - `robots/barrow-whole.png` and `barrow-parts.png`: green felt-covered card tray, one big circular wheel, cream face, wooden handle arms and golden hay. Exact six groups: tray including front triangular wheel support (revised to add missing pivot), repeatable wheel, open eye plate and closed eye plate matching in size, one arm, hay.
 - `robots/churnbot-whole.png` and `churnbot-parts.png`: cream churn, dark felt eye band, lid and spring, side handle. Removed invented construction hazard decal/vent from whole. Six separate parts (body, lid, open/sleep eye bands, spring, one connected white felt splash); detached droplets removed from generated splash rather than presenting extra components.
-- `robots/watercan-whole.png`: sky-blue round corrugated watering can, long spout nose right, cream face and short legs. `watercan-parts.png` pending.
-- `robots/mower-whole.png`: low red dome with yellow button, two yellow round wheels, left green grass catcher and connected felt grass tuft; removed extraneous construction stripe/rays and detached grass. `mower-parts.png` pending.
-- `robots/crowbot-whole.png`: side-facing friendly sack-head, straw hat, patched blue shirt on wooden cross, straw hands and one wheel. `crowbot-parts.png` pending (first generated parts heads face camera rather than match the whole's side profile; rejected).
-- Two parts passed connected-component count and ≥44px gap. Additional three robot parts remain; no parts uploaded that fail orientation/identity. No runtime changes.
+- `robots/watercan-whole.png`: sky-blue round corrugated watering can, long spout nose right, cream face and short legs. `watercan-parts.png`: six exact groups, body/handle, spout, matching open/sleep cream face, repeatable short leg and connected water spray.
+- `robots/mower-whole.png`: low red dome with yellow button, two yellow round wheels, left green grass catcher and connected felt grass tuft; removed extraneous construction stripe/rays and detached grass. `mower-parts.png`: six groups, body with top button, circular wheel, grass bag with hinge, connected open/sleep eye pairs, connected green grass puff. Corrected detached eye discs and grass fragments.
+- `robots/crowbot-whole.png`: side-facing friendly sack-head, straw hat, patched blue shirt on wooden cross, straw hands and one wheel. `crowbot-parts.png`: six groups, shirt body, matching right-profile open and closed heads with one visible eye, hat, pointing arm and wheel/pole. Rejected initial front-facing heads and regenerated to match whole.
+- All five parts passed connected-component count and ≥44px gap. Visual comparisons against the corresponding whole checked identity, orientation and pivot placement. No runtime changes.
