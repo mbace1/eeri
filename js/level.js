@@ -10,15 +10,15 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=101';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=101';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=101';
-import { grass, grassTop } from './paper.js?v=101';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=101';
+import { PAL, mix } from './palette.js?v=102';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=102';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=102';
+import { grass, grassTop } from './paper.js?v=102';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=102';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=101';
-import { ROOMS, LAB } from './rooms.js?v=101';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=101';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=102';
+import { ROOMS, LAB } from './rooms.js?v=102';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=102';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -695,6 +695,8 @@ export class Level {
           // it SAGS in the middle, because a flat one is a plank and reads as
           // somewhere to stand; the rest of what it says is gizmos.js's
           put(bouncer(w), cx, cy + 1, 0);
+        } else if (ch === 'H' && this.def.ladders?.some((l) => l.own && l.c === c)) {
+          // …it is in the picture (js/treetop-events.js)
         } else if (ch === 'H') {
           // a ladder: two stiles and a rung per tile, set forward of the
           // play plane so the rungs read against the earth behind them. It

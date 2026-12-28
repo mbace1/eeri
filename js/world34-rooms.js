@@ -18,21 +18,22 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=101';
-import { cart } from './cart-parts.js?v=101';
-import { zip, boltZip } from './zip-parts.js?v=101';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=101';
-import { rest } from './rest-parts.js?v=101';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=101';
+import { hill, boltHill, indoors } from './land-parts.js?v=102';
+import { cart } from './cart-parts.js?v=102';
+import { zip, boltZip } from './zip-parts.js?v=102';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=102';
+import { rest } from './rest-parts.js?v=102';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=102';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=102';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=101';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=101';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=101';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=101';
+} from './parts.js?v=102';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=102';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=102';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=102';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -76,10 +77,10 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 7 — THE CUT BANK',
     idea: 'the tree is the bridge',
-    w: 163,
+    w: 216,
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 13), boltRun(6, 8, 13),
+      boltRun(5, 6, 13),
 
       // 1 · THE FIRST ONE ── small, and in plain sight from the start
       timber(15, 17, 7),
@@ -97,15 +98,14 @@ export const WORLD34_ROOMS = [
 
       // 2 · THE BIG ONE ── eight wide. No jump clears that.
       timber(40, 47, 7.5),
-      boltRun(5, 36, 50), boltRun(6, 38, 48),
-      golden(7, [44]),
+      boltRun(5, 36, 50),
       checkpoint(55),
       roller(52, 54),
 
       // 3 · THE FELLER ── boxes to drive through, and then trees to cut
       machine('skidder', 61, [58, 80]),
       crates(67.5, 3),
-      boltRun(5, 55, 62), boltRun(6, 60, 66),
+      boltRun(5, 55, 62),
       stand(70, 74, 78),
       boltRun(5, 71, 73), boltRun(5, 75, 75),
 
@@ -120,14 +120,31 @@ export const WORLD34_ROOMS = [
       moose(113.4, 154.6),
       hill(...WOODS), boltHill(WOODS, 131, 150),
       golden(11, [146]),
-      flagAt(160),
+
+      // 6 · A VILLAGE UP IN THE TREES ── a mushroom tree to bounce up, a bucket that lifts him to
+      // the treehouse, a rope bridge to the lookout, and a maple seed to come down on (js/treetop-parts.js)
+      mushrooms(160.5, 3),
+      boltCol(158, 7, 9), boltCol(162, 10, 12),
+      golden(14, [158]),
+      pail(166, 10),
+      ...treehouse(166.1),
+      boltRun(11, 168, 171),
+      bridge(173.5, 10, 181.2, 11),
+      boltRun(11, 175, 180),
+      ...lookout(179.8),
+      boltRun(12, 182, 184),
+      seed(186.7, 11, 203.5),
+      hut(207.5),
+      boltRun(5, 205, 209),
+      flagAt(213),
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
       shot(21, 34, { z: 38, y: 3.4 }),
       shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 13 }),
       shot(52, 74, { z: 40, y: 3.6, lead: 3 }),
       shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 14 }),
-      shot(128, 163, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(128, 156, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(156, 204, { z: 45, y: 5, lead: 4, minW: 14 }),
     ],
   },
 

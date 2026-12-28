@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, SOON, PER_WORLD } from '../js/levelid.js?v=101';
-import { ROOMS, LAB } from '../js/rooms.js?v=101';
+import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, SOON, PER_WORLD } from '../js/levelid.js?v=102';
+import { ROOMS, LAB } from '../js/rooms.js?v=102';
 import {
   check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
-  deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=101';
+  deadAir, DEAD_AIR, compile, landsOn,
+} from '../js/parts.js?v=102';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -164,7 +164,7 @@ for (const room of ROOMS) {
 
   // both ends of every ladder
   for (const l of c.ladders) {
-    const landed = solidAt(l.c - 1, l.cy1) || solidAt(l.c + 1, l.cy1);
+    const landed = landsOn(c, l);
     ok(`${room.name}: the ladder at x=${l.c} has a deck to step off onto`, landed,
       `tops out at cy=${l.cy1}`);
   }

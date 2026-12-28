@@ -64,14 +64,14 @@ const G = {
     ok('on the train map both faces ride the engine', r.n === 2 && r.pic && r.w.every((w) => w > 15), r);
   },
   async rides(open) {
-    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon'], [3, 'Bubble'], [11, 'Moon']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
+    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon'], [3, 'Bubble'], [11, 'Moon'], [6, 'Pail'], [6, 'Seed']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
       const p = await open(room);
       const r = await p.evaluate((kind) => {
         D().robotsLive().length = 0;      // nobody who bumps him off the spot he is put down on
         const ev = () => D().events().more.find((e) => e.type === kind), out = {}, def = __eeri.level.def.events?.find?.((e) => e.type === kind);
-        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' || kind === 'Balloon' || kind === 'Moon' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
+        const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' || kind === 'Balloon' || kind === 'Moon' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : kind === 'Seed' ? 11.2 : 5;
         const go = (who, far) => {
-          D().setPos(x0 - (far ? 14 : 3.2), y0, true); settle(() => E.state === 'wait'); D().setPos(x0 - (far ? 14 : 3.6), y0, true); beside(M().player, x0 - 3, y0); play([], [], 25);
+          D().setPos(x0 - (far ? 14 : 3.2), y0, true); settle(() => E.state === 'wait' && (E.down ?? 1) > 0.9); D().setPos(x0 - (far ? 14 : 3.6), y0, true); beside(M().player, x0 - 3, y0); play([], [], 25);
           const mine = () => (who ? M().player : P()); play(who ? [] : ['right'], who ? ['right'] : [], 110, () => mine().cart); const on = !!mine().cart; play([], [], 3); const both = !!(P().cart && M().player.cart);
           const n = play([], [], 1500, () => !P().cart && !M().player.cart); play([], [], 200, () => P().grounded && (M().fly || M().player.grounded)); return { on, both, n, x: P().x, d: Math.abs(M().x - P().x), mode: __eeri.mode() };
         };

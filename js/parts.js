@@ -768,6 +768,9 @@ function finishedGrid(r) {
   return g;
 }
 
+/** can he step off the top of this ladder: on to a tile, or on to a deck an event puts there (js/treetop-parts.js) */
+export const landsOn = (r, l) => [r.grid, finishedGrid(r)].some((g) => [l.c - 1, l.c + 1].some((c) => SOLID_CHARS.includes(g[H - 1 - l.cy1]?.[c] ?? '')));
+
 // the surface height of the first solid at or below cy in column c, or null
 function surfaceBelow(g, c, cy) {
   if (c < 0 || c >= g[0].length) return null;
@@ -934,7 +937,7 @@ export function check(room) {
     if (!footed) note(`${r.name}: the ladder at x=${l.c} starts at cy=${l.cy0} with nothing to stand on under it`);
     // you top out with your feet at cy1+1, so the landing beside the top
     // rung is the tile at cy1 — its surface is exactly that height
-    const landed = solidAt(l.c - 1, l.cy1) || solidAt(l.c + 1, l.cy1);
+    const landed = landsOn(r, l);
     if (!landed) note(`${r.name}: the ladder at x=${l.c} tops out at cy=${l.cy1} with nothing to step off onto — `
       + `put a deck tile at (${l.c - 1} or ${l.c + 1}, ${l.cy1})`);
   }

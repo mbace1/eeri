@@ -1,5 +1,21 @@
 # EERI — versions
 
+## v21.3 — A village up in the trees
+
+- **The first Forest level goes on up into the trees.** It was one of the shortest and is now a
+  third longer.
+- **A mushroom tree to bounce up.** Orange shelves grow out of the trunk, left and right by turns,
+  and each one throws him to the next. There is a star at the top.
+- **A bucket on a rope.** He steps in and it takes him up. Every jump is a pull on the rope, and
+  then it goes much faster. It tips him out on the deck of the treehouse.
+- **A treehouse, a rope bridge and a lookout.** The bridge hangs and gives a little under him. Up at
+  the lookout six birds take off and fly round, and come home again. Both have a ladder too.
+- **A maple seed carries him down.** It spins, he hangs from it, and the leaves he touches come along
+  behind. A jump makes it flutter, and that is how he gets the three high ones. Where he lands a
+  little tree grows, with every leaf he brought on it.
+- **A hut with flowers on its roof** before the flag. If he hops, an owl looks out over the top.
+- Ade comes along in the bucket and on the seed.
+
 ## v21.2 — A night out
 
 - **Paper lanterns that sing.** Two rows of them at the end of the first Night shift level. Each one
@@ -15,6 +31,7 @@
   behind him. Ade sits beside him.
 - All three Night shift levels are longer.
 - **The level maker has three new cards:** lanterns, clock and kiosk.
+- Fixed: the picture that says "climb in" is back over the mixer truck and the combine.
 - Nothing hangs in the way over the lanterns, the clock, the moon or the harbour's waterfall any more.
 
 ## v21.1 — The harbour

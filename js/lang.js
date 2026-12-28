@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v21.2';
+export const VERSION = 'v21.3';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -106,6 +106,7 @@ export const STRINGS = {
     hRise: '▲  UP YOU GO!',
     hAimUp: '▲  SHINE ON IT!',
     hAimDown: '▼  SHINE ON IT!', hHoseUp: '▲  WASH IT!', hHoseDown: '▼  WASH IT!',
+    hHeave: 'Ⓐ  PULL THE ROPE!', hFlutter: 'Ⓐ  FLUTTER UP!',
     hStars: 'Ⓐ  HOP TO THE STARS!', hToot: 'Ⓐ  TOOT!', hBubble: '◀ ▶  FLOAT     Ⓐ  POP!', hFloat: 'Ⓐ  UP, UP!', hBasket: '▲ ▼  UP     ▶  DRIVE',
     hSling: 'Ⓐ  LIFT!',
     hCarry: '▶  CARRY IT!',
@@ -184,6 +185,7 @@ export const STRINGS = {
     hRise: '▲  YLÖS!',
     hAimUp: '▲  VALAISE!',
     hAimDown: '▼  VALAISE!', hHoseUp: '▲  PESE!', hHoseDown: '▼  PESE!',
+    hHeave: 'Ⓐ  VEDÄ KÖYDESTÄ!', hFlutter: 'Ⓐ  LENNÄ YLÖS!',
     hStars: 'Ⓐ  HYPPÄÄ TÄHTIIN!', hToot: 'Ⓐ  TÖÖT!', hBubble: '◀ ▶  LEIJU     Ⓐ  POKS!', hFloat: 'Ⓐ  YLÖS!', hBasket: '▲ ▼  YLÖS     ▶  AJA',
     hSling: 'Ⓐ  NOSTA!',
     hCarry: '▶  VIE!',
@@ -265,6 +267,7 @@ export const STRINGS = {
     hRise: '▲  うえへ！',
     hAimUp: '▲  てらそう！',
     hAimDown: '▼  てらそう！', hHoseUp: '▲  あらおう！', hHoseDown: '▼  あらおう！',
+    hHeave: 'Ⓐ  ロープを ひこう！', hFlutter: 'Ⓐ  ふわっと うえへ！',
     hStars: 'Ⓐ  ほしへ ジャンプ！', hToot: 'Ⓐ  ポーッ！', hBubble: '◀ ▶  ふわふわ     Ⓐ  パチン！', hFloat: 'Ⓐ  うえへ！', hBasket: '▲ ▼  うえへ     ▶  すすめ',
     hSling: 'Ⓐ  つりあげよう！',
     hCarry: '▶  はこぼう！',
