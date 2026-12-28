@@ -391,3 +391,16 @@ All seven requested PNGs, 1536×1024 RGBA, separated atlas parts, artist self-QA
 - `farm/basket-states.png` four matching woven baskets, empty, exactly 3 red apples, 6 red half full, heaped red plus one green. Same body shape and baseline per row; shallow upper opening deliberately visible for count readability.
 - `farm/wool-balls.png` exact six identical-size yarn rounds with one attached loose end each, ordered red, yellow, blue, green, cream, pink. 
 - Checked actual alpha, count, visual texture/scale and primary component clearance (at least 40px), no integration or gameplay claims.
+
+## J: remaining farm ride and interaction props (28 Dec 2026)
+
+Nine new requested assets, artist self-QA / pending final owner review. Existing level-three haylift, sail basket, crates, balloon and barn-build art unchanged. All PNG RGBA, target 1536×1024 except tyre swing 1024×1536. Real tactile balsa/card/felt styles; pure side elevation and no background or floor. Actual main connected components and minimum 44px bounding-box separation checked. No runtime changes.
+- `works/waterwheel-parts.png`: four groups, round eight-paddle/rim wheel with central brass pivot, stand, blue chute, one connected blue/cream felt splash; corrected detached droplets and broad rim paddles.
+- `works/seesaw-parts.png`: three groups, wide horizontal striped plank with flat top, round barrel with pivot, two stacked flour sacks. Corrected initial visible top surface.
+- `works/well-parts.png`: four groups, stone card well with red roof and flat upper rim, separate crank, child-sized red bucket, straight rope segment. Corrected initial oval top opening.
+- `works/sprinkler-parts.png`: five groups, yellow smiling body, red rotating head, green coiled and straight hose, layered blue water fan.
+- `works/tyreswing.png`: one linked cutout with black felt tyre and actual transparent center opening, two ropes knotted around branch and tyre.
+- `works/weathercock-parts.png`: seven groups, gold rooster, arrow with pivot, pole base, four blank signs.
+- `works/henramp.png`: one right-ascending, two-leg balsa ramp, cross slat steps and brass fasteners.
+- `works/hay-bounce.png`: three side-by-side states with common base and similar width, checked cloth and golden hay, rest/compressed/raised.
+- `works/farm-signs.png`: exactly six posted picture signs, carrot, pig, tractor, hen, drop, right arrow, no text.
