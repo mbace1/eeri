@@ -23,8 +23,8 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=88';
-import { t, lang, LANGS, setLang, STRINGS, VERSION } from './lang.js?v=88';
+import { HAMMER } from './maker.js?v=89';
+import { t, lang, LANGS, setLang, STRINGS, VERSION } from './lang.js?v=89';
 
 const CSS = `
 #menu {
@@ -189,7 +189,7 @@ export function openMenu(api) {
   };
 
   const levels = el.querySelector('#menuLevels');
-  const SKY = { groundworks: '#7cc8f0', pipeworks: '#9fc6d4', grove: '#a9d6a0', nightshift: '#1a2448', farm: '#ffd977' };
+  const SKY = { groundworks: '#7cc8f0', pipeworks: '#9fc6d4', grove: '#a9d6a0', nightshift: '#1a2448', farm: '#ffd977', yard: '#8fd0f2' };
   let strip = null;
   for (const L of api.levels) {
     if (strip?.dataset.world !== L.world) {

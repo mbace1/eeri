@@ -126,9 +126,10 @@ const UNDER = {
   pipeworks: [['chest', 'bones'], ['bones', 'ants'], ['ants', 'chest']],
   grove: [['chest', 'ants'], ['bones', 'chest'], ['ants', 'bones']],
   farm: [['bones', 'chest'], ['ants', 'bones'], ['chest', 'ants']],
+  yard: [['ants', 'chest'], ['chest', 'ants'], ['ants', 'chest']],
   nightshift: [['ants', 'chest'], ['chest', 'bones'], ['bones', 'ants']],
 };
-const DIM = { groundworks: '#ffffff', pipeworks: '#e4e8ec', grove: '#dfe0cc', farm: '#ffffff', nightshift: '#8c93b4' };
+const DIM = { groundworks: '#ffffff', pipeworks: '#e4e8ec', grove: '#dfe0cc', farm: '#ffffff', yard: '#eef2f6', nightshift: '#8c93b4' };
 
 // where the big boards are on the near sheet, World 1 [x, y, scale]
 const WALL = [[10.2, 7.3, 1], [46.2, 6.7, 0.85], [61.4, 7.3, 1]];

@@ -1,14 +1,14 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=88';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=88';
-import { carpenter } from './carpenter.js?v=88';
-import { grassOver, grassTop } from './paper.js?v=88';
-import { groundPalette } from './ground.js?v=88';
-import { piece, leafage } from './farm-cast.js?v=88';
-import { arrowCard } from './gizmos.js?v=88';
-import { rise, DOOR } from './land-parts.js?v=88';
-import { GROUND, H } from './parts.js?v=88';
+import { PAL, mix } from './palette.js?v=89';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=89';
+import { carpenter } from './carpenter.js?v=89';
+import { grassOver, grassTop } from './paper.js?v=89';
+import { groundPalette } from './ground.js?v=89';
+import { piece, leafage } from './farm-cast.js?v=89';
+import { arrowCard } from './gizmos.js?v=89';
+import { rise, DOOR } from './land-parts.js?v=89';
+import { GROUND, H } from './parts.js?v=89';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -25,7 +25,7 @@ export class Hill {
   constructor(scene, level, def) {
     this.def = def; this.hill = true; this.x = (def.x0 + def.x1) / 2; this.hw = (def.x1 - def.x0) / 2;
     level.platforms.push(this); level.hills.push(this);
-    const { x0, x1 } = def, at = (x) => this.top(x), earth = groundPalette(level.world).earth;
+    const { x0, x1 } = def, at = (x) => this.top(x), sand = level.world === 'yard', earth = sand ? ['#b9853a', '#cf9c48', '#dfae58', '#ecc06c'] : groundPalette(level.world).earth;      // in the yard a hill is a heap of sand
     const g = this.group = new THREE.Group(); g.name = 'hill'; scene.add(g);
     // three sheets, each a little lower and a little darker: a hill on a map
     const sheet = (down, pinch, colour, kind, depth, z) => {
@@ -36,14 +36,14 @@ export class Hill {
       return slab(g, s, depth, M(colour, kind), z);
     };
     const face = mix(earth[3], PAL.CLOUD, level.world === 'nightshift' ? 0.05 : 0.14);
-    sheet(0.02, 0, face, 'packed', 1.6, -0.8);                            // (it wore the striped section: dark, busy, and mirrored into faces)
+    sheet(0.02, 0, face, sand ? 'felt' : 'packed', 1.6, -0.8);                            // (it wore the striped section: dark, busy, and mirrored into faces)
     if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.45), 'felt', 0.05, 0.805);
     if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.45), 'felt', 0.05, 0.86);
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
     for (let k = n; k >= 0; k--) lip.lineTo(X(k), at(X(k)) - 0.14);
-    lip.closePath(); slab(g, lip, 1.68, M(grassTop(level.world), 'felt'), -0.84);
-    g.add(grassOver(level.world, x0, x1, at, 0.93));
+    lip.closePath(); slab(g, lip, 1.68, M(sand ? '#f3cd80' : grassTop(level.world), 'felt'), -0.84);
+    if (!sand) g.add(grassOver(level.world, x0, x1, at, 0.93));
   }
 
   top(x) { return GROUND + rise(this.def.pts, x); }

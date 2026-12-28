@@ -2,19 +2,19 @@
 // Walk into it and he is in. It goes by itself; right is faster, left is slower, and
 // jump is a hop. A crest taken fast throws it in the air. Nothing on the way can hurt.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
-import { pair } from './wheels.js?v=88';
-import { GROUND } from './parts.js?v=88';
-import { Drops } from './world2-events.js?v=88';
-import { piece } from './farm-cast.js?v=88';
+import { mix, PAL } from './palette.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
+import { pair } from './wheels.js?v=89';
+import { GROUND } from './parts.js?v=89';
+import { Drops } from './world2-events.js?v=89';
+import { piece } from './farm-cast.js?v=89';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 // each world's own: the box, the trim, the hubs
 const LOOKS = {
   groundworks: ['#f2b21c', '#e8542e', '#e8542e'], pipeworks: ['#f4f8fa', '#2fb4c8', '#ffb52e'],
-  grove: ['#a5673a', '#5fae3f', '#ffb52e'], nightshift: ['#3f6fd8', '#ffd23c', '#ff8a4a'], farm: ['#d8412f', '#fff1d6', '#fff1d6'],
+  grove: ['#a5673a', '#5fae3f', '#ffb52e'], nightshift: ['#3f6fd8', '#ffd23c', '#ff8a4a'], farm: ['#d8412f', '#fff1d6', '#fff1d6'], yard: ['#3f86b8', '#ffc22e', '#e8542e'],
 };
 // a side cut out of card, with the cockpit open: nose at the right
 const SIDE = [[-1.05, 0.3], [1.15, 0.3], [1.3, 0.52], [1.18, 0.78], [0.55, 0.92], [0.42, 1.0], [0.36, 0.8], [-0.52, 0.8], [-0.62, 1.32], [-0.98, 1.3], [-1.12, 0.7]];
@@ -121,7 +121,6 @@ export class Cart {
     const ball = (r, m, x, y, z, sy = 1) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); o.scale.y = sy; o.position.set(x, y, z); o.castShadow = true; body.add(o); return o; };
     if (world === 'pipeworks') { const y = M('#ffd23c'); ball(0.2, y, 0.9, 1.06, 0, 0.8); ball(0.13, y, 1.02, 1.26, 0); add(0.13, 0.05, 0.12, M('#ff7a2e'), 1.17, 1.24, 0); }
     else if (world === 'grove') for (const [x, r] of [[0.7, 0.5], [0.95, -0.3], [1.1, -0.9]]) { const o = ball(0.2, edge, x, 1.0, 0.1 * (r > 0 ? 1 : -1), 0.4); o.rotation.z = r; }
-    else if (world === 'farm') { const h = M('#f0c44a', 'felt'); for (const [x, y, r] of [[0.75, 0.98, 0.2], [0.98, 0.94, -0.5], [0.6, 1.0, 0.9]]) add(0.42, 0.1, 0.5, h, x, y, 0, r); }
     else if (world === 'groundworks') { const o = ball(0.2, M('#fff6e4'), 0.86, 0.94, 0); o.scale.set(1.1, 0.75, 1); add(0.5, 0.05, 0.44, M('#fff6e4'), 0.9, 0.94); }
   }
 

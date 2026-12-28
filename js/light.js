@@ -27,7 +27,7 @@
 // option that would cost the Godot port a week. Rim-from-alpha is the
 // next step up and it comes after there are lights worth rimming.
 
-import { mix } from './palette.js?v=88';
+import { mix } from './palette.js?v=89';
 
 // ---- 1 · mood -----------------------------------------------------------
 // Per world: what the lanes are multiplied by, from the far end of the
@@ -43,6 +43,7 @@ export const MOOD = {
   // The night shift is the whole reason this exists: far lanes go deep and
   // cold so that a work lamp has something to be brighter THAN.
   farm: null,
+  yard: null,
   nightshift: { far: '#35507a', near: '#8f9fbe', amount: 1 },
 };
 
@@ -74,6 +75,7 @@ export const CAST_RIM = {
   // at 0.72 the cold rim covered him: a small round figure is nearly all
   // edge, so he turned grey. His own colours, given off, are what say Eeri.
   farm:        { color: '#fff3dc', strength: 0.24, lift: 0.2, edge: null, wide: 1 },
+  yard:        { color: '#fff3dc', strength: 0.24, lift: 0.2, edge: null, wide: 1 },
   nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.5, edge: null, wide: 1 },
 };
 
@@ -82,6 +84,7 @@ export const CAST_LAMP = {
   pipeworks:   { i: 0 },
   grove:       { i: 0 },
   farm:        { i: 0 },
+  yard:        { i: 0 },
   nightshift:  { i: 0.2, r: 5.4, colour: '#ffd9a0', y: 0.9 },
 };
 

@@ -28,8 +28,8 @@
 // always a plausible object rather than nine floating cubes.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
+import { PAL, mix } from './palette.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
 
 // Each world was working on something different, and the difference is in the
 // proportions and the fill, never in the part COUNT — nine bolts is nine
@@ -48,6 +48,7 @@ export const BUILDING = {
   pipeworks:   { name: 'the pumphouse', body: '#9fb0bc', w: 2.4, h: 1.25, roof: 'flat' },
   grove:       { name: 'the lodge', body: '#a8794c', w: 2.3, h: 1.3, roof: 'pitch' },
   farm:        { name: 'the barn', body: '#dd4f3f', w: 2.4, h: 1.3, roof: 'pitch' },
+  yard:        { name: 'the house', body: '#4f83a8', w: 2.2, h: 1.4, roof: 'pitch' },
   nightshift:  { name: 'the depot', body: '#8e97a6', w: 2.5, h: 1.2, roof: 'flat' },
 };
 

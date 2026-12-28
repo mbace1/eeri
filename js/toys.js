@@ -8,13 +8,13 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=88';
-import { craftMat } from './craft.js?v=88';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=88';
-import { buildExcavatorModel } from './excavator.js?v=88';
-import { buildCraneModel } from './crane.js?v=88';
-import { buildFlattenerModel } from './flattener.js?v=88';
-import { pair, chair, treads } from './wheels.js?v=88';
+import { PAL } from './palette.js?v=89';
+import { craftMat } from './craft.js?v=89';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=89';
+import { buildExcavatorModel } from './excavator.js?v=89';
+import { buildCraneModel } from './crane.js?v=89';
+import { buildFlattenerModel } from './flattener.js?v=89';
+import { pair, chair, treads } from './wheels.js?v=89';
 
 const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);
@@ -455,4 +455,43 @@ export function buildBalerModel() {
     const P2 = [[0, 0], [s * 0.62, -0.16], [s * 1.0, -0.62], [s * 1.02, -1.12], [s * 0.84, -1.42]]; for (let k = 1; k < P2.length; k++) bar(j, P2[k - 1], P2[k], 0.24 - k * 0.015, 0.4, Y1); return j;
   });
   n.boom.position.set(0, 0, 0); return made;
+}
+
+// ---- World 6: the mixer truck ------------------------------------------------------------
+// `made.drum` goes round its own length, `made.chute` folds down over the front, `made.lid` is
+// where the silo fills it and `made.mouth` where it comes out again.
+export function buildMixerModel() {
+  const { made, n, b } = bare(buildLoaderModel()), D = drawing(768, 938, 252), { X, Y } = D, DK = '#58595f', WH = '#f6f3ea';
+  axles(n, D, ST, [[258, 787, 150, 1.9], [652, 787, 150, 1.9], [1078, 787, 150, 1.9]]);
+  // the frame, the deck behind, the cab's own body
+  D.block(b, 330, 700, 1010, 800, 0.8, YDK, 0, 0.08); D.block(b, 66, 600, 1300, 728, 1.2, YEL, 0, 0.16); D.block(b, 360, 575, 915, 640, 1.26, YEL, 0, 0.1); D.block(b, 40, 548, 362, 636, 1.36, DK, 0, 0.07);
+  for (const z of [-1, 1]) for (const x of [258, 652, 1078]) D.guard(b, x, 787, 164, 214, 0.3, 2.84, 0.46, YEL, z * 0.72);
+  for (const z of [-0.6, 0.6]) pipe(b, [[X(78), Y(560), z], [X(80), Y(470), z], [X(125), Y(448), z], [X(255), Y(448), z], [X(302), Y(470), z], [X(306), Y(548), z]], 0.07, YEL);
+  // what the drum lies in
+  for (const z of [-0.78, 0.78]) {
+    D.shape(b, [[326, 300], [410, 300], [500, 600], [368, 600]], 0.2, YEL, z, 0.16); D.block(b, 370, 520, 490, 610, 0.24, YEL, z, 0.12); D.shape(b, [[848, 370], [922, 370], [880, 600], [808, 600]], 0.2, YEL, z, 0.16); D.block(b, 788, 520, 905, 610, 0.24, YEL, z, 0.12);
+    for (const [x, y] of [[369, 319], [429, 562], [885, 396], [852, 562]]) pin(b, 0.095, 0.3, ST, X(x), Y(y), z);
+  }
+  // the drum, tipped up at the back, with a red ribbon round it so that you see it turn
+  const tip = new THREE.Group(); tip.position.set(X(618), Y(345), 0); tip.rotation.z = -0.13; b.add(tip); const drum = made.drum = new THREE.Group(); tip.add(drum);
+  const prof = [[0.0, -0.99], [0.44, -0.98], [0.5, -0.9], [0.52, -0.8], [0.7, -0.52], [0.81, -0.16], [0.82, 0.14], [0.74, 0.5], [0.58, 0.8], [0.5, 0.86], [0.46, 0.94], [0, 0.95]], R = (y) => { for (let k = 1; k < prof.length; k++) if (y <= prof[k][1]) { const [a, p] = prof[k - 1], [c, q] = prof[k]; return a + (c - a) * (y - p) / (q - p); } return 0; };
+  const shell = put(drum, new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 44), WH); shell.rotation.z = -Math.PI / 2; shell.material.side = THREE.DoubleSide;
+  for (const [x, r] of [[-0.84, 0.54], [0.84, 0.54]]) { const o = put(drum, new THREE.TorusGeometry(r, 0.055, 10, 36), ST, x, 0); o.rotation.y = Math.PI / 2; }
+  for (const from of [0, Math.PI]) {
+    const P = [], ix = [], N = 60; for (let k = 0; k <= N; k++) { const u = k / N, a = from + u * Math.PI * 1.5; for (const s of [-0.12, 0.12]) { const y = -0.7 + u * 1.38 + s, r = R(y) + 0.02; P.push(y, Math.cos(a) * r, Math.sin(a) * r); } if (k) { const q = k * 2; ix.push(q - 2, q - 1, q, q, q - 1, q + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.MeshLambertMaterial({ color: RED, side: THREE.DoubleSide }); put(drum, g, m);
+  }
+  // the funnel at the back, where the silo fills it
+  const fun = put(b, new THREE.CylinderGeometry(0.46, 0.24, 0.42, 26, 1, true), YEL, X(352), Y(196)); fun.rotation.z = 0.12; fun.material.side = THREE.DoubleSide; const rim = put(b, new THREE.TorusGeometry(0.46, 0.055, 10, 28), YDK, X(346), Y(143)); rim.rotation.set(Math.PI / 2, 0.12, 0);
+  D.shape(b, [[318, 250], [390, 236], [410, 330], [330, 340]], 0.5, YEL, 0, 0.1); made.lid = [X(346), Y(170)];
+  // the cab
+  D.block(b, 930, 540, 1290, 660, 1.26, YEL, 0, 0.2); D.block(b, 1195, 470, 1300, 640, 1.2, YEL, 0, 0.2);
+  cab(b, n, { back: X(945), front: X(1238), sill: [1.45, 1.55], top: 3.22, c: YEL, wide: 1.1, glass: 2.32 }); seat(n, X(1050), 1.38, DK);
+  // the chute, folded up over the bonnet until there is somewhere to pour
+  const c = made.chute = new THREE.Group(); c.position.set(X(1308), Y(560), 0); b.add(c); for (const z of [-0.5, 0.5]) { pin(b, 0.26, 0.2, YEL, X(1308), Y(560), z); pin(b, 0.1, 0.28, ST, X(1308), Y(560), z); }
+  const both = craftMat(YEL, 'card'), Q = [[0, 0.16], [0.5, -0.24], [1.0, -0.66]]; both.side = THREE.DoubleSide;
+  const V = [], I = [], S = 10; Q.forEach(([x, y], r) => { for (let k = 0; k <= S; k++) { const a = Math.PI * (k / S), w = 0.36 - r * 0.03; V.push(x - Math.sin(a) * 0.2, y - Math.sin(a) * 0.24 + 0.1, Math.cos(a) * w); if (r && k) { const q = r * (S + 1) + k, p = q - S - 1; I.push(p - 1, p, q - 1, q - 1, p, q); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setIndex(I); g.computeVertexNormals(); put(c, g, both);
+  for (const z of [-0.36, 0.36]) bar(c, [-0.02, 0.24], [1.0, -0.56], 0.1, 0.1, YDK, z * 0.96); bar(c, [0, 0], [0.24, 0.04], 0.24, 0.7, YEL);
+  made.mouth = [X(1308) + 1.02, Y(560) - 0.72]; n.boom.position.set(0, 0, 0); return made;
 }

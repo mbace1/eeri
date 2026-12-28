@@ -19,14 +19,15 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=88';
-import { lampTexture } from './light.js?v=88';
+import { PAL } from './palette.js?v=89';
+import { lampTexture } from './light.js?v=89';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },
   pipeworks:   { mote: '#d8f4ff', drift: [0.06, 0.55], alpha: 0.5,  shaft: '#e2f3ff', k: 0.1 },
   grove:       { mote: '#fff2a0', drift: [0.22, 0.12], alpha: 0.75, shaft: '#ffeeb0', k: 0.2 },
   farm:        { mote: '#ffe9a8', drift: [0.4, 0.08], alpha: 0.6, shaft: '#ffe9b8', k: 0.1 },
+  yard:        { mote: '#ffffff', drift: [0.4, 0.05], alpha: 0.45, shaft: '#fff0cc', k: 0.08 },
   nightshift:  { mote: '#ffcf80', drift: [0.12, 0.28], alpha: 0.6,  shaft: '#8fb0ff', k: 0.05 },
 };
 const PAPER = [PAL.MACHINE, PAL.GREEN, '#e8473f', '#3fa7e0', '#fff8e4', '#ff8fb1'];

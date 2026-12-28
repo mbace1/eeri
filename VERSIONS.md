@@ -1,5 +1,13 @@
 # EERI — versions
 
+## v20.0 — The yard (being built)
+
+- **World 6 has begun: the construction yard.** Not on the map yet; its first level opens only by
+  its address, `#eeri-yard-1`.
+- **A mixer truck.** One press under the silo fills the drum. At the hole a press pours a row, and
+  four rows are a road. Run over it while it is soft, and his footprints stay in it.
+- Blue girders to walk on, heaps of sand, slabs with a blue rail for the ground.
+
 ## v19.9 — The windmill
 
 - **A windmill to ride.** Step into a basket and it carries him up, over the top and down the

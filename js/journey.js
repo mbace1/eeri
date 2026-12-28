@@ -8,13 +8,13 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=88';
-import { PAL, mix } from './palette.js?v=88';
-import { craftMat, craftBox, cutMat } from './craft.js?v=88';
-import { getLayerTexture, manifestData } from './assets.js?v=88';
-import { LAYER_RECTS } from './layers.js?v=88';
-import { FolkPuppet } from './folk-cast.js?v=88';
-import { RESIDENTS, piece } from './farm-cast.js?v=88';
+import { LINE } from './levelid.js?v=89';
+import { PAL, mix } from './palette.js?v=89';
+import { craftMat, craftBox, cutMat } from './craft.js?v=89';
+import { getLayerTexture, manifestData } from './assets.js?v=89';
+import { LAYER_RECTS } from './layers.js?v=89';
+import { FolkPuppet } from './folk-cast.js?v=89';
+import { RESIDENTS, piece } from './farm-cast.js?v=89';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
@@ -24,6 +24,7 @@ const OF = {
   grove: { sky: '#86c6d8', earth: '#7c5638', lip: '#4c9a45', folk: ['beaver', 'owl'], face: 'owl' },
   nightshift: { sky: '#1c2a5c', earth: '#39405c', lip: '#2c6f74', folk: ['bat', 'moth'], face: 'bat' },
   farm: { sky: '#ffd9b0', earth: '#a0693e', lip: '#6cbb4a', folk: ['hedgehog', 'frog'], face: 'hedgehog' },
+  yard: { sky: '#8fd0f2', earth: '#9aa3aa', lip: '#c3cbd0', folk: ['mixer', 'forklift'], face: 'mixer' },
 };
 const { sin, cos, PI, min, max, abs } = Math, smooth = (k) => { k = max(0, min(1, k)); return k * k * (3 - 2 * k); };
 const RAIL = 4.32, JOIN = 31, FAST = 9.2, WHEEL = 0.775, SHEET = [1024, 768], HIGH = 521;

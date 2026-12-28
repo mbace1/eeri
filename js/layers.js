@@ -23,20 +23,20 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=88';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=89';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=88';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=88';
-import { getLayerTexture } from './assets.js?v=88';
-import { buildGroundworksDressing } from './world1-dressing.js?v=88';
-import { buildPipeworksDressing } from './world2-dressing.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
-import { placeScenery } from './scenery.js?v=88';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=88';
-import { applyMood, buildLamp, flicker } from './light.js?v=88';
-import { hangings } from './paper.js?v=88';
-import { frontRow, overhead } from './front.js?v=88';
-import { stepBack } from './quiet.js?v=88';
+import { paperLane, dropCatcher } from './stage.js?v=89';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=89';
+import { getLayerTexture } from './assets.js?v=89';
+import { buildGroundworksDressing } from './world1-dressing.js?v=89';
+import { buildPipeworksDressing } from './world2-dressing.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
+import { placeScenery } from './scenery.js?v=89';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=89';
+import { applyMood, buildLamp, flicker } from './light.js?v=89';
+import { hangings } from './paper.js?v=89';
+import { frontRow, overhead } from './front.js?v=89';
+import { stepBack } from './quiet.js?v=89';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //

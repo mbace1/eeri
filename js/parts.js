@@ -82,6 +82,7 @@ export const MACHINE_SPEED = {
   washer: 3.3,
   combine: 3.3,
   baler: 3.3,
+  mixer: 3.3,
 };
 // THE CHERRY PICKER's basket (js/picker.js): how far ahead of the truck it
 // hangs, how low and how high its floor goes, and how fast. Here because the
@@ -90,7 +91,7 @@ export const PICK = { ahead: 2.6, low: 0.5, high: 7.6, speed: 2.9, top: 3.3 };
 // what a ride's own job costs, in seconds: the mount and dismount moves, and
 // then the work itself — a dug row, a slung span, a swing of the ball, a
 // flattened pass of the drum
-export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, fell: 1.4, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3, wash: 4, reap: 0.8, stack: 3.2 };
+export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, fell: 1.4, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3, wash: 4, reap: 0.8, stack: 3.2, pour: 1.6 };
 
 // THE TELEGRAPH FLOOR (DESIGN §4.1, the owner's, and it is about a
 // six-year-old): "telegraph ≥ 1.0 s before anything can touch you". A rule
@@ -157,6 +158,8 @@ export const MACHINE_REACH = {
   combine: { verbs: ['reap'], arm: 4.5 },
   // …and this one makes a staircase out of bales (js/baler.js)
   baler: { verbs: ['stack'], arm: 5 },
+  // World 6's: it is filled at the silo, and pours a road (js/mixer.js)
+  mixer: { verbs: ['pour'], arm: 5 },
 };
 
 // ---- the palette ---------------------------------------------------------
@@ -896,6 +899,7 @@ function rideTime(r) {
   else if (job.clears === 'shine') work = (job.heads || 1) * RIDE.shine;
   else if (job.clears === 'wash') work = (job.heads || 1) * RIDE.wash;
   else if (job.clears === 'reap') work = 4 * RIDE.reap;
+  else if (job.clears === 'pour') work = 4 * RIDE.pour;
   else if (job.clears === 'stack') work = 3 * RIDE.stack;
   else if (job.clears === 'rise') work = (job.size || 1) * RIDE.rise;
   // A VERB WITH NO BRANCH LEAVES work AT 0 and the estimate quietly

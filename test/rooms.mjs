@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, PER_WORLD } from '../js/levelid.js?v=88';
-import { ROOMS, LAB } from '../js/rooms.js?v=88';
+import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, SOON, PER_WORLD } from '../js/levelid.js?v=89';
+import { ROOMS, LAB } from '../js/rooms.js?v=89';
 import {
   check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile,
-} from '../js/parts.js?v=88';
+} from '../js/parts.js?v=89';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -220,7 +220,8 @@ for (const room of ROOMS) {
   ok('an old link still opens the level it was made for', ['eeri-3-1', 'eeri-4-3', 'eeri-5-2'].map((q) => parseSlug(q).index).join() === '6,11,13');
   ok('a world that moved is written by its name', slugOf(12) === 'eeri-farm-1' && slugOf(6) === 'eeri-forest-1' && parseSlug('#eeri-night-3')?.index === 11);
   // THE LINE: the order he meets them in, and the numbers on the screen
-  ok('every world that is built has one place on the line', [...BUILT].sort().join() === [...LINE].sort().join());
+  ok('every world that is built has one place on the line', [...BUILT].sort().join() === [...LINE, ...SOON].sort().join());
+  ok('a world that is not finished is not on the line, but its address opens it', !playOrder(99).some((i) => SOON.includes(BUILT[Math.floor(i / 3)])) && parseSlug('#eeri-yard-1')?.index === 15 && labelOf(15) === '6-1');
   ok('every level comes up once, and the farm is the third world', playOrder(14).join() === '0,1,2,3,4,5,12,13,6,7,8,9,10,11' && labelOf(12) === '3-1' && labelOf(6) === '4-1' && labelOf(11) === '5-3');
   ok('what the screen says can be typed', playOrder(14).every((i) => parseSlug(labelOf(i)).index === i));
   ok('the Godot files keep their names', builtSlugOf(11) === 'eeri-4-3');

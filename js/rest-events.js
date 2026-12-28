@@ -2,13 +2,13 @@
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
-import { piece } from './farm-cast.js?v=88';
-import { Person, isFamily } from './family.js?v=88';
-import { rise } from './land-parts.js?v=88';
-import { GROUND } from './parts.js?v=88';
-import { t as tr } from './lang.js?v=88';
+import { mix, PAL } from './palette.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
+import { piece } from './farm-cast.js?v=89';
+import { Person, isFamily } from './family.js?v=89';
+import { rise } from './land-parts.js?v=89';
+import { GROUND } from './parts.js?v=89';
+import { t as tr } from './lang.js?v=89';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -23,6 +23,7 @@ const FLOWERS = {
   grove: [['#ff9a3c', 6, '#ffd08a', '#8a4a2a', 0.8, 0.42], ['#7a8cff', 5, '#c3ccff', '#ffe27a', 0.95, 0.36], ['#fff6e4', 6, '#ffe9c0', '#ff8a5a', 0.6, 0.4]],
   nightshift: [['#6fd8ff', 6, '#d6f6ff', '#fff3b0', 0.8, 0.42], ['#b58cff', 5, '#e6d6ff', '#fff3b0', 0.95, 0.4], ['#ffe27a', 8, '#fff6cf', '#ff9a4a', 0.65, 0.36]],
   farm: [['#e8432f', 5, '#ff8a6a', '#33231c', 0.75, 0.42], ['#ffc61e', 12, '#ffe27a', '#7a4320', 1.35, 0.5], ['#5a8cff', 9, '#b8ccff', '#ffd23c', 0.6, 0.36]],
+  yard: [['#ffd23c', 8, '#fff0a0', '#e0762e', 0.7, 0.4], ['#ff8a4a', 6, '#ffc49a', '#ffd23c', 0.85, 0.4], ['#ffffff', 9, '#ffffff', '#ffc22e', 0.6, 0.36]],
 };
 const TUNE = [523, 587, 659, 784, 880, 1047, 880, 784, 659, 587];
 const CAST = {

@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=88';
-import { EARTH_FOR } from './ground.js?v=88';
-import { grass, grassTop } from './paper.js?v=88';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=88';
+import { PAL, mix } from './palette.js?v=89';
+import { EARTH_FOR } from './ground.js?v=89';
+import { grass, grassTop } from './paper.js?v=89';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=89';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=88';
-import { ROOMS, LAB } from './rooms.js?v=88';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=88';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=89';
+import { ROOMS, LAB } from './rooms.js?v=89';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=89';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -522,6 +522,7 @@ export class Level {
       pipeworks:  { f_pipe: 6, f_brick: 5, f_drum: 3, f_root: 0, f_stones: 3 },
       grove:      { f_root: 7, f_stones: 6, f_stone: 6, f_pipe: 0, f_brick: 1, f_drum: 0 },
       farm:       { f_root: 7, f_stones: 6, f_stone: 6, f_pipe: 0, f_brick: 0, f_drum: 0 },
+      yard:       { f_pipe: 6, f_brick: 5, f_drum: 2, f_root: 0, f_stones: 6 },
       nightshift: { f_drum: 3, f_bottle: 3, f_pipe: 4, f_root: 1 },
     })[this.world] || {};
     const bag = FEATURES.flatMap((f) => Array(FEATURE_K[f.n] ?? f.k).fill(f));
@@ -705,13 +706,22 @@ export class Level {
           // step, anywhere: in steel, its two bolts and two brackets were a robot's face
           const one = w === 1, wood = one || this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
           const nP = Math.max(1, Math.round(w / 2)), pw = w / nP, frame = of('#b98350', mat.girder);
-          for (let i = 0; i < nP; i++) {
+          // in the yard it is a girder: two blue flanges, and a lattice between them
+          const girder = this.world === 'yard' && !one;
+          if (girder) {
+            const [lit, face, deep] = ['#7fb4d6', '#4f8fb8', '#2f5f80'].map((q) => craftMat(q, 'card'));
+            box(w, 0.13, 1.46, face, cx, cy + 0.9, 0); box(w, 0.08, 1.48, craftMat('#ffd23c', 'card'), cx, cy + 0.965, 0); box(w, 0.13, 1.46, face, cx, cy + 0.42, 0); box(w - 0.1, 0.4, 1.1, deep, cx, cy + 0.66, 0);
+            const n = Math.round(w * 1.4), s = w / n;
+            for (let i = 0; i < n; i++) { const d = box(Math.hypot(s, 0.36), 0.09, 0.1, lit, c + (i + 0.5) * s, cy + 0.66, 0.6); d.rotation.z = (i % 2 ? -1 : 1) * Math.atan2(0.36, s); }
+            for (const ex of [c + 0.12, e + 0.88]) box(0.24, 0.6, 1.5, face, ex, cy + 0.67, 0);
+          }
+          for (let i = 0; i < nP && !girder; i++) {
             const x0 = c + pw * i - (i > 0 ? 0.1 : 0), x1 = c + pw * (i + 1);
             const odd = i % 2, j = odd * 0.025, px = (x0 + x1) / 2;
             box(x1 - x0, 0.42, 1.4 + odd * 0.03, odd ? of('#dfae72', mat.steelDk) : of('#e9bd84', mat.steel), px, cy + 0.74 + j, 0);
             box(x1 - x0, 0.07, 1.42 + odd * 0.03, of('#f6d9a8', mat.steelLt), px, cy + 0.965 + j, 0);
           }
-          box(w, 0.1, 1.44, frame, cx, cy + 0.5, 0); // darker underside band
+          if (!girder) box(w, 0.1, 1.44, frame, cx, cy + 0.5, 0); // darker underside band
           // the plate's painted shadow on the ground beneath it, pushed
           // right by the upper-left key — one strip per run of floor
           for (let i = c; i <= e; i++) {
@@ -723,21 +733,21 @@ export class Level {
             group.add(sh);
             i = j;
           }
-          for (const ex of [c + 0.06, e + 0.94]) {        // the raw edge
+          for (const ex of girder ? [] : [c + 0.06, e + 0.94]) {        // the raw edge
             box(0.12, 0.5, 1.46, of('#a5713f', mat.steelEdge), ex, cy + 0.74, 0);
           }
-          for (const bx of one ? [cx] : [c + 0.35, e + 0.65]) {        // angle brackets
+          for (const bx of girder ? [] : one ? [cx] : [c + 0.35, e + 0.65]) {        // angle brackets
             box(0.34, 0.12, 0.9, frame, bx, cy + 0.42, 0);
             box(0.12, 0.3, 0.9, frame, bx, cy + 0.32, 0);
           }
           // bolt heads — the shared detail motif (§3.6) — at the ends AND
           // at every lap, so the panels read as bolted down, not laid on
           const bolts = one ? [cx] : [c + 0.3, e + 0.7];
-          for (let i = 1; i < nP; i++) bolts.push(c + pw * i - 0.02);
+          for (let i = 1; i < nP && !girder; i++) bolts.push(c + pw * i - 0.02);
           for (const bx of bolts) {
             const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 6), mat.bolt);
             b.rotation.x = Math.PI / 2;
-            b.position.set(bx, cy + 0.74, 0.76);
+            b.position.set(girder ? bx + (bx < cx ? -0.18 : 0.18) : bx, cy + 0.74, 0.76);
             group.add(b);
           }
         } else if (ch === 'C' || ch === 'c') {

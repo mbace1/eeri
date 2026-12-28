@@ -19,7 +19,7 @@
 // that level.js exports. Fold them into rooms.js and remove this import once
 // the six layouts stop moving.
 
-import './world34-register.js?v=88';
+import './world34-register.js?v=89';
 
 // DESIGN §4.1: "A world is three levels, and a world is one backdrop set."
 export const PER_WORLD = 3;
@@ -33,7 +33,10 @@ export const PER_WORLD = 3;
 // LINE is the order they are PLAYED in, and the numbers on the screen come from
 // it. It is the one line to edit. Moving a world here costs nobody anything they
 // have found, because nothing is stored under it.
-export const BUILT = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm'];
+export const BUILT = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm', 'yard'];
+// Built and not on the line yet: nobody comes to it by playing, only by its address
+// (`eeri-yard-1`). It goes on the end of LINE when the whole world is there.
+export const SOON = ['yard'];
 export const LINE = ['groundworks', 'pipeworks', 'farm', 'grove', 'nightshift'];
 
 /** every level there is, first to last as he plays them; `total` is how many are built */
@@ -45,7 +48,7 @@ export function playOrder(total) {
 
 /** where a level is on the line: what the screen calls it */
 export function placeOf(i) {
-  return { world: LINE.indexOf(BUILT[Math.floor(i / PER_WORLD)]) + 1, level: (i % PER_WORLD) + 1 };
+  return { world: [...LINE, ...SOON].indexOf(BUILT[Math.floor(i / PER_WORLD)]) + 1, level: (i % PER_WORLD) + 1 };
 }
 
 // the flat index → { world, level }, 1-based, as the worlds were BUILT
@@ -67,7 +70,7 @@ export function indexOf(world, level) {
 export const LAB_SLUG = 'lab';
 /** the old address, by number, as the worlds were built: what the Godot files are named by */
 export const builtSlugOf = (i) => `eeri-${idOf(i).world}-${idOf(i).level}`;
-const NAMES = { groundworks: 'site', pipeworks: 'pipes', grove: 'forest', nightshift: 'night', farm: 'farm' };
+const NAMES = { groundworks: 'site', pipeworks: 'pipes', grove: 'forest', nightshift: 'night', farm: 'farm', yard: 'yard' };
 export function slugOf(i, total = Infinity) {
   if (i >= total) return LAB_SLUG;              // the gizmo lab is not a level
   const { world, level } = idOf(i);

@@ -2,9 +2,9 @@
 // doorframe somebody had forgotten. So it is a fair's gate: striped posts, a card arch with
 // a star in it, and flags on a string, and it is glad when the job is done.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
-import { goldStar } from './gizmos.js?v=88';
+import { PAL } from './palette.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
+import { goldStar } from './gizmos.js?v=89';
 
 export function buildGate(parent, x, y) {
   const g = new THREE.Group(); g.position.set(x, y, 0); g.name = 'gate'; parent.add(g);

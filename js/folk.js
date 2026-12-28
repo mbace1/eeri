@@ -7,8 +7,8 @@
 // nobody is ever flattened: land on one and he bounces you, goes off for a while with
 // his eyes shut, and is back when you have gone on.
 import * as THREE from 'three';
-import { Robot } from './robots.js?v=88';
-import { FolkPuppet } from './folk-cast.js?v=88';
+import { Robot } from './robots.js?v=89';
+import { FolkPuppet } from './folk-cast.js?v=89';
 
 const WHO = {
   groundworks: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'paint' },
@@ -16,6 +16,7 @@ const WHO = {
   grove: { skitter: 'beaver', hopper: 'owl', roller: 'hedgehog', bucket: 'hedgehog' },
   nightshift: { skitter: 'bat', hopper: 'moth', roller: 'forklift', bucket: 'bat' },
   farm: { skitter: 'paint', hopper: 'frog', roller: 'hedgehog', bucket: 'hedgehog' },
+  yard: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'forklift' },
 };
 export const whoIs = (world, kind) => (WHO[world] || WHO.groundworks)[kind] || 'paint';
 

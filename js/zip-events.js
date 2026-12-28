@@ -1,12 +1,12 @@
 // EERI: the wire, as it looks and as it runs. The data is js/zip-parts.js.
 // Stand under the handle and he has it. Off it goes by itself; jump lets go early.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=88';
-import { craftMat, craftBox } from './craft.js?v=88';
-import { wireAt, HANG } from './zip-parts.js?v=88';
+import { mix, PAL } from './palette.js?v=89';
+import { craftMat, craftBox } from './craft.js?v=89';
+import { wireAt, HANG } from './zip-parts.js?v=89';
 
 const M = (c, k = 'card') => craftMat(c, k);
-const TRIM = { groundworks: '#e8542e', pipeworks: '#2fb4c8', grove: '#e8542e', nightshift: '#ffd23c', farm: '#d8412f' };
+const TRIM = { groundworks: '#e8542e', pipeworks: '#2fb4c8', grove: '#e8542e', nightshift: '#ffd23c', farm: '#d8412f', yard: '#e8542e' };
 const FLAGS = ['#e8542e', '#ffd23c', '#2fb4c8', '#fff6e4', '#5fae3f'];
 
 export class Zip {

@@ -17,15 +17,33 @@ const GRASS = {
   pipeworks:   ['#1f8a72', '#34ab86', '#66d0a0', ['#fff6dc', '#7fd6f5', '#ffd23c']],
   grove:       ['#35792c', '#559f35', '#8fc94a', ['#fff6dc', '#ff9ec4', '#ffd23c']],
   farm:        ['#3f9a3a', '#62bf45', '#9be05e', ['#fff6dc', '#ffd23c', '#ff6f61']],
+  yard:        ['#4b7c9c', '#a9b2b8', '#cfd5d8', ['#ffd23c', '#ffd23c', '#ffd23c']],
   nightshift:  ['#1c5a62', '#2a7a74', '#46a089', ['#cfe6ff', '#ffd98a', '#cfe6ff']],
 };
 export const grassTop = (world) => (GRASS[world] || GRASS.groundworks)[1];
 
 const SPAN = 12, TALL = 0.62, PX = 96;
+/** the yard has no grass: concrete slabs, a blue rail under them, and a weed or two in the joints */
+function slabs() {
+  const c = document.createElement('canvas'); c.width = SPAN * PX; c.height = Math.round(TALL * PX);
+  const g = c.getContext('2d'), r = rnd(77), top = TALL - 0.26, one = 2; g.scale(PX, PX); g.lineJoin = 'round';
+  const card = (x, y, w, h, q, colour) => { g.save(); g.shadowColor = 'rgba(20,28,40,0.5)'; g.shadowBlur = 5; g.shadowOffsetY = 3; g.fillStyle = colour; g.beginPath(); g.roundRect(x, y, w, h, q); g.fill(); g.restore(); };
+  card(-1, top + 0.02, SPAN + 2, 0.22, 0, '#3f7598'); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(0, top + 0.19, SPAN, 0.02);
+  for (let k = 0; k < SPAN / one; k++) {
+    const x = k * one, tone = ['#d3d8da', '#c6cdd0', '#dadddd'][k % 3]; card(x + 0.015, top - 0.03, one - 0.03, 0.15, 0.03, tone);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(x + 0.03, top - 0.025, one - 0.06, 0.028);
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? 'rgba(110,125,135,0.5)' : 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(x + 0.1 + r() * (one - 0.2), top + 0.03 + r() * 0.07, 0.012 + r() * 0.012, 0, 7); g.fill(); }
+    g.fillStyle = '#dfe5e8'; g.strokeStyle = '#2f5b78'; g.lineWidth = 0.015; g.beginPath(); g.arc(x + one / 2, top + 0.165, 0.035, 0, 7); g.fill(); g.stroke();
+    if (k % 2) for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.3, h = 0.13 + r() * 0.08; g.strokeStyle = i % 2 ? '#57a84a' : '#7cc75c'; g.lineWidth = 0.032; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, top); g.quadraticCurveTo(x + a * 0.1, top - h * 0.7, x + a * 0.36, top - h); g.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
+  return new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.04 });
+}
 /** three sheets of blades, one behind another, that join up with themselves */
 function grassSheet(world) {
   const key = `grass:${world}`;
   if (cache.has(key)) return cache.get(key);
+  if (world === 'yard') return cache.set(key, slabs()).get(key);
   const c = document.createElement('canvas'); c.width = SPAN * PX; c.height = Math.round(TALL * PX);
   const g = c.getContext('2d'), r = rnd(41 + world.length * 97); g.scale(PX, PX); g.lineJoin = 'round';
   const [back, mid, front, petals] = GRASS[world] || GRASS.groundworks;
