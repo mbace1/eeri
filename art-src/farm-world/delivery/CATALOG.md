@@ -350,3 +350,134 @@ All 20 requested missing scenery paths, artist self-QA / pending final owner rev
 - Middle: `mid-dairy.png` white/blue milk house and exactly three silver churns; `mid-scarecrow.png` checked shirt, straw hat, button eyes, outstretched arms; `mid-apple-tree.png` three-green layered felt crown and twelve red apples.
 - Near: `near-gate.png` closed wood brace and red card; `near-bale-square.png` genuine straw, two orange twines; `near-pumpkins.png` exactly four pumpkins; `near-sunflowers.png` exactly five heads; `near-trough.png` blue paper water; `near-churn.png` silver with red lid; `near-cart.png` two wooden wheels, carrots and cabbages; `near-beehives.png` three pastel boxes on shared bench and exactly two detached decorative paper bees; `near-wheat-tall.png` 768×1536 (1:2), flat base, repeat by slight horizontal overlap (~15%) so irregular side leaves interleave without a visible gap; `near-laundry.png` two posts, blue overalls, red jumper and two striped socks.
 - All existing requested C files kept unchanged. Checked alpha on cyan and at small scale; individual cuts never cross-crop adjacent assets. Independent farm scene composition with original Eeri v5 model tested wheat visibility (not gameplay integration); live Suds-Jack v20.0 source pure geometry check 18/18 rooms OK. Art PR only.
+
+## D ground + E train cars (28 Dec 2026)
+
+19 new requested files, artist self-QA / pending final owner review. Existing approved engine-whole unchanged. All new art matches the reference felt/card engine and farm material palette. No runtime, rig or map integration.
+
+- `ground/farm-soil.png` 2048×512 RGB, cropped full-bleed interior of the generated dark topsoil/roots, corrugated ochre and brown layers, tiny stones. Double-repeat visually checked; small texture discontinuity at seam on close inspection, no blank strip or white edge.
+- Five 1024² RGBA ground cutouts: `buried-carrots.png` three carrots and cut-flat green tops, `buried-horseshoe.png` seven clear round holes, `buried-potatoes.png` six joined by roots, `buried-worm.png` curved tunnel and helmeted friendly worm, `buried-boot.png` old brown boot and green sprout.
+- `train/engine-parts.png` 1536×1024 RGBA, matching exact original approved blue cab, red boiler, green chassis and four axle marks. Ten separate components: wheel-free body, big wheel, small auxiliary wheel, connecting rod, chimney cap, 3 cotton puffs, bell, coal heap. Big wheel adjusted closer to original assembled diameter/body ratio. Cab window is clear alpha; use the big wheel four times for approved original whole.
+- All six wagon pairs: `wagon-{site,pipes,logs,night,farm,robots}-whole.png` each **2048×1024 RGBA**, parts **1536×1024 RGBA**. Whole cars uniformly resized to common wheel baseline about y966–968 and loop-hole centers y791–794, matching original engine wheel baseline y878 and coupling center y703 (175px above). Place using baseline, not canvas center; wheels may differ in diameter. Whole train lineup checked with original engine pixel scale and couplers aligned within 2px relative to wheel line. Exact attachment/rotation pivots remain implementation tasks.
+- Site: yellow flat wagon, two red brick-stack groups lashed with orange straps, two visible wheels. Parts 3: empty yellow body with chassis/couplers/axle marks, repeatable wheel, one combined two-stack load. Load rescaled relative to whole.
+- Pipes: teal ribbed tank, circular blue water window, detached orange valve on parts. Parts 3, matching axle marks and two couplers.
+- Logs: green flatbed, four visible upright orange stakes, nine trunks in three rows of three pale circular ends (some partly occluded by stakes in whole). Rejected initial three/seven-log candidates, regenerated nine-log bundle and matching assembled wagon; parts 4 including empty chassis/stakes, one wheel, nine-log pile, single log.
+- Night: matching blue carriage, four lamps and four warm windows. Parts 3 body without lamps/wheels, one wheel, one lamp. Lamp sized to assembled.
+- Farm: red slatted wagon, straw inside left and open clear-alpha right-side cow space. Parts 3 corrected to restore matching green lower chassis, two brown couplers and axle marks; repeatable wheel and straw heap.
+- Robots: cream/blue passenger coach, exactly eight clear-alpha round holes in both assembled and empty body, no engine accidentally attached; parts 3 body, wheel, blue door, doorway clear alpha. Axel positions should be inferred from whole (markers not visible on empty body).
+- Parts were repacked by uniformly scaling actual generated component crops to approximate assembled proportions, retaining a minimum 40px blank separation. Each actual PNG and atlas count checked, cyan matte composites inspected; all whole cars maintain common coupling height and wheel line. No new code/meshes. Train is decorative per revised brief; remaining E map paths (12 active) will be separate batch.
+
+## E: complete railway map (28 Dec 2026)
+
+12 newly requested map pictures, artist self-QA / pending final owner review. Continuation of PR #38 in PR #39 (only art). Six independent islands, with five new icons and the existing yard icon retained unchanged; revised world order site, pipes, farm, forest, night, yard. No game code, map logic, train movement, loading mechanics or merge.
+
+- `map/map-table.png` 3072×1024 RGB full-bleed tactile green paper hills/pale blue sky and calm lower third, no props or tracks. 
+- `map/map-site.png`, `map/map-pipes.png`, `map/map-farm.png`, `map/map-forest.png`, `map/map-night.png`: 1024² RGBA, matching shallow flat slabs ~910px wide with bottoms y1003–1004. Site has small digger and deep hole, no tower/crane; pipes has pump/gray-orange pipe system and waterfall; farm has open red barn, four lattice sails, wheat and white fence; forest oak door, spruces and sawmill with chimney; night warehouse, warm windows, two floodlights and detached paper moon on a wire. Regenerated three-island haze on keyed magenta background; converted to clear alpha, then separately regenerated farm for clean see-through lattice. No unwanted magenta retained in final farm. Existing `map/map-yard.png` unchanged (bottom y1011; align actual slab bottom in runtime).
+- `map/map-track.png` 1536×256 RGBA and `map/map-bridge.png` 1536×768 RGBA full-bleed phase-cropped rail, both alpha rail starts y51 across ends; 12 evenly spaced track sleepers, 3 repeated trestle bays. Double repeat and common top rail checked. Track and bridge need matching world pixel scale.
+- `map/map-tunnel.png` 1024² RGBA, green layered paper hill, flat-bottom black semicircle and stone arc. Corrected initial tall arch to wide half-circle as requested. 
+- `map/map-station.png` 1536×1024 RGBA, red roof and cream timber, wood platform, unnumbered clock, blank sign. `map/load-trunk.png` 1536×512 RGBA one nominal 4:1 log, layered card bark/pale ends.
+- `map/map-signal.png` 1024² RGBA exact two matched post states, left red lamp/down arm, right green lamp/up arm; clear gap 113 px, shared base height.
+- Separate local complete map mockup uses exact 6 actual islands, two joined track tiles and prior train engine + world cars, green signal; tested coupling and island baseline composition. This is a static preview, not working game or selection/progression verification. Map white/unlocked variants are runtime responsibility. Two retired map paths (load-cargo, load-platform) intentionally omitted.
+
+## I: farm pickup objects and growth states (28 Dec 2026)
+
+All seven requested PNGs, 1536×1024 RGBA, separated atlas parts, artist self-QA / pending final owner review. Existing approved animal and farm art as references. All source objects drawn by image generation with real felt/card texture, no game code.
+
+- `farm/food-1.png` exactly 6 groups, apple, pear, carrot, cabbage, corn, pumpkin.
+- `farm/food-2.png` exactly 6 groups, brown egg, milk bottle, round cheese missing one wedge (removed erroneous detached wedge), bread, cloth-lid honey jar, punnet of strawberries.
+- `farm/egg-states.png` four animation states of same spotted shell (whole, cracked, hatchling, two empty halves). Five physical components, last two make one paired final state; uniformly repacked smaller to allow easy separation, 41px minimum component gap.
+- `animals/chick-parts.png` exact eight groups, new small fluffy yellow body and three matching right-facing heads, two short orange pivot legs, stubby tail and cream shell hat. Corrected adult-hen comb and overly long legs, replaced with juvenile tufts and shorter feet. Four brass pivot pins on round winged body and corresponding head/leg/tail roots.
+- `farm/beanstalk.png` five visible matched growth stages, baseline y994, actual heights about 88/186/366/624/969 px, close to requested 1/2/4/7/10 game tile proportions. The three older stages have exactly four, six, eight leaves, top red flower. Use flat upper leaf surfaces for standable ledges only after runtime collider fit.
+- `farm/basket-states.png` four matching woven baskets, empty, exactly 3 red apples, 6 red half full, heaped red plus one green. Same body shape and baseline per row; shallow upper opening deliberately visible for count readability.
+- `farm/wool-balls.png` exact six identical-size yarn rounds with one attached loose end each, ordered red, yellow, blue, green, cream, pink. 
+- Checked actual alpha, count, visual texture/scale and primary component clearance (at least 40px), no integration or gameplay claims.
+
+## J: remaining farm ride and interaction props (28 Dec 2026)
+
+Nine new requested assets, artist self-QA / pending final owner review. Existing level-three haylift, sail basket, crates, balloon and barn-build art unchanged. All PNG RGBA, target 1536×1024 except tyre swing 1024×1536. Real tactile balsa/card/felt styles; pure side elevation and no background or floor. Actual main connected components and minimum 44px bounding-box separation checked. No runtime changes.
+- `works/waterwheel-parts.png`: four groups, round eight-paddle/rim wheel with central brass pivot, stand, blue chute, one connected blue/cream felt splash; corrected detached droplets and broad rim paddles.
+- `works/seesaw-parts.png`: three groups, wide horizontal striped plank with flat top, round barrel with pivot, two stacked flour sacks. Corrected initial visible top surface.
+- `works/well-parts.png`: four groups, stone card well with red roof and flat upper rim, separate crank, child-sized red bucket, straight rope segment. Corrected initial oval top opening.
+- `works/sprinkler-parts.png`: five groups, yellow smiling body, red rotating head, green coiled and straight hose, layered blue water fan.
+- `works/tyreswing.png`: one linked cutout with black felt tyre and actual transparent center opening, two ropes knotted around branch and tyre.
+- `works/weathercock-parts.png`: seven groups, gold rooster, arrow with pivot, pole base, four blank signs.
+- `works/henramp.png`: one right-ascending, two-leg balsa ramp, cross slat steps and brass fasteners.
+- `works/hay-bounce.png`: three side-by-side states with common base and similar width, checked cloth and golden hay, rest/compressed/raised.
+- `works/farm-signs.png`: exactly six posted picture signs, carrot, pig, tractor, hen, drop, right arrow, no text.
+
+## K: little farm robots, complete (28 Dec 2026)
+
+Five complete farm craft robots (1024² RGBA) and five separable plates (1536×1024 RGBA), artist self-QA / pending final owner review. This is paper/felt/card scenery rather than the separate rideable molded 3D machines. All front-side drawings face right. Exact path names and alpha checked.
+- `robots/barrow-whole.png` and `barrow-parts.png`: green felt-covered card tray, one big circular wheel, cream face, wooden handle arms and golden hay. Exact six groups: tray including front triangular wheel support (revised to add missing pivot), repeatable wheel, open eye plate and closed eye plate matching in size, one arm, hay.
+- `robots/churnbot-whole.png` and `churnbot-parts.png`: cream churn, dark felt eye band, lid and spring, side handle. Removed invented construction hazard decal/vent from whole. Six separate parts (body, lid, open/sleep eye bands, spring, one connected white felt splash); detached droplets removed from generated splash rather than presenting extra components.
+- `robots/watercan-whole.png`: sky-blue round corrugated watering can, long spout nose right, cream face and short legs. `watercan-parts.png`: six exact groups, body/handle, spout, matching open/sleep cream face, repeatable short leg and connected water spray.
+- `robots/mower-whole.png`: low red dome with yellow button, two yellow round wheels, left green grass catcher and connected felt grass tuft; removed extraneous construction stripe/rays and detached grass. `mower-parts.png`: six groups, body with top button, circular wheel, grass bag with hinge, connected open/sleep eye pairs, connected green grass puff. Corrected detached eye discs and grass fragments.
+- `robots/crowbot-whole.png`: side-facing friendly sack-head, straw hat, patched blue shirt on wooden cross, straw hands and one wheel. `crowbot-parts.png`: six groups, shirt body, matching right-profile open and closed heads with one visible eye, hat, pointing arm and wheel/pole. Rejected initial front-facing heads and regenerated to match whole.
+- All five parts passed connected-component count and ≥44px gap. Visual comparisons against the corresponding whole checked identity, orientation and pivot placement. No runtime changes.
+
+## L–M: small farm life and hanging craft scenery (28 Dec 2026)
+
+Six 1536×1024 transparent PNG sheets, artist self-QA / pending final owner review. Each named cutout inspected on cyan, all groups separate with actual minimum 44px bounding-box gaps.
+- `life/flying.png`: exactly eight poses, yellow butterfly (two matching right-profile wings-open and folded poses, corrected and packed from a separate generated pair), bee wings up/down, ladybird shut/open wings, blue dragonfly up/down.
+- `life/birds.png`: exactly eight, swallow up/down/sitting, sparrow sitting/up, magpie sitting/up, white dove sitting. Matching body profile, wing pivots.
+- `life/crawling.png`: exactly eight, walking/rolled hedgehog, snail extended and retracted into same orange shell (corrected initial slug mistake), standing/run mouse, stretched/bunched caterpillar.
+- `life/pond.png`: exactly eight, sitting/jumping frog, orange and blue fish, tadpole, flat side-view lily leaf, pink lily blossom, bulrush.
+- `hang/farm-day.png`: six hanging elements, sun, plain white felt cloud (removed incorrect rain drops), kite, swallow, bee, clover; one top suspension loop each.
+- `hang/weather.png`: six hanging elements, grey cloud with three attached blue drops, seven-band rainbow, half sun/cloud, sleeping moon, star, white dandelion; one top loop each.
+No gameplay or runtime changes; actual newly generated images, not procedural craft drawings.
+
+## N: repeatable farm ground edges and strata (28 Dec 2026)
+
+Nine new PNGs, artist self-QA / pending final owner review. All actual generated papercraft. Transparent edge strips 2048×512 except tall wheat 2048×1024; only hill-layers is opaque RGB 2048×1024. Cropped generated material at matching lateral phases, no stretched fake material or painted-over geometry. Two copies of each placed side-by-side and visually inspected at gameplay scale. Trimmed the final few soft bottom pixels from furrows/vegetables/mud to maintain a straight opaque floor contact.
+- Grass: felt fringe with clover and daisies, full-width bottom-aligned.
+- Stubble: regenerated as short CUT stalks, no ripe wheat ears. Dense repeating golden chopped straw.
+- Tall wheat: regenerated as continuous overlapping paper ears (no gaps between bundles).
+- Furrows: six shallow rounded corrugated mounds with evenly spaced sprouts; corrected double sprout seam and deep soil cross-section.
+- Vegetables: patch of cabbage, carrot foliage with buried roots, leeks, lettuce; corrected exposed orange roots and deep strata.
+- Mud: flat felt brown puddle silhouette, two attached bubbles, no layers/rivets.
+- Pond: three layered paper wave bands, lily leaves.
+- Stone: grey/ochre torn-card stone rows, moss along top. Minor texture join visible at extreme close zoom, no silhouette gap.
+- Hill: opaque full-bleed green/olive/brown/ochre card cross-section with no white sky or objects; phase seam resolved using a mirrored crop of the actual generated wave material, first/last column identical.
+No runtime integration or edits to original art.
+
+## O–P: remaining farm skies, far scenery, four farm interiors (28 Dec 2026)
+
+Twelve requested art files, artist self-QA / pending final owner review; no runtime changes. Existing morning sky, distant windmill and barn wall/props retained.
+- `sky/farm-day.png`, `sky/farm-evening.png`: opaque 3072×1024, five white felt clouds in midday sky, warm lilac/pink/orange paper evening bands with large low sun; quiet bottom third. Match existing morning craft sky.
+- `scenery/skyline-fields.png`, `scenery/far-treeline.png`: 2048×1024 RGBA, patchwork stitched rolling felt hills (removed redundant house/fences, tile mirrored from actual generated art for seamless edge), separate rounded leafy trees and pointed poplars, cropped between complete tree pairs. Inspect two repeat copies: treeline minor background-hill texture join only, no broken tree.
+- Kitchen wall (1536² RGB): cream/pale green striped craft paper, wooden wainscot, calm center; eight props (1536×1024 RGBA): stove/pipe, flat table/checked cloth, shelf exact six cups, curtained window, unnumbered clock, dresser, rocking chair and steaming pot.
+- Stable wall: golden wide planks and two arched half-doors (corrected plain initial wall); eight props: matching half door open/shut, manger, saddle stand, three nailed horseshoes, water bucket, broom, red rosette.
+- Henhouse wall: pale yellow planks and round air holes above the quiet middle; eight props: exact three nest boxes with flat top, perch, three-egg nest and empty nest, feed bucket, round window, small ladder, heat lamp.
+- Windmill wall: white torn stone-paper, vertical balsa beams and repeating wooden rings; tested 2×2 repeat (minor natural paper texture/beam thickness variation). Eight props: separate exact eight-tooth big and small cog wheels, round millstone, vertical linked chain with flat repeat ends (new isolated generator pass replaces mounted chain), sack hoist, three flat-topped flour sacks, stairs, arched window.
+- All walls horizontally phase-cropped and checked side-by-side; windmill checked vertically as well. Four prop sheets actual eight main connected groups with ≥44px gaps, clean background and physically readable standable flat tops. Sky/ground cutout alpha, formats and source visual fidelity checked.
+
+## P: remaining themed room kits (28 Dec 2026)
+
+Twelve requested files: four world entrances, four background walls, four separate prop sheets. Artist self-QA / pending final owner review. Each front 1536² RGBA with bottom-left and top-right usable doorway openings, alpha 0 verified in both. Each wall 1536² RGB full bleed and visually checked two horizontal repeats. Each props sheet 1536×1024 RGBA, exactly eight main connected groups with min 46px clearance, no runtime changes.
+- House front: cream card, red tile roof, chimney, four blue-paned windows with flower boxes (corrected warm panes), two openings and upper right balcony. Plain pale blue striped wall and white skirting, separate ladder/brush pot/carpet/robot picture/lamp/sofa/toolbox/plant.
+- Pump station: teal brick, three orange chimneys, yellow trim and four circular windows, two holes; dark teal brick wall, separate numberless dial, orange valve, pump, flat-end straight pipe, bend, lamp, one-fish tank, red lever.
+- Sawmill: revised natural warm wood boards instead of farmhouse style, red zigzag roof and saw sign, three workshop windows, two holes. Revised warm brown board wall with tall posts and sawdust ledge rather than red barn. Eight props: roller table, planks, rounded blade in orange guard, sawdust, workbench, lamp, joined pencil/ruler, broom.
+- Depot: dark blue corrugated warehouse, curved roof, yellow lamp and three lit windows, two holes; revised dark blue warehouse wall with subdued far shelves of parcels and calm center. Props trolley, three stacked parcels, eyed parcel, tape roll, lamp, hand truck, sleeping shelf robot, fire bucket.
+- Legitimate transparent cutouts and repeat checks using original generated craft artwork; no original art replaced.
+
+## G–H: forest machines and giant oak interior (28 Dec 2026)
+
+Thirteen new requested art paths, artist self-QA / pending final owner review. Existing cream/red windmill and haywagon untouched. G six matched assembled/parts files (1536×1024 RGBA), tactile paper and felt not the separate molded rideable vehicles. Exact side elevation silhouettes, matching colours/pivots, gaps checked.
+- Shredder: yellow hopper left, red round six-tooth drum and eyes, bent discharge spout right, round black wheels. Six separate matching parts body, drum, hopper, spout, repeatable wheel, connected paper wood-chip burst (three detached chips removed).
+- Sawbench: long flat wooden bench, sliding log carriage, rounded tooth gray blade with orange center and matching orange guard. Seven named groups/eight separate physical cutouts (sawn log halves separately), repacked at uniform scale with minimum 59px clear gaps.
+- Bandsaw: green corrugated open-front shed/chimney, vertical pair of orange wheels and thin blade, five local gray rollers and plank stack. Six part groups, duplicate generated wheel removed; matching repeatable wheel, gray blade guard, shed, roller table, planks, connected cotton puff. 
+- Giant oak outside: tall 1024×1536 RGBA tree, thick layered bark, exactly three circular amber windows, arched blue door, rope ladder and rightward branch, roots visible. Explicit flat-cropped green crown at top pixel (97% top alpha); not a generic centered tree.
+- Tree inside wall: 1024×1536 opaque RGB warm amber layered wood rings, small lit side niches, calm center; vertical repeat phase cropped and viewed two copies stacked, slight natural ring kink at boundary.
+- Tree shelf: revised organic flat-top orange bracket mushroom projecting right, attached to bark, not carpentered shelf. 1024×512 RGBA.
+- Tree lift: hanging wood bucket with rope and circular brass pulley. 1024×1536 RGBA.
+- Tree furniture six pieces (bed, stove, bookshelf, lantern, flat side-view round table and teapot, grandfather clock), owl seven parts (same gray and cream felt body/open and shut heads, both wings, connected feet and separate glasses), branch balcony flat standing plank with rail and leaves. Correct 1536×1024 RGBA and 45px+ clear gaps.
+Actual generated art checked, no runtime changes.
+
+## S–T: finish gates, rewards and cover pictures (28 Dec 2026)
+
+Eleven new requested paths, artist self-QA / pending final owner review. Existing yard gate unchanged. Five new gates 1536² RGBA, same 1293px visual height and base y1492, centered; no artificial horizontal stretch. All have actual transparent passage open at bottom, blank round top sign, separate world palette.
+- Building site yellow scaffold towers, orange stripe beam and pennants; pipe world thick gray pipe arch/orange bands/blue drop pennants; forest tree trunks and leaf pennants; night dark blue lamps, color bulbs and stars; farm white solid fence posts with red wooden arch, straw bows and checked pennants (corrected scaffold supports).
+- `prizes/badges.png`: six equal round sewn felt badges (excavator, blue drop, barn, tree, yellow lamp, crowned actual gold hex-head threaded bolt; corrected initial lightning-symbol misread).
+- `prizes/tickets.png`: six equal cream scalloped tickets, each actual alpha punched hole (six verified), excavator, industrial water pipe elbow corrected, barn, tree, lamp, train; no text.
+- `prizes/farm-treasure.png`: six groups, wooden chest with golden apples, old boot and flower, toy tractor, golden egg/nest, cow bell, glass jar/blank note. All three props sheets RGBA 1536×1024, minimum 44px component gaps.
+- Covers (opaque RGB 1536×1024): farm (approved barn/pig/sheep/rooster/tractor identities, friendly tractor face, perched rooster, wheat and hanging sky); train (matching red/blue engine, exactly five coupled colored wagons, wooden bridge, green hills); giant tree (exact three lit round windows, door/ladder, forest layers, matching green forestry machine with newly corrected friendly face). Quiet upper-left title areas and no text. Existing project art remains authoritative; these are candidate title visuals, not actual game screenshots or runtime deployment.
