@@ -472,3 +472,12 @@ Thirteen new requested art paths, artist self-QA / pending final owner review. E
 - Tree lift: hanging wood bucket with rope and circular brass pulley. 1024×1536 RGBA.
 - Tree furniture six pieces (bed, stove, bookshelf, lantern, flat side-view round table and teapot, grandfather clock), owl seven parts (same gray and cream felt body/open and shut heads, both wings, connected feet and separate glasses), branch balcony flat standing plank with rail and leaves. Correct 1536×1024 RGBA and 45px+ clear gaps.
 Actual generated art checked, no runtime changes.
+
+## S–T: finish gates, rewards and cover pictures (28 Dec 2026)
+
+Eleven new requested paths, artist self-QA / pending final owner review. Existing yard gate unchanged. Five new gates 1536² RGBA, same 1293px visual height and base y1492, centered; no artificial horizontal stretch. All have actual transparent passage open at bottom, blank round top sign, separate world palette.
+- Building site yellow scaffold towers, orange stripe beam and pennants; pipe world thick gray pipe arch/orange bands/blue drop pennants; forest tree trunks and leaf pennants; night dark blue lamps, color bulbs and stars; farm white solid fence posts with red wooden arch, straw bows and checked pennants (corrected scaffold supports).
+- `prizes/badges.png`: six equal round sewn felt badges (excavator, blue drop, barn, tree, yellow lamp, crowned actual gold hex-head threaded bolt; corrected initial lightning-symbol misread).
+- `prizes/tickets.png`: six equal cream scalloped tickets, each actual alpha punched hole (six verified), excavator, industrial water pipe elbow corrected, barn, tree, lamp, train; no text.
+- `prizes/farm-treasure.png`: six groups, wooden chest with golden apples, old boot and flower, toy tractor, golden egg/nest, cow bell, glass jar/blank note. All three props sheets RGBA 1536×1024, minimum 44px component gaps.
+- Covers (opaque RGB 1536×1024): farm (approved barn/pig/sheep/rooster/tractor identities, friendly tractor face, perched rooster, wheat and hanging sky); train (matching red/blue engine, exactly five coupled colored wagons, wooden bridge, green hills); giant tree (exact three lit round windows, door/ladder, forest layers, matching green forestry machine with newly corrected friendly face). Quiet upper-left title areas and no text. Existing project art remains authoritative; these are candidate title visuals, not actual game screenshots or runtime deployment.
