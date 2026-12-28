@@ -1,23 +1,31 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=90';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=90';
-import { carpenter } from './carpenter.js?v=90';
-import { grassOver, grassTop } from './paper.js?v=90';
-import { groundPalette } from './ground.js?v=90';
-import { piece, leafage } from './farm-cast.js?v=90';
-import { arrowCard } from './gizmos.js?v=90';
-import { rise, DOOR } from './land-parts.js?v=90';
-import { GROUND, H } from './parts.js?v=90';
+import { PAL, mix } from './palette.js?v=91';
+import { craftMat, cutMat, cutCopy, cutQuad, craftBox } from './craft.js?v=91';
+import { carpenter } from './carpenter.js?v=91';
+import { grassOver, grassTop } from './paper.js?v=91';
+import { groundPalette } from './ground.js?v=91';
+import { piece, leafage } from './farm-cast.js?v=91';
+import { arrowCard } from './gizmos.js?v=91';
+import { rise, DOOR } from './land-parts.js?v=91';
+import { GROUND, H } from './parts.js?v=91';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 const disc = (g, r, m, x, y, z, n = 28) => { const c = new THREE.Mesh(new THREE.CircleGeometry(r, n), m); c.position.set(x, y, z); g.add(c); return c; };
 /** a shape cut out of card, `d` thick, its picture the size it is on everything else */
-const slab = (g, shape, d, m, z) => {
+export const slab = (g, shape, d, m, z) => {
   const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10 }), uv = geo.attributes.uv, k = m.__craft || 1, kv = m.__craftV || k;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * kv);
   const o = new THREE.Mesh(geo, m); o.position.z = z; g.add(o); return o;
+};
+
+/** One sheet of the ground's torn card, from `top(x)` down to `low(x)`: js/level.js lays the same ones flat */
+const bent = (x0, x1, top, low, color, off, z, lift) => {
+  const n = Math.max(4, Math.round((x1 - x0) * 3)), geo = new THREE.PlaneGeometry(x1 - x0, 1, n, 2), p = geo.attributes.position, uv = geo.attributes.uv, mid = (x0 + x1) / 2, tint = [];
+  for (let k = 0; k < p.count; k++) { const x = mid + p.getX(k), l = lift(x), v = uv.getY(k), a = top(x), b = low(x); p.setY(k, b + (a - b) * v); uv.setX(k, (x + 20) * 11 / 136 + off); tint.push(l, l, l); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
+  const m = cutQuad(1, 1, 'earth_edge', { repeatX: 1, mirror: true, color, vertexColors: true }); m.geometry.dispose(); m.geometry = geo; geo.computeBoundingSphere(); m.position.set(mid, 0, z); return m;
 };
 
 // ---- the hill --------------------------------------------------------------------
@@ -27,18 +35,23 @@ export class Hill {
     level.platforms.push(this); level.hills.push(this);
     const { x0, x1 } = def, at = (x) => this.top(x), sand = level.world === 'yard', earth = sand ? ['#b9853a', '#cf9c48', '#dfae58', '#ecc06c'] : groundPalette(level.world).earth;      // in the yard a hill is a heap of sand
     const g = this.group = new THREE.Group(); g.name = 'hill'; scene.add(g);
-    // three sheets, each a little lower and a little darker: a hill on a map
-    const sheet = (down, pinch, colour, kind, depth, z) => {
-      const s = new THREE.Shape(), a = x0 + pinch, b = x1 - pinch, n = Math.max(8, Math.round((b - a) * 3)), y = (x) => Math.max(GROUND - 0.3, at(x) - down);
-      s.moveTo(a, GROUND - 0.3);
-      for (let k = 0; k <= n; k++) { const x = a + (b - a) * k / n; s.lineTo(x, y(x)); }
-      s.lineTo(b, GROUND - 0.3); s.closePath();
-      return slab(g, s, depth, M(colour, kind), z);
-    };
-    const face = mix(earth[3], PAL.CLOUD, level.world === 'nightshift' ? 0.05 : 0.14);
-    sheet(0.02, 0, face, sand ? 'felt' : 'packed', 1.6, -0.8);                            // (it wore the striped section: dark, busy, and mirrored into faces)
-    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.45), 'felt', 0.05, 0.805);
-    if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.45), 'felt', 0.05, 0.86);
+    // THE EARTH ITSELF COMES UP (owner, 2026-12-28: "hills don't look right, but feel pasted
+    // on"). It was a smooth shape in a brown of its own, striped, with a ruled foot. Now it is
+    // the ground's own torn card, sheet on sheet in the ground's own colours, bent up over the
+    // hill, and the last of them lies where the ground's top sheet lies: there is no join.
+    const night = level.world === 'nightshift', high = Math.max(...def.pts.map((p) => p[1])), foot = sand ? GROUND - 0.12 : GROUND - 1;
+    const body = new THREE.Shape(), m = Math.max(8, Math.round((x1 - x0) * 3)); body.moveTo(x0, GROUND - 0.3);
+    for (let k = 0; k <= m; k++) { const x = x0 + (x1 - x0) * k / m; body.lineTo(x, at(x) - 0.02); }
+    body.lineTo(x1, GROUND - 0.3); body.closePath(); slab(g, body, 1.675, M(sand ? earth[3] : mix(earth[2], PAL.CLOUD, night ? 0.04 : 0.14), 'felt'), -0.8);      // in front of the grass the ground has under here
+    const layers = Math.max(1, Math.round((high + (sand ? 0 : 1)) / (sand ? 1.5 : 1.15)));
+    // At its foot every sheet but the last has thinned away to nothing, and the last is the
+    // ground's top sheet: the same height, the same colour, the same place in the picture.
+    const h = (x) => Math.max(0, at(x) - GROUND), up = (x) => at(x) - 0.04, thick = (x) => h(x) / layers + (sand ? 0.04 : 0);
+    for (let k = 0; k < layers; k++) {
+      const last = k === layers - 1, tone = sand ? mix(earth[3], earth[1], k / layers * 0.6) : earth[2];
+      g.add(bent(x0, x1, (x) => up(x) - thick(x) * k, (x) => (last ? foot - 0.2 : up(x) - thick(x) * (k + 1) - 0.2 * Math.min(1, thick(x))), night ? mix(tone, PAL.SKY_PALE, 0.22) : mix(tone, PAL.CLOUD, 0.3), last ? 0 : 0.37 * (k + 1), 0.892 - k * 0.001,
+        sand ? () => 1 : (x) => 1 + Math.min(1, h(x) / 2.2) * (0.24 - (k % 2) * 0.12) * (1 - k / layers)));
+    }
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
     for (let k = n; k >= 0; k--) lip.lineTo(X(k), at(X(k)) - 0.14);

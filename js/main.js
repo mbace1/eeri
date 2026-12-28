@@ -9,63 +9,63 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=90';
-import { Input } from './input.js?v=90';
-import { Level, ROOMS, LAB } from './level.js?v=90';
+import { PAL, LAYER_Z } from './palette.js?v=91';
+import { Input } from './input.js?v=91';
+import { Level, ROOMS, LAB } from './level.js?v=91';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=90';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=90';
-import { Camera } from './camera.js?v=90';
-import { buildKidModel, Kid, Player } from './kid.js?v=90';
-import { Excavator } from './excavator.js?v=90';
-import { Crane } from './crane.js?v=90';
-import { Cue } from './cue.js?v=90';
-import { Stage } from './stage.js?v=90';
-import { Magic } from './magic.js?v=90';
-import { Magical } from './rules.js?v=90';
-import { Ball } from './ball.js?v=90';
-import { Buried } from './buried.js?v=90';
-import { EVENTS } from './world-events.js?v=90';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=90';
-import { Nap } from './sleep.js?v=90';
-import { Picker } from './picker.js?v=90';
-import { FloodTruck } from './floodtruck.js?v=90';
-import { buildHayModel, overgrown } from './farm-cast.js?v=90';
-import { Washer } from './washer.js?v=90';
-import { Combine } from './combine.js?v=90';
-import { Baler } from './baler.js?v=90';
-import { Mixer } from './mixer.js?v=90';
-import { CraneTruck } from './cranetruck.js?v=90';
-import { TowerCrane } from './towercrane.js?v=90';
-import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=90';
-import { SawBench, SteamVent } from './robots.js?v=90';
-import { buildJourney } from './journey.js?v=90';
-import { Folk } from './folk.js?v=90';
-import { Hoist } from './hoist.js?v=90';
-import { Plank } from './plank.js?v=90';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=90';
-import { WreckingBall } from './hazards.js?v=90';
-import { AudioKit } from './audio.js?v=90';
-import { goldStar } from './gizmos.js?v=90';
-import { buildGate } from './gate.js?v=90';
-import { buildBoard } from './board.js?v=90';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=90';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=90';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=90';
-import { FXPool, attach as attachFX } from './fx.js?v=90';
-import { t as tr } from './lang.js?v=90';
-import { showIntro } from './intro.js?v=90';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=90';
-import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=90';
-import { save } from './save.js?v=90';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=90';
-import { Doodles } from './doodles.js?v=90';
-import { padCard, padCardOpen } from './padcard.js?v=90';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=90';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=90';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=90';
+} from './pieces.js?v=91';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=91';
+import { Camera } from './camera.js?v=91';
+import { buildKidModel, Kid, Player } from './kid.js?v=91';
+import { Excavator } from './excavator.js?v=91';
+import { Crane } from './crane.js?v=91';
+import { Cue } from './cue.js?v=91';
+import { Stage } from './stage.js?v=91';
+import { Magic } from './magic.js?v=91';
+import { Magical } from './rules.js?v=91';
+import { Ball } from './ball.js?v=91';
+import { Buried } from './buried.js?v=91';
+import { EVENTS } from './world-events.js?v=91';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=91';
+import { Nap } from './sleep.js?v=91';
+import { Picker } from './picker.js?v=91';
+import { FloodTruck } from './floodtruck.js?v=91';
+import { buildHayModel, overgrown } from './farm-cast.js?v=91';
+import { Washer } from './washer.js?v=91';
+import { Combine } from './combine.js?v=91';
+import { Baler } from './baler.js?v=91';
+import { Mixer } from './mixer.js?v=91';
+import { CraneTruck } from './cranetruck.js?v=91';
+import { TowerCrane } from './towercrane.js?v=91';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=91';
+import { SawBench, SteamVent } from './robots.js?v=91';
+import { buildJourney } from './journey.js?v=91';
+import { Folk } from './folk.js?v=91';
+import { Hoist } from './hoist.js?v=91';
+import { Plank } from './plank.js?v=91';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=91';
+import { WreckingBall } from './hazards.js?v=91';
+import { AudioKit } from './audio.js?v=91';
+import { goldStar } from './gizmos.js?v=91';
+import { buildGate } from './gate.js?v=91';
+import { buildBoard } from './board.js?v=91';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=91';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=91';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=91';
+import { FXPool, attach as attachFX } from './fx.js?v=91';
+import { t as tr } from './lang.js?v=91';
+import { showIntro } from './intro.js?v=91';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=91';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=91';
+import { save } from './save.js?v=91';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=91';
+import { Doodles } from './doodles.js?v=91';
+import { padCard, padCardOpen } from './padcard.js?v=91';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=91';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=91';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=91';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -752,6 +752,7 @@ async function boot() {
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
     // the set belongs to the world and the holes belong to the level: nothing
     // that stands on the ground stands over one
+    diorama.lay(d);
     if (laid !== siteIndex) { diorama.vary(siteIndex % 3); laid = siteIndex; }
     // …nor does anything hang across what he is looking up at
     const shown = [...(d.ladders || []).filter((l) => l.cy1 > 9).map((l) => l.c + 0.5), ...site.hoists.map((h) => h.x), ...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'timber' ? [e.c0] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
@@ -1323,6 +1324,7 @@ async function boot() {
       vents: () => site.vents.map((v) => ({ x: v.x, blowing: v.blowing })),
       rooms: () => ROOMS.length,
       world: () => diorama.world,
+      diorama: () => diorama,
       // Two more narrow reads added for the SAME reason `camera` was: the
       // dev-page editor needs somewhere to place a live prop and something
       // to place it WITH. `lamps()` is the live list (so a spawned one can

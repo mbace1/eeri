@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=90';
+import { cutMat, craftMat } from './craft.js?v=91';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],

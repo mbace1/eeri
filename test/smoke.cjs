@@ -1358,6 +1358,11 @@ s.listen(0, '127.0.0.1', async () => {
       window.__eeri.scene.traverse((o) => { const k = /^\w+\/(sky|skyline|far|mid|near)\b/.exec(o.name || '')?.[1]; if (!k) return; o.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); far[k] = Math.max(far[k] ?? -1e9, m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).max.x - w); }); });
       return far;
     });
+    const sunk = await p.evaluate(() => {
+      const { streets } = window.__eeri.debug.diorama(), hills = window.__eeri.level.hills.map((h) => [h.def.x0 + 1.5, h.def.x1 - 1.5]);
+      return { of: streets.map((s) => s.standing().length), bad: streets.flatMap((s) => s.standing().filter(([a, b]) => hills.some(([p, q]) => a < q && b > p))) };
+    });
+    ok(`${want}: nothing painted behind the road stands in a hill`, sunk.of.length === 2 && sunk.of.every((n) => n > 8) && !sunk.bad.length, JSON.stringify(sunk));
     ok(`${want}: every painted sheet goes on past the end of the level`, ['sky', 'skyline', 'far', 'mid', 'near'].every((k) => ends[k] > ({ sky: 70, skyline: 55 }[k] || 25)), JSON.stringify(ends));
   }
   await p.evaluate(() => window.__eeri.debug.goSite(0));

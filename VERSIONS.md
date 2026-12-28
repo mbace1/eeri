@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v20.2 — Everything stands on the ground
+
+- **No building stands behind a hill any more**, in any world. Every level puts the barns, pump
+  houses and huts behind the road down where the ground is flat, and leaves out what has no room.
+- **More farm:** a farmhouse, a dairy, a greenhouse, a tractor shed, apple trees, beehives, washing
+  on a line and two scarecrows.
+- The windmill stands on a mound of its own, with its foot showing.
+- **Hills are part of the ground.** They were a smooth shape set down on it. Now the ground's own
+  torn layers bend up and over, with no line at the foot, and the heaps in the yard look like sand.
+
 ## v20.1 — The yard's own things
 
 - What stands and hangs close to the lens in the yard is its own now: girders and a big spanner,

@@ -18,19 +18,19 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=90';
-import { cart } from './cart-parts.js?v=90';
-import { zip, boltZip } from './zip-parts.js?v=90';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=90';
-import { rest } from './rest-parts.js?v=90';
+import { hill, boltHill, indoors } from './land-parts.js?v=91';
+import { cart } from './cart-parts.js?v=91';
+import { zip, boltZip } from './zip-parts.js?v=91';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=91';
+import { rest } from './rest-parts.js?v=91';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=90';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=90';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=90';
+} from './parts.js?v=91';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=91';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=91';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at

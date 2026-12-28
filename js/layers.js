@@ -23,20 +23,21 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=90';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=91';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=90';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=90';
-import { getLayerTexture } from './assets.js?v=90';
-import { buildGroundworksDressing } from './world1-dressing.js?v=90';
-import { buildPipeworksDressing } from './world2-dressing.js?v=90';
-import { craftMat, craftBox } from './craft.js?v=90';
-import { placeScenery } from './scenery.js?v=90';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=90';
-import { applyMood, buildLamp, flicker } from './light.js?v=90';
-import { hangings } from './paper.js?v=90';
-import { frontRow, overhead } from './front.js?v=90';
-import { stepBack } from './quiet.js?v=90';
+import { paperLane, dropCatcher } from './stage.js?v=91';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=91';
+import { getLayerTexture } from './assets.js?v=91';
+import { buildGroundworksDressing } from './world1-dressing.js?v=91';
+import { buildPipeworksDressing } from './world2-dressing.js?v=91';
+import { craftMat, craftBox } from './craft.js?v=91';
+import { placeScenery } from './scenery.js?v=91';
+import { Street, crowded } from './street.js?v=91';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=91';
+import { applyMood, buildLamp, flicker } from './light.js?v=91';
+import { hangings } from './paper.js?v=91';
+import { frontRow, overhead } from './front.js?v=91';
+import { stepBack } from './quiet.js?v=91';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -711,6 +712,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   const mounted = [];
   const glass = [];        // the shadow-catching sheets (js/stage.js)
   const walls = [];               // the two painted sheets that rise out of the table (js/magic.js)
+  const streets = [];             // …and what is painted on them, cut loose (js/street.js)
   let lampT = 0;
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
@@ -746,6 +748,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       more.push(on(planes[0])); if (clear[0]) moreClear.push(on(clear[0]));
     }
     mounted.push(...more); glass.push(...moreClear);
+    if (name === 'mid' || name === 'near') streets.push(new Street([...planes, ...more].map((mesh, k) => ({ mesh, glass: [...clear, ...moreClear][k] })), rect.z));
     if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear, ...more, ...moreClear] });
   }
   const events = backgroundEvents(scene, world);
@@ -845,6 +848,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // and this repo has written down what happens when one number lives in
     // two files. Eased, because a foreground that snaps is a glitch.
     vary,
+    lay: (def) => { const land = crowded(def); for (const s of streets) s.lay(land, def.w); },
+    streets,
     fore: (k, high = k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;

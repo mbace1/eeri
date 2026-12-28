@@ -2,12 +2,17 @@
 // into one at the bottom and it takes him up, over the top and down the other side. Missing
 // one costs nothing, the hill is right under it and the next one is on its way.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=90';
-import { piece } from './farm-cast.js?v=90';
-import { GROUND } from './parts.js?v=90';
-import { MILL } from './yard-parts.js?v=90';
+import { craftMat, craftBox } from './craft.js?v=91';
+import { piece } from './farm-cast.js?v=91';
+import { GROUND } from './parts.js?v=91';
+import { slab } from './land-events.js?v=91';
+import { rise } from './land-parts.js?v=91';
+import { groundPalette } from './ground.js?v=91';
+import { grassOver } from './paper.js?v=91';
+import { mix, PAL } from './palette.js?v=91';
+import { MILL } from './yard-parts.js?v=91';
 
-const at = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('farm_cast3', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };
+const at = (g, n, w, x, y, z, px = 0.5, py = 0.5, h) => { const o = piece('farm_cast3', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };
 const HANG = 1.95, BASKET = 2.25;                 // from the hook to the floor of the basket, and how wide it is
 
 // one basket: a floor that goes round
@@ -43,8 +48,12 @@ export class Mill {
   constructor(scene, level, def) {
     this.x = def.x; this.y = def.y; this.seen = false;
     const g = this.group = new THREE.Group(); g.name = 'mill'; scene.add(g);
-    // the tower stands behind the hill, the sails turn in front of it on an axle of brass
-    const h = (def.y - GROUND) / 0.80, w = h * 386 / 776; at(g, 'tower', w, def.x, GROUND, -2.1, 0.5, 1);
+    // the tower stands on a mound of its own behind the hill, or its foot was in the ground;
+    // the sails turn in front of it on an axle of brass
+    const up = 2.5, h = (def.y - GROUND - up) / 0.78, w = h * 386 / 776 * 1.12, pts = [[def.x - 7, 0], [def.x - 3.4, up], [def.x + 3.4, up], [def.x + 7.4, 0]], top = (x) => GROUND + rise(pts, x), s = new THREE.Shape();
+    s.moveTo(def.x - 7, GROUND - 0.3); for (let k = 0; k <= 48; k++) { const x = def.x - 7 + 14.4 * k / 48; s.lineTo(x, top(x)); } s.lineTo(def.x + 7.4, GROUND - 0.3); s.closePath();
+    slab(g, s, 0.8, craftMat(mix(groundPalette(level.world).earth[3], PAL.CLOUD, 0.3), 'felt'), -3.1); g.add(grassOver(level.world, def.x - 7, def.x + 7.4, top, -2.26));
+    at(g, 'tower', w, def.x, GROUND + up - 0.06, -2.1, 0.5, 1, h);
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.3, 18), craftMat('#c9962f', 'card')); axle.rotation.x = Math.PI / 2; axle.position.set(def.x, def.y, -1.5); g.add(axle);
     this.sails = new THREE.Group(); this.sails.position.set(def.x, def.y, -0.95); g.add(this.sails); at(this.sails, 'sails', MILL.r * 2.14, 0, 0, 0);
     // a cloth behind the slats of each, so that the four of them can be told from the tower and from each other

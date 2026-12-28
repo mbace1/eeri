@@ -58,14 +58,22 @@ for x, h, f in ((-8, 6.4, 0), (38, 5.6, 1), (78, 6.6, 0), (116, 5.8, 1)): F.put(
 for x, h, f in ((15, 4.6, 0), (57, 5, 1), (98, 4.6, 0)): F.put('scenery/far-orchard-row', x, h, f)
 F.save('far_v1')
 
+# every piece stands clear of the next: js/street.js cuts the sheet along the gaps, and each
+# level sets the pieces down where it has flat ground
+def row(lane, x, gap, items):
+    for f, h, fl in items:
+        w = h * art('scenery/' + f).width / art('scenery/' + f).height; lane.put('scenery/' + f, x + w / 2, h, fl); x += w + gap
+    print(lane.name, 'ends at', round(x, 1), 'of', lane.x1)
+
 M = Lane('mid'); M.ground(['groundworks_mid_a_v5.webp', 'groundworks_mid_b_v5.webp'], 0.55, (122, 172, 74))
-for f, x, h, fl in (('mid-henhouse', -3, 4.3, 0), ('mid-barn-open', 13.5, 6.9, 0), ('mid-haystack', 23, 5.6, 0), ('mid-stable', 36.5, 5.3, 0), ('mid-haystack', 47.5, 4.6, 1), ('mid-pigsty', 58, 4.4, 0),
-                    ('mid-henhouse', 71, 4.6, 1), ('mid-haystack', 80, 5.4, 0), ('mid-barn-open', 91, 6.6, 0), ('mid-stable', 105, 5.1, 1)): M.put('scenery/' + f, x, h, fl)
-M.save('mid_a_v1', 'mid_b_v1')
+row(M, -11, 1.25, (('mid-henhouse', 4.4, 0), ('mid-apple-tree', 5.2, 0), ('mid-farmhouse', 7.2, 0), ('mid-haystack', 5.2, 0), ('mid-barn-open', 6.7, 0), ('mid-apple-tree', 4.6, 1), ('mid-dairy', 6, 0), ('mid-stable', 5.1, 0),
+                   ('mid-apple-tree', 5.4, 0), ('far-tractor-shed', 4.7, 0), ('mid-pigsty', 4.2, 0), ('mid-apple-tree', 4.8, 1), ('far-greenhouse', 3.7, 0), ('mid-haystack', 4.6, 1), ('mid-henhouse', 4.6, 1), ('mid-barn-open', 6.3, 0)))
+M.save('mid_a_v2', 'mid_b_v2')
 
 N = Lane('near'); N.ground(['groundworks_near_a_v5.webp', 'groundworks_near_b_v5.webp'], 0.5, (112, 176, 62))
 def fence(x, n):
     for k in range(n): x += N.put('scenery/near-fence', x, 1.25, sink=0.1) - 0.06
 for x, n in ((-4, 3), (24, 3), (48, 2), (66, 4), (94, 3)): fence(x, n)
-for x, h in ((13, 2.1), (15.3, 1.7), (42, 2.2), (61, 1.8), (63, 2.3), (86, 2.2), (88.3, 1.8)): N.put('scenery/near-bale-round', x, h, x % 2 > 1)
-N.save('near_a_v1', 'near_b_v1')
+for x, h in ((13, 2.1), (15.3, 1.7), (42, 2.2), (86, 2.2), (88.3, 1.8)): N.put('scenery/near-bale-round', x, h, x % 2 > 1)
+for f, x, h in (('mid-scarecrow', 9, 3), ('near-sunflowers', 19.2, 1.9), ('near-beehives', 38, 2.2), ('near-laundry', 58.5, 2.2), ('near-cart', 62.8, 1.7), ('mid-scarecrow', 83, 2.8), ('near-pumpkins', 102, 1.3)): N.put('scenery/' + f, x, h)
+N.save('near_a_v2', 'near_b_v2')
