@@ -104,7 +104,7 @@ export class Piglets {
         if (Math.abs(X - q.x) < 1.5 && Math.abs(Y - GROUND) < 2.6) { q.state = 'with'; q.p.talk = 1; q.p.squash(4); w.audio.oink(); w.paper(q.x, GROUND + 1.2, 16, 0.5); }
       } else if (q.state === 'with') {
         const k = P[Math.max(0, P.length - 1 - 9 * ++n)], s = Math.min(1, dt * 9); q.x += (k.x - q.x) * s; q.y += (Math.max(k.y, 1) - q.y) * s;
-        if (Math.abs(q.x - this.def.sty) < 3.4) { q.state = 'in'; q.t = 0; q.slot = this.home; }
+        if (Math.abs(q.x - this.def.sty) < 3.4) { q.state = 'in'; q.t = 0; q.slot = this.list.filter((o) => o.slot !== undefined).length; }
       } else if (q.state === 'in') {
         const goal = this.def.sty + (q.slot - 1) * 1.25 - 0.4, d = goal - q.x; q.x += Math.sign(d) * Math.min(Math.abs(d), 6 * dt); q.y += (GROUND - q.y) * Math.min(1, dt * 12); q.p.g.position.z += (-0.35 - q.p.g.position.z) * Math.min(1, dt * 5);
         if (Math.abs(d) < 0.05) { q.state = 'home'; q.dir = 1; this.home++; q.p.talk = 1.2; q.p.squash(5); w.audio.oink(this.home); if (this.home === this.list.length) this.party(w); }
@@ -115,7 +115,7 @@ export class Piglets {
     if (this.pt > 0) { this.pt -= dt; this.sign.rotation.z = w.reduced ? 0 : Math.sin(this.pt * 14) * 0.2 * Math.min(1, this.pt); }
   }
   party(w) { this.pt = 3; w.audio.friend(); for (const q of [-2, 0, 2]) w.paper(this.def.sty + q, GROUND + 3.4, 50, 1.1); for (const q of this.list) q.p.talk = 2; w.shake(0.4); }
-  debug() { return { type: 'Piglets', home: this.home, states: this.list.map((q) => q.state) }; }
+  debug() { return { type: 'Piglets', home: this.home, xs: this.list.map((q) => +q.x.toFixed(1)), states: this.list.map((q) => q.state) }; }
 }
 
 // ---- two bales and a hole ----------------------------------------------------------------

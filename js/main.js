@@ -1174,7 +1174,7 @@ async function boot() {
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
     mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
-    player.climbing = false;
+    player.climbing = false; player.cart = null;     // a ride belongs to the level it was in
     input.take('action'); input.take('jump');
     setSiteName();
     collected = 0;                     // the counts belong to the LEVEL
