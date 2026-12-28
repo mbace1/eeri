@@ -94,6 +94,10 @@ export class AudioKit {
     for (const [f, d, w, g, to, at] of V) setTimeout(() => this._blip(f, d, w, g, to), at);
   }
   oink(k = 0) { for (const i of [0, 1]) setTimeout(() => { this._noise(0.11, 0.13, 520 + i * 160 + k * 90, 5); this._blip(150 + i * 45 + k * 25, 0.11, 'sawtooth', 0.09, 1.4); }, i * 150); }
+  moose()   { this._blip(150, 0.34, 'sawtooth', 0.09, 0.62); this._blip(226, 0.3, 'triangle', 0.09, 0.6); }
+  snore()   { this._noise(0.5, 0.05, 210, 3); }
+  growl()   { this._blip(120, 0.4, 'sawtooth', 0.07, 0.7); this._noise(0.35, 0.06, 260, 2); }
+  yip(k = 0) { [0, 1].forEach((i) => setTimeout(() => this._blip(620 + k * 90 + i * 180, 0.08, 'triangle', 0.13, 1.35), i * 95)); }
   boing()   { this._blip(170, 0.11, 'sine', 0.16, 1.7); }
   dismount(){ this._blip(300, 0.16, 'square', 0.15, 0.6); }
   boom()    { this._noise(0.14, 0.09, 260, 3); }          // hydraulics working

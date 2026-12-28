@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
 }));
 (async () => {
   const from = (f) => import(path.join(ROOT, 'js', f)), rooms = [...(await from('rooms.js')).ROOMS.slice(0, 6), ...(await from('world34-rooms.js')).WORLD34_ROOMS, ...(await from('world5-rooms.js')).WORLD5_ROOMS], { slugOf } = await import(path.join(ROOT, 'js/levelid.js'));
-  const def = (r) => (r.parts || []).flat().map((q) => q.event).find((e) => e?.type === 'Cart'), all = rooms.map((r, i) => [i, def(r)]).filter(([, d]) => d), want = process.argv.slice(2).map(Number);
+  const def = (r) => (r.parts || []).flat().map((q) => q.event).find((e) => ['Cart', 'Moose'].includes(e?.type)), all = rooms.map((r, i) => [i, def(r)]).filter(([, d]) => d), want = process.argv.slice(2).map(Number);
   ok('there is a car in every world', new Set(all.map(([i]) => Math.floor(i / 3))).size === 5, JSON.stringify(all.map(([i]) => i)));
   await new Promise((r) => srv.listen(0, r));
   const b = await chromium.launch(), errs = [];
@@ -28,7 +28,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && window.__eeri.player.grounded, null, { timeout: 60000 });
     await p.evaluate(() => window.own()); await p.waitForTimeout(250);
     const run = await p.evaluate((d) => {
-      const E = window.__eeri, P = E.player, C = () => E.debug.events().more.find((e) => e.type === 'Cart'), out = {};
+      const E = window.__eeri, P = E.player, C = () => E.debug.events().more.find((e) => ['Cart', 'Moose'].includes(e.type)), out = {};
       const get = () => { E.debug.setPos(d.x - d.back, d.up + 0.05); play([], 20); out.before = C().state; play(['right'], 90, () => C().state === 'ride'); return C().state === 'ride'; };
       out.wait = (E.debug.setPos(d.x - d.back, d.up + 0.05), play([], 60), C().state === 'wait');
       out.gets = get();
@@ -49,7 +49,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     const J = JSON.stringify(run);
     ok(n + 'it stands there until he walks into it', run.wait && run.gets, J);
     ok(`${n}hands off, it takes him the whole way (${(run.frames / 60).toFixed(1)} s)`, run.ends === 'done' && run.frames > 100 && run.frames < 900, J);
-    ok(n + 'he is in it, and it never goes under the ground', run.off < 0.75 && run.low >= 3.99 && run.low2 >= 3.99, J);
+    ok(n + 'he is in it, and it never goes under the ground', run.off < (d.type === 'Moose' ? 1.6 : 0.75) && run.low >= 3.99 && run.low2 >= 3.99, J);
     ok(n + 'over the tyres, on his feet, and off he goes', run.lands && run.at > d.end - 1 && run.walks, J);
     ok(n + 'it waits for another go', run.again && run.again2 && run.brake, J);
     ok(`${n}right is faster (${run.fast} against ${run.frames} frames), and left only slower (${run.crawl})`, run.fast < run.frames && run.crawl > run.frames && run.brakeEnd === 'done', J);

@@ -114,7 +114,7 @@ export async function loadManifest() {
   // this line asked for `?v=32`. So the exact failure the paragraph above
   // describes was live and silent. `test/smoke.cjs` now really does assert
   // it, in its static section beside the other token checks.
-  const res = await fetch(new URL('manifest.json?v=45', BASE));
+  const res = await fetch(new URL('manifest.json?v=46', BASE));
   manifest = await res.json();
   return manifest;
 }

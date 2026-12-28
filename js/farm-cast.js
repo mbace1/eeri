@@ -15,6 +15,8 @@ export const KITBOX = {
 };
 // one family of trees, off art-src/tools/build-front2.py
 export const TREES = { birchLog: [8, 1398, 116, 301], birchStump: [219, 1900, 110, 98], birchTop: [576, 808, 430, 389], bush0: [252, 1398, 322, 275], bush1: [582, 1398, 308, 239], bush2: [8, 1707, 260, 185], chips: [276, 1707, 218, 112], oakTop: [8, 8, 906, 792], spruceLog: [132, 1398, 112, 298], spruceStump: [337, 1900, 106, 91], spruceTop: [185, 808, 383, 438], torn0: [8, 1900, 203, 104], torn1: [502, 1707, 186, 112], torn2: [696, 1707, 228, 112], wood: [8, 808, 169, 582] };
+// the forest's own six, off art-src/tools/build-forest-cast.py
+const FOREST = { badgerBody: [534, 250, 217, 162], badgerGift: [806, 590, 158, 86], badgerHead: [759, 250, 181, 161], badgerLeg: [1821, 8, 99, 175], badgerTail: [573, 590, 122, 113], badgerTalk: [1141, 250, 185, 161], badgerWink: [948, 250, 185, 161], bearBody: [233, 250, 218, 168], bearGift: [325, 590, 130, 123], bearHead: [957, 426, 159, 149], bearLeg: [8, 426, 70, 156], bearTail: [972, 590, 71, 70], bearTalk: [1290, 426, 162, 149], bearWink: [1124, 426, 158, 149], foxBody: [1560, 426, 217, 132], foxGift: [1460, 426, 92, 148], foxHead: [579, 426, 163, 153], foxLeg: [459, 250, 67, 166], foxTail: [234, 8, 152, 230], foxTalk: [405, 426, 166, 154], foxWink: [234, 426, 163, 154], hareBody: [8, 590, 194, 125], hareGift: [86, 426, 140, 156], hareHead: [1334, 250, 217, 157], hareHind: [474, 8, 121, 187], hareLeg: [1080, 8, 94, 181], hareTail: [210, 590, 107, 125], hareTalk: [1784, 250, 217, 157], hareWink: [1559, 250, 217, 157], mooseBody: [8, 250, 217, 168], mooseGift: [750, 426, 199, 149], mooseHead: [1182, 8, 205, 180], mooseLeg: [394, 8, 72, 191], mooseTail: [703, 590, 95, 112], mooseTalk: [1608, 8, 205, 180], mooseWink: [1395, 8, 205, 180], squirrelBody: [1785, 426, 201, 131], squirrelGift: [463, 590, 102, 121], squirrelHead: [603, 8, 150, 185], squirrelLeg: [1928, 8, 70, 170], squirrelTail: [8, 8, 218, 234], squirrelTalk: [919, 8, 153, 185], squirrelWink: [761, 8, 150, 185] };
 const MOSS = { lump: [8, 8, 162, 265], moss: [178, 8, 276, 248], hang: [462, 8, 156, 234], toad: [626, 8, 161, 168], shelf: [795, 8, 216, 156], drip: [8, 281, 338, 113], leaves: [354, 281, 230, 107], pair: [592, 281, 126, 101] };
 // everybody who lives on a calm stretch, off art-src/tools/build-residents.py
 export const RESIDENTS = { bat: [833, 784, 429, 330], beaver: [1371, 446, 405, 330], crab: [440, 446, 438, 330], drip: [886, 446, 221, 330], farmgirl: [449, 8, 225, 430], forklift: [1270, 784, 350, 330], frog: [8, 446, 424, 330], grandma: [8, 8, 211, 430], grandpa: [227, 8, 214, 430], hedgehog: [8, 784, 455, 330], mixer: [1262, 8, 351, 330], mole: [682, 8, 232, 330], moth: [471, 784, 354, 330], owl: [1115, 446, 248, 330], paint: [922, 8, 332, 330] };
@@ -24,7 +26,7 @@ const FURNITURE = { bed: [612, 477, 201, 141], bench: [421, 477, 183, 148], book
 const SAWMILL = { door: [8, 8, 235, 216], open: [251, 8, 291, 216], window: [550, 8, 190, 202], saw: [748, 8, 232, 232], ends: [8, 248, 89, 228], awning: [105, 248, 310, 89], flue: [423, 248, 136, 223], planks: [567, 248, 206, 208] };
 // the houses of Worlds 1, 2 and 4, off art-src/tools/build-kits.py
 const HOUSES = { stationPipes: [8, 8, 149, 260], stationDoor: [165, 8, 159, 243], houseWindow: [332, 8, 184, 233], stationChimney: [524, 8, 166, 233], houseDoor: [698, 8, 151, 231], stationWindow: [8, 276, 171, 221], depotFan: [187, 276, 206, 208], houseChimney: [401, 276, 141, 206], stationPort: [550, 276, 186, 191], houseBalcony: [744, 276, 203, 188], depotShutter: [8, 505, 203, 188], depotHalf: [219, 505, 203, 188], depotWindow: [430, 505, 208, 188], stationDial: [646, 505, 174, 176], houseGable: [8, 701, 218, 171], depotLamp: [234, 701, 196, 161], depotPort: [438, 701, 154, 154], depotTrim: [600, 701, 233, 77], houseTrim: [8, 880, 206, 62], stationTrim: [222, 880, 171, 37] };
-const SHEET = { houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+const SHEET = { forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
@@ -67,17 +69,28 @@ const BUILD = {
   pig: { body: 1.02, head: ['Head', 0.68, 0.19, 0.68, 0.36, 0.05], tail: ['Tail', 0.32, 0.83, 0.58, -0.45, 0.02], legs: [0.16, 0.51, 0.18, [-0.26, 0.28], -0.25], foot: 0.565 },
 };
 
+// …the forest's, measured off the art: [piece, width, pin, where on the body], and a leg may say how tall it is
+const wood = (body, foot, head, tail, legs, hind) => ({ sheet: 'forest_cast', body, foot, head: ['Head', ...head], tail: ['Tail', ...tail], legs, hind });
+Object.assign(BUILD, {
+  moose: wood(2.1, 0.68, [1.22, 0.32, 0.83, 0.39, 0.1], [0.24, 0.85, 0.5, -0.45, 0.06], [0.185, 0.5, 0.12, [-0.26, 0.25], -0.165, 0.585]),
+  bear: wood(2.35, 0.576, [0.67, 0.12, 0.66, 0.34, 0.076], [0.2, 0.8, 0.5, -0.45, 0.02], [0.193, 0.48, 0.17, [-0.266, 0.27], -0.243, 0.405]),
+  fox: wood(1.15, 0.528, [0.73, 0.17, 0.785, 0.26, 0.24], [0.545, 0.88, 0.88, -0.42, 0.054], [0.18, 0.5, 0.15, [-0.3, 0.19], -0.125, 0.476]),
+  hare: wood(0.95, 0.54, [1.28, 0.5, 0.75, 0.308, 0.19], [0.267, 0.85, 0.53, -0.445, 0.06], [0.289, 0.43, 0.137, [-0.27, 0.257], -0.1, 0.5], [0.345, 0.64, 0.153, 0.553]),
+  squirrel: wood(0.66, 0.613, [0.59, 0.26, 0.87, 0.349, 0.24], [0.86, 0.74, 0.85, -0.44, 0.06], [0.217, 0.49, 0.14, [-0.3, 0.239], -0.095, 0.59]),
+  badger: wood(1.3, 0.579, [0.67, 0.15, 0.75, 0.333, 0.1], [0.29, 0.82, 0.67, -0.445, 0.04], [0.27, 0.47, 0.17, [-0.31, 0.262], -0.207, 0.44]),
+});
+
 export class Puppet {
   /** `size` makes the whole of it bigger; its feet are at the origin */
   constructor(kind, size = 1) {
     const K = this.K = BUILD[kind], W = K.body * size; this.W = W; this.kind = kind;
     const g = this.g = new THREE.Group(), it = this.it = new THREE.Group(); g.add(it); it.position.y = this.y0 = K.foot * W;
-    const pin = (p, w, px, py, x, y, z) => { const o = piece('farm_cast', kind + p, w * W, px, py); o.position.set(x * W, y * W, z); it.add(o); return o; };
-    const [lw, lx, ly, at, y] = K.legs;
-    this.legs = [...at.map((x) => pin('Leg', lw, lx, ly, x + 0.05, y + 0.02, -0.16)), ...at.map((x) => pin('Leg', lw, lx, ly, x - 0.03, y, 0.1))];
+    const S = K.sheet || 'farm_cast', pin = (p, w, px, py, x, y, z, h = 0) => { const o = piece(S, kind + p, w * W, px, py, h * W); o.position.set(x * W, y * W, z); it.add(o); return o; };
+    const [lw, lx, ly, at, y, lh = 0] = K.legs, leg = (x, k, up, z) => (K.hind && !k ? pin('Hind', K.hind[0], K.hind[1], K.hind[2], x, y + up, z, K.hind[3]) : pin('Leg', lw, lx, ly, x, y + up, z, lh));
+    this.legs = [...at.map((x, k) => leg(x + 0.05, k, 0.02, -0.16)), ...at.map((x, k) => leg(x - (K.sheet ? 0 : 0.03), k, 0, 0.1))];
     this.tail = pin('Tail', ...K.tail.slice(1), -0.06); pin('Body', 1, 0.5, 0.5, 0, 0, 0);
     const [, w, px, py, x, yy] = K.head; this.head = new THREE.Group(); this.head.position.set(x * W, yy * W, 0.14); it.add(this.head);
-    this.faces = ['Head', 'Wink', 'Talk'].map((f) => { const o = piece('farm_cast', kind + f, w * W, px, py); this.head.add(o); return o; });
+    this.faces = ['Head', 'Wink', 'Talk'].map((f) => { const o = piece(S, kind + f, w * W, px, py); this.head.add(o); return o; });
     this.s = 1; this.v = 0; this.talk = 0; this.t = Math.random() * 9; this.face(0);
   }
 

@@ -864,10 +864,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
         m.material.opacity += (k - m.material.opacity) * 0.14;
       }
     },
-    update: (dt) => {
+    update: (dt, who) => {
+      over.update(dt, who, reduced);
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
-      fore?.update(dt); over.update(dt);
+      fore?.update(dt);
       lampT += dt;
       for (const m of lamps) if (m.userData.flicker) flicker(m, lampT, m.userData.flicker);
     },

@@ -36,12 +36,15 @@ export class Cart {
     const g = this.group = new THREE.Group(); g.name = 'cart'; scene.add(g);
     const body = this.body = new THREE.Group(); g.add(body); this.wheels = [];
     if (def.ring) this.ring(scene, body); else this.car(level, g, body);
-    const trim = def.ring ? '#fff6e4' : (LOOKS[level.world] || LOOKS.groundworks)[1];
-    // the tyres that stop it
-    const ty = new THREE.Group(), ink = M(def.ring ? '#e8432f' : '#2b2a30'), T = new THREE.TorusGeometry(0.36, 0.17, 10, 24);
+    this.stop(scene, def.ring ? '#fff6e4' : (LOOKS[level.world] || LOOKS.groundworks)[1]);
+    this.home();
+  }
+
+  // the tyres that stop it
+  stop(scene, trim) {
+    const def = this.def, ty = new THREE.Group(), ink = M(def.ring ? '#e8432f' : '#2b2a30'), T = new THREE.TorusGeometry(0.36, 0.17, 10, 24);
     for (let k = 0; k < 3; k++) { const o = new THREE.Mesh(T, k === 1 ? M(trim) : ink); o.rotation.x = Math.PI / 2; o.position.set((k % 2) * 0.05, 0.17 + k * 0.32, -0.75); o.castShadow = true; ty.add(o); const q = o.clone(); q.position.z = 0.78; q.position.x += 0.06; if (k < 2) ty.add(q); }
     ty.position.set(def.end + 1.5, GROUND, 0); scene.add(ty); this.tyres = ty;
-    this.home();
   }
 
   // the car: a box with wheels on
@@ -103,6 +106,8 @@ export class Cart {
     else if (world === 'groundworks') { const o = ball(0.2, M('#fff6e4'), 0.86, 0.94, 0); o.scale.set(1.1, 0.75, 1); add(0.5, 0.05, 0.44, M('#fff6e4'), 0.9, 0.94); }
   }
 
+  /** how far up he sits */
+  get seatY() { return SEAT_Y; }
   home() { this.x = this.def.x; this.v = 0; this.air = 0; this.tilt = 0; this.y = this.floor(this.x); this.vy = 0; this.state = 'wait'; this.sq = 0; this.sv = 0; this.place(0); }
   ground(x) { return Math.max(GROUND, this.level.groundTop(x, 40)); }
   floor(x) { return Math.max((this.ground(x - AXLE) + this.ground(x + AXLE)) / 2, this.ground(x) - 0.14); }     // it stands on four wheels, not on its middle
@@ -129,7 +134,7 @@ export class Cart {
       this.y = top; this.air = 0; this.vy = this.slope(this.x) * this.v;
       if (this.buf > 0) { this.vy = Math.max(this.vy, 0) * 0.5 + HOP; this.buf = 0; this.air = 0.001; p.justJumped = true; this.sv += 3; }
     } else this.air += dt;
-    p.x = this.x - 0.18; p.y = this.y + SEAT_Y; p.vx = this.v; p.vy = this.vy; p.grounded = !this.air; p.groundedT = 0; p.carrier = null; p.climbing = false; p.falls = 0;
+    p.x = this.x - 0.18; p.y = this.y + this.seatY; p.vx = this.v; p.vy = this.vy; p.grounded = !this.air; p.groundedT = 0; p.carrier = null; p.climbing = false; p.falls = 0;
     p.kid.setFace(1);
     if (left <= 0) this.out(p);
     else this.seat(p, ax);
@@ -147,7 +152,7 @@ export class Cart {
     Object.assign(at, { x: p.x, y: p.y, z: 0, vx: this.v, vy: this.vy, ax: 1, blocked: false, duck: false, wade: false, edge: false, scare: false, look: null, drive: Math.min(1, this.v / FAST) * (ax < 0 ? -0.4 : 0.6), lever: this.air > 0.12 ? 1 : 0 });
     k.pose('ride', p.t);
     if (A && this.air > 0.2 && !this.whee) { this.whee = true; k.act('fist'); } else if (!this.air) this.whee = false;
-    const c = Math.cos(this.tilt), s = Math.sin(this.tilt), up = SEAT_Y + this.sq * 0.4;
+    const c = Math.cos(this.tilt), s = Math.sin(this.tilt), up = this.seatY + this.sq * 0.4;
     // he climbs in: a little hop over the side, from wherever he was
     const j = Math.max(0, 1 - this.rt / 0.24), e = j * j * (3 - 2 * j);
     k.group.position.set(this.x - 0.18 * c - up * s + this.from[0] * e, this.y - 0.18 * s + up * c + this.from[1] * e + Math.sin(j * Math.PI) * 0.75, 0); k.group.rotation.z = this.tilt * (1 - e); k.group.visible = true; k.group.scale.setScalar(p.size || 1);
@@ -178,7 +183,7 @@ export class Cart {
       if (p.cart !== this) { this.state = 'done'; this.v = 0; }                  // the level took him out of it
       if (this.land) { if (this.drops) { this.drops.throw(this.x, this.y + 0.3, 14, this.v * 0.3, 9); w.audio._noise(0.5, 0.12, 620, 0.5); } else w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }
       this.rattle -= dt * this.v;
-      if (!this.air && this.rattle < 0) { this.rattle = this.drops ? 2.4 : 1.5; if (this.drops) w.audio._noise(0.35, 0.07, 900, 0.6); else w.audio.chuff(0.35); }
+      if (!this.air && this.rattle < 0) { this.rattle = this.drops ? 2.4 : 1.5; this.roll(w); }
     }
     this.twang = Math.max(0, (this.twang || 0) - dt * 1.6); this.tyres.rotation.z = w.reduced ? 0 : -Math.sin(this.twang * 16) * this.twang * 0.22;
     if (this.foam) {
@@ -189,9 +194,12 @@ export class Cart {
     this.place(dt);
   }
 
+  roll(w) { if (this.drops) w.audio._noise(0.35, 0.07, 900, 0.6); else w.audio.chuff(0.35); }
+  greet(w) { w.audio.clank(); }
+
   start(p, w) {
-    this.state = 'ride'; this.rides++; this.rt = 0; this.buf = 0; this.v = Math.max(3, p.vx); this.vy = 0; this.air = 0; this.sv -= 4; p.cart = this; this.from = [p.x - this.x + 0.18, p.y - this.y - SEAT_Y];
-    if (this.drops) { this.drops.throw(this.x, this.y + 0.4, 16, 1, 8); w.audio._noise(0.5, 0.15, 620, 0.5); } else w.audio.clank(); w.audio.found(1); w.paper(this.x, this.y + 1, 14, 0.7);
+    this.state = 'ride'; this.rides++; this.rt = 0; this.buf = 0; this.v = Math.max(3, p.vx); this.vy = 0; this.air = 0; this.sv -= 4; p.cart = this; this.from = [p.x - this.x + 0.18, p.y - this.y - this.seatY];
+    if (this.drops) { this.drops.throw(this.x, this.y + 0.4, 16, 1, 8); w.audio._noise(0.5, 0.15, 620, 0.5); } else this.greet(w); w.audio.found(1); w.paper(this.x, this.y + 1, 14, 0.7);
   }
 
   /** what the camera and the boxes on the road ask */

@@ -803,6 +803,7 @@ async function boot() {
   // title screen, which is where the language gets chosen.
   const HINT = new Proxy({}, { get: (_, id) => tr('h' + String(id)[0].toUpperCase() + String(id).slice(1)) });
   const cue = new Cue(hintEl, HINT);
+  const aloft = new THREE.Vector3();
   const over = (x, y) => ({ x, y }), brow = new THREE.Vector3();
   // the top of whatever this room's machine is for, or null once it is done
   const jobAt = () => {
@@ -1534,7 +1535,7 @@ async function boot() {
       if (t > titleWave) { titleWave = t + 5.5; kid.act('wave'); if (!REDUCED) magic.nudge(stand + 4, 14, 0.5, 0.06); }
       cam.update(dt, look, 1, 'foot', site.level.w, camera.aspect, FOV);
       camera.updateMatrixWorld();
-      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x);
+      stage.update(dt, cam.aimX); diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x);
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
@@ -1575,7 +1576,7 @@ async function boot() {
       for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
       for (const v of site.vents) v.update(dt, REDUCED);
       diorama.fore?.(0);      // nothing stands between him and what he is making
-      stage.update(dt, cam.aimX); diorama.update(dt); friends.update(dt, player.x); site.nap?.update(dt, player.x);
+      stage.update(dt, cam.aimX); diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);
@@ -2224,7 +2225,7 @@ async function boot() {
 
     // the background machine is decoration — reduced motion stills it
     if (!REDUCED) bg.auto(dt);
-    diorama.update(dt);          // the crane traverses, the depot's beam sweeps…
+    diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player);          // the crane traverses, the depot's beam sweeps…
     // …and once per room, the one authored moment behind it gets a small
     // punch as you walk into its window — never in reduced motion, same
     // rule as every other camera reaction in this file.

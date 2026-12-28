@@ -21,6 +21,7 @@
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
 import { cart } from './cart-parts.js?v=85';
 import { zip, boltZip } from './zip-parts.js?v=85';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=85';
 import { rest } from './rest-parts.js?v=85';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
@@ -82,8 +83,8 @@ export const WORLD34_ROOMS = [
       timber(15, 17, 7),
       boltRun(5, 14, 19),
 
-      // the springy forest floor, and the shelf it throws him at
-      tarp(22, 25, GROUND - 1),
+      // the bear is asleep: up off its tummy, on to the shelf
+      bear(23.6),
       boltCol(23, 5, 9),
       golden(10, [24]),
       ledge(27, 32, 7),
@@ -113,12 +114,11 @@ export const WORLD34_ROOMS = [
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(93, 'owl', 0),
 
-      // 5 · OVER THE HILLS ── through the wood, and nothing falls
-      cart(113.4, 156.6),
+      // 5 · OVER THE HILLS ── through the wood on a moose, and nothing falls
+      moose(113.4, 154.6),
       hill(...WOODS), boltHill(WOODS, 131, 150),
       golden(11, [146]),
-      crates(156, 3),
-      flagAt(159.5),
+      flagAt(160),
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
       shot(21, 34, { z: 38, y: 3.4 }),
@@ -174,7 +174,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 72, 90), boltRun(6, 76, 84),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
-      ...rest(93, 'beaver', 2),
+      ...rest(93, 'beaver', 2), hare(96, 127),
 
       // 5 · THE GIANT TREE ── in between the roots. There is a way up inside it,
       // and a door at the top, out on to a branch
@@ -183,7 +183,7 @@ export const WORLD34_ROOMS = [
       ledge(140, 148, 7), robot(141, 144, 'hopper', 8), boltRun(9, 140, 144),
       ladder(145, 8, 10), ledge(146, 148, 10), boltRun(12, 146, 148),
       golden(13, [144]),
-      ledge(150, 156, 10), boltRun(12, 150, 155),
+      ledge(150, 156, 10), boltRun(12, 150, 155), squirrel(152.6, 154.8, 11),
       hill(...DOWN), zip(156, 11, 179.5, GROUND), boltZip(156, 11, 179.5, GROUND, 164, 176, 6),
       hopper(169, 174),
       flagAt(184),
@@ -210,6 +210,7 @@ export const WORLD34_ROOMS = [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
 
+      badger(8.6),
       // 1 · UP ── the red end of the board is the end to stand on
       catapult(13, 21.5, 10, 3.7),
       boltsAt(6, [14]), boltsAt(8, [15]), boltsAt(10, [16]), boltsAt(11, [17]), boltsAt(12, [18, 19]),
@@ -249,7 +250,7 @@ export const WORLD34_ROOMS = [
       // bringing logs to the saw mill")
       crates(92, 4),
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
-      ...rest(98, 'hedgehog', 3),
+      ...rest(98, 'hedgehog', 3), fox(100.5, 109.6, 121),
 
       lorry(127, 146), boltRun(7, 132, 143),
       golden(8, [137]),

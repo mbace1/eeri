@@ -62,8 +62,15 @@ export function overhead(scene, world, z, taken = [], w = 205) {
     const [, , bw, bh, h, at] = all[i % all.length], wide = h * bw / bh, y = 13.3 + q(i * 5) * 0.8, one = new THREE.Group(), drop = top - y;
     const f = plane(all[i % all.length], part[1], wide, mat, 0); f.geometry.translate(0, -h, 0); f.position.y = -drop; f.renderOrder = z + 0.02; one.add(f);
     for (const a of at) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.05, drop + 0.12), cord); s.position.set((a - 0.5) * wide, -drop / 2 - 0.05, -0.01); s.renderOrder = z + 0.01; s.userData.noShadow = true; one.add(s); }
-    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3]);
+    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3, x, y - h, wide / 2 + 1.1, 0]);
   }
   scene.add(g); let t = 0;
-  return { group: g, update(dt) { t += dt; for (const [one, a, k] of hung) one.rotation.z = Math.sin(t * k + a) * 0.02; } };
+  return { group: g, update(dt, p, still) {
+    t += dt;
+    for (const H of hung) {
+      const [one, a, k, x, low, half] = H, up = p && Math.abs(p.x - x) < half + Math.abs(p.vx || 0) * 0.25 && p.y + 2.5 > low ? 1 : 0;
+      if (!still) one.rotation.z = Math.sin(t * k + a) * 0.02;
+      if (H[6] !== up) { H[6] += Math.sign(up - H[6]) * Math.min(Math.abs(up - H[6]), dt * (up ? 3.4 : 0.8)); one.position.y = top + 6 * H[6] * H[6] * (3 - 2 * H[6]); }     // somebody pulls it up when he is as high as that
+    }
+  } };
 }
