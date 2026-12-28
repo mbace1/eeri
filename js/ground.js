@@ -66,7 +66,7 @@ export const EARTH_FOR = {
   groundworks: () => ['#8d4a3c', '#b5623d', '#cd8348', '#e0ab6a'],
   pipeworks:   () => ['#355f86', '#4583a6', '#66a9bb', '#a6cbc8'],
   grove:       () => ['#4d5a3c', '#7b6a3c', '#a07a45', '#8fa355'],
-  farm:        () => ['#8a3f3c', '#b9553a', '#d6803f', '#ebb263'],
+  farm:        () => ['#6e3540', '#8f4640', '#b0623f', '#cf8d58'],       // ploughed earth, darker than the fields behind
   yard:        () => ['#6d8ba2', '#8fa9ba', '#f0b64a', '#dbe1e2'],
   nightshift:  () => ['#33306a', '#41418a', '#54559f', '#5f6fae'],
 };
@@ -75,7 +75,7 @@ export const DEEP_FOR = {
   groundworks: ['#6f3b41', '#59323d', '#472a36'],
   pipeworks:   ['#2d4c74', '#273f63', '#213453'],
   grove:       ['#40503f', '#37433a', '#2d3732'],
-  farm:        ['#6f3340', '#5a2c3a', '#482533'],
+  farm:        ['#5a2c3b', '#4a2534', '#3c1f2d'],
   yard:        ['#587489', '#4b6377', '#3f5466'],
   nightshift:  ['#2a2757', '#221f48', '#1b193a'],
 };

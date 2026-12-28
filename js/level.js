@@ -279,7 +279,7 @@ export class Level {
     // the read of that is that no two adjacent layers are quite the same
     // tone. Alternate rows step a little toward ink; the tongues between
     // rows, which were invisible between two identical bands, now show.
-    const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? mix(strata(3), '#d9a765', 0.4 + 0.15 * (cy % 3)) : soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
+    const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? ['#8fa355', '#b98d52', '#7d9450', '#a67c46'][cy % 4] : soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[2], PAL.INK, 0.3) }),
@@ -413,6 +413,15 @@ export class Level {
       printOn(group, this.world, k, b.c, runs, () => b.y1, () => b.y0, 0.826);
       if (k < ALL.length - 1) sheet(group, this.world, k, b.c, both(runs, runsAt(k < 3 ? b.y0 - 1 : -1)), () => b.y0 + 0.12, (x) => b.y0 - hang(this.world, k, x), 0.842 - k * 0.0002);
     });
+
+    // …and in the forest what stands above the road is the same layers, piled higher. (Everywhere
+    // else it is a stack of cartons, taped up.)
+    if (this.world === 'grove') for (let cy = STRATA.length; cy < H; cy++) {
+      const runs = runsAt(cy).map(([a, b]) => [Math.max(0, a), Math.min(this.w, b)]), k = cy % 2;
+      if (!runs.length) continue;
+      printOn(group, this.world, k, tone(cy), runs, () => cy + 1, () => cy, 0.826);
+      if (cy > STRATA.length) sheet(group, this.world, k, tone(cy), both(runs, runsAt(cy - 1)), () => cy + 0.12, (x) => cy - hang(this.world, k, x), 0.842);
+    }
 
     // FEATURES embedded in the cut face. This replaces the v4 "cobbles" —
     // ninety grey dodecahedrons at 0.12–0.38 units, mixed toward INK, on a

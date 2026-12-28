@@ -186,13 +186,14 @@ const SHEET = {
 //
 // v20.4: the third number is a DYE. The scaffolding and the pipes behind Worlds 1 and 2 are
 // painted white and grey, so no amount of "richer" found a colour in them and they read as a
-// faded blueprint. Dyed, they are painted wood and painted pipe, each lane its own.
+// faded blueprint. Dyed, they are painted wood and painted pipe, each lane its own. Three numbers instead of a colour can also
+// brighten: the yard's girders were blue in front of blue, and are painted red lead now.
 const COLOUR = {
   groundworks: { near: [1.7, 0], mid: [1.55, 0, '#ffe3b0'], far: [1.35, 0.06, '#ffb56e'], skyline: [1.1, 0.26, '#ff9f8a'], sky: '#8fd2f6' },
   pipeworks:   { near: [1.75, 0],  mid: [1.7, 0, '#fff0cf'], far: [1.4, 0.06, '#ffc49a'], skyline: [1.2, 0.3, '#d9c8ff'], sky: '#8fd6f4' },
   grove:       { near: [1.4, 0], mid: [1.45, 0], far: [1.4, 0.08], skyline: [1.3, 0.18], sky: '#a6e2cf' },
   farm:        { near: [1.12, 0], mid: [1.1, 0.02], far: [1.08, 0.08], skyline: [1.05, 0.18], sky: '#8fd0f2' },
-  yard:        { near: [1.12, 0], mid: [1.12, 0], far: [1.35, 0.04], skyline: [1.3, 0.22, '#e6dcff'], sky: '#a4dcfa' },
+  yard:        { near: [1.12, 0], mid: [1.12, 0], far: [0.25, 0.05, [2.1, 1.12, 0.72]], skyline: [0.7, 0.3, [1.35, 1.0, 1.12]], sky: '#b4e2fa' },
   nightshift:  { near: [1.35, 0.06],  mid: [1.4, 0.1], far: [1.3, 0.2], skyline: [1.2, 0.34], sky: '#4546a0' },
 };
 
@@ -232,7 +233,7 @@ export const hourOf = (world, k) => (HOURS[world] && LEVEL_HOUR[k]) || 'day';
 let sheets = [], skies = [];
 /** A new set is being hung: forget the old one's sheets. */
 export function strikeSet() { sheets = []; skies = []; }
-function hang(own, name, hue) { own.uHue.value.set(hue[name][0], hue[name][1]); own.uDye.value.set(hue[name][2] || '#ffffff'); own.uSky.value.set(hue.sky); }
+function hang(own, name, hue) { own.uHue.value.set(hue[name][0], hue[name][1]); const dye = hue[name][2] || '#ffffff'; if (Array.isArray(dye)) own.uDye.value.setRGB(...dye); else own.uDye.value.set(dye); own.uSky.value.set(hue.sky); }
 
 /** Turn a painted lane's planes into sheets of cut paper. */
 export function paperLane(scene, name, planes, rect, world) {
