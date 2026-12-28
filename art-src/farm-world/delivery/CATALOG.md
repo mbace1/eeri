@@ -439,3 +439,14 @@ Nine new PNGs, artist self-QA / pending final owner review. All actual generated
 - Stone: grey/ochre torn-card stone rows, moss along top. Minor texture join visible at extreme close zoom, no silhouette gap.
 - Hill: opaque full-bleed green/olive/brown/ochre card cross-section with no white sky or objects; phase seam resolved using a mirrored crop of the actual generated wave material, first/last column identical.
 No runtime integration or edits to original art.
+
+## O–P: remaining farm skies, far scenery, four farm interiors (28 Dec 2026)
+
+Twelve requested art files, artist self-QA / pending final owner review; no runtime changes. Existing morning sky, distant windmill and barn wall/props retained.
+- `sky/farm-day.png`, `sky/farm-evening.png`: opaque 3072×1024, five white felt clouds in midday sky, warm lilac/pink/orange paper evening bands with large low sun; quiet bottom third. Match existing morning craft sky.
+- `scenery/skyline-fields.png`, `scenery/far-treeline.png`: 2048×1024 RGBA, patchwork stitched rolling felt hills (removed redundant house/fences, tile mirrored from actual generated art for seamless edge), separate rounded leafy trees and pointed poplars, cropped between complete tree pairs. Inspect two repeat copies: treeline minor background-hill texture join only, no broken tree.
+- Kitchen wall (1536² RGB): cream/pale green striped craft paper, wooden wainscot, calm center; eight props (1536×1024 RGBA): stove/pipe, flat table/checked cloth, shelf exact six cups, curtained window, unnumbered clock, dresser, rocking chair and steaming pot.
+- Stable wall: golden wide planks and two arched half-doors (corrected plain initial wall); eight props: matching half door open/shut, manger, saddle stand, three nailed horseshoes, water bucket, broom, red rosette.
+- Henhouse wall: pale yellow planks and round air holes above the quiet middle; eight props: exact three nest boxes with flat top, perch, three-egg nest and empty nest, feed bucket, round window, small ladder, heat lamp.
+- Windmill wall: white torn stone-paper, vertical balsa beams and repeating wooden rings; tested 2×2 repeat (minor natural paper texture/beam thickness variation). Eight props: separate exact eight-tooth big and small cog wheels, round millstone, vertical linked chain with flat repeat ends (new isolated generator pass replaces mounted chain), sack hoist, three flat-topped flour sacks, stairs, arched window.
+- All walls horizontally phase-cropped and checked side-by-side; windmill checked vertically as well. Four prop sheets actual eight main connected groups with ≥44px gaps, clean background and physically readable standable flat tops. Sky/ground cutout alpha, formats and source visual fidelity checked.
