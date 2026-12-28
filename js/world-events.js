@@ -10,6 +10,7 @@ import { FARM } from './farm-events.js?v=89';
 import { REAP } from './combine.js?v=89';
 import { BALES } from './baler.js?v=89';
 import { POURS } from './mixer.js?v=89';
+import { SPANS } from './cranetruck.js?v=89';
 import { YARD } from './yard-events.js?v=89';
 import { MILLS } from './mill-events.js?v=89';
 import { REST } from './rest-events.js?v=89';
@@ -18,4 +19,4 @@ import { CART } from './cart-events.js?v=89';
 import { ZIP } from './zip-events.js?v=89';
 import { WOODS } from './forest-events.js?v=89';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...POURS };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...POURS, ...SPANS };

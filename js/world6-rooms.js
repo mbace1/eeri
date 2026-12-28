@@ -2,13 +2,14 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // Not on the line yet (js/levelid.js SOON).
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit } from './parts.js?v=89';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=89';
 import { hill, boltHill } from './land-parts.js?v=89';
 import { rest } from './rest-parts.js?v=89';
 import { cart } from './cart-parts.js?v=89';
 import { zip, boltZip } from './zip-parts.js?v=89';
-import { road } from './site-parts.js?v=89';
+import { road, bridge } from './site-parts.js?v=89';
 
+const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
 export const WORLD6_ROOMS = [
   {
@@ -43,6 +44,38 @@ export const WORLD6_ROOMS = [
       shot(63, 103, { z: 41, y: 3.8, lead: 4, minW: 14 }),
       shot(128, 178, { z: 41, y: 4.6, lead: 3, minW: 13 }),
       shot(178, 190, { z: 40, y: 3.8, lead: 3 }),
+    ],
+  },
+  {
+    name: 'LEVEL 17 — THE STEEL FRAME',
+    idea: 'lay the way in front of you, and drive out on it',
+    w: 190,
+    parts: [
+      ground(), startAt(4.5),
+
+      // ── 1 · THE FIRST FLOORS ── up the steel and down again
+      hill(...SAND), boltHill(SAND, 7, 11), ledge(13, 16, 5), boltRun(7, 13, 16), ledge(19, 22, 7), boltRun(9, 19, 22), ledge(24, 29, 9), boltRun(11, 24, 29), robot(20, 28, 'skitter'), golden(13, [27]),
+      ledge(31, 34, 7), boltRun(9, 31, 34), boltRun(5, 31, 36), crates(38, 4),
+      loose(45, 48, 6), ledge(50, 53, 8), loose(55, 58, 6), boltRun(8, 45, 48), boltRun(10, 50, 53), boltRun(8, 55, 58), robot(46, 56, 'hopper'),
+
+      // ── 2 · THE RAVINE ── three girders, and he is over
+      checkpoint(62.5),
+      machine('cranetruck', 68, [63.5, 78]),
+      bridge(80), boltRun(5, 71, 77), boltRun(5, 81, 93), boltRun(5, 97, 100),
+
+      // ── A BREATH ──
+      ...rest(103, 'forklift', 0),
+
+      // ── 3 · THE TALL FRAME ── a lift, a walk in the air, and a bounce
+      hoist(142, 143, GROUND, 10, 4), ledge(144, 149, 10), boltRun(12, 144, 149), loose(151, 154, 10), ledge(156, 159, 10), boltRun(12, 156, 159), golden(14, [152]),
+      robot(146, 156, 'roller'), boltRun(5, 145, 155), dominoes(162, 6), boltRun(5, 157, 171), boltRun(6, 81, 93), boltRun(5, 46, 51), golden(10, [172]), tarp(171, 173, 4),
+      flagAt(180),
+
+      shot(4, 38, { z: 41, y: 4.6, lead: 3, minW: 13 }),
+      shot(38, 62, { z: 40, y: 4.4, lead: 3 }),
+      shot(62, 103, { z: 42, y: 3.6, lead: 4, minW: 14 }),
+      shot(139, 176, { z: 41, y: 4.8, lead: 3, minW: 13 }),
+      shot(176, 190, { z: 40, y: 3.8, lead: 3 }),
     ],
   },
 ];

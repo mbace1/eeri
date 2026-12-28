@@ -37,7 +37,8 @@ import { Washer } from './washer.js?v=89';
 import { Combine } from './combine.js?v=89';
 import { Baler } from './baler.js?v=89';
 import { Mixer } from './mixer.js?v=89';
-import { buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=89';
+import { CraneTruck } from './cranetruck.js?v=89';
+import { buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=89';
 import { SawBench, SteamVent } from './robots.js?v=89';
 import { buildJourney } from './journey.js?v=89';
 import { Folk } from './folk.js?v=89';
@@ -494,6 +495,7 @@ async function boot() {
       combine: { key: 'combine', build: buildCombineModel },
       baler: { key: 'baler', build: buildBalerModel },
       mixer: { key: 'mixer', build: buildMixerModel },
+      cranetruck: { key: 'cranetruck', build: buildCraneTruckModel },
     };
     const md = def.machines[0];
     let machine = null;
@@ -510,6 +512,7 @@ async function boot() {
         : md.type === 'combine' ? new Combine(level, md.x, y, asset)
         : md.type === 'baler' ? new Baler(level, md.x, y, asset)
         : md.type === 'mixer' ? new Mixer(level, md.x, y, asset)
+        : md.type === 'cranetruck' ? new CraneTruck(level, md.x, y, asset)
         : md.type === 'floodlight' ? new FloodTruck(level, md.x, y, asset)
         : new Excavator(level, md.x, y, asset, false);
     }
@@ -529,7 +532,7 @@ async function boot() {
     // asleep and friendly"). The swinging work cycle is a World 2 lesson: the
     // first machine a player ever meets is something you wake, not dodge.
     let nap = null;
-    if (machine && (i < 3 || i === OWN || worldOf(i) === 'farm' || machine.perch || machine.kind === 'combine' || machine.kind === 'baler' || machine.kind === 'mixer')) {   // nothing on that one swings
+    if (machine && (i < 3 || i === OWN || worldOf(i) === 'farm' || machine.perch || machine.kind === 'combine' || machine.kind === 'baler' || machine.kind === 'mixer' || machine.kind === 'cranetruck')) {   // nothing on that one swings
       machine.asleep = true;
       nap = new Nap(machine, REDUCED);
       group.add(nap.group);
@@ -829,6 +832,7 @@ async function boot() {
     const wood = site.events.find((e) => e.fell)?.fell; if (wood) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
     const field = site.events.find((e) => e.reap && !e.cleared); if (field) return over(field.mid + 1.2, G + 3.7);
     const lane = site.events.find((e) => e.road && !e.cleared); if (lane) return mode !== 'riding' && player.x > lane.def.c0 - 6 ? over(lane.mid, G + 3) : lane.at;
+    const span = site.events.find((e) => e.bridge && !e.cleared); if (span) return mode !== 'riding' && player.x > span.def.c0 - 6 ? over(span.def.c0 + 2, G + 3) : span.at;
     const pile = site.events.find((e) => e.stack && !e.cleared); if (pile) return mode !== 'riding' && player.x > pile.def.c0 - 6 ? over(pile.def.c0 + 3, G + 3) : pile.at;      // at the foot of the wall it is the wall
     if (site.girder && site.girder.state === 0) return over(d.girder.stackX, G + 1.6);
     if (site.girder && site.girder.state === 1) return over((d.girder.seat.x0 + d.girder.seat.x1) / 2 + 2, G + 1.6);
@@ -1904,6 +1908,10 @@ async function boot() {
       const lane = site.events.find((e) => e.road && !e.cleared);
       if (exc.kind === 'mixer') { exc.pouring = works && !!lane; if (lane) rideHint = exc.near ? 'pour' : exc.full < 0.02 && exc.x > lane.def.silo + 4 ? 'back' : 'ride'; }
 
+      // THE BRIDGE: a press lays a girder in front of it, and he drives out on to it (js/cranetruck.js)
+      const span = site.events.find((e) => e.bridge);
+      if (exc.kind === 'cranetruck') { exc.press = works && !!span; rideHint = exc.near || 'ride'; }
+
       // THE BALES: one press takes one up, one press puts it down (js/baler.js)
       const pile = site.events.find((e) => e.stack && !e.cleared);
       if (exc.kind === 'baler') { exc.press = works && !!pile; if (pile) rideHint = exc.near || (pile.held ? 'carry' : pile.at.x < exc.x + 1.4 ? 'back' : 'ride'); }
@@ -1956,11 +1964,12 @@ async function boot() {
 
       // the job is done: say how to get out, over the cab, and only then
       const jobNow = jobAt();
-      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights || exc.kind === 'combine' || exc.kind === 'baler' || exc.kind === 'mixer')) {
+      if (!jobNow && (site.bank || exc.kind === 'skidder' || site.wall || site.sheet || site.flooded || site.girder || exc.lights || exc.kind === 'combine' || exc.kind === 'baler' || exc.kind === 'mixer' || exc.kind === 'cranetruck')) {
         // …unless there is still a row of boards in front of him to push over
         const row = site.events.find((e) => e instanceof Dominoes && !e.gone && e.def.x > exc.x && e.def.x < exc.track[1] + 8);
-        cue.set(row ? 'ride' : 'hop', over(kid.group.getWorldPosition(brow).x, brow.y + 3));   // over his head, not on it
-      } else if (jobNow) cue.set(rideHint, exc.basketX ? over(exc.basketX, exc.floor + 2.3) : jobNow);
+        cue.set(row || span?.over(exc.x) ? 'ride' : 'hop', over(kid.group.getWorldPosition(brow).x, brow.y + 3));   // over his head, not on it
+      } else if (exc.busy && (exc.kind === 'cranetruck' || exc.kind === 'mixer')) cue.set(null);      // it is at it: nothing to press
+      else if (jobNow) cue.set(rideHint, exc.basketX ? over(exc.basketX, exc.floor + 2.3) : jobNow);
       else cue.set('ride');
       // Ⓑ IS THE WAY OUT, AND Ⓐ IS THE HORN. Both used to throw him out of the
       // cab, and Ⓐ is the button a kid presses about anything: he would climb

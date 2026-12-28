@@ -23,3 +23,22 @@ export const road = (silo, c0, c1) => ({
     },
   },
 });
+
+// THE BRIDGE IT BUILDS UNDER ITSELF. A ravine from `c0`, `BRIDGE.n` girders long. The crane
+// truck has the girders on its own back: a press lays one, it drives out on to it, and a
+// press lays the next.
+export const BRIDGE = { n: 3, long: 5 };
+export const bridge = (c0) => {
+  const c1 = c0 + BRIDGE.n * BRIDGE.long - 1;
+  return {
+    kind: 'bridge', c0, c1,
+    stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
+    pit: { c0, c1, backX: c0 - 2 }, blocksMachine: true,
+    obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'bridge' },
+    event: {
+      type: 'Bridge', c0, c1, asks: [c0, c0 + BRIDGE.long, c0 + BRIDGE.long * 2], busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 3 },
+      finished: (g) => { for (let c = c0; c <= c1; c++) g[H - GROUND][c] = 'G'; },
+      check: (r, solidAt, note) => { flat('the crane truck', c0 - 8, c0 - 1, solidAt, note); flat('the far side of the ravine', c1 + 1, c1 + 8, solidAt, note); },
+    },
+  };
+};

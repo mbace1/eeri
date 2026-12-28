@@ -495,3 +495,32 @@ export function buildMixerModel() {
   for (const z of [-0.36, 0.36]) bar(c, [-0.02, 0.24], [1.0, -0.56], 0.1, 0.1, YDK, z * 0.96); bar(c, [0, 0], [0.24, 0.04], 0.24, 0.7, YEL);
   made.mouth = [X(1308) + 1.02, Y(560) - 0.72]; n.boom.position.set(0, 0, 0); return made;
 }
+
+// ---- World 6: the crane truck ------------------------------------------------------------
+// `made.jib` goes round on the mast at `made.mast`, `inner` slides out of it, `hook` hangs
+// under the end with `rope`, `block` and `sling`; `made.deck` is where the girders lie.
+export function buildCraneTruckModel() {
+  const { made, n, b } = bare(buildLoaderModel()), D = drawing(460, 932, 190), { X, Y } = D, DK = '#4b4c52';
+  axles(n, D, ST, [[262, 825, 107, 1.9], [680, 825, 107, 1.9]]);
+  D.block(b, 85, 698, 835, 802, 1.2, YEL, 0, 0.12); D.block(b, 240, 760, 700, 812, 0.8, YDK, 0, 0.05); D.block(b, 93, 657, 385, 704, 1.36, DK, 0, 0.07); pin(b, 0.1, 1.24, ST, X(782), Y(740));
+  for (const z of [-0.6, 0.6]) pipe(b, [[X(130), Y(665), z], [X(131), Y(590), z], [X(160), Y(573), z], [X(345), Y(573), z], [X(371), Y(590), z], [X(372), Y(660), z]], 0.06, DK);
+  // the mast
+  const mx = made.mast = X(449); D.shape(b, [[385, 702], [398, 620, 0.3], [430, 596, 0.2], [476, 596, 0.2], [506, 620, 0.3], [522, 702]], 0.9, DK, 0, 0.1); pin(b, 0.11, 1.0, ST, mx, Y(636));
+  for (const [a, e] of [[560, 610], [462, 552], [364, 455], [300, 358]]) D.block(b, 398, a, 497, e, 0.5, YEL, 0, 0.05);
+  // the jib: a dark head, the arm with its weights behind, and the arm inside the arm
+  const jib = made.jib = new THREE.Group(); jib.position.set(mx, 0, 0); b.add(jib); const J = (p) => X(p) - mx, top = made.high = Y(215);
+  D.shape(jib, [[389, 352], [404, 182, 0.2], [496, 182, 0.2], [517, 352]].map(([x, y]) => [x - 449 + 460, y, 0.12]), 0.86, DK, 0, 0.1); for (const y of [213, 310]) pin(jib, 0.11, 0.96, ST, 0, Y(y));
+  bar(jib, [J(240), top], [J(860), top], 0.4, 0.46, YEL); pin(jib, 0.12, 0.54, ST, J(248), top); for (const y of [270, 302, 335]) D.block(jib, 186 + 11, y - 15, 320 + 11, y + 15, 0.8, YEL, 0, 0.06);
+  const inner = made.inner = new THREE.Group(); jib.add(inner); bar(inner, [0.2, top], [2.4, top], 0.29, 0.34, YDK); pin(inner, 0.24, 0.4, ST, 2.5, top); pin(inner, 0.12, 0.5, YEL, 2.5, top);
+  bar(jib, [J(465), Y(200)], [J(465), Y(140)], 0.3, 0.3, YEL); pin(jib, 0.1, 0.38, ST, J(465), Y(142));
+  // the hook, and two chains down to whatever hangs on it
+  const hook = made.hook = new THREE.Group(); hook.position.set(2.5, top, 0); jib.add(hook); const rope = made.rope = new THREE.Group(); hook.add(rope); for (const z of [-0.07, 0.07]) put(rope, new THREE.CylinderGeometry(0.03, 0.03, 1, 8).translate(0, -0.5, 0), INK, 0, 0, z);
+  const block = made.block = new THREE.Group(); hook.add(block); const s = new THREE.Shape(); s.moveTo(-0.2, 0.02); s.lineTo(0.2, 0.02); s.lineTo(0.13, -0.32); s.lineTo(-0.13, -0.32); s.closePath(); solid(block, s, 0.3, RED);
+  const hk = put(block, new THREE.TorusGeometry(0.11, 0.045, 10, 22, Math.PI * 1.5), INK, 0, -0.45); hk.rotation.z = Math.PI * 0.75 + 0.4;
+  const legs = made.legs = new THREE.Group(); block.add(legs); for (const a of [-1.75, 1.75]) bar(legs, [0, -0.36], [a, -0.62], 0.05, 0.05, INK); legs.visible = false; made.sling = new THREE.Group(); block.add(made.sling);
+  // where they lie: along the far side, their ends out behind with a red rag on
+  const deck = made.deck = new THREE.Group(); made.deckY = Y(657); made.back = 1.95; deck.position.set(mx - 1.95 + 0.55, made.deckY, 0); b.add(deck);
+  // the cab
+  D.block(b, 526, 600, 826, 720, 1.2, YEL, 0, 0.14); cab(b, n, { back: X(545), front: X(772), sill: [1.6, 1.6], top: 3.05, c: YEL, wide: 1.06, glass: 2.3 }); seat(n, X(640), 1.36, DK);
+  n.boom.position.set(0, 0, 0); return made;
+}

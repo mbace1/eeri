@@ -6,6 +6,9 @@
   its address, `#eeri-yard-1`.
 - **A mixer truck.** One press under the silo fills the drum. At the hole a press pours a row, and
   four rows are a road. Run over it while it is soft, and his footprints stay in it.
+- **A crane truck that builds its own bridge.** Three girders ride on its back. At the edge of the
+  ravine a press swings one round and lays it, he drives out on it, and lays the next
+  (`#eeri-yard-2`).
 - Blue girders to walk on, heaps of sand, slabs with a blue rail for the ground.
 
 ## v19.9 — The windmill
