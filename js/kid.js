@@ -423,6 +423,7 @@ export class Player {
     const preLandVy = this.vy;
     const ax = this.ax = input.axis();
     this.ducks = !!input.down.down;
+    if (this.cart?.drive(this, dt, input)) return;                 // he is in something with wheels (js/cart-events.js)
 
     // ---- THE CLIMB ------------------------------------------------------
     // A ladder is a place where gravity is off and up/down is a speed. You

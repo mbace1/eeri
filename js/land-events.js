@@ -35,9 +35,9 @@ export class Hill {
       return slab(g, s, depth, M(colour, kind), z);
     };
     const face = mix(earth[3], PAL.CLOUD, level.world === 'nightshift' ? 0.05 : 0.14);
-    sheet(0.02, 0, face, 'topsoil', 1.6, -0.8);
-    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.35), level.world === 'farm' ? 'felt' : 'strata', 0.05, 0.805);
-    if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.25), 'gritty', 0.05, 0.86);
+    sheet(0.02, 0, face, 'packed', 1.6, -0.8);                            // (it wore the striped section: dark, busy, and mirrored into faces)
+    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.45), 'felt', 0.05, 0.805);
+    if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.45), 'felt', 0.05, 0.86);
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
     for (let k = n; k >= 0; k--) lip.lineTo(X(k), at(X(k)) - 0.14);

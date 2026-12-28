@@ -28,6 +28,7 @@
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
+import { cart } from './cart-parts.js?v=85';
 import { rest } from './rest-parts.js?v=85';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
@@ -115,6 +116,7 @@ export const ROOMS = [
 
       // ── 5 · THE HILLS ── nothing in the way but the ground itself: up, over,
       // down into the dip, and up the big one
+      cart(114, 156.4),
       hill(...HILLS_1), boltHill(HILLS_1, 130, 149),
       golden(11, [144]),
       crates(155, 3),
@@ -350,6 +352,7 @@ export const ROOMS = [
       ...rest(92, 'frog', 1),
 
       // ── 5 · TWO HILLS AND A POND ── down one with a run at it, and over
+      cart(112.6, 157.2),                       // …or drive it, pond and all
       hill(...POND_A), boltHill(POND_A, 131, 139),
       pond(142, 144), boltArc(5, 141, 145, 2),
       hill(...POND_B), boltHill(POND_B, 148, 153),

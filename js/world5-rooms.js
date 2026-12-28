@@ -5,6 +5,7 @@
 // of sheep nobody could see for mud.
 import { catapult } from './world3-parts.js?v=85';
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
+import { cart } from './cart-parts.js?v=85';
 import { rest, athome } from './rest-parts.js?v=85';
 import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates } from './parts.js?v=85';
 import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=85';
@@ -94,7 +95,7 @@ export const WORLD5_ROOMS = [
       ...rest(110, 'field', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
+      cart(130, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
       crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
       flagAt(179, true),

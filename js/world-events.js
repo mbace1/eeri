@@ -10,5 +10,6 @@ import { FARM } from './farm-events.js?v=85';
 import { REAP } from './combine.js?v=85';
 import { REST } from './rest-events.js?v=85';
 import { LAND } from './land-events.js?v=85';
+import { CART } from './cart-events.js?v=85';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...CART };

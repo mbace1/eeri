@@ -1657,7 +1657,7 @@ async function boot() {
       const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
       const point = (what, at) => { pointed = what; cue.set('toss', at); };
       pointed = null;
-      if (cleared) cue.set(null);
+      if (cleared || player.cart) cue.set(null);
       // something is coming after him: not the moment to read a sign
       else if (site.events.some((e) => e.hush || (e instanceof Drum && (e.state === 'roll' || e.state === 'drop')))) cue.set(null);
       // under the arm of one that is working: the picture must not say "climb
@@ -2111,7 +2111,7 @@ async function boot() {
       const on = mode === 'riding';
       const w = { ...say, player, exc, stage, site, mode, reduced: REDUCED, x: player.x, y: player.y, vx: player.vx, hw: HURT.hw, grounded: player.grounded && mode === 'foot',
         riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
-        toy, movers: [...(mode === 'foot' ? [player] : []), ...(toy.flying ? [toy] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
+        toy, movers: [...(mode === 'foot' ? [player.cart ? { x: player.x, y: player.y, vx: player.vx, hw: 1.3, heavy: true } : player] : []), ...(toy.flying ? [toy] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
       for (const e of site.events) e.update(dt, w);
     }
     for (const v of site.vents) {
@@ -2129,7 +2129,7 @@ async function boot() {
     const cab = mode === 'riding' && exc && !exc.basketX;     // in a basket he reaches for himself
     const cx = cab ? exc.x : player.x;
     const cy = cab ? exc.y + 1 : player.y + (mode === 'riding' ? 0.8 : 0.7);
-    const cr = cab ? 2.0 : mode === 'riding' ? 1.25 : 0.95;
+    const cr = cab ? 2.0 : mode === 'riding' ? 1.25 : player.cart ? 1.7 : 0.95;
     const byBall = (o, r) => toy.flying && Math.hypot(o.position.x - toy.x, o.position.y - toy.y - 0.3) < r;   // it picks things up on its way
     for (const b of site.bolts) {
       if (b.state === 'gone' || b.netted) continue;

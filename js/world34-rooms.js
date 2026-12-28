@@ -19,6 +19,7 @@
 // longer being worked by a yellow digger borrowed from level 1.
 
 import { hill, boltHill, indoors } from './land-parts.js?v=85';
+import { cart } from './cart-parts.js?v=85';
 import { rest } from './rest-parts.js?v=85';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
@@ -112,6 +113,7 @@ export const WORLD34_ROOMS = [
       ...rest(93, 'owl', 0),
 
       // 5 · OVER THE HILLS ── through the wood, and nothing falls
+      cart(113.4, 156.6),
       hill(...WOODS), boltHill(WOODS, 131, 150),
       golden(11, [146]),
       crates(156, 3),
@@ -394,6 +396,7 @@ export const WORLD34_ROOMS = [
       ...rest(93, 'bat', 0),
 
       // 5 · THE DARK HILLS ── a hill, a hole, and the highest hill there is
+      cart(113.4, 160),
       hill(...DARK_A), boltHill(DARK_A, 132, 139),
       pit(141, 143), boltArc(5, 140, 144, 2),
       hill(...DARK_B), boltHill(DARK_B, 147, 153),
