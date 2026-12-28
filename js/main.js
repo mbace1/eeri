@@ -732,7 +732,7 @@ async function boot() {
       ...d.crates.map((c) => ({ x: c.x, r: 2 + c.n * 0.45 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
       ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
     // a friend's box stands on the flat: in a hill it was in to its eyes, among piglets nobody saw it
-    const crowd = d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4 }] : e.type === 'Piglets' || e.type === 'Herd' ? e.xs.map((x) => ({ x, r: 2.5 })) : []));
+    const crowd = d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4 }] : e.type === 'Piglets' || e.type === 'Herd' ? e.xs.map((x) => ({ x, r: 2.5 })) : (e.fences || []).map((x) => ({ x, r: 2.5 }))));
     friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
     // the set belongs to the world and the holes belong to the level: nothing

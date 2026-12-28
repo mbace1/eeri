@@ -90,7 +90,7 @@ module.exports = async ({ open, ok }) => {
       __eeri.debug.setPos(63, 4.02); play([], 20); play(['right'], 60, () => V().state === 'run');
       play([], 200, () => V().got); o.t = play([], 700, () => V().state !== 'run' || (o.low = Math.min(o.low, k++ < 40 ? 9 : P.y), false));
       play([], 700, () => { if (V().state === 'run') o.low = Math.min(o.low, P.y); return V().state === 'done'; });
-      o.x = P.x; o.n = V().rides; o.mercy = P.mercyT; o.boxes = S().crates.slice(-2);
+      o.x = P.x; o.n = V().rides; o.mercy = P.mercyT; o.boxes = S().crates.slice(-3, -1);      // (the last pile stands past the water)
       return o;
     });
     ok('the big one carries him over everything to the flag' + name, d.x > 82 && d.low > 4.4 && d.n === 1 && !d.mercy && d.t > 210, J(d));

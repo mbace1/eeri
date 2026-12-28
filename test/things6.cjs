@@ -2,7 +2,7 @@
 // where you can see him, the wheels go round, and no part of it hangs into the ground.
 module.exports = async ({ open, ok }) => {
   const J = JSON.stringify, want = process.argv[3];
-  const LIST = [['1-1', 'digger'], ['1-2', 'roller'], ['1-3', 'crane'], ['2-1', 'pump truck'], ['2-2', 'washer'], ['3-1', 'tree feller'], ['3-2', 'lift'], ['4-1', 'wheel loader'], ['4-2', 'lamp truck'], ['5-1', 'tractor'], ['5-2', 'combine']];
+  const LIST = [['1-1', 'digger'], ['1-2', 'roller'], ['1-3', 'crane'], ['2-1', 'pump truck'], ['2-2', 'washer'], ['3-1', 'tree feller'], ['3-2', 'lift'], ['4-1', 'wheel loader'], ['4-2', 'lamp truck'], ['5-1', 'tractor'], ['5-2', 'combine'], ['5-3', 'bale loader']];
   await Promise.all([0, 1, 2].map(async (lane) => { for (const [slug, name] of LIST.filter((_, k) => k % 3 === lane && (!want || LIST[k][0] === want))) {
     const p = await open(slug);
     const a = await p.evaluate(() => {
