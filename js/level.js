@@ -282,8 +282,8 @@ export class Level {
     const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? mix(strata(3), '#d9a765', 0.4 + 0.15 * (cy % 3)) : soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
-      shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
-      back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[1], PAL.INK, 0.14) }),
+      shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[2], PAL.INK, 0.3) }),
+      back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.24) }),
       // a FRESH cut is lighter than the weathered face it is cut through,
       // and it has a shadow line where the corrugation turns in
       cut:   new THREE.MeshLambertMaterial({ color: mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.3) }),

@@ -32,7 +32,7 @@ module.exports.BOT = `async (budgetMs) => {
   // "finished" is not enough — count what it COST. Losing the ride means
   // walking back and reading the machine again; more than a couple of those
   // in one level is a hostile arrangement even though it is passable.
-  let rideLosses = 0, wasRiding = false, along = 0, lastM = -99, still = 0;
+  let rideLosses = 0, wasRiding = false, along = 0, lastM = -99, still = 0, lastJob = null;
 
   const need = () => {
     // what, if anything, only the machine can clear — and where it is
@@ -134,7 +134,7 @@ module.exports.BOT = `async (budgetMs) => {
       // (the digger and the crane stop at arm's length by themselves: when it
       // is close and will not go any nearer, that is the place to work from)
       const dx = job.at - m.x;
-      if (Math.abs(m.x - lastM) > 0.004 || Math.abs(dx) > 9) { lastM = m.x; still = Date.now(); }
+      if (Math.abs(m.x - lastM) > 0.004 || Math.abs(dx) > 9 || job.at !== lastJob || Date.now() - still > 7000) { lastM = m.x; still = Date.now(); lastJob = job.at; }   // a new tree, or no luck from here: drive again
       if (Math.abs(dx) > (job.tol || 2.2) && Date.now() - still < 1200) {
         E.debug.release('down');
         E.debug.press(dx > 0 ? 'right' : 'left');

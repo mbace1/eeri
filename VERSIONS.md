@@ -7,7 +7,7 @@
   the same sheets.
 - **Worlds 1 and 2 have coloured backgrounds.** They looked like a faded blueprint.
 - **The night is blue and violet**, not black.
-- Bolts are bright gold. Holes and tunnels have papered walls. The corners of the picture are lighter.
+- Clouds are white cotton. Bolts are bright gold. Holes and tunnels have papered walls. The corners of the picture are lighter.
 - **The camera is a little closer**, on every wide screen, and Eeri is lit more brightly.
 
 ## v20.3 — Ade plays too

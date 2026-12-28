@@ -25,7 +25,7 @@
 import * as THREE from 'three';
 import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=93';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=93';
+import { paperLane, daySky, dropCatcher } from './stage.js?v=93';
 import { buildSetBuilders, disposeSet } from './setpieces.js?v=93';
 import { getLayerTexture } from './assets.js?v=93';
 import { buildGroundworksDressing } from './world1-dressing.js?v=93';
@@ -721,6 +721,7 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   const sky = mountLayer(scene, LAYER_RECTS.sky,
     liveSky || paintCanvas({ ...LAYER_RECTS.sky, tint: 0, draw: drawSky }),
     `${world}/sky${liveSky ? '' : ' (painted)'}`);
+  if (world !== 'nightshift') daySky(sky);
   // …and once more, turned over, as every sheet below is: it stopped two thirds of the way
   // along the longer levels, with a straight edge down the sky where it did
   mounted.push(...sky, ...sky.map((m) => { const q = m.clone(); q.scale.x *= -1; q.position.x = 2 * LAYER_RECTS.sky.x1 - m.position.x; scene.add(q); return q; }));

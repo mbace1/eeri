@@ -44,7 +44,7 @@ export const MOOD = {
   // cold so that a work lamp has something to be brighter THAN.
   farm: null,
   yard: null,
-  nightshift: { far: '#6a70c4', near: '#b9bfe8', amount: 1 },
+  nightshift: { far: '#8085dc', near: '#cdd2f6', amount: 1 },
 };
 
 // ---- 3 · THE CAST ------------------------------------------------------

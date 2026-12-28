@@ -40,7 +40,7 @@ const LIGHT = {
   grove:       ['#ffe6b4', 2.6, '#cfe4d6', '#8c8660', 1.45],
   farm:        ['#fff0cc', 3.0, '#d8e8fa', '#cfae78', 1.55],
   yard:        ['#fff1d8', 3.0, '#d3e6fa', '#b9b2a8', 1.6],
-  nightshift:  ['#bcc8ff', 1.5, '#a3aeea', '#6a5a86', 1.75],
+  nightshift:  ['#bcc8ff', 1.5, '#a9b2f2', '#7a68a0', 2.2],
 };
 
 const PIN = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('look');
@@ -191,6 +191,18 @@ const COLOUR = {
   yard:        { near: [1.12, 0], mid: [1.12, 0], far: [1.35, 0.04], skyline: [1.3, 0.22, '#e6dcff'], sky: '#a4dcfa' },
   nightshift:  { near: [1.35, 0.06],  mid: [1.4, 0.1], far: [1.3, 0.2], skyline: [1.2, 0.34], sky: '#4546a0' },
 };
+
+// THE CLOUDS ARE COTTON, and cotton in the sun is white: photographed, they were grey. What
+// has no colour of its own in a day sky is lifted; the blue stays what it was.
+export function daySky(planes) {
+  for (const { material: m } of planes) {
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float most = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), least = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
+      float plain = 1.0 - smoothstep( 0.25, 0.6, ( most - least ) / max( most, 0.001 ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.985, 0.95 ) * sqrt( most ), plain );`); };
+    m.customProgramCacheKey = () => 'daysky'; m.needsUpdate = true;
+  }
+}
 
 /** Turn a painted lane's planes into sheets of cut paper. */
 export function paperLane(scene, name, planes, rect, world) {
