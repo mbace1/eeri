@@ -459,3 +459,16 @@ Twelve requested files: four world entrances, four background walls, four separa
 - Sawmill: revised natural warm wood boards instead of farmhouse style, red zigzag roof and saw sign, three workshop windows, two holes. Revised warm brown board wall with tall posts and sawdust ledge rather than red barn. Eight props: roller table, planks, rounded blade in orange guard, sawdust, workbench, lamp, joined pencil/ruler, broom.
 - Depot: dark blue corrugated warehouse, curved roof, yellow lamp and three lit windows, two holes; revised dark blue warehouse wall with subdued far shelves of parcels and calm center. Props trolley, three stacked parcels, eyed parcel, tape roll, lamp, hand truck, sleeping shelf robot, fire bucket.
 - Legitimate transparent cutouts and repeat checks using original generated craft artwork; no original art replaced.
+
+## G–H: forest machines and giant oak interior (28 Dec 2026)
+
+Thirteen new requested art paths, artist self-QA / pending final owner review. Existing cream/red windmill and haywagon untouched. G six matched assembled/parts files (1536×1024 RGBA), tactile paper and felt not the separate molded rideable vehicles. Exact side elevation silhouettes, matching colours/pivots, gaps checked.
+- Shredder: yellow hopper left, red round six-tooth drum and eyes, bent discharge spout right, round black wheels. Six separate matching parts body, drum, hopper, spout, repeatable wheel, connected paper wood-chip burst (three detached chips removed).
+- Sawbench: long flat wooden bench, sliding log carriage, rounded tooth gray blade with orange center and matching orange guard. Seven named groups/eight separate physical cutouts (sawn log halves separately), repacked at uniform scale with minimum 59px clear gaps.
+- Bandsaw: green corrugated open-front shed/chimney, vertical pair of orange wheels and thin blade, five local gray rollers and plank stack. Six part groups, duplicate generated wheel removed; matching repeatable wheel, gray blade guard, shed, roller table, planks, connected cotton puff. 
+- Giant oak outside: tall 1024×1536 RGBA tree, thick layered bark, exactly three circular amber windows, arched blue door, rope ladder and rightward branch, roots visible. Explicit flat-cropped green crown at top pixel (97% top alpha); not a generic centered tree.
+- Tree inside wall: 1024×1536 opaque RGB warm amber layered wood rings, small lit side niches, calm center; vertical repeat phase cropped and viewed two copies stacked, slight natural ring kink at boundary.
+- Tree shelf: revised organic flat-top orange bracket mushroom projecting right, attached to bark, not carpentered shelf. 1024×512 RGBA.
+- Tree lift: hanging wood bucket with rope and circular brass pulley. 1024×1536 RGBA.
+- Tree furniture six pieces (bed, stove, bookshelf, lantern, flat side-view round table and teapot, grandfather clock), owl seven parts (same gray and cream felt body/open and shut heads, both wings, connected feet and separate glasses), branch balcony flat standing plank with rail and leaves. Correct 1536×1024 RGBA and 45px+ clear gaps.
+Actual generated art checked, no runtime changes.
