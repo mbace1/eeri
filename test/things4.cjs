@@ -94,7 +94,7 @@ module.exports = async ({ open, ok }) => {
       const o = {}; await site(11); __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); play([], 1200); o.slept = L().on; o.x0 = P.x;
       go(900, () => B()[2].down); play([], 500); o.on = L().on; o.x = P.x;
       // up on the cliff the last lamp of all goes on, and with it the rest
-      __eeri.debug.setPos(81, 12.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit; play([], 240); o.rest = L().on;
+      __eeri.debug.setPos(81, 12.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit; play([], 600, () => !L().on.includes('0')); o.rest = L().on;
       return o;
     });
     ok('stand still in the chase and it can still be finished' + name, d.slept.indexOf('1') < 0 && /^1{9}0+$/.test(d.on), JSON.stringify(d));

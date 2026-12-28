@@ -2,8 +2,8 @@
 // of neighbours in both orders, and two thousand whole levels at random, each
 // walked by the same check() the campaign is held to.
 // Run: node test/maker.mjs
-import { check, compile } from '../js/parts.js?v=96';
-import { ORDER, SHELVES, RULES, EXTRAS, dice, setRule, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=96';
+import { check, compile } from '../js/parts.js?v=97';
+import { ORDER, SHELVES, RULES, EXTRAS, dice, setRule, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=97';
 
 // the campaign's rules about COMPOSITION are not his: a level of his may have
 // eleven bolts, or open on a ride
@@ -32,7 +32,7 @@ ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === n
   ok('…and is a link like any other', rolls.every((c) => clean(c) === c)); }
 ok('the eight extra sites can be finished, and are links', EXTRAS.length === 8 && EXTRAS.every((c) => clean(c) === c && !wrong(c).length), first(EXTRAS));
 ok('a site keeps its magic when a piece changes', put(setRule(BLANK, 'm'), 2, 'c').endsWith('m') && put(setRule(BLANK, 'm'), 2, 'c').length === 12 && Object.keys(RULES).every((r) => parseOwn('#' + ownSlug(setRule(BLANK, r))) === setRule(BLANK, r)));
-ok('four shelves, twelve on a shelf at most', SHELVES.length === 4 && SHELVES.every((s) => s.length <= 12));
-ok('every piece has a name of its own', new Set(ORDER.map((c) => PIECES[c].id)).size === ORDER.length && ORDER.at(-1) === EMPTY);
+ok('five shelves, twelve on a shelf at most', SHELVES.length === 5 && SHELVES.every((s) => s.length <= 12));
+ok('every piece has a name of its own', new Set(ORDER.map((c) => PIECES[c].id)).size === ORDER.length && SHELVES[3].at(-1) === EMPTY);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

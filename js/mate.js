@@ -3,12 +3,12 @@
 // what only a second child needs: the balloon, sharing a ride, and which of the two an
 // event is looking at. One controller: nothing in here is ever built or called.
 import * as THREE from 'three';
-import { Kid, Player } from './kid.js?v=96';
-import { Actor } from './acting.js?v=96';
-import { Ball } from './ball.js?v=96';
-import { getModel } from './assets.js?v=96';
-import { craftMat } from './craft.js?v=96';
-import { buildLamp } from './light.js?v=96';
+import { Kid, Player } from './kid.js?v=97';
+import { Actor } from './acting.js?v=97';
+import { Ball } from './ball.js?v=97';
+import { getModel } from './assets.js?v=97';
+import { craftMat } from './craft.js?v=97';
+import { buildLamp } from './light.js?v=97';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const Z = 0.4;                      // she walks a little nearer the lens, so the two never share a plane
@@ -113,10 +113,10 @@ const SPAN = {
   Lid: (e) => [e.c0, e.c1 + 1], Loose: cells, Drum: ball, Runaway: ball,
   Sheep: wide(1.25), Bear: wide(1.45), Bales: (e) => [e.list[0].x - 1.6, e.def.c1 + 1], Indoors: cells,
   Fill: cells, Spout: wide(0.8), Button: wide(1.3), Lorry: point, Mill: (e) => [e.x - 7, e.x + 7],
-  Cart: point, Moose: point, Horse: point, Zip: point,
+  Hay: wide(1.6), Swing: point, Well: cells, Cart: point, Moose: point, Horse: point, Zip: point,
 };
 // …and the ones that are stood on: how far above or below it somebody is counts as well
-const TOP = { Sheep: (e) => e.top, Bear: (e) => e.top, Spout: (e) => e.y, Button: (e) => e.def.cy + 1 };
+const TOP = { Hay: (e) => e.top, Sheep: (e) => e.top, Bear: (e) => e.top, Spout: (e) => e.y, Button: (e) => e.def.cy + 1 };
 const has = (e, p) => p.cart === e || p.carrier === e || (!!e.raft && p.carrier === e.raft);
 export function pick(e, lead, m, mode) {
   const span = SPAN[e.constructor.name]; if (!span) return lead;

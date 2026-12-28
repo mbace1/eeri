@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v20.7';
+export const VERSION = 'v20.8';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -33,9 +33,9 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'MY SITE', build: 'BUILD', play: 'PLAY', undo: 'take it back', send: 'send it to somebody', sent: 'LINK COPIED', ownDone: 'YOU BUILT THAT!',
     p_bolts: 'BOLTS', p_steps: 'STEPS', p_hole: 'HOLE', p_ladder: 'LADDER', p_tarp: 'BOUNCE', p_water: 'WATER', p_belt: 'BELT', p_hopper: 'HOPPER', p_roller: 'ROLLER', p_steam: 'STEAM', p_ball: 'SWINGER', p_digger: 'DIGGER', p_crane: 'WRECKER', p_pump: 'PUMP', p_floor: 'FLOOR',
-    p_hill: 'HILL', p_leap: 'LEAP', p_slope: 'SLOPE', p_house: 'HOUSE', p_oak: 'OAK', p_mill: 'SAWMILL', p_shed: 'SHED', p_feller: 'FELLER', p_washer: 'WASHER', p_bear: 'BEAR', p_wire: 'WIRE', p_fox: 'FOX',
+    p_hill: 'HILL', p_leap: 'LEAP', p_slope: 'SLOPE', p_house: 'HOUSE', p_oak: 'OAK', p_mill: 'SAWMILL', p_shed: 'SHED', p_feller: 'FELLER', p_washer: 'WASHER', p_bear: 'BEAR', p_wire: 'WIRE', p_fox: 'FOX', p_hay: 'HAY', p_swing: 'SWING', p_well: 'WELL', p_sheep: 'SHEEP', p_hens: 'HENS', p_dog: 'DOG', p_wheat: 'WHEAT', p_badger: 'BADGER',
     p_boxes: 'BOXES', p_trap: 'OOPS!', p_boards: 'BOARDS', p_geyser: 'WHOOSH', p_raft: 'RAFT', p_timber: 'TIMBER', p_trees: 'TREES', p_dark: 'DARK', p_bulbs: 'LAMPS', p_throw: 'THROW', p_bowl: 'BOWLING', p_drum: 'DRUM', p_lifttruck: 'LIFT', p_lamp: 'BIG LAMP', p_flattener: 'SQUASHER', p_bucket: 'SNAPPER', p_crab: 'CRAB', p_hoist: 'HOIST', p_loose: 'WOBBLY', p_pipe: 'PIPE', p_stones: 'PONDS',
-    shelf0: 'things that happen', shelf1: 'machines and robots', shelf2: 'hills and houses', shelf3: 'ways to go', r_moon: 'moon jumping', r_snow: 'snow', r_tiny: 'tiny Eeri', dice: 'surprise me', extras: 'MORE SITES',
+    shelf0: 'things that happen', shelf1: 'machines and robots', shelf2: 'hills and houses', shelf3: 'ways to go', shelf4: 'the farm', shelfMagic: 'magic', rs_moon: 'MOON', rs_snow: 'SNOW', rs_tiny: 'TINY', r_moon: 'moon jumping', r_snow: 'snow', r_tiny: 'tiny Eeri', dice: 'surprise me', extras: 'MORE SITES',
     padHelp: 'CONTROLLER', padMove: 'RUN · CLIMB', padJump: 'JUMP · DO THE JOB', padAct: 'THROW · GET IN', padMenu: 'MENU', padPair: 'To connect a DualSense: hold CREATE and PS together until the light blinks, then choose it in Bluetooth.', ok: 'OK',
     cont: 'CARRY ON', again: 'FROM THE START', levels: 'PICK A LEVEL',
     hToss: 'Ⓑ  THROW!',
@@ -118,9 +118,9 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'OMA TYÖMAA', build: 'RAKENNA', play: 'PELAA', undo: 'peru', send: 'lähetä kaverille', sent: 'LINKKI KOPIOITU', ownDone: 'SINÄ TEIT TÄMÄN!',
     p_bolts: 'MUTTERIT', p_steps: 'PORTAAT', p_hole: 'KUOPPA', p_ladder: 'TIKKAAT', p_tarp: 'POMPPU', p_water: 'VESI', p_belt: 'HIHNA', p_hopper: 'HYPPIJÄ', p_roller: 'RULLA', p_steam: 'HÖYRY', p_ball: 'HEILURI', p_digger: 'KAIVURI', p_crane: 'PURKURI', p_pump: 'PUMPPU', p_floor: 'LATTIA',
-    p_hill: 'MÄKI', p_leap: 'HYPPY', p_slope: 'RINNE', p_house: 'TALO', p_oak: 'TAMMI', p_mill: 'SAHA', p_shed: 'HALLI', p_feller: 'METSURI', p_washer: 'PESURI', p_bear: 'KARHU', p_wire: 'VAIJERI', p_fox: 'KETTU',
+    p_hill: 'MÄKI', p_leap: 'HYPPY', p_slope: 'RINNE', p_house: 'TALO', p_oak: 'TAMMI', p_mill: 'SAHA', p_shed: 'HALLI', p_feller: 'METSURI', p_washer: 'PESURI', p_bear: 'KARHU', p_wire: 'VAIJERI', p_fox: 'KETTU', p_hay: 'HEINÄT', p_swing: 'KEINU', p_well: 'KAIVO', p_sheep: 'LAMMAS', p_hens: 'KANAT', p_dog: 'KOIRA', p_wheat: 'VILJA', p_badger: 'MÄYRÄ',
     p_boxes: 'LAATIKOT', p_trap: 'HUPS!', p_boards: 'LAUDAT', p_geyser: 'SUIHKU', p_raft: 'LAUTTA', p_timber: 'PUU', p_trees: 'METSÄ', p_dark: 'PIMEÄ', p_bulbs: 'LAMPUT', p_throw: 'HEITTO', p_bowl: 'KEILAUS', p_drum: 'RUMPU', p_lifttruck: 'NOSTIN', p_lamp: 'VALO', p_flattener: 'JYRÄ', p_bucket: 'NAPSU', p_crab: 'RAPU', p_hoist: 'HISSI', p_loose: 'HUOJU', p_pipe: 'PUTKI', p_stones: 'LAMMET',
-    shelf0: 'mitä tapahtuu', shelf1: 'koneet ja robotit', shelf2: 'mäet ja talot', shelf3: 'reitit', r_moon: 'kuuhyppy', r_snow: 'lumi', r_tiny: 'pikku-Eeri', dice: 'yllätä minut', extras: 'LISÄÄ TYÖMAITA',
+    shelf0: 'mitä tapahtuu', shelf1: 'koneet ja robotit', shelf2: 'mäet ja talot', shelf3: 'reitit', shelf4: 'maatila', shelfMagic: 'taika', rs_moon: 'KUU', rs_snow: 'LUMI', rs_tiny: 'PIENI', r_moon: 'kuuhyppy', r_snow: 'lumi', r_tiny: 'pikku-Eeri', dice: 'yllätä minut', extras: 'LISÄÄ TYÖMAITA',
     padHelp: 'OHJAIN', padMove: 'JUOKSE · KIIPEÄ', padJump: 'HYPPÄÄ · TEE TYÖ', padAct: 'HEITÄ · KYYTIIN', padMenu: 'VALIKKO', padPair: 'DualSensen yhdistäminen: pidä CREATE ja PS yhtä aikaa pohjassa, kunnes valo vilkkuu. Valitse ohjain Bluetooth-asetuksista.', ok: 'OK',
     cont: 'JATKA', again: 'ALUSTA', levels: 'VALITSE TASO',
     hToss: 'Ⓑ  HEITÄ!',
@@ -196,9 +196,9 @@ export const STRINGS = {
     // his own site (js/maker.js)
     own: 'じぶんの現場', build: 'つくる', play: 'あそぶ', undo: 'もどす', send: 'だれかに おくる', sent: 'リンクを コピーしたよ', ownDone: 'きみが つくった！',
     p_bolts: 'ナット', p_steps: 'かいだん', p_hole: 'あな', p_ladder: 'はしご', p_tarp: 'トランポリン', p_water: 'みず', p_belt: 'ベルト', p_hopper: 'ぴょん', p_roller: 'ローラー', p_steam: 'ゆげ', p_ball: 'ブランコだま', p_digger: 'ショベル', p_crane: 'てっきゅうしゃ', p_pump: 'ポンプ', p_floor: 'ゆか',
-    p_hill: 'おか', p_leap: 'とびおり', p_slope: 'さか', p_house: 'いえ', p_oak: 'おおきなき', p_mill: 'せいざいしょ', p_shed: 'そうこ', p_feller: 'きこり', p_washer: 'せんしゃ', p_bear: 'くま', p_wire: 'ロープ', p_fox: 'きつね',
+    p_hill: 'おか', p_leap: 'とびおり', p_slope: 'さか', p_house: 'いえ', p_oak: 'おおきなき', p_mill: 'せいざいしょ', p_shed: 'そうこ', p_feller: 'きこり', p_washer: 'せんしゃ', p_bear: 'くま', p_wire: 'ロープ', p_fox: 'きつね', p_hay: 'ほしくさ', p_swing: 'ブランコ', p_well: 'いど', p_sheep: 'ひつじ', p_hens: 'にわとり', p_dog: 'いぬ', p_wheat: 'むぎ', p_badger: 'あなぐま',
     p_boxes: 'はこ', p_trap: 'おっと', p_boards: 'いた', p_geyser: 'ふんすい', p_raft: 'いかだ', p_timber: 'まるた', p_trees: 'もり', p_dark: 'まっくら', p_bulbs: 'でんき', p_throw: 'なげる', p_bowl: 'ボウリング', p_drum: 'たいこ', p_lifttruck: 'リフト', p_lamp: 'ライト', p_flattener: 'ぺたんこ', p_bucket: 'パックン', p_crab: 'カニ', p_hoist: 'エレベーター', p_loose: 'ぐらぐら', p_pipe: 'どかん', p_stones: 'いけ',
-    shelf0: 'おこること', shelf1: 'きかいと ロボット', shelf2: 'おかと いえ', shelf3: 'みち', r_moon: 'つきの ジャンプ', r_snow: 'ゆき', r_tiny: 'ちいさい エーリ', dice: 'おまかせ', extras: 'もっと 現場',
+    shelf0: 'おこること', shelf1: 'きかいと ロボット', shelf2: 'おかと いえ', shelf3: 'みち', shelf4: 'のうじょう', shelfMagic: 'まほう', rs_moon: 'つき', rs_snow: 'ゆき', rs_tiny: 'ちいさい', r_moon: 'つきの ジャンプ', r_snow: 'ゆき', r_tiny: 'ちいさい エーリ', dice: 'おまかせ', extras: 'もっと 現場',
     padHelp: 'コントローラー', padMove: 'はしる・のぼる', padJump: 'ジャンプ・しごと', padAct: 'なげる・のる', padMenu: 'メニュー', padPair: 'DualSenseの つなぎかた：CREATEと PSボタンを ひかりが てんめつするまで おして、Bluetoothで えらぶ。', ok: 'OK',
     cont: 'つづける', again: 'さいしょから', levels: 'レベルをえらぶ',
     hToss: 'Ⓑ  なげよう！',

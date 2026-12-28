@@ -3,13 +3,14 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { catapult } from './world3-parts.js?v=96';
-import { hill, boltHill, indoors } from './land-parts.js?v=96';
-import { cart } from './cart-parts.js?v=96';
-import { rest, athome } from './rest-parts.js?v=96';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=96';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=96';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=96';
+import { catapult } from './world3-parts.js?v=97';
+import { hill, boltHill, indoors } from './land-parts.js?v=97';
+import { cart } from './cart-parts.js?v=97';
+import { rest, athome } from './rest-parts.js?v=97';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit } from './parts.js?v=97';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=97';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=97';
+import { hay, swing, well, prop } from './works-parts.js?v=97';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -23,12 +24,12 @@ export const WORLD5_ROOMS = [
   {
     name: 'LEVEL 13 — THE FARM',
     idea: 'the animals are the level',
-    w: 188,
+    w: 212,
     parts: [
       ground(), startAt(4.5),
 
       // ── 1 · THE YARD ── hens, everywhere
-      boltRun(5, 7, 17), hens(10, 13, 15.5), hopper(17, 18),
+      boltRun(5, 7, 17), prop(7.6, 'signHen'), hens(10, 13, 15.5), hopper(17, 18),
 
       // ── 2 · THE BARN ── a sheep to bounce on, and a hayloft to bounce to
       indoors('barn', 21, 38, 14),
@@ -38,7 +39,7 @@ export const WORLD5_ROOMS = [
 
       // ── 3 · THE BALES ── one push
       bales(45, 50, 54, 60),
-      roller(39, 42), boltRun(5, 40, 43), boltRun(5, 53, 61), boltRun(6, 53, 61),
+      roller(39, 42), boltRun(5, 40, 43), boltRun(6, 53, 61),
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),
@@ -49,7 +50,7 @@ export const WORLD5_ROOMS = [
       hill(...GARDEN), boltHill(GARDEN, 83, 89),
 
       // ── 5 · THREE PIGLETS ── and this is where they live
-      piglets([19, 31, 76], 94.5),
+      prop(89.8, 'signPig'), piglets([19, 31, 76], 94.5),
       boltRun(5, 91, 97), boltRun(6, 93, 95),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
@@ -60,9 +61,14 @@ export const WORLD5_ROOMS = [
       bank(144, 147, 3),
 
       // ── 7 · THE MEADOW ── one more bounce, and home over the hills
-      sheep(154, 153, 155.5), boltCol(154, 7, 9), golden(11, [154]),
-      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172), crates(175, 4), boltRun(5, 170, 177), boltRun(6, 174, 175),
-      flagAt(181.5),
+      sheep(154, 153, 155.5), boltCol(154, 7, 9),
+      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172),
+
+      // ── 8 · THE PICNIC ── hay that throws him higher every time, and a tyre over the ditch
+      hay(177.5), boltCol(177, 6, 11), golden(12, [177]),
+      swing(185), boltArc(6, 185, 190, 1), boltRun(5, 192, 194),
+      crates(198, 4), boltRun(5, 196, 199), prop(202.2, 'crateRed', 1.05), prop(203.6, 'crateGreen', 1.05),
+      flagAt(205.5),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 40, { z: 41, y: 5, lead: 2, minW: 12 }),
@@ -70,13 +76,14 @@ export const WORLD5_ROOMS = [
       shot(63, 82, { z: 39, y: 3.8, lead: 2.6, minW: 12 }),
       shot(82, 99, { z: 40, y: 3.4, lead: 3 }),
       shot(135, 151, { z: 40, y: 3.7, lead: 4, minW: 13.5 }),
-      shot(151, 188, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+      shot(151, 174, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+      shot(174, 212, { z: 42, y: 4.6, lead: 4, minW: 13 }),
     ],
   },
   {
     name: 'LEVEL 14 — THE HARVEST',
     idea: 'eat the field, and pour the road',
-    w: 186,
+    w: 206,
     parts: [
       ground(), startAt(4.5),
 
@@ -91,26 +98,29 @@ export const WORLD5_ROOMS = [
 
       // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
       checkpoint(60),
-      machine('combine', 63.5, [60.5, 97]),
+      prop(61.4, 'signTractor'), machine('combine', 63.5, [60.5, 97]),
       harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
-      boltRun(5, 99, 105), boltRun(6, 100, 104), robot(107, 109),
+      boltRun(5, 99, 105), robot(107, 109),
 
       // ── A BREATH ──
       ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
       cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
-      sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
-      crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
-      flagAt(179),
+      sheep(167, 166, 168.5), boltCol(167, 7, 9), 
+      crates(173, 4), boltRun(5, 170, 172),
+
+      // ── 5 · THE WELL ── stand still in the bucket. There is a cellar down there
+      prop(178.4, 'signDrop'), well(180, 192), boltRun(1, 184, 189), boltRun(2, 184, 189), hay(191.5, 1, true), boltCol(191, 4, 6), golden(9, [191]),
+      flagAt(199),
 
       shot(4, 23, { z: 39, y: 3.6, lead: 3 }),
       shot(23, 41, { z: 41, y: 5, lead: 2, minW: 12 }),
       shot(41, 60, { z: 40, y: 3.8, lead: 3 }),
       shot(60, 98, { z: 41, y: 3.8, lead: 5, minW: 14 }),
       shot(98, 111, { z: 40, y: 3.4, lead: 3 }),
-      shot(146, 186, { z: 40, y: 3.8, lead: 4, minW: 13 }),
+      shot(146, 206, { z: 40, y: 3.8, lead: 4, minW: 13 }),
     ],
   },
   {

@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=96';
-import { PAL } from './palette.js?v=96';
+import { getTexture } from './assets.js?v=97';
+import { PAL } from './palette.js?v=97';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -190,7 +190,7 @@ const cutCache = new Map();
 export function cutMat(name, opts = {}) {
   const m = new THREE.MeshLambertMaterial({
     color: 0xffffff, transparent: true, alphaTest: 0.5,
-    side: THREE.DoubleSide, ...opts,
+    side: THREE.DoubleSide, visible: false, ...opts,       // nothing at all until its picture is there
   });
   getTexture(name).then((tex) => {
     if (!tex) { for (const o of [m, ...(m.__copies || [])]) o.visible = false; return; }  // no file: draw nothing, not a white slab

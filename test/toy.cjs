@@ -49,7 +49,7 @@ const errs = [];
     await tap(p, 'action');
     ok('whistling brings it out', await until(p, () => window.__eeri.debug.friends()[0].state === 'out'));
     ok('…says so in Finnish', await until(p, () => /UUSI KAVERI/.test(document.getElementById('banner')?.textContent || '')));
-    ok('…and the scenery hops', await until(p, () => { const D = window.__eeri.debug; window.__hop = (window.__hop ?? 0) + 1; if (window.__hop % 14 === 0) D.setPos(window.__eeri.player.x + 3, 4.2); D.throwBall(); return D.jigging() > 0; }));
+    ok('…and the scenery hops', await until(p, () => { const D = window.__eeri.debug, n = window.__hop = (window.__hop ?? -1) + 1; if (n % 150 === 0) D.setPos(42, 4.2); else if (n % 15 === 5) D.throwBall(); return D.jigging() > 0; }, null, 90000));
     ok('…and only that one came', await p.evaluate(() => window.__eeri.debug.friends().filter((f) => f.state === 'out').length) === 1);
     ok('the HUD names the level in Finnish', /KAIVUUTYÖT/.test(await p.evaluate(() => document.getElementById('site').textContent)));
     // a golden bolt, for the save

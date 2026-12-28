@@ -63,6 +63,7 @@ const G = {
     for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip']]) {
       const p = await open(room);
       const r = await p.evaluate((kind) => {
+        D().robotsLive().length = 0;      // nobody who bumps him off the spot he is put down on
         const ev = () => D().events().more.find((e) => e.type === kind), out = {}, def = __eeri.level.def.events?.find?.((e) => e.type === kind);
         const E = D().siteEvents ? D().siteEvents().find((e) => e.constructor.name === kind) : null; const d = E.def, x0 = kind === 'Zip' ? d.x0 ?? d.x : d.x, y0 = kind === 'Zip' ? 14 : 5;
         const go = (who, far) => {
@@ -100,6 +101,8 @@ const G = {
     ok('she picks up a bolt', r.bolt[1] > r.bolt[0], r); ok('she jumps on a robot', r.stomp > 0, r); await p.close();
     p = await open(12); r = await p.evaluate(() => { const S = D().siteEvents().find((e) => e.constructor.name === 'Sheep'); D().setPos(S.x - 6, 6, true); settle(); const n = S.bounced; M().player.x = S.x; M().player.y = S.top + 2; M().player.vy = 0; let top = 0; play([], [], 60, () => { top = S.bounced > n ? Math.max(top, M().y) : 0; }); return { n: S.bounced - n, top: top - S.top, him: P().y }; });
     ok('the sheep throws up whoever is on it', r.n > 0 && r.top > 1, r); await p.close();
+    p = await open(12); r = await p.evaluate(() => { const H = D().siteEvents().find((e) => e.constructor.name === 'Hay'), out = []; for (const she of [true, false]) { D().setPos(H.x - 0.8, 4.05, true); settle(); const [a, b] = she ? [M().player, P()] : [P(), M().player]; b.x = H.x - 0.8; b.y = 4; b.vy = 0; play([], [], 6); const n = H.bounced; H.best = 0; a.x = H.x; a.y = H.top + 2; a.vy = 0; let top = 0; play([], [], 420, () => { if (H.bounced > n) top = Math.max(top, a.y - H.top); return H.bounced >= n + 4; }); out.push([H.bounced - n, +top.toFixed(1), H.best, +b.y.toFixed(1)]); } return out; });
+    ok('one of them stands by the hay and the other bounces on it, three times as high, and then the other way round', r.every(([n, top, best, y]) => n >= 4 && top > 5 && best >= 3 && y < 4.2), r); await p.close();
     p = await open(9); r = await p.evaluate(() => { const B = D().siteEvents().find((e) => e.constructor.name === 'Button'); D().setPos(B.x - 4, B.def.cy + 2, true); settle(); beside(M().player, B.x - 1.9, B.def.cy + 1); play([], [], 10); P().x = B.x + 0.4; P().y = B.def.cy + 2.5; play([], [], 40, () => B.down); return { down: B.down, m: M().x - B.x }; });
     ok('she stands by the button and he presses it', r.down, r); await p.close();
     p = await open(8); r = await p.evaluate(() => { const B = D().siteEvents().find((e) => e.constructor.name === 'Lorry'); D().setPos(B.x - 4, 6, true); settle(() => B.state === 'ready'); const t = B.top(); for (const q of [M().player, P()]) { q.x = B.x + (q === P() ? -0.6 : 0.6); q.y = t + 0.6; q.vy = 0; } play([], [], 40); const x = B.x, a = [P().x - B.x, M().x - B.x, !!P().carrier, !!M().player.carrier]; play([], [], 90); return { went: B.x - x, state: B.state, a, b: [P().x - B.x, M().x - B.x, !!P().carrier, !!M().player.carrier] }; });

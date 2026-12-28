@@ -8,14 +8,15 @@
 // Everything is a tap. Nothing is dragged into place, nothing needs reading,
 // nothing asks "are you sure": the arrow in the corner takes back the last
 // thing, as many times as he likes.
-import { t } from './lang.js?v=96';
-import { LINE } from './levelid.js?v=96';
-import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=96';
+import { t } from './lang.js?v=97';
+import { LINE } from './levelid.js?v=97';
+import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=97';
 
-const CARDS = new URL('../assets/2d/maker_cards_v6.webp', import.meta.url).href;
-const COLS = 6, ROWS = 8;
+const CARDS = new URL('../assets/2d/maker_cards_v7.webp', import.meta.url).href;
+const COLS = 6, ROWS = 10;
 // where each card's picture is on the sheet: the first thirty-six, then the newer ones
-const SHEET = [...SHELVES[0], ...SHELVES[1], ...SHELVES[3], ...SHELVES[2]];
+const SHEET = [...SHELVES[0], ...SHELVES[1], ...SHELVES[3], ...SHELVES[2], ...SHELVES[4]];
+const MAGIC = SHELVES.length;                   // …and a shelf after the last one: the rule for the whole site
 const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448', farm: '#ffd977', yard: '#8fd0f2' };
 
 const CSS = `
@@ -40,7 +41,8 @@ const CSS = `
 #maker .shelves button { flex: 1 1 44px; min-width: 44px; height: 44px; }
 #maker .shelves svg { width: 27px; height: 27px; display: block; margin: auto; }
 #maker .shelves [aria-pressed="true"] { background-color: #ffb01f; }
-#maker .shelves .rule[aria-pressed="true"] { background-color: #bfe6ff; box-shadow: 0 0 0 2px #7cc8f0; }
+#maker .tray .rule { background-color: #dff1ff; } #maker .tray .rule[aria-pressed="true"] { background-color: #8fd0ff; }
+#maker .tray .rule svg { position: absolute; left: 50%; top: 40%; height: 62%; transform: translate(-50%, -50%); display: block; }
 #maker .foot .dice { background-color: #d8402f; color: #fff; }
 #maker .bays { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 3px; touch-action: pan-x; }
 #maker .bays::-webkit-scrollbar { display: none; }
@@ -94,6 +96,8 @@ Object.assign(ICON, {
   s1: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V2.500" stroke="#14100c" stroke-width="2.400" stroke-linecap="round"/><rect x="3" y="6" width="18" height="14" rx="4" fill="#46b7a8" stroke="#14100c" stroke-width="1.800"/><circle cx="8.700" cy="12.500" r="2.100" fill="#14100c"/><circle cx="15.300" cy="12.500" r="2.100" fill="#14100c"/></svg>',
   s2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 21C5 21 5 13.500 9 13.500S15 21 22.500 21z" fill="#6cbf4b" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M12.500 12.500V21h8.500v-8.500" fill="#fff6e0" stroke="#14100c" stroke-width="1.600"/><path d="M10.500 13l6.250-8L23 13z" fill="#d8402f" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M15.300 21v-4.500h3V21" fill="#8a5a2b" stroke="#14100c" stroke-width="1.400"/></svg>',
   s3: '<svg viewBox="0 0 24 24" fill="none" stroke="#14100c" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M7 2.500v19M17 2.500v19M7 7h10M7 12h10M7 17h10"/></svg>',
+  s4: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10.500L6 5.500l6-3 6 3 3 5V21z" fill="#d8402f" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M7.500 21v-8.500h9V21M7.500 12.500l9 8.500M16.500 12.500l-9 8.500" fill="#fff6e0" stroke="#14100c" stroke-width="1.500" stroke-linejoin="round"/></svg>',
+  magic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 20.500l9-9" stroke="#14100c" stroke-width="4.600" stroke-linecap="round"/><path d="M3.500 20.500l9-9" stroke="#8a5cc8" stroke-width="2" stroke-linecap="round"/><path d="M15.500 2l1.700 4.300 4.600.300-3.500 3 1.100 4.500-3.900-2.500-3.900 2.500 1.100-4.500-3.500-3 4.600-.300z" fill="#ffd766" stroke="#14100c" stroke-width="1.500" stroke-linejoin="round"/></svg>',
   m: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 2.500A10 10 0 1 0 21.500 16 8.500 8.500 0 0 1 16 2.500z" fill="#ffd766" stroke="#14100c" stroke-width="1.700" stroke-linejoin="round"/></svg>',
   s: '<svg viewBox="0 0 24 24" fill="none" stroke="#2f7fb5" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/></svg>',
   t: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V3M3 3h4M3 9h2.500M3 15h2.500M3 21h4" fill="none" stroke="#14100c" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="13.500" r="3" fill="#5c9a3a" stroke="#14100c" stroke-width="1.500"/><path d="M12.200 21v-2.500a2.800 2.800 0 0 1 5.600 0V21z" fill="#3a4a5a" stroke="#14100c" stroke-width="1.500"/></svg>',
@@ -134,8 +138,14 @@ export function openMakerPanel(api) {
   for (let k = 0; k < BAYS; k++) button(bays, 'pic', String(k + 1), '', () => api.setBay(k), { k });
   if (shelf < 0) shelf = Math.max(0, SHELVES.findIndex((s) => s.includes(pieceIn(api.code(), api.bay()))));
   SHELVES.forEach((_, k) => button(shelves, 'shelf', t('shelf' + k), ICON['s' + k], () => { shelf = k; stockTray(); }, { k }));
-  for (const [ch, id] of Object.entries(RULES)) button(shelves, 'rule', t('r_' + id), ICON[ch], () => api.setRule(ch), { r: ch });
-  const stockTray = () => { tray.textContent = ''; for (const ch of SHELVES[shelf]) button(tray, 'card', t('p_' + PIECES[ch].id), `<i class="pic"></i><span>${t('p_' + PIECES[ch].id)}</span>`, () => api.put(ch), { ch }).firstChild.style.backgroundPosition = at(ch); };
+  button(shelves, 'shelf', t('shelfMagic'), ICON.magic, () => { shelf = MAGIC; stockTray(); }, { k: MAGIC });
+  const stockTray = () => {
+    tray.textContent = '';
+    if (shelf === MAGIC) { for (const [ch, id] of Object.entries(RULES)) button(tray, 'rule', t('r_' + id), `${ICON[ch]}<span>${t('rs_' + id)}</span>`, () => api.setRule(ch), { r: ch });
+      // …and as tall as the others, or the shelves would move from under his finger
+      for (let k = 0; k < 4; k++) { const b = button(tray, 'gap', '', '', () => {}); b.disabled = true; b.tabIndex = -1; b.style.visibility = 'hidden'; } return; }
+    for (const ch of SHELVES[shelf]) button(tray, 'card', t('p_' + PIECES[ch].id), `<i class="pic"></i><span>${t('p_' + PIECES[ch].id)}</span>`, () => api.put(ch), { ch }).firstChild.style.backgroundPosition = at(ch);
+  };
   stockTray();
   const undo = button(foot, 'undo', t('undo'), ICON.undo, api.undo);
   button(foot, 'dice', t('dice'), ICON.dice, api.dice);
@@ -158,8 +168,8 @@ export function openMakerPanel(api) {
     for (const b of head.querySelectorAll('.own')) b.setAttribute('aria-pressed', String(Number(b.dataset.k) === api.slot()));
     for (const b of head.querySelectorAll('.sky')) b.setAttribute('aria-pressed', String(Number(b.dataset.k) === worldIn(code)));
     [...bays.children].forEach((b, k) => { b.style.backgroundPosition = at(pieceIn(code, k)); b.setAttribute('aria-current', String(k === bay)); });
-    for (const b of shelves.children) b.setAttribute('aria-pressed', String(b.dataset.r ? b.dataset.r === ruleIn(code) : Number(b.dataset.k) === shelf));
-    for (const b of tray.children) b.setAttribute('aria-pressed', String(b.dataset.ch === pieceIn(code, bay)));
+    for (const b of shelves.children) b.setAttribute('aria-pressed', String(Number(b.dataset.k) === shelf));
+    for (const b of tray.children) b.setAttribute('aria-pressed', String(b.dataset.r ? b.dataset.r === ruleIn(code) : b.dataset.ch === pieceIn(code, bay)));
     undo.disabled = !api.canUndo(); l.disabled = bay === 0; r.disabled = bay === BAYS - 1;
     swipe.querySelector('output').textContent = `${bay + 1}/${BAYS} · ${t('p_' + PIECES[pieceIn(code, bay)].id)}`;
     if (shown !== bay) { shown = bay; const b = bays.children[bay]; bays.scrollTo({ left: b.offsetLeft - bays.offsetLeft - bays.clientWidth / 2 + 26, behavior: 'auto' }); }

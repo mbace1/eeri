@@ -18,19 +18,20 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=96';
-import { cart } from './cart-parts.js?v=96';
-import { zip, boltZip } from './zip-parts.js?v=96';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=96';
-import { rest } from './rest-parts.js?v=96';
+import { hill, boltHill, indoors } from './land-parts.js?v=97';
+import { cart } from './cart-parts.js?v=97';
+import { zip, boltZip } from './zip-parts.js?v=97';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=97';
+import { rest } from './rest-parts.js?v=97';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=96';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=96';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=96';
+} from './parts.js?v=97';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=97';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=97';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=97';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -205,7 +206,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 9 — ROOT WORKS',
     idea: 'up with the trees, and everything down',
-    w: 198,
+    w: 229,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -228,7 +229,6 @@ export const WORLD34_ROOMS = [
       boltRun(13, 41, 47),
       golden(14, [49]),
       boltRun(5, 41, 46),
-      checkpoint(50),
 
       // 3 · MIND YOUR HEAD ── a deck over him, so along first and then up. And
       // whoever drives back again up there finds what is lying on top of it
@@ -241,14 +241,14 @@ export const WORLD34_ROOMS = [
 
       // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
       topple(72, 4, 1.9, 3.6),
-      boltRun(5, 72, 88), boltRun(6, 72, 81),
+      boltRun(6, 72, 81),
       timber(82, 88, 5.6),
       boltRun(6, 82, 87),
 
       // 5 · THE LOG LORRY ── the trees that came down go on it, somebody drives,
       // and he rides the logs to the mill (owner, 2026-12-27: "the truck should be
       // bringing logs to the saw mill")
-      crates(96.5, 3),
+      crates(92, 3), checkpoint(97),
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(98, 'hedgehog', 3), fox(100.5, 109.6, 121),
 
@@ -261,15 +261,22 @@ export const WORLD34_ROOMS = [
       belt(158, 164, GROUND - 1, 1), hazard(162, 'saw'), boltRun(5, 157, 159),
       chips(168.5, 9), girderBeam(170, 176, 8), boltRun(10, 171, 175),
       robot(171, 175, 'hopper', 9),
-      flagAt(182, true),
-      exitAt(186.6, 7),
+
+      // 7 · THE YARD BEHIND IT ── everything the mill has, at work (js/works-parts.js). The shredder's
+      // chips come down on a lid, and up he goes
+      sawbench(183), robot(187, 189, 'skitter'),
+      bandsaw(192.4), robot(196, 197.5, 'hopper'),
+      shredder(201), chips(chuteAt(201), 9), girderBeam(208, 214, 8), boltRun(10, 208, 213), boltRun(11, 209, 213), boltRun(5, 209, 214),
+      flagAt(217, true),
+      exitAt(221.6, 7),
 
       shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 13 }),
       shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
       shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
       shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 13 }),
       shot(116, 153, { z: 42, y: 3.6, lead: 3.4, minW: 13 }),
-      shot(153, 189, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
+      shot(153, 179, { z: 41, y: 3.8, lead: 2.4, minW: 12 }),
+      shot(179, 224, { z: 42, y: 4.4, lead: 3, minW: 13 }),
     ],
   },
 

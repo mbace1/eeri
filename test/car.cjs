@@ -29,12 +29,13 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     await p.evaluate(() => window.own()); await p.waitForTimeout(250);
     // started over from inside it: he stands on his own feet, and nothing drags him anywhere (the swap waits for real files, so by the clock)
     const over = await p.evaluate(async ([k, x, y]) => {
-      const E = __eeri, D = E.debug; D.setPos(x, y); play([], 20); play(['right'], 90, () => E.player.cart); play([], 10); const on = !!E.player.cart;
+      const E = __eeri, D = E.debug; D.robotsLive().length = 0; D.setPos(x, y); play([], 20); play(['right'], 90, () => E.player.cart); play([], 10); const on = !!E.player.cart;
       D.goSite(k); for (let n = 0; n < 400 && D.transitioning(); n++) { play([], 2); await new Promise((r) => setTimeout(r, 15)); } play([], 90); return [on, !E.player.cart, E.player.x, E.level.def.spawn.kid.x];
     }, [i, d.x - (d.ring ? 2 : 2.5), (d.ring ? 11 : 4) + 0.05]);
     ok(n + 'start again from inside it, and he is on his own feet', over[0] && over[1] && Math.abs(over[2] - over[3]) < 1.5, JSON.stringify(over));
     const run = await p.evaluate((d) => {
       const E = window.__eeri, P = E.player, C = () => E.debug.events().more.find((e) => ['Cart', 'Moose', 'Horse'].includes(e.type)), out = {};
+      E.debug.robotsLive().length = 0;
       const get = () => { E.debug.setPos(d.x - d.back, d.up + 0.05); play([], 20); out.before = C().state; play(['right'], 90, () => C().state === 'ride'); return C().state === 'ride'; };
       out.wait = (E.debug.setPos(d.x - d.back, d.up + 0.05), play([], 60), C().state === 'wait');
       out.gets = get();

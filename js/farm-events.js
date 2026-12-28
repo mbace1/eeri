@@ -1,21 +1,21 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=96';
-import { craftMat, craftBox } from './craft.js?v=96';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=96';
-import { GROUND } from './parts.js?v=96';
+import { mix, PAL } from './palette.js?v=97';
+import { craftMat, craftBox } from './craft.js?v=97';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=97';
+import { GROUND } from './parts.js?v=97';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
 
 /** Bits of wool, feather or straw that go up and float down. */
 export class Fluff {
-  constructor(scene, make, n) { this.list = Array.from({ length: n }, () => { const m = make(); m.visible = false; scene.add(m); return { m, t: 9 }; }); this.k = 0; }
+  constructor(scene, make, n, floor = GROUND) { this.floor = floor; this.list = Array.from({ length: n }, () => { const m = make(); m.visible = false; scene.add(m); return { m, t: 9 }; }); this.k = 0; }
   puff(x, y, n, k = 1) { for (; n > 0; n--) { const f = this.list[this.k++ % this.list.length]; f.t = 0; f.vx = rnd(-3, 3) * k; f.vy = rnd(2, 6) * k; f.s = rnd(-7, 7); f.m.position.set(x + rnd(-0.4, 0.4), y, rnd(0.2, 0.9)); f.m.visible = true; } }
   update(dt) {
     for (const f of this.list) {
       if (f.t > 1.6) continue; f.t += dt; f.vy = Math.max(-1.3, f.vy - 11 * dt); f.vx *= Math.exp(-dt * 1.6);
-      f.m.position.x += (f.vx + Math.sin(f.t * 7 + f.s) * 0.6) * dt; f.m.position.y += f.vy * dt; f.m.rotation.z += f.s * dt; f.m.scale.setScalar(Math.max(0.01, 1 - f.t / 1.6)); f.m.visible = f.t < 1.55 && f.m.position.y > GROUND - 0.1;
+      f.m.position.x += (f.vx + Math.sin(f.t * 7 + f.s) * 0.6) * dt; f.m.position.y += f.vy * dt; f.m.rotation.z += f.s * dt; f.m.scale.setScalar(Math.max(0.01, 1 - f.t / 1.6)); f.m.visible = f.t < 1.55 && f.m.position.y > this.floor - 0.1;
     }
   }
 }

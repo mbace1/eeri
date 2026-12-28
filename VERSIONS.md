@@ -1,5 +1,20 @@
 # EERI — versions
 
+## v20.8 — Things to play with on the farm, and a sawmill at work
+
+- **Hay that throws him higher every time.** Three bounces and he is up among the bolts.
+- **A tyre on a rope.** He jumps at it, it catches him, and he lets go on the far side of the ditch.
+- **A well with a cellar.** Stand still in the bucket and down it goes. Down there are bolts, and
+  hay that throws him out again.
+- **The sawmill works.** Behind the path a log rides its cart into the saw and comes out as two
+  halves, and the boards pile up. A band saw runs in a shed of its own. An orange shredder with
+  eyes eats logs, and its chips land on a lid that blows him up in the air. Nobody can get at
+  the blades.
+- **The level maker has a farm shelf.** Hay, the tyre, the well, a sheep, hens, the dog, wheat and
+  a badger. Moon, snow and tiny have a magic shelf of their own, with a big card each.
+- Boards on sticks show what comes next on the farm: a hen, a pig, a tractor, a drop of water.
+- The first two farm levels and the last forest level are longer.
+
 ## v20.7 — Somebody lives here
 
 - **The houses have real rooms.** Wallpaper, a sofa, a fish tank, a workbench, a robot asleep on

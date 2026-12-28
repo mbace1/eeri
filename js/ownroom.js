@@ -13,14 +13,17 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=96';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=96';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=96';
-import { hill, boltHill, indoors } from './land-parts.js?v=96';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=96';
-import { toss } from './play-parts.js?v=96';
-import { zip, boltZip } from './zip-parts.js?v=96';
-import { bear, fox } from './forest-parts.js?v=96';
+} from './parts.js?v=97';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=97';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=97';
+import { hill, boltHill, indoors } from './land-parts.js?v=97';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=97';
+import { toss } from './play-parts.js?v=97';
+import { zip, boltZip } from './zip-parts.js?v=97';
+import { bear, fox, badger } from './forest-parts.js?v=97';
+import { sheep, hens, wheat } from './farm-parts.js?v=97';
+import { dog } from './yard-parts.js?v=97';
+import { hay, swing, well } from './works-parts.js?v=97';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -96,11 +99,20 @@ export const PIECES = {
   J: { id: 'bear', make: (s) => [bear(s + 4), boltCol(s + 4, 7, 9), golden(11, [s + 4]), wide(s)] },
   K: { id: 'wire', make: (s) => [ladder(s, GROUND, 8), ledge(s + 1, s + 2, 8), zip(s + 2, 9, s + 6.8, GROUND), boltZip(s + 2, 9, s + 6.8, GROUND, s + 3, s + 5), boltRun(5, s + 1, s + 2), tall(s)] },
   L: { id: 'fox', make: (s) => [fox(s + 1.2, s + 4, s + 6.6), boltRun(5, s + 1, s + 6)] },
+  // THE FARM (v20.8): what there is to play with there, and who lives there
+  M: { id: 'hay', make: (s) => [hay(s + 4), boltCol(s + 4, 6, 10), golden(12, [s + 4]), tall(s, 42)] },
+  N: { id: 'swing', make: (s) => [swing(s + 2, 4), boltArc(6, s + 2, s + 5, 1), wide(s)] },
+  O: { id: 'well', make: (s) => [well(s + 1, s + 6), hay(s + 5.5, 1, true), boltRun(1, s + 3, s + 4), boltRun(2, s + 3, s + 4), boltCol(s + 5, 5, 7), wide(s)] },
+  P: { id: 'sheep', make: (s) => [sheep(s + 4, s + 3, s + 5.5), boltCol(s + 4, 7, 9), golden(11, [s + 4]), wide(s)] },
+  Q: { id: 'hens', make: (s) => [hens(s + 2.5, s + 4.2, s + 6), boltRun(5, s + 1, s + 6)] },
+  R: { id: 'dog', make: (s) => [dog(s + 4), boltRun(5, s + 1, s + 6)] },
+  S: { id: 'wheat', make: (s) => [wheat(s + 1, s + 6), boltRun(5, s + 1, s + 6), boltRun(6, s + 2, s + 5)] },
+  T: { id: 'badger', make: (s) => [badger(s + 4), boltArc(5, s + 1, s + 6, 1)] },
   [EMPTY]: { id: 'floor', make: () => [] },
 };
-// four shelves on the table: what happens, who is there, up and down and inside,
-// and where he goes
-export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGHIJKL'], [...'bc9d1e32gfa', EMPTY]];
+// five shelves on the table: what happens, who is there, up and down and inside,
+// where he goes, and the farm
+export const SHELVES = [[...'y8pq4rstuvwx'], [...'lm7nz0hi65jk'], [...'ABCDEFGHIJKL'], [...'bc9d1e32gfa', EMPTY], [...'MNOPQRST']];
 export const ORDER = SHELVES.flat();
 
 // ---- the code: a world and ten letters. It IS the save and it IS the link. --
@@ -133,11 +145,11 @@ export function put(code, k, ch) {
 /** The dice: a whole site at once. One thing to ride, never the same twice
  *  running, more surprises than floor. `rnd` is Math.random, or a test's own. */
 export function dice(world, rnd = Math.random) {
-  const pick = (a) => a[Math.floor(rnd() * a.length)], [events, cast, land, ways] = SHELVES;
+  const pick = (a) => a[Math.floor(rnd() * a.length)], [events, cast, land, ways, farm] = SHELVES;
   const plain = cast.filter((c) => PIECES[c].one !== 'ride'), rides = [...cast, ...land].filter((c) => PIECES[c].one === 'ride'), high = land.filter((c) => !PIECES[c].one);
   let code = `${world + 1}${EMPTY.repeat(BAYS)}`, last = '';
   for (let k = 0; k < BAYS; k++) {
-    const shelf = [events, ways, plain, events, ways, high, high][Math.floor(rnd() * 7)];
+    const shelf = [events, ways, plain, events, ways, high, high, farm][Math.floor(rnd() * 8)];
     let ch; do ch = pick(shelf); while (ch === last || ch === EMPTY);
     code = put(code, k, last = ch);
   }
