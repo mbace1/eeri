@@ -29,8 +29,8 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
     await p.evaluate(() => window.own()); await p.waitForTimeout(250);
     const run = await p.evaluate((d) => {
       const E = window.__eeri, P = E.player, C = () => E.debug.events().more.find((e) => e.type === 'Cart'), out = {};
-      const get = () => { E.debug.setPos(d.x - 2.5, 4.05); play([], 20); out.before = C().state; play(['right'], 90, () => C().state === 'ride'); return C().state === 'ride'; };
-      out.wait = (E.debug.setPos(d.x - 2.5, 4.05), play([], 60), C().state === 'wait');
+      const get = () => { E.debug.setPos(d.x - d.back, d.up + 0.05); play([], 20); out.before = C().state; play(['right'], 90, () => C().state === 'ride'); return C().state === 'ride'; };
+      out.wait = (E.debug.setPos(d.x - d.back, d.up + 0.05), play([], 60), C().state === 'wait');
       out.gets = get();
       let n = 0, low = 99, air = 0, off = 0, slow = 99;
       const ride = (keys) => play(keys, 1200, () => { const c = C(); if (c.state !== 'ride') return true; low = Math.min(low, c.y); air = Math.max(air, c.air); slow = Math.min(slow, c.v); if (n++ > 20) off = Math.max(off, Math.abs(c.x - P.kid.group.position.x)); });
@@ -45,7 +45,7 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       out.lands = play([], 300, () => P.grounded) < 300 && !P.cart; out.x = P.x; out.y = P.y;
       play(['right'], 20); out.walks = P.x > out.x + 0.5 || E.debug.cleared();
       return out;
-    }, { x: d.x, end: d.end });
+    }, { x: d.x, end: d.end, back: d.ring ? 2 : 2.5, up: d.ring ? 11 : 4 });     // the swim ring is up at the window
     const J = JSON.stringify(run);
     ok(n + 'it stands there until he walks into it', run.wait && run.gets, J);
     ok(`${n}hands off, it takes him the whole way (${(run.frames / 60).toFixed(1)} s)`, run.ends === 'done' && run.frames > 100 && run.frames < 900, J);
