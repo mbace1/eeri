@@ -1,5 +1,24 @@
 # EERI — versions
 
+## v19.7 — Things to ride
+
+- **Soapbox cars.** Three cardboard cars roll down the hills. Hop in, jump the gaps, and send
+  whatever stands in the road flying.
+- **A wire to slide down**, from the top of the high wall to the flag. **A swim ring** takes him
+  down the water slide.
+- **The forest has animals**: a moose that carries him, a bear, a hare, a fox, a squirrel and a
+  badger. The bear, the fox and the wire are in the editor too.
+- **Round green signs in every house** show the way: which ladder, which door out. The light in
+  the doorway shows where he can go.
+- **More things to run into near the end of a level**: boxes, hens, trees that drop acorns, and
+  parcels in the depot that jump when he runs past.
+- **Clear colours.** The sky in the forest and the water world is no longer grey, the floors
+  high up on the building site are yellow, and every level has its own pieces in front.
+- **A proper gate at the end of a world**, with striped posts, flags and a star.
+- Words over the picture step aside for him. The counter is on paper, and can be read.
+- Fixed: boxes that fell through the ground, a mole that stood in the floor, grass that stopped
+  before the edge of the picture.
+
 ## v19.6 — The farm is World 3
 
 - **A new order**: the building site, the pipes, **the farm**, the forest, the night shift. He

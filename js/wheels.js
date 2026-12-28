@@ -2,8 +2,8 @@
 // is put together from. A wheel has a hub you can see going round (owner, 2026-12-27:
 // "Wheels don't work on the truck").
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=85';
-import { craftMat } from './craft.js?v=85';
+import { PAL } from './palette.js?v=86';
+import { craftMat } from './craft.js?v=86';
 
 /** A pair on one axle: `r` round, `d` from outside to outside. */
 export function pair(r, d, hub = PAL.HAZARD) {
