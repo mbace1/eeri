@@ -2,12 +2,12 @@
 // throws him up on the hayloft, and a balloon that carries him home over the hills. And the hay
 // lift, which is js/hoist.js in the farm's own clothes.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=105';
-import { piece } from './farm-cast.js?v=105';
-import { Catapult } from './world3-events.js?v=105';
-import { GROUND } from './parts.js?v=105';
-import { BALLOON } from './fair-parts.js?v=105';
-import { PAL, mix } from './palette.js?v=105';
+import { craftMat, craftBox } from './craft.js?v=106';
+import { piece } from './farm-cast.js?v=106';
+import { Catapult } from './world3-events.js?v=106';
+import { GROUND } from './parts.js?v=106';
+import { BALLOON } from './fair-parts.js?v=106';
+import { PAL, mix } from './palette.js?v=106';
 
 const { sin, cos, PI, max, min, abs, hypot, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v));
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece('fair', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

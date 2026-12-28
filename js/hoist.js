@@ -23,9 +23,9 @@
 // run — a much larger argument, and one nothing needs yet.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=105';
-import { craftMat, craftBox } from './craft.js?v=105';
-import { hayLift } from './fair-events.js?v=105';
+import { PAL, mix } from './palette.js?v=106';
+import { craftMat, craftBox } from './craft.js?v=106';
+import { hayLift } from './fair-events.js?v=106';
 
 const REST = 0.8;            // seconds it stands at the top, and at the bottom
 

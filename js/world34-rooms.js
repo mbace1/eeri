@@ -18,22 +18,23 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=105';
-import { cart } from './cart-parts.js?v=105';
-import { zip, boltZip } from './zip-parts.js?v=105';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=105';
-import { rest } from './rest-parts.js?v=105';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=105';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=105';
+import { hill, boltHill, indoors } from './land-parts.js?v=106';
+import { cart } from './cart-parts.js?v=106';
+import { zip, boltZip } from './zip-parts.js?v=106';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=106';
+import { rest } from './rest-parts.js?v=106';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=106';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=106';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=105';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=105';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=105';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=105';
+} from './parts.js?v=106';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=106';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=106';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=106';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -98,9 +99,9 @@ export const WORLD34_ROOMS = [
 
       // 2 · THE BIG ONE ── eight wide. No jump clears that.
       timber(40, 47, 7.5),
-      boltRun(5, 36, 50),
+      boltRun(5, 36, 47),
       checkpoint(55),
-      roller(52, 54),
+      snapper(52.5), boltCol(52, 8, 10),        // that is not a stump
 
       // 3 · THE FELLER ── boxes to drive through, and then trees to cut
       machine('skidder', 61, [58, 80]),
@@ -167,7 +168,7 @@ export const WORLD34_ROOMS = [
       boltRun(11, 16, 22),
       golden(12, [18]),
       blueprint(12, 21),
-      hopper(17, 21),
+      pile(17, 20),
 
       // 2 · A SHORT ROW ── run, and over the hole at the end of it
       topple(25, 5, 2.2),
@@ -176,7 +177,7 @@ export const WORLD34_ROOMS = [
       boltArc(5, 40, 44, 2),
       golden(7, [42]),
       checkpoint(46),
-      roller(47, 51),
+      thrower(49, 46, 52),
       boltRun(6, 47, 51), boltRun(5, 45, 46),
 
       // 3 · UP THROUGH THE TREES ── he stands in the basket, and it goes up
@@ -237,7 +238,7 @@ export const WORLD34_ROOMS = [
       boltRun(11, 20, 28),
       robot(27, 30, 'skitter', 10),
       golden(12, [30]),
-      hopper(25, 30),
+      pile(25, 28),
       boltRun(5, 23, 31), boltRun(6, 24, 30),
 
       // 2 · HIGHER ── the same again, to the top of the wood
@@ -322,7 +323,7 @@ export const WORLD34_ROOMS = [
       lights({ cut: 25.7, eyes: [39.5, 49] }),
       belt(29, 34, GROUND - 1, -1),
       boltRun(5, 29, 34), boltRun(6, 29, 34),
-      hopper(33, 37),
+      pile(35, 38),
       pit(42, 44),
       boltArc(5, 41, 45, 2),
       golden(7, [43]),
@@ -335,11 +336,11 @@ export const WORLD34_ROOMS = [
       boltRun(5, 54, 62), boltRun(6, 55, 62),
       checkpoint(63.4),
       crates(65.4, 4),
-      roller(67, 70),
+      snapper(69.5),
 
       // 4 · THE RIDE ── NOTHING stands between the machine and the bank
       machine('loader', 74, [66, 92]),
-      boltRun(5, 66, 75), boltRun(6, 66, 73),
+      boltRun(5, 66, 75), boltRun(6, 66, 66), boltRun(6, 71, 73), boltCol(69, 7, 10),
       bank(84, 88, 3),
       boltRun(5, 89, 92), boltRun(6, 89, 92),   // only once it is dug
 
@@ -388,7 +389,7 @@ export const WORLD34_ROOMS = [
       // 1 · THE FIRST STRING
       bulbs(7, 16.6, 7.8),
       boltRun(5, 6, 16), boltRun(6, 6, 10),
-      robot(11, 15, 'skitter'),
+      pile(11, 14),
 
       // 2 · UP ── a string over boards that drop behind him
       // the block is in the way, and the only way off it is up
@@ -417,8 +418,8 @@ export const WORLD34_ROOMS = [
       girderBeam(49, 55, 7),
       swingBall(52, 8),
       boltRun(5, 49, 55),
-      roller(57, 60),
-      boltRun(5, 57, 60),
+      snapper(58.5),
+      boltCol(58, 7, 10),
 
       // 4 · SHINE ── what is asleep in the hole wakes up, and is the way over it
       machine('floodlight', 65, [61, 71]),
@@ -476,7 +477,7 @@ export const WORLD34_ROOMS = [
       // 1 · THE BIG CLUNK
       lights({ cut: 15.6, eyes: [27.3] }),
       boltRun(5, 19, 28), boltRun(6, 19, 22),
-      hopper(23, 26),
+      pile(23, 26),
       button(29, [0, 40]),
       belt(32, 37, GROUND - 1, 1),
       boltRun(5, 32, 37), boltRun(6, 32, 37),

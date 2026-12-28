@@ -1,5 +1,23 @@
 # EERI — versions
 
+## v22.1 — The craft box gang
+
+- **Four new kinds of enemies**, in all eighteen levels. They take the place of robots that were there
+  already, so no level is fuller than it was. Each looks different in every world, and none of them
+  comes after him.
+- **The pile**: three of something on each other's heads, with faces. Paint pots, buoys, pumpkins, slices
+  of birch, parcels, tyres. Every landing bounces the top one off, and a throw knocks out the one it
+  hits. When he has gone they climb back up.
+- **The snapper**: a toolbox, a clam, a picnic basket, a mossy stump, a suitcase. Asleep until he comes
+  near, then it rattles, opens wide and snaps shut. Shut, its lid is a springboard up to a row of
+  bolts. Fed with the ball, it munches, burps five bolts and takes a nap.
+- **The cloud**: breathes in, puffs up its cheeks and blows him back. It never hurts, its back is a very
+  soft trampoline, and hit with the ball it whizzes off like a balloon.
+- **The thrower**: a mole, a frog, a scarecrow, a beaver, a moth or a pot of paint pops up behind something and
+  throws. A red and white ring shows where it lands, a second and a half before it does. Two throws
+  back and up goes the white flag, for good.
+- Ade can bounce on all of them as well.
+
 ## v22.0 — The other side
 
 - **Every level has another side.** Once he has been to the end of a level, there is a turntable at the

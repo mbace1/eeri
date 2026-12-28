@@ -27,21 +27,22 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=105';
-import { cart } from './cart-parts.js?v=105';
-import { zip, boltZip } from './zip-parts.js?v=105';
-import { rest } from './rest-parts.js?v=105';
+import { hill, boltHill, indoors } from './land-parts.js?v=106';
+import { cart } from './cart-parts.js?v=106';
+import { zip, boltZip } from './zip-parts.js?v=106';
+import { rest } from './rest-parts.js?v=106';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=105';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=105';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=105';
-import { raise, beam, boltBeam } from './raise-parts.js?v=105';
-import { harbour } from './harbour-parts.js?v=105';
+} from './parts.js?v=106';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=106';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=106';
+import { raise, beam, boltBeam } from './raise-parts.js?v=106';
+import { harbour } from './harbour-parts.js?v=106';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -95,10 +96,10 @@ export const ROOMS = [
       boltRun(5, 32, 37),
       blueprint(7, 34),
 
-      // ── 3 · A CHAIN ── three hoppers a bounce apart
+      // ── 3 · A CHAIN ── three a bounce apart, and the one in the middle is a pile of three (js/foe-parts.js)
       checkpoint(49),
       hopper(51, 53),
-      hopper(55, 57),
+      pile(54, 57),
       hopper(59, 61),
       boltRun(6, 51, 60),
 
@@ -173,7 +174,7 @@ export const ROOMS = [
       boltCol(26, 5, 10),
       boltRun(11, 28, 38),
       golden(12, [39]),
-      hopper(30, 33),
+      pile(30, 33),
       roller(35, 41),
       boltRun(5, 28, 38),
 
@@ -191,9 +192,10 @@ export const ROOMS = [
       dominoes(67, 11),
       boltRun(5, 64, 76),                 // only once the sheet is flat
       boltRun(6, 69, 76),
-      hopper(84, 89),
-      boltArc(5, 83, 88, 2),
-      boltRun(5, 90, 92),
+      // …and a head wind: a cloud that puffs, with a very soft back
+      puffer(89),
+      boltRun(5, 81, 85),
+      boltRun(9, 88, 90), boltRun(10, 89, 89),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(94, 'paint', 1),
@@ -255,8 +257,9 @@ export const ROOMS = [
       boltRun(6, 24, 34),
       pit(36, 38),
       boltArc(5, 35, 39, 2),
-      roller(41, 46),
-      boltRun(5, 41, 46),
+      // a toolbox with teeth. Shut, it is the way up to four bolts
+      snapper(44.5),
+      boltRun(5, 41, 42), boltCol(44, 7, 10),
 
       // ── 3 · THE DECK GOES, AGAIN ── with somebody waiting under it
       ladder(48, 4, 6),
@@ -279,7 +282,7 @@ export const ROOMS = [
       boltRun(6, 69, 75),
 
       brickWall(80, 84, 4),               // four tiles of brick
-      roller(85, 91),
+      thrower(89, 86, 92),
       boltRun(5, 86, 91),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
@@ -336,7 +339,7 @@ export const ROOMS = [
       // ── 2 · IT IS THERE ALREADY ── wading, with a hopper in it, and one
       // short jump over the deep blue
       shallow(28, 33),
-      hopper(29, 33),
+      pile(29, 32),
       boltRun(5, 28, 33),
       pond(37, 38),
       boltArc(5, 36, 39, 2),
@@ -373,7 +376,7 @@ export const ROOMS = [
       // bubble that takes him up to where the good things are, or the path underneath
       mud(160, 164), boltRun(5, 160, 164), sprinkler(167.4),
       carwash(174), boltRun(5, 171, 177),
-      bubble(183, 11.5), boltCol(183, 7, 8), golden(13, [183]), ledge(187, 192, 8), boltRun(10, 187, 192), bucketBot(191),
+      bubble(183, 11.5), boltCol(183, 7, 8), golden(13, [183]), ledge(187, 192, 8), boltRun(10, 187, 192), thrower(189.5, 186, 193),
       millwheel(198.4),
       flagAt(202.5),
 
@@ -425,9 +428,9 @@ export const ROOMS = [
       pond(49, 52),
       boltRun(5, 43, 47),
       boltArc(5, 48, 53, 2),
-      bucketBot(56),
+      snapper(57.5),
       boltRun(5, 54, 60),
-      boltRun(6, 54, 60),
+      boltCol(57, 7, 9), boltRun(10, 56, 59),
 
       checkpoint(60.6),
 
@@ -507,7 +510,7 @@ export const ROOMS = [
       ledge(43, 47, 8),
       boltRun(10, 43, 47),
       golden(12, [45]),
-      hopper(43, 46),
+      pile(43, 46),
       boltRun(5, 43, 46),
       checkpoint(48.5),
 
@@ -544,7 +547,7 @@ export const ROOMS = [
       // Underneath, the plain way: a puddle, and somebody yellow who hoses him down after it
       bubble(168, 10.4, 1.4), boltCol(168, 7, 9), ledge(172, 178, 7), boltRun(9, 172, 173),
       bubble(175.5, 13, 1.2, 8), ledge(180, 184, 10), boltRun(12, 181, 183), golden(14, [184]),
-      mud(173, 178), bucketBot(182), sprinkler(185.5),
+      mud(173, 178), snapper(181.5), sprinkler(185.5),
       millwheel(191.2),
       flagAt(195.2, true),
       exitAt(199, 7),

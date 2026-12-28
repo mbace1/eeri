@@ -2,12 +2,13 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=105';
-import { hill, boltHill } from './land-parts.js?v=105';
-import { rest } from './rest-parts.js?v=105';
-import { cart } from './cart-parts.js?v=105';
-import { zip, boltZip } from './zip-parts.js?v=105';
-import { road, bridge, house } from './site-parts.js?v=105';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=106';
+import { hill, boltHill } from './land-parts.js?v=106';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
+import { rest } from './rest-parts.js?v=106';
+import { cart } from './cart-parts.js?v=106';
+import { zip, boltZip } from './zip-parts.js?v=106';
+import { road, bridge, house } from './site-parts.js?v=106';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -27,13 +28,13 @@ export const WORLD6_ROOMS = [
       // ── 2 · THE ROAD ── fill it at the silo, pour it in the hole, and run through it
       checkpoint(63.5),
       machine('mixer', 68.5, [64.5, 89]),
-      road(79, 91, 97), boltRun(5, 70, 77), boltRun(5, 91, 97), boltRun(6, 91, 97), boltRun(5, 99, 101),
+      road(79, 91, 97), boltRun(5, 70, 77), boltRun(5, 91, 97), boltRun(6, 91, 97), snapper(100.5), boltCol(100, 8, 10),
 
       // ── A BREATH ──
       ...rest(103, 'mixer', 3),
 
       // ── 3 · THE STEEL ── up the ladder, along the belt, and down the wire
-      ladder(130, 4, 9), ledge(131, 135, 9), belt(136, 141, 9, 1), ledge(142, 146, 9), boltCol(130, 5, 8), boltRun(11, 131, 145), robot(133, 142, 'hopper'), blueprint(14, 149), golden(12, [139]),
+      ladder(130, 4, 9), ledge(131, 135, 9), belt(136, 141, 9, 1), ledge(142, 146, 9), boltCol(130, 5, 8), boltRun(11, 131, 145), pile(133, 136), blueprint(14, 149), golden(12, [139]),
       ledge(148, 150, 11), golden(8, [164]),
       zip(150.4, 12, 175, GROUND), boltZip(150.4, 12, 175, GROUND, 155, 171, 2),
       dominoes(158, 7), boltRun(5, 152, 170), boltRun(6, 161, 164),
@@ -54,14 +55,14 @@ export const WORLD6_ROOMS = [
       ground(), startAt(4.5),
 
       // ── 1 · THE FIRST FLOORS ── up the steel and down again
-      hill(...SAND), boltHill(SAND, 7, 11), ledge(13, 16, 5), boltRun(7, 13, 16), ledge(19, 22, 7), boltRun(9, 19, 22), ledge(24, 29, 9), boltRun(11, 24, 29), robot(20, 28, 'skitter'), golden(13, [27]),
+      hill(...SAND), boltHill(SAND, 7, 11), ledge(13, 16, 5), boltRun(7, 13, 16), ledge(19, 22, 7), boltRun(9, 19, 22), ledge(24, 29, 9), boltRun(11, 24, 29), pile(23, 25), golden(13, [27]),
       ledge(31, 34, 7), boltRun(9, 31, 34), boltRun(5, 31, 36), crates(38, 4),
       loose(45, 48, 6), ledge(50, 53, 8), loose(55, 58, 6), boltRun(8, 45, 48), boltRun(10, 50, 53), boltRun(8, 55, 58), robot(46, 56, 'hopper'),
 
       // ── 2 · THE RAVINE ── three girders, and he is over
       checkpoint(62.5),
       machine('cranetruck', 68, [63.5, 78]),
-      bridge(80), boltRun(5, 71, 77), boltRun(5, 81, 93), boltRun(5, 97, 100),
+      bridge(80), boltRun(5, 71, 77), boltRun(5, 81, 93), boltRun(5, 97, 100), thrower(99.5, 96, 102),
 
       // ── A BREATH ──
       ...rest(103, 'forklift', 0),
@@ -87,7 +88,7 @@ export const WORLD6_ROOMS = [
 
       // ── 1 · UP AND ALONG ── steel, a moving belt, boards that give
       boltRun(5, 6, 9), ledge(9, 12, 6), boltRun(8, 9, 12), belt(14, 20, 8, 1), ledge(21, 23, 8), boltRun(10, 14, 23), ledge(25, 28, 10), boltRun(12, 25, 28), golden(14, [27]), loose(30, 34, 8), boltRun(10, 30, 34),
-      robot(15, 24, 'skitter'), boltRun(5, 17, 24), pit(36, 38), crates(41, 4), ledge(45, 48, 6), boltRun(8, 45, 48), ledge(50, 55, 8), boltRun(10, 50, 55), robot(47, 56, 'roller'), loose(57, 59, 6), boltRun(8, 57, 59),
+      puffer(29.4), boltRun(5, 17, 24), pit(36, 38), crates(41, 4), ledge(45, 48, 6), boltRun(8, 45, 48), ledge(50, 55, 8), boltRun(10, 50, 55), robot(47, 56, 'roller'), loose(57, 59, 6), boltRun(8, 57, 59),
 
       // ── 2 · THE HOUSE ── three rooms, and he can run up on to the roof
       checkpoint(61.5),

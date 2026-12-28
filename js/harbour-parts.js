@@ -1,7 +1,7 @@
 // EERI: the harbour at the end of the pipes. Data only: node imports this to prove the rooms
 // (see js/world2-parts.js for what an `event` may carry). What stands in the set is
 // js/harbour-events.js. Nobody can sink: the water lifts whoever is in it, and the boat comes.
-import { GROUND, H } from './parts.js?v=105';
+import { GROUND, H } from './parts.js?v=106';
 
 // A LAKE FROM c0 TO c1, AND A BOAT ON IT. He walks aboard and it goes the way he faces, slowly.
 // Every jump on deck toots the horn, and the horn is what opens the lock at `lock` (somebody with

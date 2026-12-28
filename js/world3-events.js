@@ -7,12 +7,12 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=105';
-import { buildFriend } from './friends.js?v=105';
-import { PAL, mix } from './palette.js?v=105';
-import { craftMat, craftBox, cutMat } from './craft.js?v=105';
-import { piece, leafage } from './farm-cast.js?v=105';
-import { buildLogLorry } from './toys.js?v=105';
+import { LORRY } from './world3-parts.js?v=106';
+import { buildFriend } from './friends.js?v=106';
+import { PAL, mix } from './palette.js?v=106';
+import { craftMat, craftBox, cutMat } from './craft.js?v=106';
+import { piece, leafage } from './farm-cast.js?v=106';
+import { buildLogLorry } from './toys.js?v=106';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

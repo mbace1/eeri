@@ -3,14 +3,15 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=105';
-import { hill, boltHill, indoors } from './land-parts.js?v=105';
-import { cart } from './cart-parts.js?v=105';
-import { rest, athome } from './rest-parts.js?v=105';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=105';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=105';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=105';
-import { hay, swing, well, prop } from './works-parts.js?v=105';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=106';
+import { hill, boltHill, indoors } from './land-parts.js?v=106';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
+import { cart } from './cart-parts.js?v=106';
+import { rest, athome } from './rest-parts.js?v=106';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=106';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=106';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=106';
+import { hay, swing, well, prop } from './works-parts.js?v=106';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -41,7 +42,7 @@ export const WORLD5_ROOMS = [
 
       // ── 3 · THE BALES ── one push
       bales(45, 50, 54, 60),
-      roller(39, 42), boltRun(5, 40, 43), boltRun(6, 53, 61),
+      pile(39, 42), boltRun(5, 40, 43), boltRun(6, 53, 61),
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),
@@ -64,7 +65,7 @@ export const WORLD5_ROOMS = [
 
       // ── 7 · THE MEADOW ── one more bounce, and home over the hills
       sheep(154, 153, 155.5), boltCol(154, 7, 9),
-      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172),
+      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172), thrower(173.4, 170, 174.6),      // somebody has got hold of the eggs
 
       // ── 8 · THE PICNIC ── hay that throws him higher every time, and a tyre over the ditch
       hay(177.5), boltCol(177, 6, 11), golden(12, [177]),
@@ -95,7 +96,7 @@ export const WORLD5_ROOMS = [
       // ── 2 · THE SEESAW ── flour sacks on the far end, and up he goes
       seesaw(24, 32.5, 10),
       ledge(31, 38, 9), boltRun(10, 32, 38), golden(12, [37]),
-      boltRun(5, 29, 39), bucketBot(36, 38),
+      boltRun(5, 29, 39), pile(35, 38),
       hill(...RISE), boltHill(RISE, 42, 57),
 
       // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
@@ -103,13 +104,13 @@ export const WORLD5_ROOMS = [
       prop(61.4, 'signTractor'), machine('combine', 63.5, [60.5, 97]),
       harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
-      boltRun(5, 99, 103), robot(107, 109),
+      boltRun(5, 99, 103), snapper(108.5), boltCol(108, 7, 10),      // somebody left the picnic here
 
       // ── A BREATH ──
       ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162),
+      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 158),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), 
       crates(173, 4), boltRun(5, 170, 172),
 
@@ -156,7 +157,7 @@ export const WORLD5_ROOMS = [
       // ── A BREATH ──
       ...rest(113, 'grandpa', 3),
 
-      bucketBot(133, 135),
+      pile(134, 137),
       // ── 4 · THE OLD BARN ── up over a sheep, and out at the top
       indoors('barn', 139, 156, 14, { way: [GROUND, 10], up: 146.5 }),
       sheep(143, 141.5, 144.5), boltCol(143, 7, 10), ladder(146, 4, 9), ledge(147, 155, 9), boltRun(10, 147, 154), boltRun(5, 147, 154), boltRun(6, 147, 154),
