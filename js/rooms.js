@@ -27,18 +27,19 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=98';
-import { cart } from './cart-parts.js?v=98';
-import { zip, boltZip } from './zip-parts.js?v=98';
-import { rest } from './rest-parts.js?v=98';
+import { hill, boltHill, indoors } from './land-parts.js?v=99';
+import { cart } from './cart-parts.js?v=99';
+import { zip, boltZip } from './zip-parts.js?v=99';
+import { rest } from './rest-parts.js?v=99';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=98';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=98';
+} from './parts.js?v=99';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=99';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=99';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -303,12 +304,11 @@ export const ROOMS = [
   {
     name: 'LEVEL 4 — THE WET TRENCH',
     idea: 'the water comes up',
-    w: 164,
+    w: 208,
     parts: [
       ground(),
       startAt(4.5),
       boltRun(5, 6, 10),
-      boltRun(6, 8, 9),
       shallow(11, 14),
       boltRun(5, 11, 14),
 
@@ -326,10 +326,8 @@ export const ROOMS = [
       shallow(28, 33),
       hopper(29, 33),
       boltRun(5, 28, 33),
-      boltRun(6, 28, 33),
       pond(37, 38),
       boltArc(5, 36, 39, 2),
-      checkpoint(41),
 
       // ── 3 · THE BOAT TRIP ── the same hole, twice as long: the raft comes
       // for him and takes him down it. The bolts overhead are the jumps.
@@ -340,16 +338,15 @@ export const ROOMS = [
       boltRun(7, 50, 51),
       boltRun(7, 55, 56),
       golden(7, [53]),
+      checkpoint(61),
 
       // ── 4 · THE PUMP ── and this one is full: too wide, and no raft. The
       // pump's range stops at the near lip, since its job is the water.
       machine('pump', 67, [62, 79]),
       crates(74, 4),
       boltRun(5, 62, 76),
-      boltRun(6, 66, 73),
       flooded(81, 85),
       boltRun(5, 81, 90),
-      boltRun(6, 86, 89),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(92, 'frog', 1),
@@ -359,14 +356,22 @@ export const ROOMS = [
       hill(...POND_A), boltHill(POND_A, 131, 139),
       pond(142, 144), boltArc(5, 141, 145, 2),
       hill(...POND_B), boltHill(POND_B, 148, 153),
-      golden(10, [152]),
-      flagAt(160.5),
+
+      // ── 6 · BATH TIME ── a puddle nobody walks round, and a wash to run through after it. Then a
+      // bubble that takes him up to where the good things are, or the path underneath
+      mud(160, 164), boltRun(5, 160, 164), sprinkler(167.4),
+      carwash(174), boltRun(5, 171, 177),
+      bubble(183, 11.5), boltCol(183, 7, 8), golden(13, [183]), ledge(187, 192, 8), boltRun(10, 187, 192), bucketBot(191),
+      millwheel(198.4),
+      flagAt(202.5),
 
       shot(8, 28, { z: 34, y: 2.6, lead: 2.4 }),
       shot(28, 42, { z: 37, y: 3.0 }),
       shot(42, 62, { z: 38, y: 2.6, lead: 3.2 }),
       shot(62, 96, { z: 42, y: 3.5, lead: 2.0 }),
-      shot(126, 164, { z: 39, y: 3.2, lead: 4, minW: 13 }),
+      shot(126, 158, { z: 39, y: 3.2, lead: 4, minW: 13 }),
+      shot(158, 179, { z: 37, y: 3.2, lead: 3.4, minW: 12 }),
+      shot(179, 208, { z: 41, y: 4.2, lead: 3, minW: 13 }),
     ],
   },
 
@@ -459,12 +464,11 @@ export const ROOMS = [
   {
     name: 'LEVEL 6 — THE PUMPHOUSE',
     idea: 'the whole river',
-    w: 181,
+    w: 202,
     parts: [
       ground(),
       startAt(4.5),
       boltRun(5, 6, 13),
-      boltRun(6, 6, 13),
 
       // ── 1 · OVER ── a pipe to a deck, or the jump underneath it
       pipe({ c: 14, cy: GROUND }, { c: 22, cy: 8 }),
@@ -517,17 +521,25 @@ export const ROOMS = [
       tarp(141, 143, GROUND - 1), boltCol(142, 6, 8),
       girderBeam(145, 152, 8), boltRun(10, 146, 151),
       bucketBot(148, 151), crates(146.2, 4),
-      golden(11, [151]),
       hill(...SAND_B), boltHill(SAND_B, 156, 158),
-      flagAt(165, true),
-      exitAt(169.5, 7),
+
+      // ── 6 · TWO BUBBLES ── one takes him up to where the next one is, and that one to the star.
+      // Underneath, the plain way: a puddle, and somebody yellow who hoses him down after it
+      bubble(168, 10.4, 1.4), boltCol(168, 7, 9), ledge(172, 178, 7), boltRun(9, 172, 173),
+      bubble(175.5, 13, 1.2, 8), ledge(180, 184, 10), boltRun(12, 181, 183), golden(14, [184]),
+      mud(173, 178), bucketBot(182), sprinkler(185.5),
+      millwheel(191.2),
+      flagAt(195.2, true),
+      exitAt(199, 7),
 
       shot(10, 28, { z: 39, y: 3.4 }),
       shot(28, 46, { z: 39, y: 4.0, lead: 2.2 }),
       shot(46, 62, { z: 43, y: 3.8, lead: 3.4 }),
       shot(62, 96, { z: 40, y: 3.4, lead: 3.4 }),
       shot(126, 154, { z: 41, y: 3.8, lead: 3, minW: 12 }),
-      shot(154, 173, { z: 39, y: 3.4, lead: 4, minW: 13 }),
+      shot(154, 165, { z: 39, y: 3.4, lead: 4, minW: 13 }),
+      shot(165, 186, { z: 43, y: 5.2, lead: 2.6, minW: 13 }),
+      shot(186, 202, { z: 40, y: 3.6, lead: 3, minW: 13 }),
     ],
   },
 ];

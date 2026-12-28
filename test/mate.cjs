@@ -64,7 +64,7 @@ const G = {
     ok('on the train map both faces ride the engine', r.n === 2 && r.pic && r.w.every((w) => w > 15), r);
   },
   async rides(open) {
-    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
+    for (const [room, kind] of [[0, 'Cart'], [6, 'Moose'], [14, 'Horse'], [2, 'Zip'], [13, 'Balloon'], [3, 'Bubble']].filter(([, k]) => !process.env.RIDE || process.env.RIDE === k)) {
       const p = await open(room);
       const r = await p.evaluate((kind) => {
         D().robotsLive().length = 0;      // nobody who bumps him off the spot he is put down on

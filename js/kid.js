@@ -9,11 +9,12 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=98';
+import { PAL } from './palette.js?v=99';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=98';
-import { Actor } from './acting.js?v=98';
+import { outlineShell, rimLight } from './craft.js?v=99';
+import { muddy } from './mud.js?v=99';
+import { Actor } from './acting.js?v=99';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -155,7 +156,7 @@ export class Kid {
 
     if (asset.skinned && Actor.fits(asset.root)) {
       this.actor = new Actor(asset.root, matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-      asset.root.rotation.y = SKIN_YAW;
+      asset.root.rotation.y = SKIN_YAW; this.mud = muddy(asset.root);
     }
     // remember rest offsets so a GLB with its own base positions poses right
     this.baseBodyY = this.n.body ? this.n.body.position.y : 0;
@@ -419,6 +420,7 @@ export class Player {
     this.landVy = 0;
     this.justBounced = false;
     this.mercyT = Math.max(0, this.mercyT - dt);
+    if (this.mud > 0) { this.dried = (this.dried || 0) + dt; if (this.dried > 16) this.mud = Math.max(0, this.mud - dt * 0.04); }      // mud dries, and falls off
     const wasGrounded = this.grounded;
     const preLandVy = this.vy;
     const ax = this.ax = input.axis();
@@ -673,7 +675,7 @@ export class Player {
     const wantZ = this.climbing ? 0.82 : (this.z0 || 0);
     this.visZ = (this.visZ ?? 0) + (wantZ - (this.visZ ?? 0)) * 0.35;
     k.group.position.set(this.x, this.y, this.visZ);
-    k.group.rotation.z = 0;
+    k.group.rotation.z = 0; if (k.mud) k.mud.value = this.mud || 0;
     // mercy flicker — the one place the kid is allowed to disappear
     k.group.visible = this.mercyT <= 0 || this.calm || Math.floor(this.mercyT * 18) % 2 === 0;
     const speed = Math.abs(this.vx), A = k.actor;

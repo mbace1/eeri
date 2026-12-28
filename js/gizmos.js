@@ -13,8 +13,8 @@
 //   waves ............... wet: teal you wade, blue you do not
 //   the ✦ from the counter, in gold: that is one of the three
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=98';
-import { craftMat, craftBox } from './craft.js?v=98';
+import { PAL, mix } from './palette.js?v=99';
+import { craftMat, craftBox } from './craft.js?v=99';
 
 export const LADDER = '#ffd23c', LADDER_RUNG = '#fff3d0';
 

@@ -1,5 +1,20 @@
 # EERI — versions
 
+## v21.0 — Bath time in the Pipes
+
+- **Mud.** He runs through it and he is muddy to the knees. He jumps in it and all of him is. It
+  dries off by itself in the end. It never slows him down.
+- **A car wash.** In at one side, out at the other: brushes spin, foam runs, and he comes out clean
+  with a hat of foam. Half way in is half clean. Ade gets a hat too.
+- **Soap bubbles.** He steps into one and it carries him up. Left and right steer it, a jump pops
+  it and throws him on up. In the last Pipes level one bubble takes him to the next, and that one
+  takes him to a star.
+- **A yellow sprinkler with a face** waters the flowers, and they come up while he watches.
+- **A mill wheel** turns behind the path, under a wooden water chute.
+- The first and the last level of the Pipes are longer.
+- **The level maker has a water shelf.** Four new cards: mud, car wash, bubble, two bubbles. The
+  geyser, the raft, the puddle, the ponds, the pump and the washer have moved in with them.
+
 ## v20.9 — Ade's own things, and home by hot-air balloon
 
 - **Ade has a balloon of her own.** Purple, coral and cream, with a green basket to stand in. Her

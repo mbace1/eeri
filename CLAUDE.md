@@ -230,6 +230,7 @@ NODE_PATH=$(npm root -g) node test/clockout.cjs     # a WORLD plays to clock-out
 NODE_PATH=$(npm root -g) node test/distance.cjs     # ten sheets in every world, each at its own pace
 NODE_PATH=$(npm root -g) node test/life.cjs         # small animals, the farm's five workers, the six gates
 NODE_PATH=$(npm root -g) node test/farm-toys.cjs    # hay, the tyre swing, the well, the sawmill, the seesaw, the hay lift, the hot-air balloon (hay|swing|well|mill|seesaw|lift|balloon)
+NODE_PATH=$(npm root -g) node test/bath.cjs         # the Pipes: mud, the car wash, the soap bubble, the sprinkler and the mill (mud|bubble|scenery)
 ```
 
 `playthrough.cjs` and `clockout.cjs` ask different questions and neither

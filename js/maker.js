@@ -8,14 +8,14 @@
 // Everything is a tap. Nothing is dragged into place, nothing needs reading,
 // nothing asks "are you sure": the arrow in the corner takes back the last
 // thing, as many times as he likes.
-import { t } from './lang.js?v=98';
-import { LINE } from './levelid.js?v=98';
-import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=98';
+import { t } from './lang.js?v=99';
+import { LINE } from './levelid.js?v=99';
+import { BAYS, EXTRA_AT, PIECES, RULES, SHELVES, pieceIn, ruleIn, worldIn, WORLD_KEYS } from './ownroom.js?v=99';
 
-const CARDS = new URL('../assets/2d/maker_cards_v7.webp', import.meta.url).href;
+const CARDS = new URL('../assets/2d/maker_cards_v8.webp', import.meta.url).href;
 const COLS = 6, ROWS = 10;
-// where each card's picture is on the sheet: the first thirty-six, then the newer ones
-const SHEET = [...SHELVES[0], ...SHELVES[1], ...SHELVES[3], ...SHELVES[2], ...SHELVES[4]];
+// where each card's picture is on the sheet, in the order they were taken
+const SHEET = [...'y8pq4rstuvwxlm7nz0hi65jkbc9d1e32gfaoABCDEFGHIJKLMNOPQRSTUVWX'];
 const MAGIC = SHELVES.length;                   // …and a shelf after the last one: the rule for the whole site
 const SKY = { groundworks: '#7cc8f0', pipeworks: '#5f8fae', grove: '#5fa35a', nightshift: '#1a2448', farm: '#ffd977', yard: '#8fd0f2' };
 
@@ -97,6 +97,7 @@ Object.assign(ICON, {
   s2: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 21C5 21 5 13.500 9 13.500S15 21 22.500 21z" fill="#6cbf4b" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M12.500 12.500V21h8.500v-8.500" fill="#fff6e0" stroke="#14100c" stroke-width="1.600"/><path d="M10.500 13l6.250-8L23 13z" fill="#d8402f" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M15.300 21v-4.500h3V21" fill="#8a5a2b" stroke="#14100c" stroke-width="1.400"/></svg>',
   s3: '<svg viewBox="0 0 24 24" fill="none" stroke="#14100c" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M7 2.500v19M17 2.500v19M7 7h10M7 12h10M7 17h10"/></svg>',
   s4: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10.500L6 5.500l6-3 6 3 3 5V21z" fill="#d8402f" stroke="#14100c" stroke-width="1.600" stroke-linejoin="round"/><path d="M7.500 21v-8.500h9V21M7.500 12.500l9 8.500M16.500 12.500l-9 8.500" fill="#fff6e0" stroke="#14100c" stroke-width="1.500" stroke-linejoin="round"/></svg>',
+  s5: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2.500C10 2.500 3 10.500 3 15.200A7 7 0 0 0 17 15.200C17 10.500 10 2.500 10 2.500z" fill="#3fa9e0" stroke="#14100c" stroke-width="1.700" stroke-linejoin="round"/><path d="M6.300 15.500a3.700 3.700 0 0 0 3 3.500" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/><circle cx="19" cy="7" r="3.200" fill="#dff4ff" stroke="#14100c" stroke-width="1.500"/></svg>',
   magic: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 20.500l9-9" stroke="#14100c" stroke-width="4.600" stroke-linecap="round"/><path d="M3.500 20.500l9-9" stroke="#8a5cc8" stroke-width="2" stroke-linecap="round"/><path d="M15.500 2l1.700 4.300 4.600.300-3.500 3 1.100 4.500-3.900-2.500-3.900 2.500 1.100-4.500-3.500-3 4.600-.300z" fill="#ffd766" stroke="#14100c" stroke-width="1.500" stroke-linejoin="round"/></svg>',
   m: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 2.500A10 10 0 1 0 21.500 16 8.500 8.500 0 0 1 16 2.500z" fill="#ffd766" stroke="#14100c" stroke-width="1.700" stroke-linejoin="round"/></svg>',
   s: '<svg viewBox="0 0 24 24" fill="none" stroke="#2f7fb5" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.300 7l17.400 10M20.700 7 3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3"/></svg>',

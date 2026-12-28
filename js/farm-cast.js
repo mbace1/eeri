@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=98';
+import { cutMat, craftMat } from './craft.js?v=99';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -37,7 +37,9 @@ const ROOMS = { depotBucket: [961, 287, 164, 206], depotCart: [674, 717, 224, 12
 // the seesaw, the hay lift and the balloon, off art-src/tools/build-fair.py; what is Ade's, off build-ade-things.py
 const FAIR = { bag: [8, 705, 128, 148], barrel: [402, 8, 322, 322], beam: [8, 966, 255, 64], cord: [271, 966, 245, 19], deck: [144, 705, 460, 142], envelope: [8, 8, 386, 413], flame: [851, 429, 127, 153], plank: [8, 861, 869, 97], pulley: [400, 429, 232, 232], rope: [640, 429, 33, 230], sack: [681, 429, 162, 200], sacks: [8, 429, 384, 268], wicker: [612, 705, 271, 122] };
 export const HERS = { adeBalloon: [8, 8, 466, 702], adeBasket: [288, 718, 233, 158], badgeAde: [8, 718, 272, 268], badgeEeri: [482, 8, 268, 288] };
-const SHEET = { fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+// the car wash, the sprinkler and the waterwheel, off build-bath.py
+const BATH = { brush: [8, 8, 215, 406], buckets: [1518, 8, 261, 302], chute: [1211, 422, 533, 198], coil: [993, 422, 210, 200], curtain: [8, 422, 367, 274], fan: [8, 704, 316, 196], foam: [796, 704, 804, 125], frame: [625, 8, 407, 339], friend: [771, 422, 214, 200], grate: [8, 908, 445, 86], hose: [697, 908, 306, 57], roller: [332, 704, 456, 176], spin: [461, 908, 228, 86], splash: [383, 422, 380, 249], stand: [1040, 8, 470, 307], wheel: [231, 8, 386, 393] };
+const SHEET = { bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** a part of a picture under a name of its own: [from the left, from the top, wide, tall] in its own pixels */
 export const part = (sheet, name, as, [x, y, w, h]) => { const T = SHEET[sheet][0], q = T[name]; T[as] ??= [q[0] + x, q[1] + y, w, h]; return as; };
