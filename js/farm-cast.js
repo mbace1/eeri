@@ -34,6 +34,20 @@ const WORKS = { apples0: [865, 792, 229, 211], apples1: [1102, 792, 231, 209], b
 const ROOMS = { depotBucket: [961, 287, 164, 206], depotCart: [674, 717, 224, 120], depotGifts: [1822, 287, 162, 193], depotLamp: [1624, 287, 190, 199], depotNap: [176, 521, 230, 186], depotTape: [8, 717, 197, 157], depotTrolley: [1450, 8, 158, 230], houseLamp: [1292, 287, 158, 201], housePaint: [8, 8, 137, 271], housePlant: [1864, 8, 158, 226], houseRobot: [153, 8, 187, 271], houseRug: [213, 717, 247, 128], houseSofa: [1491, 521, 258, 169], houseToolbox: [1757, 521, 186, 163], millBench: [1075, 521, 233, 173], millBroom: [1279, 8, 163, 234], millDust: [906, 717, 195, 118], millLamp: [8, 521, 160, 188], millPencil: [498, 287, 89, 224], millPlanks: [1109, 717, 188, 111], millRollers: [468, 717, 198, 128], owlBody: [8, 287, 237, 226], owlFeet: [1774, 717, 154, 53], owlHead: [253, 287, 237, 225], owlSpecs: [1535, 717, 231, 96], owlWingL: [1458, 287, 158, 200], owlWingR: [1133, 287, 151, 204], owlWink: [1616, 8, 240, 227], stationFish: [840, 521, 227, 177], stationGauge: [414, 521, 181, 185], stationLamp: [781, 287, 172, 211], stationPipe: [1305, 717, 222, 102], stationPump: [663, 8, 172, 243], stationWheel: [1316, 521, 167, 171], treeBed: [603, 521, 229, 182], treeBooks: [1065, 8, 206, 235], treeClock: [348, 8, 143, 269], treeLantern: [595, 287, 178, 215], treeStove: [499, 8, 156, 261], treeTable: [843, 8, 214, 241] };
 const SHEET = { rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
+/** how wide a piece is at this height */
+export const wideOf = (sheet, n, h) => { const [, , a, b] = SHEET[sheet][0][n]; return h * a / b; };
+/** A lamp on a bracket is two things: what is screwed to the wall, and what swings from it.
+ *  [the lamp's rectangle in the picture, where its ring is, how wide and how far down the plate goes] */
+const HINGE = { treeLantern: [60, 96, 178, 215, 125, 33, 124], depotLamp: [34, 86, 190, 199, 111, 33, 124], lantern: [28, 63, 119, 179, 75, 27, 90] };
+/** …as [everything, the part that swings], hung from the middle of its top */
+export function hinged(sheet, name, h) {
+  const q = HINGE[name]; if (!q) { const o = piece(sheet, name, 0, 0.5, 0, h); return [o, o]; }
+  const T = SHEET[sheet][0], [x, y, w, H] = T[name], [x0, y0, x1, y1, ring, foot, end] = q, u = h / H, g = new THREE.Group();
+  T[`${name}Arm`] ??= [x, y, w, y0]; T[`${name}Foot`] ??= [x, y + y0, foot, end - y0]; T[`${name}Lamp`] ??= [x + x0, y + y0, x1 - x0, y1 - y0];
+  g.add(piece(sheet, `${name}Arm`, w * u, 0.5, 0)); const f = piece(sheet, `${name}Foot`, foot * u, 0, 0); f.position.set(-w * u / 2, -y0 * u, 0); g.add(f);
+  const l = piece(sheet, `${name}Lamp`, (x1 - x0) * u, (ring - x0) / (x1 - x0), 0); l.position.set((ring - w / 2) * u, -y0 * u, 0.01); g.add(l); return [g, l];
+}
+
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
   const [T, W, H] = SHEET[sheet], [x, y, a, b] = T[name]; h = h || w * b / a; w = w || h * a / b;

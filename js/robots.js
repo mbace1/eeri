@@ -405,7 +405,7 @@ export class Robot {
       this.eye.material.color.set(this.state === 'crouch'
         ? mix(PAL.HAZARD, '#ffffff', reduced ? 0.7 : (Math.sin(this.t * 26) * 0.5 + 0.5))
         : PAL.HAZARD);
-      this.shadow.position.set(this.x, floor + 0.02, 0);
+      this.shadow.position.set(this.x, floor + 0.04, 0);
       return;
     }
 
@@ -449,7 +449,7 @@ export class Robot {
           this.legs[i].position.y = 0.09 + Math.sin(this.t * 18 + i * Math.PI) * 0.04;
         }
       }
-      this.shadow.position.set(this.x, this.y + 0.02, 0);
+      this.shadow.position.set(this.x, this.y + 0.04, 0);
       return;
     }
 
@@ -489,7 +489,7 @@ export class Robot {
         this.legs[i].position.y = 0.12 + Math.sin(this.t * 14 + i * 1.6) * 0.03;
       }
     }
-    this.shadow.position.set(this.x, this.y + 0.02, 0);
+    this.shadow.position.set(this.x, this.y + 0.04, 0);
   }
 
   // For the skitter only the LUNGE hurts — one patrolling about is scenery

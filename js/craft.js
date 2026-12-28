@@ -193,7 +193,7 @@ export function cutMat(name, opts = {}) {
     side: THREE.DoubleSide, ...opts,
   });
   getTexture(name).then((tex) => {
-    if (!tex) { m.visible = false; return; }  // no file: draw nothing, not a white slab
+    if (!tex) { for (const o of [m, ...(m.__copies || [])]) o.visible = false; return; }  // no file: draw nothing, not a white slab
     for (const o of [m, ...(m.__copies || [])]) { o.map = tex; if (opts.emissive) o.emissiveMap = tex; o.visible = true; o.needsUpdate = true; }
   });
   m.__copies = []; return m;

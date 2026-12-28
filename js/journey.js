@@ -128,7 +128,7 @@ class Journey {
       for (const [n, w, px, py, z] of load) { const swings = n === 'lamp', o = stand(cut2, WAGON, n, w, swings ? 1 : n === 'valve' ? 0.5 : 0); o.position.set(px, py + (swings ? 0.9 : 0), z); body.add(o); if (n === 'valve') this.spin.push(o); if (swings) this.sway.push(o); }
       return body;
     };
-    const [name, wide, load] = LOAD[from]; car(-4.55, name, wide, load); const open = name === 'flat' ? 'tub' : 'flat', seats = new THREE.Group(); seats.position.set(0, 0.85, -0.2); car(-4.55 - HOOKS + 0.35, open, 0.2, []).add(seats);
+    const [name, wide, load] = LOAD[from]; const first = -3.75; car(first, name, wide, load); const open = name === 'flat' ? 'tub' : 'flat', seats = new THREE.Group(); seats.position.set(0, 0.85, -0.2); car(first - HOOKS + 0.35, open, 0.2, []).add(seats);
     OF[from].folk.forEach((who, k) => {
       const p = new FolkPuppet(who, 1.35); for (const n of Object.keys(p.many)) if (p.many[n].length > 1) p.look(n, 0);
       p.g.position.set(k ? 1.55 : -1.55, 0, 0); seats.add(p.g); this.riders.push({ p, x: p.g.position.x, k });
@@ -153,8 +153,8 @@ class Journey {
       if (!t) return; const R = LAYER_RECTS[name], one = (R.x1 - R.x0) / t.length, h = R.y1 - R.y0, [rich, , dye] = (COLOUR[w] || COLOUR.groundworks)[name]; this.textures.push(...t);
       const list = side < 0 ? [...t].reverse() : t;                       // the join is the old one's last sheet and the new one's first
       list.slice(0, 2).forEach((tex, k) => {
-        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: Array.isArray(dye) ? new THREE.Color(...dye) : dye || '#ffffff' }); this.shut.push(mat);
-        mat.onBeforeCompile = (sh) => { sh.uniforms.uRich = { value: rich }; sh.fragmentShader = `uniform float uRich;\n${sh.fragmentShader}`.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, uRich ) );'); }; mat.customProgramCacheKey = () => 'journey-rich';
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, color: '#ffffff' }); this.shut.push(mat);
+        mat.onBeforeCompile = (sh) => { sh.uniforms.uRich = { value: rich }; sh.uniforms.uDye = { value: Array.isArray(dye) ? new THREE.Color(...dye) : new THREE.Color(dye || '#ffffff') }; sh.fragmentShader = `uniform float uRich; uniform vec3 uDye;\n${sh.fragmentShader}`.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = max( vec3( 0.0 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) ), diffuseColor.rgb, uRich ) ) * uDye;'); }; mat.customProgramCacheKey = () => 'journey-rich';
         const m = new THREE.Mesh(new THREE.PlaneGeometry(one, h), mat); m.position.set(JOIN + side * (k + 0.5) * one, R.y0 + h / 2, z); m.renderOrder = z; this.land.add(m);
       });
     }));

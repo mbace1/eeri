@@ -700,7 +700,7 @@ export class Player {
     const z = this.size || 1;
     k.group.scale.set((1 - q * 0.5) * z, (1 + q) * z, (1 - q * 0.5) * z);
     const gy = this.level.groundTop(this.x, this.y + 0.1);
-    k.shadow.position.set(this.x, gy + 0.02, this.z0 || 0);
+    k.shadow.position.set(this.x, gy + 0.04, this.z0 || 0);
     const drop = Math.max(0, this.y - gy);
     k.shadow.scale.setScalar(Math.max(0.35, 1 - drop * 0.12) * z);
     k.shadow.material.opacity = Math.max(0.08, 0.28 - drop * 0.03);

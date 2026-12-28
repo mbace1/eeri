@@ -6,7 +6,7 @@ import { carpenter } from './carpenter.js?v=96';
 import { grassOver, grassTop } from './paper.js?v=96';
 import { groundPalette } from './ground.js?v=96';
 import { sheet, printOn, hang } from './crust.js?v=96';
-import { piece, leafage } from './farm-cast.js?v=96';
+import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=96';
 import { arrowCard } from './gizmos.js?v=96';
 import { rise, DOOR } from './land-parts.js?v=96';
 import { GROUND, H } from './parts.js?v=96';
@@ -121,9 +121,15 @@ const floorOf = (g, x0, x1, c) => {
 };
 const furnish = (g, s, K, wall, list, up = []) => {
   papered(g, wall, GROUND, s.top, s, K.bark); K.loose = K.loose || [];
+  // nothing stands in anything else, in an upper floor, on a belt or on the springs: it moves along
+  // a little, and where there is no room for it, it is left out (a house from the table is 7 wide)
+  const taken = K.taken = s.taken || [], over = (p, q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 0.15 && Math.min(p[3], q[3]) - Math.max(p[2], q[2]) > 0.05;
+  const fits = (b, low) => { if (b[0] < s.a + 0.9 || b[1] > s.b - 0.8 || taken.some((q) => over(b, q))) return false; for (let c = Math.floor(b[0] + 0.1); c <= b[1] - 0.1; c++) { if (low && s.moves(c)) return false; for (let y = Math.floor(b[2] + 0.1); y <= b[3] - 0.1; y++) if (s.solid(c, y)) return false; } return true; };
   const at = (u) => s.a + 1.4 + (s.b - s.a - 2.8) * u, put = ([n, h, u, dy = 0, how = '', sheet = 'rooms'], y, k) => {
-    const x = at(u), sway = how === 'sway', o = piece(sheet, n, 0, 0.5, sway ? 0 : 1, h); if (y + dy + (sway ? 0 : h) > s.top + 0.05) return;
-    o.position.set(x, y + dy, -0.8 + (k % 5) * 0.012); g.add(o); if (how) K.loose.push({ g: o, x, y: y + dy, a: 0, s: k % 2 ? 1 : -1, t: -1, how, floor: y });
+    const sway = how === 'sway', [o, part] = sway ? hinged(sheet, n, h) : [piece(sheet, n, 0, 0.5, 1, h)], w = wideOf(sheet, n, h), y0 = y + dy - (sway ? h : 0); if (y0 + h > s.top + 0.05) return;
+    const move = [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].find((d) => fits([at(u) + d - w / 2, at(u) + d + w / 2, y0, y0 + h], y0 <= GROUND + 0.1)); if (move === undefined) return;
+    const x = at(u) + move; taken.push([x - w / 2, x + w / 2, y0, y0 + h]);
+    o.position.set(x, y + dy, -0.8 + (k % 5) * 0.012); g.add(o); if (how) K.loose.push({ g: part || o, x, y: y + dy, a: 0, s: k % 2 ? 1 : -1, t: -1, how, floor: y });
   };
   list.forEach((q, k) => put(q, q[4] === 'sway' && q[3] < 0 ? s.top : GROUND, k));
   up.forEach((q, k) => { const x = at(q[2]), y = [x - 0.6, x, x + 0.6].map((v) => s.floor(v)); if (y.every((v) => v === y[0]) && y[0] > GROUND + 2) put(q, y[0], k + 2); });
@@ -174,7 +180,7 @@ const KIND = {
       C.piece('gable', 7.4, m, s.top + 2.9, 1.42);
     },
     inside(C, g, s) {
-      furnish(g, s, this, 'wall_barn', [['trough', 1.5, 0.16, 0, '', 'farm_cast3'], ['collar', 1.6, 0.3, 4.2, 'sway', 'farm_cast3'], ['bales', 2.1, 0.46, 0, '', 'farm_cast3'], ['swallow', 1.4, 0.42, 5.4, '', 'farm_cast3'], ['fork', 2.1, 0.66, 0, '', 'farm_cast3'], ['rope', 1.5, 0.74, 4.1, 'sway', 'farm_cast3'], ['bales', 1.9, 0.88, 0, '', 'farm_cast3'], ['lantern', 1.7, 0.22, 7.2, 'sway', 'farm_cast3'], ['lantern', 1.7, 0.64, 7.2, 'sway', 'farm_cast3']]);
+      furnish(g, s, this, 'wall_barn', [['trough', 1.5, 0.16, 0, '', 'farm_cast3'], ['collar', 1.6, 0.3, 4.2, 'sway', 'farm_cast3'], ['bales', 2.1, 0.46, 0, '', 'farm_cast3'], ['swallow', 1.4, 0.36, 5.4, '', 'farm_cast3'], ['fork', 2.1, 0.66, 0, '', 'farm_cast3'], ['rope', 1.5, 0.74, 4.1, 'sway', 'farm_cast3'], ['bales', 1.9, 0.88, 0, '', 'farm_cast3'], ['lantern', 1.7, 0.22, 7.2, 'sway', 'farm_cast3'], ['lantern', 1.7, 0.64, 7.8, 'sway', 'farm_cast3']]);
       const straw = ['#f1c75c', '#dba63a', '#e8b64a'];
       for (let x = s.a + 1.2, k = 0; x < s.b - 1; x += 0.34, k++) C.beam(x, GROUND + 0.06, x + 0.7, GROUND + 0.1 + (k * 7 % 5) * 0.05, { t: 0.09, d: 0.05, z: -0.4 + (k % 4) * 0.12, c: straw[k % 3] });
     },
@@ -208,7 +214,8 @@ const KIND = {
       for (const [n, x, yy, r] of [['oakTop', -0.47, -0.9, 0.44], ['oakTop', 0.47, -0.95, 0.4]]) { const o = piece('trees', n, w * r, 0.5, 0.5); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); g.add(o); }
     },
     inside(g, s) {
-      furnish(g, s, this, 'wall_tree', [['treeClock', 2.5, 0.26], ['treeStove', 2.6, 0.42], ['treeTable', 1.9, 0.62], ['treeBooks', 2.4, 0.86], ['treeLantern', 1.7, 0.36, 5.2, 'sway'], ['treeLantern', 1.7, 0.66, 8.4, 'sway']],
+      s.taken = [[s.a + 1.4 + (s.b - s.a - 2.8) * 0.74 - 0.6, s.a + 1.4 + (s.b - s.a - 2.8) * 0.74 + 0.6, GROUND, GROUND + 2]];                          // the owl's own spot
+      furnish(g, s, this, 'wall_tree', [['treeClock', 2.5, 0.33], ['treeStove', 2.6, 0.46], ['treeTable', 1.9, 0.62], ['treeBooks', 2.4, 0.86], ['treeLantern', 1.7, 0.29, 5.2, 'sway'], ['treeLantern', 1.7, 0.66, 8.4, 'sway']],
         [['treeBed', 1.6, 0.5], ['treeBooks', 2, 0.64]]);
       // an owl at home, in its reading glasses. It looks at whoever is there
       const o = new THREE.Group(), put = (n, w, x, y, z, px = 0.5, py = 0.5, to = o) => { const q = piece('rooms', n, w, px, py); q.position.set(x, y, z); to.add(q); return q; };
@@ -238,7 +245,7 @@ const KIND = {
       C.roof(s.a, s.b, s.top + 0.9, { tex: 'millroof', c: '#ffffff', rise: 3, rows: 1, trim: this.trim });
     },
     inside(C, g, s) {
-      furnish(g, s, this, 'wall_mill', [['millRollers', 1.35, 0.1], ['millPlanks', 1.1, 0.52], ['millDust', 1.05, 0.42, 0, 'hop'], ['millBench', 1.55, 0.82], ['millPencil', 1.7, 0.94, 1.9], ['millBroom', 1.9, 0.68], ['millLamp', 1.7, 0.2, -0.05, 'sway'], ['millLamp', 1.7, 0.5, -0.05, 'sway'], ['millLamp', 1.7, 0.86, -0.05, 'sway']],
+      furnish(g, s, this, 'wall_mill', [['millRollers', 1.35, 0.1], ['millPlanks', 1.1, 0.572], ['millDust', 1.05, 0.475, 0, 'hop'], ['millBench', 1.55, 0.82], ['millPencil', 1.7, 0.94, 1.9], ['millBroom', 1.9, 0.68], ['millLamp', 1.7, 0.2, -0.05, 'sway'], ['millLamp', 1.7, 0.5, -0.05, 'sway'], ['millLamp', 1.7, 0.86, -0.05, 'sway']],
         [['millPlanks', 1, 0.78], ['millPencil', 1.6, 0.93, 0.8]]);
     },
   },
@@ -292,7 +299,7 @@ export function blade(g, r, teeth = 18) {
 
 export class Indoors {
   constructor(scene, level, def) {
-    this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way, floor: (x) => level.groundTop(x, top - 0.4) }, C = carpenter(), tex = K.tex;
+    this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way, floor: (x) => level.groundTop(x, top - 0.4), solid: (c, cy) => level.solidCell(c, cy), moves: (c) => /[CcT]/.test(level.map[H - GROUND]?.[c] || '') }, C = carpenter(), tex = K.tex;
     const g = this.group = new THREE.Group(); g.name = 'indoors'; scene.add(g);
     const w = s.b - s.a, h = top - GROUND, m = (s.a + s.b) / 2;
     add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'felt' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);

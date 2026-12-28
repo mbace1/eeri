@@ -1261,7 +1261,10 @@ async function boot() {
 
   // THE TRAIN to the next world: the room is built already, and nobody has seen it yet
   let journey = null;
+  // the curtain waits for the menu: nobody leaves while it is open
+  const later = (fn, ms) => { curtain = setTimeout(() => (menuOpen() || padCardOpen() ? later(fn, 300) : fn()), ms); };
   async function ride(from, to) {
+    if (menuOpen()) closeMenu();
     journey = await buildJourney(from, to, kid, REDUCED, BUILT.filter((w) => PLAY.some((i) => worldOf(i) === w) && PLAY.every((i) => worldOf(i) !== w || save.level(i).done)), here && A ? A.kid : null); journey.frame(camera.aspect);
     const there = new Promise((res) => { journey.there = res; });
     await veil(false); await there; await veil(true);
@@ -1333,7 +1336,7 @@ async function boot() {
     if (!making) cam.setSite(site.def);
     cam.cut(making ? bayMid(bay) : player.x, player.y + 3);
     if (train && was !== world) await ride(was, world);
-    magic.fold();
+    magic.fold(); player.updateVisual();          // he stands where he is going to stand before anybody sees him
     // …and the lights come up on the room already built and already framed.
     // `transitioning` is only cleared after that, because it is what the
     // flag, the pause menu and the gate all read to mean "the room change
@@ -2252,8 +2255,8 @@ async function boot() {
       // seconds rather than 2.6 — there is something to look at now.
       if (nextOf(siteIndex) !== undefined) {
         runBolts += collected;
-        curtain = setTimeout(() => goSite(nextOf(siteIndex), true), 4000);
-      } else curtain = setTimeout(() => finale(done), 4000);
+        later(() => goSite(nextOf(siteIndex), true), 4000);
+      } else later(() => finale(done), 4000);
     }
 
     // the hazard: wakes on whoever is near, and takes the ride, not the run
