@@ -97,12 +97,12 @@ export const WORLD34_ROOMS = [
       timber(40, 47, 7.5),
       boltRun(5, 36, 50), boltRun(6, 38, 48),
       golden(7, [44]),
-      checkpoint(51),
-      roller(52, 56),
+      checkpoint(55),
+      roller(52, 54),
 
       // 3 · THE FELLER ── boxes to drive through, and then trees to cut
       machine('skidder', 61, [58, 80]),
-      crates(65.5, 3),
+      crates(67.5, 3),
       boltRun(5, 55, 62), boltRun(6, 60, 66),
       stand(70, 74, 78),
       boltRun(5, 71, 73), boltRun(5, 75, 75),
@@ -248,7 +248,7 @@ export const WORLD34_ROOMS = [
       // 5 · THE LOG LORRY ── the trees that came down go on it, somebody drives,
       // and he rides the logs to the mill (owner, 2026-12-27: "the truck should be
       // bringing logs to the saw mill")
-      crates(92, 4),
+      crates(96.5, 3),
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(98, 'hedgehog', 3), fox(100.5, 109.6, 121),
 
@@ -262,7 +262,7 @@ export const WORLD34_ROOMS = [
       chips(168.5, 9), girderBeam(170, 176, 8), boltRun(10, 171, 175),
       robot(171, 175, 'hopper', 9),
       flagAt(182, true),
-      exitAt(185.5),
+      exitAt(186.6),
 
       shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 13 }),
       shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 13 }),
@@ -477,7 +477,7 @@ export const WORLD34_ROOMS = [
       bulbs(132.5, 157.5, 13.6, [0, 1e3]),
       hill(...PARADE), boltHill(PARADE, 144, 153),
       flagAt(158.5, true),
-      exitAt(162),
+      exitAt(163.1),
 
       shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
       shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),

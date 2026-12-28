@@ -712,7 +712,8 @@ async function boot() {
     for (const { r, os, q } of all) {
       const wall = q.b - q.a > 5 && q.z1 - q.z0 < 0.4;         // a wall of the set is there to be stood in front of
       const near = !wall && q.y0 < 6 && q.z1 > -1.5;           // on the path, or as good as
-      const why = q.y0 < 6 && q.z1 > -1.1 && land.some((k) => share(q, k) > 0.12) ? 'hill' : near && road && q.z1 > -1.2 && share(q, road) > 0.3 ? 'road' : near && doing.some((k) => share(q, k) > 0.3) ? 'busy'
+      const why = r.prop === 'office' && d.parts.some((p) => p.kind === 'ledge' && share(q, [p.c0, p.c1 + 1]) > 0.3) ? 'deck' : r.flood && d.ball && Math.abs(r.x - d.ball.px) < 2 ? 'busy' : r.flood && land.some(([a, b]) => r.x > a + 2 && r.x < b - 2) ? 'hill'
+        : q.y0 < 6 && q.z1 > -1.1 && land.some((k) => share(q, k) > 0.12) ? 'hill' : near && road && q.z1 > -1.2 && share(q, road) > 0.3 ? 'road' : near && doing.some((k) => share(q, k) > 0.3) ? 'busy'
         : kept.some((k) => Math.min(k.z1, q.z1) - Math.max(k.z0, q.z0) > -0.35 && share(q, [k.a, k.b]) > 0.22 && Math.min(k.y1, q.y1) - Math.max(k.y0, q.y0) > 0.4) ? 'piece' : '';
       for (const o of os) { o.visible = !why; if (why) o.userData.away = o.userData.boxed = true; }
       if (why) tidied.away.push([r.prop, +r.x.toFixed(1), why, +q.z0.toFixed(1), +q.z1.toFixed(1)]); else kept.push(q);
@@ -732,17 +733,20 @@ async function boot() {
       ...d.crates.map((c) => ({ x: c.x, r: 2 + c.n * 0.45 })), ...d.lids.map((l) => mid(l, 2)), ...d.loose.map((l) => mid(l, 1)), ...d.runaways.map((q) => ({ x: q.x, r: 3 })), ...d.events.map((e) => e.busy), ...d.dominoes.map((q) => ({ x: q.x + (q.n - 1) * q.gap / 2, r: (q.n - 1) * q.gap / 2 + 3 })), ...d.tarps.map((q) => mid(q, 2)),
       ...site.hoists.map((h) => ({ x: h.x, r: 3.5 })), ...site.planks.map((q) => ({ x: q.x, r: 4 }))].filter(Boolean);
     // a friend's box stands on the flat: in a hill it was in to its eyes, among piglets nobody saw it
-    const crowd = d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4 }] : e.type === 'Piglets' || e.type === 'Herd' ? e.xs.map((x) => ({ x, r: 2.5 })) : (e.fences || []).map((x) => ({ x, r: 2.5 }))));
+    const crowd = [...d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4, hard: true }] : e.type === 'Piglets' || e.type === 'Herd' ? e.xs.map((x) => ({ x, r: 2.5 })) : [...(e.fences || []).map((x) => ({ x, r: 2.5 })), ...(e.eyes || []).map((x) => ({ x, r: 2 }))])),
+      // …nor where a mole comes up, nor between the legs of a floodlight
+      ...d.robots.filter((q) => (q.kind === 'hopper' || q.kind === 'roller') && q.cy == null).map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1.2 })), ...(diorama.floods || []).map((f) => ({ x: f.x, r: 2 }))];
     friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
+    for (const e of site.events) for (const q of e.flowers || []) q.f.visible = !friends.all.some((o) => Math.abs(o.x - q.x) < 1.2);     // no flower in front of the eyes in a box
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
     // the set belongs to the world and the holes belong to the level: nothing
     // that stands on the ground stands over one
     if (laid !== siteIndex) { diorama.vary(siteIndex % 3); laid = siteIndex; }
     // …nor does anything hang across what he is looking up at
-    const shown = [...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
+    const shown = [...(d.ladders || []).filter((l) => l.cy1 > 9).map((l) => l.c + 0.5), ...site.hoists.map((h) => h.x), ...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'timber' ? [e.c0] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
     const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })));      // …nor inside a house somebody is about to walk into
-    scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5) && !shown.some((x) => Math.abs(x - o.userData.x) < 4.5); if (o.name === 'front') { const { x, half } = o.userData; o.visible = !doodles.finds.some(([a, b]) => a < x + half && b > x - half); for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
-    tidy(busy);
+    scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5) && !shown.some((x) => Math.abs(x - o.userData.x) < 4.5) && !d.events.some((e) => e.type === 'Bulbs' && !e.sign && e.y > 12 && o.userData.x > e.c0 - 2 && o.userData.x < e.c1 + 2); if (o.name === 'front') { const { x, half } = o.userData; o.visible = !doodles.finds.some(([a, b]) => a < x + half && b > x - half); for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
+    tidy([...busy, ...friends.all.map((o) => ({ x: o.x, r: 3.4 }))]);
     goldenGot = was.gold.length;
     // one he already has is still there to touch, as a ghost of itself
     site.golden.forEach((g, i) => { g.had = was.gold.includes(i); if (g.had) g.traverse((o) => { if (o.isMesh) o.material.opacity = 0.35; }); });
@@ -1178,7 +1182,7 @@ async function boot() {
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
     mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
-    player.climbing = false;
+    player.climbing = false; player.cart = null;     // a ride belongs to the level it was in
     input.take('action'); input.take('jump');
     setSiteName();
     collected = 0;                     // the counts belong to the LEVEL

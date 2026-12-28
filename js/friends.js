@@ -91,14 +91,15 @@ export class Friends {
   /** Put this level's three on the table, clear of anything he has to read. */
   setLevel(i, level, met, busy = []) {
     this.clear();
-    const w = level.w, open = (x) => x > 9 && x < w - 13
+    const w = level.w, open = (x, tight = 1) => x > 9 && x < w - 13
       && [-1, 0, 1].every((d) => level.solidCell(Math.floor(x + d), TABLE - 1) && !level.solidCell(Math.floor(x + d), TABLE))
-      && busy.every((b) => Math.abs(b.x - x) > (b.r ?? 3.5))
-      && this.all.every((o) => Math.abs(o.x - x) > 12);
+      && busy.every((b) => Math.abs(b.x - x) > (b.r ?? 3.5) * (b.hard ? 1 : tight))
+      && this.all.every((o) => Math.abs(o.x - x) > 12 * tight);
     for (let k = 0; k < PER_LEVEL; k++) {
       const want = w * (0.2 + 0.27 * k) + ((i * 7 + k * 5) % 11) - 4;
       let x = null;
-      for (let d = 0; d < w && x === null; d += 0.5) x = open(want + d) ? want + d : open(want - d) ? want - d : null;
+      // (a full level has less room to spare: then a little closer to things, never inside a hill)
+      for (const tight of [1, 0.75, 0.55]) for (let d = 0; d < w && x === null; d += 0.5) x = open(want + d, tight) ? want + d : open(want - d, tight) ? want - d : null;
       if (x === null) continue;                                  // no honest place: two is fine
       const n = i * PER_LEVEL + k, box = buildBox(n), f = buildFriend(n);
       box.g.position.set(x, TABLE, Z); f.g.position.set(x, TABLE, Z);

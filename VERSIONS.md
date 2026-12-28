@@ -7,6 +7,10 @@
 - **A horse to ride**, over the hills and over the fences.
 - **A blue bale loader.** Pick up three bales, stack them, and they are steps up a high wall.
 - **A cow, a goat and a duck** walk behind him, and go in when the barn doors swing open.
+- **Everything has its own place.** Falling trees miss the flags, hidden friends stand clear of
+  lamps, moles and fences, the signs in the pump house can be read, and the flag no longer
+  touches the gate. Some grey things nobody could name are gone.
+- The hedgehog on the farm turns round before the big bale. Flowers stand behind him, not in front.
 
 ## v19.7 — Things to ride
 

@@ -22,7 +22,7 @@ const PARTS = {
   nightshift: ['front_night', [2048, 1280], { crates: [8, 8, 916, 585], flood: [932, 8, 916, 534], drum: [8, 601, 916, 444] },
     { lamps: [1187, 601, 518, 351, 2.3, [0.1, 0.9]], chain: [932, 601, 247, 374, 2.4, [0.5]], bulbs: [8, 1053, 546, 203, 1.4, [0.03, 0.97]], bat: [1713, 601, 243, 298, 1.9, [0.12, 0.88]] }],
   farm: ['front_farm', [2048, 1536], { pumpkins: [932, 8, 916, 587], wheel: [8, 8, 916, 596], trough: [8, 612, 916, 503] },
-    { apples: [1157, 612, 465, 320, 2.2, [0.2, 0.86]], flags: [461, 1123, 491, 270, 1.9, [0.03, 0.97]], onions: [932, 612, 217, 338, 2.1, [0.5]], lantern: [8, 1123, 445, 275, 2.1, [0.04, 0.96]] }],
+    { apples: [1157, 612, 465, 320, 2.2, [0.2, 0.86]], flags: [461, 1123, 491, 270, 1.9, [0.03, 0.97]], onions: [932, 612, 217, 338, 2.1, [0.5]], lantern: [166, 1186, 128, 203, 1.55, [0.5]] }],
 };
 const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };
@@ -65,6 +65,7 @@ export function overhead(scene, world, z, taken = [], n0 = 0, w = 205) {
   const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#5a6388' : '#e9dcc0', transparent: true });
   for (let x = 5 + q(9) * 4 + n0 * 4, i = n0; x < w + 8; x += 12 + q(i) * 9, i++) {
     if (taken.some((t) => Math.abs(t - x) < 3.6)) x += 5;                // the sun hangs there already
+    if (world === 'nightshift') x = Math.round(x / 8) * 8;                // between two of its lamps
     const [, , bw, bh, h, at] = all[i % all.length], wide = h * bw / bh, y = 13.3 + q(i * 5) * 0.8, one = new THREE.Group(), drop = top - y;
     const f = plane(all[i % all.length], part[1], wide, mat, 0); f.geometry.translate(0, -h, 0); f.position.y = -drop; f.renderOrder = z + 0.02; one.add(f);
     for (const a of at) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.05, drop + 0.12), cord); s.position.set((a - 0.5) * wide, -drop / 2 - 0.05, -0.01); s.renderOrder = z + 0.01; s.userData.noShadow = true; one.add(s); }

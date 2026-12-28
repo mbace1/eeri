@@ -38,7 +38,7 @@ export const WORLD5_ROOMS = [
 
       // ── 3 · THE BALES ── one push
       bales(45, 50, 54, 60),
-      roller(40, 43), boltRun(5, 40, 43), boltRun(5, 53, 61), boltRun(6, 53, 61),
+      roller(40, 41), boltRun(5, 40, 43), boltRun(5, 53, 61), boltRun(6, 53, 61),
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),
@@ -49,7 +49,7 @@ export const WORLD5_ROOMS = [
       hill(...GARDEN), boltHill(GARDEN, 83, 89),
 
       // ── 5 · THREE PIGLETS ── and this is where they live
-      piglets([19, 40, 76], 94.5),
+      piglets([19, 31, 76], 94.5),
       boltRun(5, 91, 97), boltRun(6, 93, 95),
 
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
@@ -147,7 +147,7 @@ export const WORLD5_ROOMS = [
       // ── 5 · THE NEW BARN ── red, and big enough for all of them
       herd([['cow', 60], ['goat', 168], ['duck', 137]], 174),
       boltRun(5, 167, 173), flagAt(182, true),
-      exitAt(185.5),
+      exitAt(186.6),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 60, { z: 42, y: 3.6, lead: 4, minW: 13 }),

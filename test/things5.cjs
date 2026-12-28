@@ -32,9 +32,9 @@ module.exports = async ({ open, ok }) => {
       const E = (t) => S().more.find((e) => e.type === t), o = {}, R = (x) => play(['right'], 900, () => P.x > x);
       __eeri.debug.setPos(16, 4.02); play([], 10); R(62); o.with = E('Piglets').states.join();
       __eeri.debug.setPos(75, 4.02); play([], 60); o.three = E('Piglets').states.join();
-      __eeri.debug.setPos(90, 4.02); play([], 30); R(94.5); play([], 200); o.home = E('Piglets').home; return o;
+      __eeri.debug.setPos(90, 4.02); play([], 30); R(94.5); play([], 200); o.home = E('Piglets').home; o.apart = E('Piglets').xs; return o;
     });
-    ok('the piglets come along, and all three get home' + name, c.with === 'with,with,lost' && c.three === 'with,with,with' && c.home === 3, J(c));
+    ok('the piglets come along, and all three get home' + name, c.with === 'with,with,lost' && c.three === 'with,with,with' && c.home === 3, J(c)); ok('…and lie down side by side' + name, new Set(c.apart.map(Math.round)).size === 3, J(c.apart));
     const d = await p.evaluate(() => {
       const o = {}, press = (k, n = 4) => { play([k], n); play([], 2); }, B = () => __eeri.debug.bank();
       __eeri.debug.setPos(136.5, 4.02); play([], 20); press('action'); play([], 90); o.mode = __eeri.mode(); o.t = 0; const w = __eeri.exc.n.wheels.children.map((q) => q.userData.r); o.tractor = w.length === 2 && w[0] > w[1] * 1.4;

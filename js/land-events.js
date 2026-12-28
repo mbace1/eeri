@@ -153,7 +153,7 @@ const KIND = {
       paper('livingroom', GROUND, tall ? GROUND + 4.6 : s.top); if (tall) { paper('bedroom', GROUND + 4.6, s.top); C.beam(s.a, GROUND + 4.35, s.b, GROUND + 4.35, { t: 0.4, d: 0.14, z: -0.9, c: '#fffaf0' }); }
       // [what, how tall, how far along the room, how far up the wall]
       const put = (list, y) => { for (const [n, h, u, dy = 0, z = -0.8] of list) { const o = piece('farm_home', n, 0, 0.5, 1, h), x = s.a + 1.4 + (s.b - s.a - 2.8) * u; if (x < s.b - 1) { o.position.set(x, y + dy, z); g.add(o); } } };
-      put([['clock', 2.9, 0.12], ['fire', 2.75, 0.33], ['sheepart', 1.15, 0.6, 2.15], ['sofa', 1.75, 0.6], ['yarn', 0.95, 0.75, 0, -0.7], ['lamp', 2.5, 0.8, 0, -0.84], ['books', 2.9, 0.92]], GROUND);
+      put([['clock', 1.95, 0.12], ['fire', 2.75, 0.33], ['sheepart', 1.15, 0.6, 2.15], ['sofa', 1.75, 0.6], ['yarn', 0.95, 0.75, 0, -0.7], ['lamp', 2.5, 0.8, 0, -0.84], ['books', 2.9, 0.92]], GROUND);
       if (tall) put([['night', 1.35, 0.4, 1.75], ['bed', 1.65, 0.4], ['teddy', 0.95, 0.53, 0, -0.7], ['bunk', 2.7, 0.66], ['tractor', 0.8, 0.79, 0, -0.7], ['wardrobe', 2.8, 0.91]], up);
       lampOn(g, s.a + 1.4 + (s.b - s.a - 2.8) * 0.33, GROUND + 3.3, -0.5, '#ffe9a8', 0.4);
     },
@@ -192,7 +192,7 @@ const KIND = {
       // what grows on it
       for (const [n, x, yy, k, r, f] of [['toad', 0.2, 0.055, 1.2, 0, 1], ['pair', -0.24, 0.05, 1.1, 0, 1], ['leaves', 0.33, 0.05, 1.9, 0, 1], ['leaves', -0.36, 0.045, 1.6, 0, -1]]) put(n, m + x * w, GROUND + yy * h, k, 0.22, r, f);
       // bark off in places, down to the card, as on every tree in the wood
-      for (const [n, q, yy, k] of [['torn0', -1, 0.86, 3.4], ['torn1', 1, 0.7, 3.2], ['torn2', -1, 0.4, 3.6], ['torn1', 1, 0.3, 2.8]]) { const o = piece('trees', n, k, 0.5, 0.5); o.position.set((q < 0 ? s.a : s.b) - q * k / 2, GROUND + yy * h, 0.12); g.add(o); }
+      for (const [n, q, yy, k] of [['torn0', -1, 0.86, 3.4], ['torn1', 1, 0.46, 3.2], ['torn2', -1, 0.4, 3.6], ['torn1', 1, 0.3, 2.8]]) { const o = piece('trees', n, k, 0.5, 0.5); o.position.set((q < 0 ? s.a : s.b) - q * k / 2, GROUND + yy * h, 0.12); g.add(o); }
       for (const [x, yy] of [[-0.3, 0.75], [0.32, 0.52], [-0.12, 0.2]]) { disc(g, 0.2, M('#8a6a2a'), m + x * w + 0.03, GROUND + yy * h - 0.03, 0.1); disc(g, 0.17, M('#e0b14a'), m + x * w, GROUND + yy * h, 0.12); }
     },
     roof(g, s) {
@@ -305,7 +305,7 @@ const KIND = {
       const across = (y, r, c, z, x0 = s.a, x1 = s.b) => C.put(new THREE.CylinderGeometry(r, r, x1 - x0, 18), 'balsa', c, (x0 + x1) / 2, y, z, Math.PI / 2);
       for (let k = 0; k < 3; k++) { const y = GROUND + 1.6 + k * 2.9; if (y > s.top - 1) break; across(y, 0.27, col[k], -0.72); for (let x = s.a + 1.4 + k * 0.7; x < s.b; x += 2.9) { across(y, 0.35, '#f0ead8', -0.72, x, x + 0.34); C.pin(x + 0.17, y, -0.37, 0.07); } }
       for (const x of X) C.beam(x, GROUND, x, s.top, { t: 0.32, d: 0.12, z: -0.92, c: '#f0ead8' });
-      for (let x = s.a + 2, k = 0; x < s.b - 1; x += 3.4, k++) { const y = GROUND + 3 + (k % 2) * 2.6; if (y > s.top - 1) continue; C.dot(0.55, '#fffaf0', x, y, -0.5); C.ring(0.55, 0.1, '#e2574c', x, y, -0.48); for (let j = 0; j < 7; j++) { const a = -0.5 + j * 0.69; C.dot(0.045, '#33414f', x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, -0.46, 0, 8); } C.beam(x, y, x + 0.3, y + 0.24, { t: 0.08, d: 0.04, z: -0.45, c: '#e2574c', r: 0.01 }); C.pin(x, y, -0.44, 0.07); }
+      for (const [x, y] of [[s.a + 5.4, GROUND + 5.6], [s.b - 3.4, GROUND + 3]]) { if (y > s.top - 1) continue; C.dot(0.55, '#fffaf0', x, y, -0.5); C.ring(0.55, 0.1, '#e2574c', x, y, -0.48); for (let j = 0; j < 7; j++) { const a = -0.5 + j * 0.69; C.dot(0.045, '#33414f', x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, -0.46, 0, 8); } C.beam(x, y, x + 0.3, y + 0.24, { t: 0.08, d: 0.04, z: -0.45, c: '#e2574c', r: 0.01 }); C.pin(x, y, -0.44, 0.07); }
       for (let x = s.a + 3; x < s.b - 1; x += 4.4) lampOn(g, x, s.top - 1.4, -0.35, '#dff6ff', 1.1, PAL.MACHINE);
     },
   },

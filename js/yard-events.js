@@ -51,7 +51,7 @@ export class Dog {
   }
   floor(x) { const y = this.level.groundTop(x, Math.max(this.y, GROUND) + 1.2); return y; }
   update(dt, w) {
-    const p = w.player, ride = w.mode !== 'foot' && w.exc, X = ride ? w.exc.x : w.x, Y = ride ? w.exc.y : w.y, ball = w.toy, chase = this.met && ball.flying && Math.abs(ball.x - this.x) < 16; this.hush -= dt; this.dust.update(dt);
+    const p = w.player, ride = w.mode !== 'foot' && w.exc, X = ride ? w.exc.x : w.x, Y = ride ? w.exc.y : w.y, ball = w.toy, chase = this.met && ball.flying && !ball.at && Math.abs(ball.x - this.x) < 16; this.hush -= dt; this.dust.update(dt);
     if (!this.met) { this.dir = X > this.x ? 1 : -1; if (Math.abs(X - this.x) < 2.2) { this.met = true; this.bark(w); this.vy = 7; } else if (Math.abs(X - this.x) < 7 && this.hush < 0) { this.hush = 2.4; this.bark(w); } }
     // the ball first; then him; and when it is hopelessly behind it takes the short way
     const goal = chase ? ball.x : X - Math.sign(X - this.x || 1) * (p.cart ? 3 : ride ? 3.4 : 1.7), d = goal - this.x, top = chase ? 15 : Math.min(13.5, 2 + Math.abs(d) * 3.2);
@@ -113,7 +113,7 @@ export class Herd extends Piglets {
   update(dt, w) {
     super.update(dt, w); const close = this.home < this.list.length && this.list.some((q) => q.state === 'with' || q.state === 'in' || q.state === 'home') && Math.abs(w.x - this.def.sty) < 13 || this.home > 0 || Math.abs(w.x - this.def.sty) < 5, was = this.open;
     this.open += ((close ? 1 : 0) - this.open) * Math.min(1, dt * 3.4); if (was < 0.1 && this.open >= 0.1) w.audio._blip(120, 0.4, 'sawtooth', 0.04, 1.6);
-    this.leaves.forEach((h, k) => { h.rotation.y = (k ? 1 : -1) * this.open * 2.72; }); this.vane.rotation.y = w.reduced ? 0 : Math.sin(performance.now() / 1700) * 0.5 + (this.pt > 0 ? this.pt * 5 : 0);
+    this.leaves.forEach((h, k) => { h.rotation.y = (k ? 1 : -1) * this.open * 2.98; }); this.vane.rotation.y = w.reduced ? 0 : Math.sin(performance.now() / 1700) * 0.5 + (this.pt > 0 ? this.pt * 5 : 0);
   }
   debug() { return { type: 'Herd', home: this.home, states: this.list.map((q) => q.state) }; }
 }

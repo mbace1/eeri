@@ -291,7 +291,6 @@ function eveningSite(THREE, scene, site) {
     panel(THREE, root, 72, 26.25, 280, 47.5, 0x0f1f30, -0.72, 0.46);
     dockSlab(THREE, root, 18, 3.9, 13.0, -0.58);
     dockSlab(THREE, root, 36, 3.9, 11.0, -0.58);
-    cutout(THREE, root, 'barriers', 94, 4.4, 2.1, -0.23, 0.96);
     crateStack(THREE, root, 50, 4.3, 3, -0.25);
   }
   return root;
