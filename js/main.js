@@ -23,6 +23,7 @@ import { buildKidModel, Kid, Player } from './kid.js?v=95';
 import { Excavator } from './excavator.js?v=95';
 import { Crane } from './crane.js?v=95';
 import { Cue } from './cue.js?v=95';
+import { FOLLOW } from './distance.js?v=95';
 import { Stage, hourOf } from './stage.js?v=95';
 import { Magic } from './magic.js?v=95';
 import { Magical } from './rules.js?v=95';
@@ -360,7 +361,8 @@ async function boot() {
   bg.group.position.z = LAYER_Z.FAR + 0.4;
   bg.shadow.visible = false;
   bg.face = -1;
-  scene.add(bg.group, ...bg.puffs);
+  // it stands on the far sheet's ground, and that sheet travels with the lens (js/distance.js)
+  const bgStand = new THREE.Group(); bgStand.name = 'distance:digger'; bgStand.add(bg.group, ...bg.puffs); scene.add(bgStand);
   // …and it has to LOOK like scenery. The live model ignores the depth tint,
   // so this one stood behind the 1-1 mount in full machine yellow, swinging a
   // bucket over the player's head: a digger that looks rideable, looks
@@ -1693,7 +1695,7 @@ async function boot() {
       if (t > titleWave) { titleWave = t + 5.5; kid.act('wave'); if (!REDUCED) magic.nudge(stand + 4, 14, 0.5, 0.06); }
       cam.update(dt, look, 1, 'foot', site.level.w, camera.aspect, FOV);
       camera.updateMatrixWorld();
-      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x);
+      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x);
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
@@ -1734,7 +1736,7 @@ async function boot() {
       for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
       for (const v of site.vents) v.update(dt, REDUCED);
       diorama.fore?.(0);      // nothing stands between him and what he is making
-      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); site.nap?.update(dt, player.x);
+      stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);
@@ -2474,7 +2476,7 @@ async function boot() {
     cam.also = also && !cleared ? also.player : null;
     cam.update(dt, focus, face, mode, site.level.w + (cleared ? (camera.aspect > 1 ? 7 : 2) : 0), camera.aspect, FOV);
     camera.updateMatrixWorld();
-    stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt);
+    stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far;
     // paper in the air for the two things worth cheering: it woke, and the
     // job is done. Watched from here, so no machine and no job has to know.
     const naps = !!exc?.asleep, jobs = site.def.name + (jobAt() ? 1 : 0);
