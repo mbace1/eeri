@@ -35,9 +35,9 @@ export const PER_WORLD = 3;
 // have found, because nothing is stored under it.
 export const BUILT = ['groundworks', 'pipeworks', 'grove', 'nightshift', 'farm', 'yard'];
 // Built and not on the line yet: nobody comes to it by playing, only by its address
-// (`eeri-yard-1`). It goes on the end of LINE when the whole world is there.
-export const SOON = ['yard'];
-export const LINE = ['groundworks', 'pipeworks', 'farm', 'grove', 'nightshift'];
+// (`eeri-<name>-1`). It goes on the end of LINE when the whole world is there.
+export const SOON = [];
+export const LINE = ['groundworks', 'pipeworks', 'farm', 'grove', 'nightshift', 'yard'];
 
 /** every level there is, first to last as he plays them; `total` is how many are built */
 export function playOrder(total) {

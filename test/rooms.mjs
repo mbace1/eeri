@@ -221,7 +221,9 @@ for (const room of ROOMS) {
   ok('a world that moved is written by its name', slugOf(12) === 'eeri-farm-1' && slugOf(6) === 'eeri-forest-1' && parseSlug('#eeri-night-3')?.index === 11);
   // THE LINE: the order he meets them in, and the numbers on the screen
   ok('every world that is built has one place on the line', [...BUILT].sort().join() === [...LINE, ...SOON].sort().join());
-  ok('a world that is not finished is not on the line, but its address opens it', !playOrder(99).some((i) => SOON.includes(BUILT[Math.floor(i / 3)])) && parseSlug('#eeri-yard-1')?.index === 15 && labelOf(15) === '6-1');
+  ok('the last level of every world has the big flag and the gate, and no other has', BUILT.every((w, k) => [0, 1, 2].every((n) => { const r = ROOMS[k * 3 + n] && compile(ROOMS[k * 3 + n]); return !r || (!!r.gate === (n === 2) && !!r.flag?.big === (n === 2)); })));
+  ok('a world that is not finished is not on the line', !playOrder(99).some((i) => SOON.includes(BUILT[Math.floor(i / 3)])));
+  ok('the yard is the sixth, by its number and by its name', parseSlug('#eeri-yard-1')?.index === 15 && parseSlug('#6-3')?.index === 17 && labelOf(15) === '6-1');
   ok('every level comes up once, and the farm is the third world', playOrder(14).join() === '0,1,2,3,4,5,12,13,6,7,8,9,10,11' && labelOf(12) === '3-1' && labelOf(6) === '4-1' && labelOf(11) === '5-3');
   ok('what the screen says can be typed', playOrder(14).every((i) => parseSlug(labelOf(i)).index === i));
   ok('the Godot files keep their names', builtSlugOf(11) === 'eeri-4-3');

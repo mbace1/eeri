@@ -54,6 +54,10 @@ module.exports.BOT = `async (budgetMs) => {
     // WORLD 5: the harvest. Drive through the field to the bin, and hold the verb.
     const field = ((E.debug.events && E.debug.events().more) || []).find((e) => e.type === 'Harvest' && e.bin && e.rows < 4);
     if (field) return { at: field.bin, verb: 'down' };
+    // THE MACHINES THAT BUILD: the bale loader, the mixer, the crane truck, the tower
+    // crane. For these the bot does what a child does: it reads the sign and does that.
+    const builds = ((E.debug.events && E.debug.events().more) || []).find((e) => (['Stack', 'Bridge', 'House'].includes(e.type) && e.done < 3) || (e.type === 'Road' && e.rows < 4));
+    if (builds) return { at: E.level.def.events.find((e) => e.type === builds.type).c0, verb: 'sign' };
     const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
     if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
     // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
@@ -117,6 +121,13 @@ module.exports.BOT = `async (budgetMs) => {
       if (!job) {
         E.debug.release('down'); E.debug.release('right'); E.debug.release('left');
         if (Date.now() - act > 400) { E.debug.press('action'); E.debug.release('action'); act = Date.now(); }
+        continue;
+      }
+      // follow the sign
+      if (job.verb === 'sign') {
+        const s = E.debug.cue(), go = s === 'back' ? 'left' : s === 'ride' || s === 'carry' ? 'right' : null;
+        for (const k of ['left', 'right']) E.debug[k === go ? 'press' : 'release'](k);
+        if (['sling', 'seat', 'pour'].includes(s) && Date.now() - act > 500) { E.debug.press('down'); act = Date.now(); } else if (Date.now() - act > 150) E.debug.release('down');
         continue;
       }
       // drive at the job, then hold the verb

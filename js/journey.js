@@ -48,6 +48,7 @@ const LOAD = {
     const post = craftMat(PAL.MACHINE); for (const x of [-1.7, 1.7]) for (const z of [-0.95, 0.95]) box(g, 0.16, 1.5, 0.12, post, x, 0.75, z);
   },
   nightshift(g) { const a = craftMat('#3d63ae', 'card'), y = craftMat(PAL.MACHINE, 'card'), glow = new THREE.MeshBasicMaterial({ color: '#ffe9a0' }); for (const [x, h, m] of [[-1.7, 1.3, a], [0, 0.95, y], [1.6, 1.5, a]]) { box(g, 1.45, h, 1.1, m, x, h / 2, 0); box(g, 1.5, 0.14, 1.15, m === a ? y : a, x, h * 0.7, 0); } rod(g, 0.3, 0.3, glow, 0, 1.3, 0.2, 'z'); },
+  yard(g) { const a = craftMat('#4f8fb8', 'card'), b = craftMat('#7fb4d6', 'card'); for (let r = 0; r < 3; r++) for (const z of [-0.45, 0.45]) { box(g, 5, 0.42, 0.5, r % 2 ? a : b, 0, 0.24 + r * 0.48, z); } },
   farm(g) { const h = craftMat('#e5b545', 'flutecoarse'); for (const x of [-1.6, 0, 1.6]) rod(g, 0.75, 1.1, h, x, 0.75, 0, 'z'); },
 };
 
@@ -137,7 +138,7 @@ class Journey {
     await Promise.all(jobs);
   }
 
-  // THE LINE: five stations, what is behind him lit, and an engine on the way
+  // THE LINE: a station for each world, what is behind him lit, and an engine on the way
   sign() {
     if (!document.getElementById('lineCss')) { const c = document.createElement('style'); c.id = 'lineCss'; c.textContent = CSS; document.head.appendChild(c); }
     const el = this.el = document.createElement('div'); el.id = 'line'; el.setAttribute('aria-hidden', 'true'); const a = LINE.indexOf(this.from), b = LINE.indexOf(this.to);

@@ -88,7 +88,7 @@ const errs = [];
     });
     ok('a controller that drops out lets go of him', ran.went > 0.7 && Math.abs(ran.after) < 0.05, JSON.stringify(ran));
     await tap(p, 'menu');
-    ok('the map has every level', await until(p, () => document.querySelectorAll('#menuLevels button').length === 14));
+    ok('the map has every level', await until(p, () => document.querySelectorAll('#menuLevels button').length === 18));
     ok('…and says which version it is, the one VERSIONS.md starts with', await p.evaluate(() => document.querySelector('#menu .ver').textContent) === 'EERI ' + /## (v[\d.]+)/.exec(require('fs').readFileSync(require('path').join(__dirname, '../VERSIONS.md'), 'utf8'))[1]);
     const m = await p.evaluate(() => { const e = document.querySelector('#menuLevels button'); return { t: e.textContent, s: e.querySelectorAll('.s.on').length, f: e.querySelectorAll('.p.on').length, d: e.classList.contains('done') }; });
     ok('…with its name, bolts and friends on it', /KAIVUUTYÖT/.test(m.t) && m.s === 1 && m.f === 2 && m.d, JSON.stringify(m));

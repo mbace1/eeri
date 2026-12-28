@@ -1,17 +1,17 @@
 # EERI — versions
 
-## v20.0 — The yard (being built)
+## v20.0 — The construction yard
 
-- **World 6 has begun: the construction yard.** Not on the map yet; its first level opens only by
-  its address, `#eeri-yard-1`.
+- **World 6: the construction yard**, three levels after the night shift, and the last stop on the
+  line. The game ends there now, in front of the house he built.
 - **A mixer truck.** One press under the silo fills the drum. At the hole a press pours a row, and
   four rows are a road. Run over it while it is soft, and his footprints stay in it.
 - **A crane truck that builds its own bridge.** Three girders ride on its back. At the edge of the
   ravine a press swings one round and lays it, he drives out on it, and lays the next
-  (`#eeri-yard-2`).
+ .
 - **A tower crane that takes him up.** The cab rides up the mast with him in it. A press takes a
   room off the pile, a press sets it into the house, and three rooms are the stair to the roof.
-  When he wants out, the cab comes down first (`#eeri-yard-3`).
+  When he wants out, the cab comes down first.
 - Blue girders to walk on, heaps of sand, slabs with a blue rail for the ground.
 
 ## v19.9 — The windmill
