@@ -40,7 +40,7 @@ const LIGHT = {
   grove:       ['#ffe6b4', 2.6, '#cfe4d6', '#8c8660', 1.45],
   farm:        ['#fff0cc', 3.0, '#d8e8fa', '#cfae78', 1.55],
   yard:        ['#fff1d8', 3.0, '#d3e6fa', '#b9b2a8', 1.6],
-  nightshift:  ['#b8cdf6', 1.15, '#93a9d2', '#4c4c60', 1.35],
+  nightshift:  ['#bcc8ff', 1.5, '#a3aeea', '#6a5a86', 1.75],
 };
 
 const PIN = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('look');
@@ -179,13 +179,17 @@ const SHEET = {
 // them. With real shadow doing that job the near sheets can have their colour
 // back, and the back of the set, a white lattice on blue that fought with
 // everything, can go quiet.
+//
+// v20.4: the third number is a DYE. The scaffolding and the pipes behind Worlds 1 and 2 are
+// painted white and grey, so no amount of "richer" found a colour in them and they read as a
+// faded blueprint. Dyed, they are painted wood and painted pipe, each lane its own.
 const COLOUR = {
-  groundworks: { near: [1.75, 0], mid: [1.6, 0], far: [1.25, 0.18], skyline: [1, 0.5], sky: '#7cc1ee' },
-  pipeworks:   { near: [1.75, 0],  mid: [1.6, 0.02], far: [1.3, 0.2], skyline: [1.1, 0.45], sky: '#79c8ee' },
-  grove:       { near: [1.4, 0.03], mid: [1.4, 0.04], far: [1.35, 0.1], skyline: [1.25, 0.2], sky: '#9adbd2' },
+  groundworks: { near: [1.7, 0], mid: [1.55, 0, '#ffe3b0'], far: [1.35, 0.06, '#ffb56e'], skyline: [1.1, 0.26, '#ff9f8a'], sky: '#8fd2f6' },
+  pipeworks:   { near: [1.75, 0],  mid: [1.7, 0, '#fff0cf'], far: [1.4, 0.06, '#ffc49a'], skyline: [1.2, 0.3, '#d9c8ff'], sky: '#8fd6f4' },
+  grove:       { near: [1.4, 0], mid: [1.45, 0], far: [1.4, 0.08], skyline: [1.3, 0.18], sky: '#a6e2cf' },
   farm:        { near: [1.12, 0], mid: [1.1, 0.02], far: [1.08, 0.08], skyline: [1.05, 0.18], sky: '#8fd0f2' },
-  yard:        { near: [1.1, 0], mid: [1.08, 0.02], far: [1.05, 0.1], skyline: [1, 0.3], sky: '#7cc6f2' },
-  nightshift:  { near: [1.3, 0.08],  mid: [1.25, 0.06], far: [1, 0], skyline: [1, 0], sky: '#101830' },
+  yard:        { near: [1.12, 0], mid: [1.12, 0], far: [1.35, 0.04], skyline: [1.3, 0.22, '#e6dcff'], sky: '#a4dcfa' },
+  nightshift:  { near: [1.35, 0.06],  mid: [1.4, 0.1], far: [1.3, 0.2], skyline: [1.2, 0.34], sky: '#4546a0' },
 };
 
 /** Turn a painted lane's planes into sheets of cut paper. */
@@ -202,12 +206,12 @@ export function paperLane(scene, name, planes, rect, world) {
     const own = {
       uDrop: { value: new THREE.Vector2(-s.drop / w, (s.drop * 1.1) / h) },
       uEdge: { value: new THREE.Vector2(-s.edge / w, s.edge / h) },
-      uHue: { value: new THREE.Vector2(...hue[name]) }, uSky: { value: sky },
+      uHue: { value: new THREE.Vector2(hue[name][0], hue[name][1]) }, uDye: { value: new THREE.Color(hue[name][2] || '#ffffff') }, uSky: { value: sky },
       uSheet: { value: new THREE.Vector3(s.shade, s.rim * night, s.blur) },
     };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, own);
-      sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
+      sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
         .replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z );
           float a = ink.a;
@@ -225,7 +229,7 @@ export function paperLane(scene, name, planes, rect, world) {
             ink.rgb = mix( vec3( 0.10, 0.09, 0.14 ), ink.rgb, ink.a / a );
           }
           float grey = dot( ink.rgb, vec3( 0.3, 0.59, 0.11 ) );
-          ink.rgb = mix( max( mix( vec3( grey ), ink.rgb, uHue.x ), 0.0 ), uSky, uHue.y );
+          ink.rgb = mix( max( mix( vec3( grey ), ink.rgb, uHue.x ), 0.0 ) * uDye, uSky, uHue.y );
           diffuseColor *= vec4( ink.rgb, a );`);
     };
     mat.customProgramCacheKey = () => 'paper';

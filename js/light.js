@@ -27,7 +27,7 @@
 // option that would cost the Godot port a week. Rim-from-alpha is the
 // next step up and it comes after there are lights worth rimming.
 
-import { mix } from './palette.js?v=92';
+import { mix } from './palette.js?v=93';
 
 // ---- 1 · mood -----------------------------------------------------------
 // Per world: what the lanes are multiplied by, from the far end of the
@@ -38,13 +38,13 @@ import { mix } from './palette.js?v=92';
 // the right tint without this table knowing it exists.
 export const MOOD = {
   groundworks: null,
-  pipeworks: { far: '#c8d4e4', near: '#fff6e6', amount: 0.25 },
+  pipeworks: null,
   grove: { far: '#9fb8c9', near: '#fff2d8', amount: 0.35 },
   // The night shift is the whole reason this exists: far lanes go deep and
   // cold so that a work lamp has something to be brighter THAN.
   farm: null,
   yard: null,
-  nightshift: { far: '#35507a', near: '#8f9fbe', amount: 1 },
+  nightshift: { far: '#6a70c4', near: '#b9bfe8', amount: 1 },
 };
 
 // ---- 3 · THE CAST ------------------------------------------------------
@@ -67,15 +67,15 @@ export const MOOD = {
 // `i: 0` means no follow lamp, which is every daylight world — the entry is
 // still written out so the table reads as a set rather than a special case.
 export const CAST_RIM = {
-  groundworks: { color: '#fff3dc', strength: 0.22, lift: 0, edge: null, wide: 1 },
+  groundworks: { color: '#fff3dc', strength: 0.26, lift: 0.34, edge: null, wide: 1 },
   // A white edge round him was tried here and read as white lines drawn on him
   // (owner, 2026-12-27). He is told from a dark set by being BRIGHTER than it.
   pipeworks:   { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
   grove:       { color: '#fff3dc', strength: 0.26, lift: 0.42, edge: null, wide: 1 },
   // at 0.72 the cold rim covered him: a small round figure is nearly all
   // edge, so he turned grey. His own colours, given off, are what say Eeri.
-  farm:        { color: '#fff3dc', strength: 0.24, lift: 0.2, edge: null, wide: 1 },
-  yard:        { color: '#fff3dc', strength: 0.24, lift: 0.2, edge: null, wide: 1 },
+  farm:        { color: '#fff3dc', strength: 0.24, lift: 0.36, edge: null, wide: 1 },
+  yard:        { color: '#fff3dc', strength: 0.24, lift: 0.36, edge: null, wide: 1 },
   nightshift:  { color: '#ffe2b4', strength: 0.2, lift: 0.5, edge: null, wide: 1 },
 };
 
@@ -102,8 +102,9 @@ export function applyMood(world, meshes) {
     // Depth also DARKENS: a far lane at night is not merely bluer, it is
     // further from every lamp in the picture.
     const lit = mix(m.far, m.near, t);
-    const dim = mix('#1a2230', lit, 0.35 + 0.65 * t);
+    const dim = mix('#2a2860', lit, 0.35 + 0.65 * t);
     mesh.material.color.set(mix('#ffffff', dim, m.amount));
+    if (world === 'nightshift' && mesh.position.z < -40) mesh.material.color.multiplyScalar(2.6);   // a night sky is deep blue, not black
     n++;
   }
   return n;

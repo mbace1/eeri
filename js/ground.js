@@ -31,7 +31,7 @@
 // Every colour here is a `PAL` value mixed toward another `PAL` value. No new
 // constants — if the art lane wants real per-world earth rather than a tint,
 // these are the tables to replace, and both builds get it at once now.
-import { PAL, mix } from './palette.js?v=92';
+import { PAL, mix } from './palette.js?v=93';
 
 // ---- THE GROUND IS NOT THE SAME GROUND IN EVERY WORLD --------------------
 //
@@ -58,30 +58,26 @@ import { PAL, mix } from './palette.js?v=92';
 // detail map between them flatten a 15% tint to nothing a phone can see.
 // And the night ramp goes toward SKY as well as INK: the blue is what says
 // "night" rather than "dim".
+//
+// v20.4: THE COLOURS ARE A STACK OF CRAFT PAPER, not tints of one brown (js/crust.js; owner:
+// "get closer to Yoshi's Crafted World"). Every layer is its own sheet, so each may be its
+// own colour, light under the grass and deeper on the way down. `[deepest … topsoil]`.
 export const EARTH_FOR = {
-  groundworks: (E) => [E[0], mix(E[1], E[0], 0.5), E[1], E[2]],
-  pipeworks: (E) => [
-    mix(E[0], PAL.STEEL[0], 0.4),
-    mix(mix(E[1], E[0], 0.5), PAL.STEEL[0], 0.36),
-    mix(E[1], PAL.STEEL[1], 0.32),
-    mix(E[2], PAL.STEEL[2], 0.28),
-  ],
-  grove: (E) => [
-    mix(E[0], PAL.INK, 0.32),
-    mix(mix(E[1], E[0], 0.5), PAL.INK, 0.24),
-    mix(E[1], PAL.GREEN_DK, 0.22),
-    mix(E[2], PAL.GREEN_DK, 0.38),
-  ],
-  // ploughed: warmer and redder than the building site
-  farm: (E) => [mix(E[0], '#7a4026', 0.3), mix(mix(E[1], E[0], 0.5), '#9a5a34', 0.3), mix(E[1], '#b8703c', 0.25), mix(E[2], '#d99a55', 0.25)],
-  // concrete, poured in layers
-  yard: () => ['#7f8a92', '#8f999f', '#a0a8ac', '#b4babc'],
-  nightshift: (E) => [
-    mix(mix(E[0], PAL.INK, 0.58), PAL.SKY, 0.14),
-    mix(mix(mix(E[1], E[0], 0.5), PAL.INK, 0.5), PAL.SKY, 0.13),
-    mix(mix(E[1], PAL.INK, 0.44), PAL.SKY, 0.12),
-    mix(mix(E[2], PAL.INK, 0.38), PAL.SKY, 0.1),
-  ],
+  groundworks: () => ['#8d4a3c', '#b5623d', '#cd8348', '#e0ab6a'],
+  pipeworks:   () => ['#355f86', '#4583a6', '#66a9bb', '#a6cbc8'],
+  grove:       () => ['#4d5a3c', '#7b6a3c', '#a07a45', '#8fa355'],
+  farm:        () => ['#8a3f3c', '#b9553a', '#d6803f', '#ebb263'],
+  yard:        () => ['#6d8ba2', '#8fa9ba', '#f0b64a', '#dbe1e2'],
+  nightshift:  () => ['#33306a', '#41418a', '#54559f', '#5f6fae'],
+};
+/** …and the three layers under those, which only a hole or a tall screen shows. */
+export const DEEP_FOR = {
+  groundworks: ['#6f3b41', '#59323d', '#472a36'],
+  pipeworks:   ['#2d4c74', '#273f63', '#213453'],
+  grove:       ['#40503f', '#37433a', '#2d3732'],
+  farm:        ['#6f3340', '#5a2c3a', '#482533'],
+  yard:        ['#587489', '#4b6377', '#3f5466'],
+  nightshift:  ['#2a2757', '#221f48', '#1b193a'],
 };
 
 // The grass lip goes with it: a daylight green strip is wrong at night and
@@ -151,6 +147,7 @@ export function groundPalette(world) {
   return {
     // deepest band first, topsoil last — the order `strata()` indexes by
     earth: EARTH_FOR[w](PAL.EARTH),
+    deep: DEEP_FOR[w],
     lip: LIP_FOR[w](PAL.GREEN),
     fringe: FRINGE_FOR[w],
   };

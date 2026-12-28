@@ -100,7 +100,8 @@ export class Camera {
     // A TABLET IS HELD CLOSER THAN A LAPTOP and shows more floor than it needs to
     // (owner, 2026-12-27: "iPad scene could be zoomed in 5-10%"). Seven per cent,
     // on that shape and nowhere else.
-    const pad = this.tablet ? 0.93 : 1;
+    // v20.4: and six per cent on every wide screen, so the child is the biggest small thing on it.
+    const pad = this.tablet ? 0.9 : aspect > 1 ? 0.94 : 1;
     let z = want.z * near * pad, yOff = want.y * near;
     if (mode === 'mounting') { z -= 4.5; yOff -= 0.35; }
     else if (mode === 'riding') { z += 2.6; yOff += 0.5; }

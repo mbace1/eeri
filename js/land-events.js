@@ -1,14 +1,15 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=92';
-import { craftMat, cutMat, cutCopy, cutQuad, craftBox } from './craft.js?v=92';
-import { carpenter } from './carpenter.js?v=92';
-import { grassOver, grassTop } from './paper.js?v=92';
-import { groundPalette } from './ground.js?v=92';
-import { piece, leafage } from './farm-cast.js?v=92';
-import { arrowCard } from './gizmos.js?v=92';
-import { rise, DOOR } from './land-parts.js?v=92';
-import { GROUND, H } from './parts.js?v=92';
+import { PAL, mix } from './palette.js?v=93';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=93';
+import { carpenter } from './carpenter.js?v=93';
+import { grassOver, grassTop } from './paper.js?v=93';
+import { groundPalette } from './ground.js?v=93';
+import { sheet, printOn, hang } from './crust.js?v=93';
+import { piece, leafage } from './farm-cast.js?v=93';
+import { arrowCard } from './gizmos.js?v=93';
+import { rise, DOOR } from './land-parts.js?v=93';
+import { GROUND, H } from './parts.js?v=93';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -18,14 +19,6 @@ export const slab = (g, shape, d, m, z) => {
   const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10 }), uv = geo.attributes.uv, k = m.__craft || 1, kv = m.__craftV || k;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * kv);
   const o = new THREE.Mesh(geo, m); o.position.z = z; g.add(o); return o;
-};
-
-/** One sheet of the ground's torn card, from `top(x)` down to `low(x)`: js/level.js lays the same ones flat */
-const bent = (x0, x1, top, low, color, off, z, lift) => {
-  const n = Math.max(4, Math.round((x1 - x0) * 3)), geo = new THREE.PlaneGeometry(x1 - x0, 1, n, 2), p = geo.attributes.position, uv = geo.attributes.uv, mid = (x0 + x1) / 2, tint = [];
-  for (let k = 0; k < p.count; k++) { const x = mid + p.getX(k), l = lift(x), v = uv.getY(k), a = top(x), b = low(x); p.setY(k, b + (a - b) * v); uv.setX(k, (x + 20) * 11 / 136 + off); tint.push(l, l, l); }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3));
-  const m = cutQuad(1, 1, 'earth_edge', { repeatX: 1, mirror: true, color, vertexColors: true }); m.geometry.dispose(); m.geometry = geo; geo.computeBoundingSphere(); m.position.set(mid, 0, z); return m;
 };
 
 // ---- the hill --------------------------------------------------------------------
@@ -43,14 +36,14 @@ export class Hill {
     const body = new THREE.Shape(), m = Math.max(8, Math.round((x1 - x0) * 3)); body.moveTo(x0, GROUND - 0.3);
     for (let k = 0; k <= m; k++) { const x = x0 + (x1 - x0) * k / m; body.lineTo(x, at(x) - 0.02); }
     body.lineTo(x1, GROUND - 0.3); body.closePath(); slab(g, body, 1.675, M(sand ? earth[3] : mix(earth[2], PAL.CLOUD, night ? 0.04 : 0.14), 'felt'), -0.8);      // in front of the grass the ground has under here
-    const layers = Math.max(1, Math.round((high + (sand ? 0 : 1)) / (sand ? 1.5 : 1.15)));
     // At its foot every sheet but the last has thinned away to nothing, and the last is the
-    // ground's top sheet: the same height, the same colour, the same place in the picture.
-    const h = (x) => Math.max(0, at(x) - GROUND), up = (x) => at(x) - 0.04, thick = (x) => h(x) / layers + (sand ? 0.04 : 0);
+    // ground's top sheet: the same height, the same colour, the same cut edge (js/crust.js).
+    const h = (x) => Math.max(0, at(x) - GROUND), up = (x) => at(x) - 0.04, base = (x) => (sand ? foot : GROUND - 1 - hang(level.world, 0, x));
+    const layers = high > 2.2 ? 5 : high > 0.7 ? 3 : 1, of = sand ? 'groundworks' : level.world, thick = (x) => h(x) / layers, runs = [[x0, x1]];
     for (let k = 0; k < layers; k++) {
-      const last = k === layers - 1, tone = sand ? mix(earth[3], earth[1], k / layers * 0.6) : earth[2];
-      g.add(bent(x0, x1, (x) => up(x) - thick(x) * k, (x) => (last ? foot - 0.2 : up(x) - thick(x) * (k + 1) - 0.2 * Math.min(1, thick(x))), night ? mix(tone, PAL.SKY_PALE, 0.22) : mix(tone, PAL.CLOUD, 0.3), last ? 0 : 0.37 * (k + 1), 0.892 - k * 0.001,
-        sand ? () => 1 : (x) => 1 + Math.min(1, h(x) / 2.2) * (0.24 - (k % 2) * 0.12) * (1 - k / layers)));
+      const last = k === layers - 1, odd = k % 2, tone = earth[odd ? 2 : 3], style = sand ? (odd ? 2 : 1) : odd, over = (x) => up(x) - thick(x) * k, under = (x) => up(x) - thick(x) * (k + 1), z = 0.892 - k * 0.004;
+      sheet(g, of, style, tone, runs, over, last ? base : (x) => under(x) - hang(of, style, x) * Math.min(1, thick(x) * 1.5), z);
+      printOn(g, of, style, tone, runs, over, last ? (x) => Math.max(base(x), sand ? foot : GROUND - 1) : under, z + 0.0004, 6);
     }
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));

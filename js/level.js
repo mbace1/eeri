@@ -10,14 +10,15 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=92';
-import { EARTH_FOR } from './ground.js?v=92';
-import { grass, grassTop } from './paper.js?v=92';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=92';
+import { PAL, mix } from './palette.js?v=93';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=93';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=93';
+import { grass, grassTop } from './paper.js?v=93';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=93';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=92';
-import { ROOMS, LAB } from './rooms.js?v=92';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=92';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=93';
+import { ROOMS, LAB } from './rooms.js?v=93';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=93';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -282,7 +283,7 @@ export class Level {
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
-      back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.5) }),
+      back:  new THREE.MeshLambertMaterial({ color: mix(STRATA[1], PAL.INK, 0.14) }),
       // a FRESH cut is lighter than the weathered face it is cut through,
       // and it has a shadow line where the corrugation turns in
       cut:   new THREE.MeshLambertMaterial({ color: mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.3) }),
@@ -320,7 +321,7 @@ export class Level {
     const SECTION = ['packed', 'gritty', 'strata', 'topsoil'];
     // what stands above the ground in the wood and on the farm is felt, like the trees and
     // the hills: the layered card, one row on another, was a stack of dark green stripes
-    const section = (cy) => (soft0 && cy >= SECTION.length ? 'felt' : SECTION[Math.min(cy, SECTION.length - 1)]);
+    const section = (cy) => (soft0 && cy >= SECTION.length ? 'felt' : cy < 4 ? stuffOf(this.world, 3 - cy) : SECTION[SECTION.length - 1]);
     const dirtMats = new Map();
     const dirtMat = (c, mat = 'flute') => {
       const k = c + '|' + mat;
@@ -353,12 +354,8 @@ export class Level {
     // under the play row — came out the identical brown in all four worlds
     // whatever EARTH_FOR said above it. That was most of "the earth is the
     // same everywhere", and it was one identifier.
-    const DEEP = [
-      { y0: -1.6, y1: 0, c: mix(STRATA[0], PAL.INK, 0.12) },
-      { y0: -4.2, y1: -1.6, c: mix(STRATA[0], PAL.INK, 0.26) },
-      { y0: -10, y1: -4.2, c: mix(STRATA[0], PAL.INK, 0.4) },
-    ];
-    const DEEP_MAT = ['packed', 'packed', 'gritty'];
+    const DEEP = [[-1.6, 0], [-4.2, -1.6], [-10, -4.2]].map(([y0, y1], k) => ({ y0, y1, c: DEEP_FOR[this.world][k] }));
+    const DEEP_MAT = [4, 5, 5].map((k) => stuffOf(this.world, k));
     DEEP.forEach((b, i) => {
       box(this.w + 40, b.y1 - b.y0, 1.6, dirtMat(b.c, DEEP_MAT[i]), this.w / 2, (b.y0 + b.y1) / 2, 0);
     });
@@ -387,29 +384,6 @@ export class Level {
     let seed = 1337;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
 
-    // INTERLOCK, rather than decorate. The four band boundaries were four
-    // dead-straight horizontals running the whole level, and the first fix
-    // for that was a torn-card strip laid along each one — which replaced a
-    // straight line with a REGULAR ROW OF IDENTICAL BUMPS, i.e. traded one
-    // machine-perfect motif for a louder one. A boundary wants to be
-    // irregular in POSITION, not dressed: each band sends tongues of itself
-    // down into the band below at varying widths and depths, so the line
-    // between two strata wanders the way a real cut does and costs no asset
-    // at all.
-    const tongues = (yBoundary, upper, lower, x0, x1, n) => {
-      let x = x0 + rnd() * 3;
-      for (let i = 0; i < n && x < x1; i++) {
-        const w = 0.8 + rnd() * rnd() * 5;
-        const d = 0.12 + rnd() * 0.42;
-        // the upper band droops into the lower one, and now and then the
-        // lower one pushes up instead — a cut is not a comb
-        const up = rnd() < 0.3;
-        const b = up ? lower : upper;
-        box(Math.min(w, x1 - x), d, 1.62, b, x + Math.min(w, x1 - x) / 2,
-            yBoundary + (up ? d / 2 : -d / 2), 0);
-        x += w + 0.6 + rnd() * 4;
-      }
-    };
     // THE TONGUES ARE GONE FROM THE DEEP BOUNDARIES (v15.59, owner's green
     // ring): with a torn edge laid along the line, a tongue that rises higher
     // than the edge covers pokes out above it as a hard-cornered box in the
@@ -419,84 +393,22 @@ export class Level {
     // A TORN EDGE ON EVERY BOUNDARY (v15.59, owner: "the land mass with
     // layers of color and some rocks is the weakest part of each scenario").
     //
-    // The bands met at a ruled horizontal line, broken up by `tongues` into a
-    // staircase of little boxes — and a staircase of boxes at 30 px a unit is
-    // pixel art sitting under hand-painted card, which is the single most
-    // machine-perfect thing left in the lane. What a cut through a stack of
-    // card actually shows is a TORN edge with the stack's thickness in it, so
-    // that is what is laid along each boundary now: a keyed strip, tiled at
-    // its own aspect the way the grass fringe already is, sitting a hair
-    // proud of the face so it wins the z outright.
-    //
-    // Cheap on purpose — six strips per room, no geometry, and it does not
-    // touch the tongues underneath, which are still what makes the boundary
-    // WANDER rather than run straight.
-    // TILED WIDE AND OUT OF PHASE. The first cut tiled the strip at its own
-    // aspect — fifty-five repeats of one 2.7-unit tear across the room — and
-    // the boundaries came out looking like courses of brick, which is the
-    // trap ART_PIPELINE names in its own words: a regular row of identical
-    // bumps is a louder machine-perfect motif than the straight line it
-    // replaced. Each repeat is about eleven units now (the tear stretches,
-    // and a stretched tear is still a tear), the count is a different PRIME-
-    // ish number per boundary, and each strip starts at its own offset — so
-    // no two boundaries line up with each other anywhere along the room.
-    // v15.73: a hair TALLER than its band. At exactly one unit, set high, each
-    // sheet left a fifth of a tile of near-black section showing under it, and
-    // five dark bars across a third of the screen read as floorboards. Now the
-    // sheets overlap and what is left is the shadow under a torn lip.
-    const EDGE_H = 1.16;
-    const REPS = [11, 13, 9, 14, 12, 10];
-    const OFFS = [0, 3.4, 6.1, 1.7, 8.3, 4.9];
-    // …AND IN THE BAND'S OWN COLOUR. The first cut drew the strip in the
-    // art's kraft brown, and since the strips cover most of every band the
-    // whole earth came out kraft — the night shift lost the cold blue-black
-    // v15.51 gave it, and §3.2's "no asset invents a colour" was broken by
-    // the one asset that covers the most screen. The strip is greyscale now
-    // and multiplies the colour of the band BELOW the tear, which is the
-    // card the tear belongs to.
-    let edgeN = 0;
-    const edgeAt = (y, colour, tall = EDGE_H) => {
-      const w = this.w + 40;
-      const i = edgeN++;
-      // lifted a little toward the sky tone: the strip multiplies, so at
-      // the band's own colour it could only darken, and the night shift's
-      // earth went to black. A tear catches the light; it is not a shadow.
-      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length] * w / 136, mirror: true, color: this.world === 'nightshift'
-        ? mix(colour, PAL.SKY_PALE, 0.22) : mix(colour, PAL.CLOUD, 0.3) });
-      const mid = this.w / 2 + OFFS[i % OFFS.length];
-      // …AND NEVER ACROSS A HOLE. One strip used to run the whole room, so
-      // every pit had four sheets of card drawn over it and only the top
-      // sliver looked open: a gap that kills you, painted as solid ground.
-      // Each run of real earth gets its own piece, cut from the same strip.
-      const runs = [];
-      if (y < 0) runs.push([mid - w / 2, mid + w / 2]);
-      else {
-        for (let c = 0; c < this.w; c++) {
-          if (!this.solidCell(c, y)) continue;
-          let e = c;
-          while (e + 1 < this.w && this.solidCell(e + 1, y)) e++;
-          // held back from a cut end, so its fluted edge shows
-          runs.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? this.w + 20 : e + 0.64]);
-          c = e;
-        }
-      }
-      for (const [x0, x1] of runs) {
-        const q = strip();                     // same cached material each time
-        q.geometry.dispose();
-        q.geometry = new THREE.PlaneGeometry(x1 - x0, tall);
-        const uv = q.geometry.attributes.uv;
-        for (let k = 0; k < uv.count; k++) {
-          uv.setX(k, (x0 + uv.getX(k) * (x1 - x0) - (mid - w / 2)) / w);
-        }
-        q.position.set((x0 + x1) / 2, y - 0.2 + tall / 2, 0.86 + i * 0.004);
-        group.add(q);
-      }
+    // the layers, from the grass down: a print on each, and its cut edge over the next (js/crust.js)
+    const end = this.w + 20, ALL = [...STRATA].reverse().map((c, k) => ({ c, y0: 3 - k, y1: 4 - k })).concat(DEEP.map((b) => ({ c: b.c, y0: b.y0, y1: b.y1 })));
+    const runsAt = (cy) => {
+      if (cy < 0) return [[-20, end]]; const out = [];
+      for (let c = 0; c < this.w; c++) { if (!this.solidCell(c, cy)) continue; let e = c; while (e + 1 < this.w && this.solidCell(e + 1, cy)) e++; out.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? end : e + 0.64]); c = e; }
+      return out;
     };
-    // the deep sheets are as tall as the band they cover. An upright phone
-    // shows all of them, and there they were a third of the picture.
-    DEEP.forEach((b, i) => edgeAt(b.y1, b.c, (i ? DEEP[i - 1].y1 : 1) - b.y1 + 0.16));
-    edgeAt(-10, DEEP[2].c, 5.96);
-    for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
+    /** the parts of `a` that are over `b` as well: over a tunnel nothing hangs down */
+    const both = (a, b) => a.flatMap(([p, q]) => b.map(([u, v]) => [Math.max(p, u), Math.min(q, v)])).filter(([p, q]) => q - p > 0.2);
+    // the wall at the back of a tunnel or a hole is papered, not blank
+    printOn(group, this.world, 4, `#${mat.back.color.getHexString()}`, [[-20, end]], () => 3.9, () => -1.9, -0.843);
+    ALL.forEach((b, k) => {
+      const runs = runsAt(k < 4 ? b.y0 : -1);
+      printOn(group, this.world, k, b.c, runs, () => b.y1, () => b.y0, 0.814);
+      if (k < ALL.length - 1) sheet(group, this.world, k, b.c, both(runs, runsAt(k < 3 ? b.y0 - 1 : -1)), () => b.y0 + 0.12, (x) => b.y0 - hang(this.world, k, x), 0.842 - k * 0.0002);
+    });
 
     // FEATURES embedded in the cut face. This replaces the v4 "cobbles" —
     // ninety grey dodecahedrons at 0.12–0.38 units, mixed toward INK, on a
@@ -545,7 +457,7 @@ export class Level {
       // knocked back into the earth. At full value a keyed cutout reads as
       // pasted onto the face rather than buried in it — it is the only thing
       // in the section that was not lit by the same light.
-      const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
+      const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0xd2c4b0 });
       q.position.set(x, y, 0.9 + placed * 0.0006);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
       group.add(q); (this.finds = this.finds || []).push({ q, r: Math.max(f.w, f.h) * s / 2 });

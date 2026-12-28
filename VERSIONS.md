@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v20.4 — A more colourful set
+
+- **The ground is layers of craft paper now**, a different set in every world: stripes, stitches,
+  dots, zigzags, waves, leaves and stars, each layer with its own cut edge. The hills are made of
+  the same sheets.
+- **Worlds 1 and 2 have coloured backgrounds.** They looked like a faded blueprint.
+- **The night is blue and violet**, not black.
+- Bolts are bright gold. Holes and tunnels have papered walls. The corners of the picture are lighter.
+- **The camera is a little closer**, on every wide screen, and Eeri is lit more brightly.
+
 ## v20.3 — Ade plays too
 
 - **A second player: Ade**, with the hair puffs and the purple overalls. Pick up a second

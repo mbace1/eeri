@@ -2,9 +2,9 @@
 // doorframe somebody had forgotten. So it is a fair's gate: striped posts, a card arch with
 // a star in it, and flags on a string, and it is glad when the job is done.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=92';
-import { craftMat, craftBox, cutMat } from './craft.js?v=92';
-import { goldStar } from './gizmos.js?v=92';
+import { PAL } from './palette.js?v=93';
+import { craftMat, craftBox, cutMat } from './craft.js?v=93';
+import { goldStar } from './gizmos.js?v=93';
 
 // the yard has a painted one: girders, two hooks, and an empty round sign for the star
 const DRAWN = { yard: { art: 'gate_yard', w: 6.4, share: 736 / 1056, sign: 0.836 } };

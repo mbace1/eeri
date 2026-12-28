@@ -5,8 +5,8 @@
 // `crosses(obstacle)` (true if it is the way over that one),
 // `reaches(cy, col)` (true if it throws him past there) and
 // `check(room, solidAt, note)`.
-import { GROUND, H, WALL_CHAR } from './parts.js?v=92';
-import { spout } from './world2-parts.js?v=92';
+import { GROUND, H, WALL_CHAR } from './parts.js?v=93';
+import { spout } from './world2-parts.js?v=93';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.
