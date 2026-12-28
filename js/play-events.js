@@ -2,7 +2,7 @@
 // a string, and a net of bolts hangs over the way on. Ring one and down comes
 // the other. The ball itself is his (js/ball.js).
 import * as THREE from 'three';
-import { R } from './ball.js?v=89';
+import { R } from './ball.js?v=90';
 
 const lam = (c, e = 0.1) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: e });
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };

@@ -7,9 +7,9 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=89';
-import { grassOver, grassTop } from './paper.js?v=89';
-import { mix } from './palette.js?v=89';
+import { cutMat, craftMat } from './craft.js?v=90';
+import { grassOver, grassTop } from './paper.js?v=90';
+import { mix } from './palette.js?v=90';
 
 // [sheet, its size, the scenes at the foot, and what hangs: where the cords go (shares of its width)]
 const PARTS = {
@@ -23,6 +23,8 @@ const PARTS = {
     { lamps: [1187, 601, 518, 351, 2.3, [0.1, 0.9]], chain: [932, 601, 247, 374, 2.4, [0.5]], bulbs: [8, 1053, 546, 203, 1.4, [0.03, 0.97]], bat: [1713, 601, 243, 298, 1.9, [0.12, 0.88]] }],
   farm: ['front_farm', [2048, 1536], { pumpkins: [932, 8, 916, 587], wheel: [8, 8, 916, 596], trough: [8, 612, 916, 503] },
     { apples: [1157, 612, 465, 320, 2.2, [0.2, 0.86]], flags: [461, 1123, 491, 270, 1.9, [0.03, 0.97]], onions: [932, 612, 217, 338, 2.1, [0.5]], lantern: [166, 1186, 128, 203, 1.55, [0.5]] }],
+  yard: ['front_yard', [2048, 1024], { girders: [8, 8, 916, 604], tools: [932, 8, 916, 587] },
+    { hook: [1856, 8, 172, 415, 2.5, [0.55]], girder: [8, 620, 507, 402, 2.4, [0.13, 0.87]], bucket: [523, 620, 261, 395, 2.2, [0.5]], lamp: [792, 620, 468, 393, 2.2, [0.04, 0.96]] }],
 };
 const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };

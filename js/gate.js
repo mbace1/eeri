@@ -2,11 +2,15 @@
 // doorframe somebody had forgotten. So it is a fair's gate: striped posts, a card arch with
 // a star in it, and flags on a string, and it is glad when the job is done.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=89';
-import { craftMat, craftBox } from './craft.js?v=89';
-import { goldStar } from './gizmos.js?v=89';
+import { PAL } from './palette.js?v=90';
+import { craftMat, craftBox, cutMat } from './craft.js?v=90';
+import { goldStar } from './gizmos.js?v=90';
 
-export function buildGate(parent, x, y) {
+// the yard has a painted one: girders, two hooks, and an empty round sign for the star
+const DRAWN = { yard: { art: 'gate_yard', w: 6.4, share: 736 / 1056, sign: 0.836 } };
+
+export function buildGate(parent, x, y, world) {
+  if (DRAWN[world]) return drawn(parent, x, y, DRAWN[world]);
   const g = new THREE.Group(); g.position.set(x, y, 0); g.name = 'gate'; parent.add(g);
   const red = craftMat(PAL.HAZARD, 'balsa'), white = craftMat(PAL.CLOUD, 'balsa'), W = 1.25, T = 3.3;
   for (const s of [-1, 1]) {
@@ -30,5 +34,16 @@ export function buildGate(parent, x, y) {
     t += dt; glad += ((up ? 1 : 0) - glad) * Math.min(1, dt * 4);
     star.rotation.y = Math.sin(t * 1.3) * 0.35 + glad * t * 2.2; star.position.y = T + 0.86 + Math.abs(Math.sin(t * 5)) * 0.22 * glad;
     flags.forEach((f, k) => { f.rotation.x = Math.sin(t * (2 + glad * 6) + k * 1.3) * (0.12 + glad * 0.35); });
+  } };
+}
+
+function drawn(parent, x, y, { art, w, share, sign }) {
+  const g = new THREE.Group(), h = w * share; g.position.set(x, y, 0); g.name = 'gate'; parent.add(g);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), cutMat(art, { alphaTest: 0.3 })); o.position.z = -0.75; o.castShadow = true; g.add(o);
+  const star = goldStar(), at = h * sign; star.position.set(0, at, -0.5); star.scale.setScalar(0.85); g.add(star);
+  let t = 0, glad = 0;
+  return { update(dt, up) {
+    t += dt; glad += ((up ? 1 : 0) - glad) * Math.min(1, dt * 4);
+    star.rotation.y = Math.sin(t * 1.3) * 0.35 + glad * t * 2.2; star.scale.setScalar(0.85 + Math.abs(Math.sin(t * 5)) * 0.2 * glad); g.scale.y = 1 + Math.sin(t * 10) * 0.012 * glad;
   } };
 }

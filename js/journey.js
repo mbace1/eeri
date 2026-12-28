@@ -8,13 +8,13 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=89';
-import { PAL, mix } from './palette.js?v=89';
-import { craftMat, craftBox, cutMat } from './craft.js?v=89';
-import { getLayerTexture, manifestData } from './assets.js?v=89';
-import { LAYER_RECTS } from './layers.js?v=89';
-import { FolkPuppet } from './folk-cast.js?v=89';
-import { RESIDENTS, piece } from './farm-cast.js?v=89';
+import { LINE } from './levelid.js?v=90';
+import { PAL, mix } from './palette.js?v=90';
+import { craftMat, craftBox, cutMat } from './craft.js?v=90';
+import { getLayerTexture, manifestData } from './assets.js?v=90';
+import { LAYER_RECTS } from './layers.js?v=90';
+import { FolkPuppet } from './folk-cast.js?v=90';
+import { RESIDENTS, piece } from './farm-cast.js?v=90';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {

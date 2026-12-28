@@ -4,12 +4,12 @@
 // room off the pile, a press sets it into the frame, and three rooms are a stair to the
 // roof. Nothing can be put in the wrong place. When he wants out, the cab comes down first.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=89';
-import { craftMat, craftBox } from './craft.js?v=89';
-import { Truck } from './picker.js?v=89';
-import { Fluff, bit } from './farm-events.js?v=89';
-import { HOUSE } from './site-parts.js?v=89';
-import { GROUND } from './parts.js?v=89';
+import { arrowCard } from './gizmos.js?v=90';
+import { craftMat, craftBox } from './craft.js?v=90';
+import { Truck } from './picker.js?v=90';
+import { Fluff, bit } from './farm-events.js?v=90';
+import { HOUSE } from './site-parts.js?v=90';
+import { GROUND } from './parts.js?v=90';
 
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, mix = (a, b, k) => a + (b - a) * k;
 const W = HOUSE.wide, T = HOUSE.tall, SLING = 1.02, HIGH = 0.7, NEAR = 2.6, FAR = 10.6, HOME = 6;

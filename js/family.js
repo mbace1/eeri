@@ -1,7 +1,7 @@
 // EERI: THE FARM FAMILY, in parts on brass pins (art-src/tools/build-family.py): a girl in
 // a yellow raincoat, a grandma and a grandpa. They blink, talk, wave, and drink their coffee.
 import * as THREE from 'three';
-import { cutMat } from './craft.js?v=89';
+import { cutMat } from './craft.js?v=90';
 
 const W = 1024, H = 768, K = 0.6;
 // [x, y, w, h, and where its pin is, in shares of it]

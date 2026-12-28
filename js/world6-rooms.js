@@ -2,12 +2,12 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=89';
-import { hill, boltHill } from './land-parts.js?v=89';
-import { rest } from './rest-parts.js?v=89';
-import { cart } from './cart-parts.js?v=89';
-import { zip, boltZip } from './zip-parts.js?v=89';
-import { road, bridge, house } from './site-parts.js?v=89';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=90';
+import { hill, boltHill } from './land-parts.js?v=90';
+import { rest } from './rest-parts.js?v=90';
+import { cart } from './cart-parts.js?v=90';
+import { zip, boltZip } from './zip-parts.js?v=90';
+import { road, bridge, house } from './site-parts.js?v=90';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -81,7 +81,7 @@ export const WORLD6_ROOMS = [
   {
     name: 'LEVEL 18 — THE TOP',
     idea: 'up the mast in the crane, and build the stair to the roof',
-    w: 190,
+    w: 198,
     parts: [
       ground(), startAt(4.5),
 
@@ -99,7 +99,7 @@ export const WORLD6_ROOMS = [
 
       // ── 3 · DOWN TO THE FLAG ── a lift, the last wire, and everything falls over
       hoist(149, 150, GROUND, 10, 4), ledge(151, 155, 10), boltRun(12, 151, 155), zip(156.4, 12, 178, GROUND), boltZip(156.4, 12, 178, GROUND, 160, 174, 2), golden(7, [159]), dominoes(164, 6), boltRun(5, 161, 176),
-      flagAt(182, true), exitAt(186.6),
+      flagAt(182, true), exitAt(188, 7.2),
 
       shot(4, 38, { z: 41, y: 4.8, lead: 3, minW: 13 }),
       shot(38, 60, { z: 40, y: 4.4, lead: 3 }),

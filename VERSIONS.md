@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v20.1 — The yard's own things
+
+- What stands and hangs close to the lens in the yard is its own now: girders and a big spanner,
+  a shovel in the gravel, a hook, a bucket, a lamp in a cage. They were borrowed from World 1.
+- The yard has its own gate, built of girders, with the star in the round sign, and the house he
+  built stands beside it, not behind it.
+
 ## v20.0 — The construction yard
 
 - **World 6: the construction yard**, three levels after the night shift, and the last stop on the

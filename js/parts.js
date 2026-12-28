@@ -632,7 +632,8 @@ export const golden = (cy, cols) => ({
 export const blueprint = (cy, c) => ({ kind: 'blueprint', blueprint: cell(cy, c) });
 
 export const startAt = (x) => ({ kind: 'start', x, spawnKid: { x, y: GROUND } });
-export const exitAt = (x) => ({ kind: 'exit', x, exit: { x, y: GROUND } });
+/** `lot` is how far past the gate his building stands; `mid`, where the last picture is centred */
+export const exitAt = (x, lot = 1.7) => ({ kind: 'exit', x, exit: { x, y: GROUND, lot, mid: x + Math.max(1.5, lot * 0.6) } });
 export const shot = (x0, x1, framing) => ({ kind: 'shot', shot: { x0, x1, ...framing } });
 
 // ---- compile -------------------------------------------------------------
