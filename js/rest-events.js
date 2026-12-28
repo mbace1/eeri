@@ -1,14 +1,15 @@
 // EERI: the calm stretch, as it looks. The data is js/rest-parts.js.
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
+import { written } from './back.js?v=105';
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=104';
-import { craftMat, craftBox } from './craft.js?v=104';
-import { piece } from './farm-cast.js?v=104';
-import { Person, isFamily } from './family.js?v=104';
-import { rise } from './land-parts.js?v=104';
-import { GROUND } from './parts.js?v=104';
-import { t as tr } from './lang.js?v=104';
+import { mix, PAL } from './palette.js?v=105';
+import { craftMat, craftBox } from './craft.js?v=105';
+import { piece } from './farm-cast.js?v=105';
+import { Person, isFamily } from './family.js?v=105';
+import { rise } from './land-parts.js?v=105';
+import { GROUND } from './parts.js?v=105';
+import { t as tr } from './lang.js?v=105';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -39,7 +40,7 @@ export function bubble(word) {                                                  
     g.fillStyle = '#fffaf0'; g.strokeStyle = '#2b2622'; g.lineWidth = 9; g.beginPath(); g.roundRect(10, 10, 300, 122, 40); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(132, 130); g.lineTo(150, 168); g.lineTo(178, 130); g.fill(); g.beginPath(); g.moveTo(132, 131); g.lineTo(150, 166); g.lineTo(178, 131); g.stroke();
     g.fillStyle = '#2b2622'; g.font = '900 84px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 160, 74, 270);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bubbles[word] = t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bubbles[word] = written(t);
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.935).translate(0, 0.46, 0), new THREE.MeshBasicMaterial({ map: bubbles[word], transparent: true, depthWrite: false }));
   m.renderOrder = 4; m.userData.noShadow = true; m.visible = false; return m;

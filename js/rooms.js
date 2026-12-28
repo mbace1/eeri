@@ -27,21 +27,21 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=104';
-import { cart } from './cart-parts.js?v=104';
-import { zip, boltZip } from './zip-parts.js?v=104';
-import { rest } from './rest-parts.js?v=104';
+import { hill, boltHill, indoors } from './land-parts.js?v=105';
+import { cart } from './cart-parts.js?v=105';
+import { zip, boltZip } from './zip-parts.js?v=105';
+import { rest } from './rest-parts.js?v=105';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=104';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=104';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=104';
-import { raise, beam, boltBeam } from './raise-parts.js?v=104';
-import { harbour } from './harbour-parts.js?v=104';
+} from './parts.js?v=105';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=105';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=105';
+import { raise, beam, boltBeam } from './raise-parts.js?v=105';
+import { harbour } from './harbour-parts.js?v=105';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.

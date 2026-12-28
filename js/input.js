@@ -10,8 +10,9 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { art } from './glyphs.js?v=104';
-import { t } from './lang.js?v=104';
+import { BACK } from './back.js?v=105';
+import { art } from './glyphs.js?v=105';
+import { t } from './lang.js?v=105';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {
@@ -82,7 +83,7 @@ export class PadInput {
   }
 
   // ← −1 · 0 · +1 →
-  axis() { return (this.down.right ? 1 : 0) - (this.down.left ? 1 : 0); }
+  axis() { return ((this.down.right ? 1 : 0) - (this.down.left ? 1 : 0)) * (BACK.on ? -1 : 1); }       // …behind the set, right is the other way (js/flip.js)
 
   take(name) { const v = !!this.pressed[name]; this.pressed[name] = false; return v; }
 

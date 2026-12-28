@@ -1,17 +1,18 @@
 // EERI: THE PRIZE MACHINE. Bolts are money here. He jumps on the big button, fifty of them go in, it
 // rattles, and a capsule comes out with something to wear in it (js/costumes.js). The data and the
 // price are js/costume-parts.js; what he has is kept in js/save.js.
+import { written } from './back.js?v=105';
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=104';
-import { arrowCard } from './gizmos.js?v=104';
-import { GROUND } from './parts.js?v=104';
-import { PAL } from './palette.js?v=104';
-import { Fluff, bit } from './farm-events.js?v=104';
-import { bubble } from './rest-events.js?v=104';
-import { costumeName } from './lang.js?v=104';
-import { save } from './save.js?v=104';
-import { getTexture } from './assets.js?v=104';
-import { PRICE, COSTUMES, BUTTON, next } from './costume-parts.js?v=104';
+import { craftMat, craftBox } from './craft.js?v=105';
+import { arrowCard } from './gizmos.js?v=105';
+import { GROUND } from './parts.js?v=105';
+import { PAL } from './palette.js?v=105';
+import { Fluff, bit } from './farm-events.js?v=105';
+import { bubble } from './rest-events.js?v=105';
+import { costumeName } from './lang.js?v=105';
+import { save } from './save.js?v=105';
+import { getTexture } from './assets.js?v=105';
+import { PRICE, COSTUMES, BUTTON, next } from './costume-parts.js?v=105';
 
 const { sin, cos, PI, max, min, abs, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const quiet = (o) => { o.userData.noShadow = true; return o; };
@@ -50,7 +51,7 @@ export class Prize {
 
   // ---- the window: a bolt, how many, and a bar that fills up to the price
   face() {
-    const c = document.createElement('canvas'); c.width = 352; c.height = 120; this.ctx = c.getContext('2d'); this.tex = new THREE.CanvasTexture(c); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
+    const c = document.createElement('canvas'); c.width = 352; c.height = 120; this.ctx = c.getContext('2d'); this.tex = written(new THREE.CanvasTexture(c)); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 4;
     const m = quiet(new THREE.Mesh(new THREE.PlaneGeometry(1.32, 0.45), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true }))); m.position.set(0, 1.08, BOX.d / 2 + 0.045); this.it.add(m); this.panel = m; this.write();
   }
   write() {

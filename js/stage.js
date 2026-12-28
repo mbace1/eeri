@@ -23,7 +23,8 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { LANES } from './distance.js?v=104';
+import { BACK, CARD } from './back.js?v=105';
+import { LANES } from './distance.js?v=105';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -268,15 +269,16 @@ export function paperLane(scene, name, planes, rect, world) {
     if (LANES[name]) {
       mat.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, own);
-        sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec3 uSheet;\n${sh.fragmentShader}`.replace('#include <map_fragment>', `
+        sh.uniforms.uBack = BACK.u; sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec3 uSheet;\n${CARD}${sh.fragmentShader}`.replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z ); if ( ink.a < 0.004 ) discard;
-          diffuseColor *= vec4( mix( ink.rgb * uDye, uSky, uHue.y ), ink.a );`);
+          if ( uBack > 0.5 ) diffuseColor *= vec4( mix( backOf( ink.rgb, vMapUv, vec2( textureSize( map, 0 ) ) ), uSky, uHue.y * 0.5 ), ink.a );
+          else diffuseColor *= vec4( mix( ink.rgb * uDye, uSky, uHue.y ), ink.a );`);
       };
       mat.customProgramCacheKey = () => 'cut'; mat.needsUpdate = true; continue;
     }
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, own);
-      sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
+      sh.uniforms.uBack = BACK.u; sh.fragmentShader = `${CARD}uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
         .replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z );
           float a = ink.a;
@@ -294,7 +296,7 @@ export function paperLane(scene, name, planes, rect, world) {
             ink.rgb = mix( vec3( 0.10, 0.09, 0.14 ), ink.rgb, ink.a / a );
           }
           float grey = dot( ink.rgb, vec3( 0.3, 0.59, 0.11 ) );
-          ink.rgb = mix( max( mix( vec3( grey ), ink.rgb, uHue.x ), 0.0 ) * uDye, uSky, uHue.y );
+          ink.rgb = uBack > 0.5 ? mix( backOf( ink.rgb, vMapUv, vec2( textureSize( map, 0 ) ) ), uSky, uHue.y * 0.5 ) : mix( max( mix( vec3( grey ), ink.rgb, uHue.x ), 0.0 ) * uDye, uSky, uHue.y );
           diffuseColor *= vec4( ink.rgb, a );`);
     };
     mat.customProgramCacheKey = () => 'paper';

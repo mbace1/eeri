@@ -1,5 +1,21 @@
 # EERI — versions
 
+## v22.0 — The other side
+
+- **Every level has another side.** Once he has been to the end of a level, there is a turntable at the
+  start of it. He jumps on it and the whole picture turns over like a card. Now he runs the other
+  way, behind the set, where all the scenery is bare brown cardboard with the picture pressed
+  through from the front.
+- **Three puppies are lost there, in all eighteen levels.** Each is under a bucket that hops and wags
+  its tail. He jumps on the bucket, off it flies, and the puppy runs along behind him, over the hills
+  and wherever he goes. A bucket that keeps still has a few bolts under it.
+- **Their mother waits by the flag**, beside her kennel (in the new barn she lives in the barn). She
+  gets them back, and he gets twenty bolts for each one.
+- The map has three paws on every level he has finished: grey for a puppy still out there.
+- Jump on the turntable again and the picture turns back. Going to another level turns it back too.
+- Ade can turn it, lift the buckets and bring them home as well. Speech bubbles and the prize
+  machine's number are turned round, so they can be read from either side.
+
 ## v21.5 — Dressing up
 
 - **Bolts buy something now.** Every level has a prize machine, up on the hill in its calm stretch. He

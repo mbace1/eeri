@@ -18,7 +18,8 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { GLYPHS } from './glyphs.js?v=104';
+import { BACK } from './back.js?v=105';
+import { GLYPHS } from './glyphs.js?v=105';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -175,7 +176,7 @@ export class Cue {
       el.classList.remove('off-l', 'off-r');
       return;
     }
-    ndc.set(at.x, at.y, 0).project(camera);
+    ndc.set(at.x, at.y, 0).project(camera); if (BACK.on) ndc.x *= -1;
     const wx = stage.left + (ndc.x + 1) / 2 * stage.width;
     const wy = stage.top + (1 - ndc.y) / 2 * stage.height;
     const w = el.offsetWidth, h = el.offsetHeight, m = 10;
@@ -185,7 +186,7 @@ export class Cue {
     const y = Math.max(stage.top + 96 + h, Math.min(stage.bottom - m, wy));
     // and never over him: it steps to the side, and its tail goes on pointing
     if (him) {
-      ndc.set(him.x, him.y + 0.9, 0).project(camera);
+      ndc.set(him.x, him.y + 0.9, 0).project(camera); if (BACK.on) ndc.x *= -1;
       const px = stage.left + (ndc.x + 1) / 2 * stage.width, py = stage.top + (1 - ndc.y) / 2 * stage.height, clear = w / 2 + 30;
       if (Math.abs(x - px) < clear && y > py - 44 && y - h < py + 44) { const s = px > (lo + hi) / 2 ? -1 : 1; x = Math.max(lo, Math.min(hi, px + s * (clear + 8))); }
     }
