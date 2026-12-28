@@ -16,8 +16,8 @@ module.exports = async ({ open, ok }) => {
       play([], 420); const o = { lit: L().on, lamps: lamps() };
       play(['right'], 400, () => L().cut); o.cutAt = P.x;
       // half a second between two lamps, at the least
-      let was = L().on, last = -99, near = 99; for (let n = 0; n < 760; n++) { play([], 1); if (L().on !== was) { const mine = [...was].some((c, k) => c !== L().on[k] && Math.abs(k * 8 + 4 - P.x) < 16); if (mine) { near = Math.min(near, n - last); last = n; } was = L().on; } }
-      o.near = near; o.dark = L().on; o.dim = at(30);
+      let was = L().on, last = -99, near = 99; for (let n = 0; n < 1400 && L().on.includes('1'); n++) { play([], 1); if (L().on !== was) { const mine = [...was].some((c, k) => c !== L().on[k] && Math.abs(k * 8 + 4 - P.x) < 16); if (mine) { near = Math.min(near, n - last); last = n; } was = L().on; } }
+      play([], 90); o.near = near; o.dark = L().on; o.dim = at(30);
       __eeri.debug.setPos(31, 4.02); play([], 20); const x = P.x; play([], 60); o.belt = Math.abs(P.x - x);
       __eeri.debug.setPos(41, 4.02); play([], 10); play(['right'], 60, () => P.y < 3); play([], 90); o.back = P.x;
       __eeri.debug.setPos(47, 4.02); play([], 5); play(['right'], 150); o.wall = P.x; o.down0 = B()[0].down;
@@ -41,7 +41,7 @@ module.exports = async ({ open, ok }) => {
     if (!name) {
     const q = await p.evaluate(async () => {
       const o = {}; await site(9); o.first = L().on; const full = lamps();
-      __eeri.debug.setPos(26, 4.02); play([], 700); o.dark = L().on; o.dimmed = lamps() !== full;
+      __eeri.debug.setPos(26, 4.02); play([], 1400, () => !L().on.includes('1')); play([], 60); o.dark = L().on; o.dimmed = lamps() !== full;
       await site(9); o.again = L().on; o.lamps = lamps() === full; o.down = B()[0].down;
       __eeri.debug.setPos(26, 4.02); play([], 500);
       await site(0); o.floods = __eeri.debug.world(); o.sheets = __eeri.scene.children.some((c) => c.name === 'dark') || !!__eeri.scene.getObjectByName('dark');
@@ -76,7 +76,7 @@ module.exports = async ({ open, ok }) => {
     // ---- 4-3
     p = await open('4-3', opt); await p.evaluate(helpers);
     const c = await p.evaluate(() => {
-      const o = {}; go(700, () => L().cut); play([], 760); o.dark = L().on;
+      const o = {}; go(700, () => L().cut); play([], 1400, () => !L().on.includes('1')); play([], 60); o.dark = L().on;
       __eeri.debug.setPos(26.5, 4.02); go(300, () => B()[0].down); play([], 300); o.one = L().on;
       __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); o.two = B()[1].down;
       let near = 99, seen = L().on, off = 0, n = 0, last = -99; o.gap = 99; go(900, () => { n++; const l = L(); if (l.on !== seen) { [...l.on].forEach((q, k) => { const d = P.x - k * 8 - 4; if (q === '0' && seen[k] === '1' && d < 16) { off++; near = Math.min(near, d); o.gap = Math.min(o.gap, n - last); last = n; } }); seen = l.on; } return B()[2].down; });

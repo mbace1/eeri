@@ -27,20 +27,21 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=102';
-import { cart } from './cart-parts.js?v=102';
-import { zip, boltZip } from './zip-parts.js?v=102';
-import { rest } from './rest-parts.js?v=102';
+import { hill, boltHill, indoors } from './land-parts.js?v=103';
+import { cart } from './cart-parts.js?v=103';
+import { zip, boltZip } from './zip-parts.js?v=103';
+import { rest } from './rest-parts.js?v=103';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=102';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=102';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=102';
-import { harbour } from './harbour-parts.js?v=102';
+} from './parts.js?v=103';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=103';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=103';
+import { raise, beam, boltBeam } from './raise-parts.js?v=103';
+import { harbour } from './harbour-parts.js?v=103';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -61,7 +62,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 1 — GROUNDWORKS',
     idea: 'things happen',
-    w: 163,
+    w: 189,
     parts: [
       ground(),
       startAt(4.5),
@@ -82,7 +83,7 @@ export const ROOMS = [
       lid(25, 30, true),
       golden(1, [22]),
       boltRun(1, 28, 40),
-      boltRun(2, 30, 40),
+      boltRun(2, 34, 40),
       tunnel(42, 45, 3),
       tarp(42, 45, 0),
       boltCol(43, 2, 5),
@@ -107,8 +108,8 @@ export const ROOMS = [
       machine('excavator', 73, [62, 84]),
       crates(68, 4),
       crates(76.6, 3),
-      boltRun(5, 63, 78),
-      boltRun(6, 69, 78),
+      boltRun(5, 65, 78),
+      boltRun(6, 72, 78),
       bank(80, 83, 3),
       tower(86, 90),
       boltRun(6, 85, 91),
@@ -123,13 +124,18 @@ export const ROOMS = [
       hill(...HILLS_1), boltHill(HILLS_1, 130, 149),
       golden(11, [144]),
       crates(155, 3),
-      flagAt(159.5),
+
+      // ── 6 · BUILD IT ── half a house, and three big nails. Bang one in, and the
+      // crane lets the next piece down. Then somebody moves in (js/raise-parts.js)
+      raise(171.5), boltCol(166, 7, 9), boltCol(171, 7, 9), boltCol(176, 7, 9),
+      flagAt(184.5),
 
       shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
       shot(47, 62, { z: 34, y: 2.8 }),
       shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 13 }),
       shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 13 }),
-      shot(126, 163, { z: 38, y: 3.2, lead: 4, minW: 13 }),
+      shot(126, 160, { z: 38, y: 3.2, lead: 4, minW: 13 }),
+      shot(160, 183, { z: 41, y: 6.2, lead: 1.5, minW: 14 }),
     ],
   },
 
@@ -141,7 +147,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 2 — THE SCAFFOLD',
     idea: 'nothing stays up',
-    w: 168,
+    w: 204,
     parts: [
       ground(),
       startAt(4.5),
@@ -170,11 +176,10 @@ export const ROOMS = [
       hopper(30, 33),
       roller(35, 41),
       boltRun(5, 28, 38),
-      boltRun(6, 28, 38),
 
       // ── 3 · A BREATHER WITH BOXES ── run through them
-      checkpoint(44),
-      crates(47.5, 4),
+      crates(44.5, 4),
+      checkpoint(50),
       boltRun(5, 43, 50),
       boltRun(6, 45, 50),
 
@@ -185,7 +190,7 @@ export const ROOMS = [
       sheet(58, 63, 3),
       dominoes(67, 11),
       boltRun(5, 64, 76),                 // only once the sheet is flat
-      boltRun(6, 66, 76),
+      boltRun(6, 69, 76),
       hopper(84, 89),
       boltArc(5, 83, 88, 2),
       boltRun(5, 90, 92),
@@ -200,15 +205,21 @@ export const ROOMS = [
       ladder(137, 4, 8), ledge(138, 148, 8),
       robot(141, 147, 'skitter', 9), boltRun(10, 140, 145),
       golden(11, [135]),
-      hill(...GARDEN), boltHill(GARDEN, 153, 158), crates(162, 3),
-      flagAt(164.5),
+      hill(...GARDEN), boltHill(GARDEN, 153, 158), crates(161, 3),
+
+      // ── 6 · GIRDERS ── they hang by the middle, so they tip. Up three of them, and
+      // the crane takes him down on the last (js/raise-parts.js). There is floor all the way under
+      mound(166, 168, 1), beam(171.8, 7.1), beam(177.2, 8.6), beam(182.6, 10.1, [195, 6.3]),
+      boltRun(8, 171, 173), boltRun(10, 176, 178), hopper(172, 181), boltBeam(182.6, 10.1, [195, 6.3], 8),
+      flagAt(200),
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
       shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
       shot(48, 66, { z: 44, y: 3.8, lead: 4.6, minW: 13 }),
       shot(66, 86, { z: 42, y: 3.6, lead: 5.5, minW: 13 }),
       shot(86, 114, { z: 39, y: 3.8, lead: 2.6, minW: 12 }),
-      shot(150, 168, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(150, 165, { z: 40, y: 3.4, lead: 4, minW: 13 }),
+      shot(165, 198, { z: 40, y: 3.6, lead: 3, minW: 14 }),
     ],
   },
 

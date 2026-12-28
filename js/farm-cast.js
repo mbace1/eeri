@@ -2,7 +2,7 @@
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=102';
+import { cutMat, craftMat } from './craft.js?v=103';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -43,9 +43,11 @@ const BATH = { brush: [8, 8, 215, 406], buckets: [1518, 8, 261, 302], chute: [12
 const PORT = { barrel: [8, 1216, 257, 173], duck: [981, 1004, 267, 196], fall: [8, 8, 452, 768], funnel: [273, 1216, 110, 106], gate: [1033, 8, 353, 533], gold: [1256, 1004, 248, 187], hull: [8, 1004, 698, 204], lily: [609, 784, 210, 208], lip: [1046, 784, 806, 206], lock: [468, 8, 557, 723], octopus: [1394, 8, 346, 269], planks: [279, 784, 322, 210], puffer: [714, 1004, 259, 202], ring: [1748, 8, 232, 233], stripy: [8, 784, 263, 212], turn: [827, 784, 211, 208], turtle: [1512, 1004, 310, 186] };
 // …and a night out: art-src/tools/build-night.py prints it
 const NIGHT = { belfry: [8, 752, 375, 289], bell: [1230, 752, 131, 174], cloud: [391, 752, 239, 265], face: [647, 8, 377, 423], foot: [842, 752, 380, 190], kiosk: [8, 8, 631, 736], moon: [1032, 8, 301, 406], roof: [1341, 8, 408, 340], star: [638, 752, 196, 200] };
+// half a house, and a girder on the crane's chain, off art-src/tools/build-raise.py
+const RAISING = { beam: [878, 8, 810, 279], chain: [815, 8, 55, 293], face: [8, 1046, 810, 215], half: [8, 8, 799, 1030], hook: [1696, 8, 159, 278], spread: [826, 1046, 334, 177] };
 // a village up in the trees, off art-src/tools/build-treetop.py
 const TREETOP = { bucket: [8, 1003, 288, 389], house: [8, 8, 721, 987], hut: [1343, 8, 573, 501], shelf: [478, 1003, 440, 212], tower: [737, 8, 598, 977], wheel: [304, 1003, 166, 249] };
-const SHEET = { treetop: [TREETOP, 2048, 1536], nightout: [NIGHT, 2048, 1280], harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
+const SHEET = { raise: [RAISING, 2048, 1280], treetop: [TREETOP, 2048, 1536], nightout: [NIGHT, 2048, 1280], harbour: [PORT, 2048, 1536], bath: [BATH, 2048, 1024], fair: [FAIR, 1024, 1280], ade: [HERS, 1024, 1024], works2: [PLAY, 2048, 1792], rooms: [ROOMS, 2048, 1024], farm_cast3: [WORKS, 2048, 1280], farm_cast2: [YARD, 2048, 1024], forest_cast: [FOREST, 2048, 768], houses: [HOUSES, 1024, 1024], mill_kit: [SAWMILL, 1024, 512], farm_home: [FURNITURE, 1024, 1024], residents: [RESIDENTS, 2048, 1280], bigtree: [MOSS, 1024, 512], trees: [TREES, 1024, 2048], farm_cast: [CAST, 1024, 1024], farm_kit: [KITBOX, 1024, 2048] };
 
 /** a part of a picture under a name of its own: [from the left, from the top, wide, tall] in its own pixels */
 export const part = (sheet, name, as, [x, y, w, h]) => { const T = SHEET[sheet][0], q = T[name]; T[as] ??= [q[0] + x, q[1] + y, w, h]; return as; };
@@ -73,7 +75,7 @@ export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
 /** where a piece is on its sheet, as shares of it: left, top, wide and tall, and in pixels */
 export const pieceRect = (sheet, name) => { const [T, W, H] = SHEET[sheet], [x, y, w, h] = T[name]; return { u: x / W, du: w / W, v: 1 - y / H, dv: h / H, w, h }; };
 const mats = {};
-const BACK = { bigtree: '#33201a', treetop: '#5b4630', trees: '#3d4a2c' };
+const BACK = { raise: '#8a6440', bigtree: '#33201a', treetop: '#5b4630', trees: '#3d4a2c' };
 const mat = (sheet, back) => (mats[sheet + !!back] ??= cutMat(sheet, back ? { color: BACK[sheet] || '#a5805c' } : {}));
 /** …and as a cut-out: the picture, and the edge of the card it is glued to */
 export function piece(sheet, name, w, px, py, h) {

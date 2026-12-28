@@ -234,6 +234,7 @@ NODE_PATH=$(npm root -g) node test/bath.cjs         # the Pipes: mud, the car wa
 NODE_PATH=$(npm root -g) node test/harbour.cjs      # the harbour in 2-2: the boat, the horn, the lock and the waterfall (trip|wait|swim)
 NODE_PATH=$(npm root -g) node test/night.cjs        # a night out in 5-1, 5-2 and 5-3: the lanterns, the clock, the moon and the kiosk (lanterns|clock|moon|kiosk)
 NODE_PATH=$(npm root -g) node test/treetop.cjs      # the village up in the trees at the end of 4-1 (mushrooms|pail|climb|bridge|seed|hut)
+NODE_PATH=$(npm root -g) node test/raise.cjs        # the house he nails together in 1-1, and the girders in 1-2 (nails|build|ball|tip|crane|under)
 ```
 
 `playthrough.cjs` and `clockout.cjs` ask different questions and neither

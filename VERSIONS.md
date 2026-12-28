@@ -1,5 +1,20 @@
 # EERI — versions
 
+## v21.4 — Something to build
+
+- **The first level ends with building a house.** Half a house stands there with three big red nails
+  in front of it. He jumps on a nail and it goes in, bang, bang, bang, and the crane lets the next
+  piece down: a wall with windows, the roof, the chimney. Then the lights come on, there are flags
+  and smoke, and grandma, grandpa and a girl look out and wave.
+- One jump is enough: he comes down on the same nail until it is in. The tennis ball bangs one in too.
+  He can also walk straight past.
+- **The second level ends up on hanging girders.** They hang by the middle, so the end he stands on
+  goes down. On the third one the crane picks him up, carries him over the top and sets him down by
+  the flag, past a trail of bolts. There is floor under all of it.
+- Both levels are longer (163 to 189, and 168 to 204). They were the shortest in the game, and the
+  first ones anybody plays.
+- Everything here works for two.
+
 ## v21.3 — A village up in the trees
 
 - **The first Forest level goes on up into the trees.** It was one of the shortest and is now a

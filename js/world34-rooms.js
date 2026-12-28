@@ -18,22 +18,22 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=102';
-import { cart } from './cart-parts.js?v=102';
-import { zip, boltZip } from './zip-parts.js?v=102';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=102';
-import { rest } from './rest-parts.js?v=102';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=102';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=102';
+import { hill, boltHill, indoors } from './land-parts.js?v=103';
+import { cart } from './cart-parts.js?v=103';
+import { zip, boltZip } from './zip-parts.js?v=103';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=103';
+import { rest } from './rest-parts.js?v=103';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=103';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=103';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=102';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=102';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=102';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=102';
+} from './parts.js?v=103';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=103';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=103';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=103';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
