@@ -1,5 +1,17 @@
 # EERI — versions
 
+## v20.7 — Somebody lives here
+
+- **Small animals in every world.** Sparrows and swallows peck and fly up when he comes, a mouse
+  runs, a hedgehog and a snail curl up, butterflies and bees go about their business. They stand
+  behind the path and never touch him.
+- **The farm has five workers of its own.** A milk churn on a spring, a wheelbarrow, a scarecrow
+  on one wheel, a watering can that wakes up when somebody lands beside it, and a lawnmower he
+  can ride.
+- **Every world has its own gate at the end**: a scaffold, a bent pipe, a barn beam, two trees,
+  two lamp posts.
+- A kite, a swallow, a bee, a clover, a rain cloud and a rainbow hang from the sky.
+
 ## v20.6 — More layers, and they all move
 
 - **Six new layers of cut paper in every world.** Clouds at two heights, a far ridge, a row of

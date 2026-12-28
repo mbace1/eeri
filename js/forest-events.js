@@ -1,10 +1,10 @@
 // EERI: who lives in the forest, and what they do. The data is js/forest-parts.js,
 // the puppets are js/farm-cast.js, cut from the approved sheets.
 import * as THREE from 'three';
-import { Cart } from './cart-events.js?v=95';
-import { Puppet, piece } from './farm-cast.js?v=95';
-import { Fluff, bit } from './farm-events.js?v=95';
-import { GROUND } from './parts.js?v=95';
+import { Cart } from './cart-events.js?v=96';
+import { Puppet, piece } from './farm-cast.js?v=96';
+import { Fluff, bit } from './farm-events.js?v=96';
+import { GROUND } from './parts.js?v=96';
 
 const rnd = (a, b) => a + Math.random() * (b - a), near = (v, to, by) => (v < to ? Math.min(to, v + by) : Math.max(to, v - by));
 const leaves = (scene, n = 16) => new Fluff(scene, bit(new THREE.CircleGeometry(0.13, 6).scale(1, 0.5, 1), ['#5fae3f', '#8cc152', '#d98a2e']), n);

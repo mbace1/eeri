@@ -1,5 +1,5 @@
 {
-  "v": 55,
+  "v": 56,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -905,6 +905,41 @@
       "file": "2d/front_yard_v1.webp",
       "status": "live",
       "_note": "close to the lens: the foot of the frame and what hangs (js/front.js). art-src/tools/build-yard2.py"
+    },
+    "folk2": {
+      "file": "2d/folk2_v1.webp",
+      "status": "live",
+      "_note": "the farm's own five workers, in parts (js/folk-cast.js), from art PR #39"
+    },
+    "life": {
+      "file": "2d/life_v1.webp",
+      "status": "live",
+      "_note": "small animals and what hangs from the sky (js/life.js, js/front.js), from art PR #39"
+    },
+    "gate_groundworks": {
+      "file": "2d/gate_groundworks_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_pipeworks": {
+      "file": "2d/gate_pipeworks_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_grove": {
+      "file": "2d/gate_grove_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_nightshift": {
+      "file": "2d/gate_nightshift_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_farm": {
+      "file": "2d/gate_farm_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
     },
     "gate_yard": {
       "file": "2d/gate_yard_v1.webp",

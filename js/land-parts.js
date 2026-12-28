@@ -1,7 +1,7 @@
 // EERI: THE LIE OF THE LAND, in any world. Data only: node imports this to prove
 // the rooms (see js/world2-parts.js for what an `event` may carry). What stands in
 // the set is js/land-events.js.
-import { GROUND, H, WALL_CHAR } from './parts.js?v=95';
+import { GROUND, H, WALL_CHAR } from './parts.js?v=96';
 
 // ---- a hill ------------------------------------------------------------------
 // Real slopes. `pts` is [[x, height], …] over the ground, joined by soft curves,

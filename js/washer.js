@@ -8,10 +8,10 @@
 // Same rule as the floodlight: close to a lump, the cannon leans toward it by
 // itself, a little. A child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=95';
-import { craftMat } from './craft.js?v=95';
-import { Truck } from './picker.js?v=95';
-import { Drops } from './world2-events.js?v=95';
+import { PAL, mix } from './palette.js?v=96';
+import { craftMat } from './craft.js?v=96';
+import { Truck } from './picker.js?v=96';
+import { Drops } from './world2-events.js?v=96';
 
 export const HOSE = { up: 0.85, down: -0.8, speed: 0.95, long: 15.5, fall: 0.022 };
 const PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;

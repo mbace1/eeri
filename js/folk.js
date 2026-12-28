@@ -7,39 +7,41 @@
 // nobody is ever flattened: land on one and he bounces you, goes off for a while with
 // his eyes shut, and is back when you have gone on.
 import * as THREE from 'three';
-import { Robot } from './robots.js?v=95';
-import { FolkPuppet } from './folk-cast.js?v=95';
+import { Robot } from './robots.js?v=96';
+import { FolkPuppet } from './folk-cast.js?v=96';
 
 const WHO = {
   groundworks: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'paint' },
   pipeworks: { skitter: 'drip', hopper: 'frog', roller: 'crab', bucket: 'drip' },
   grove: { skitter: 'beaver', hopper: 'owl', roller: 'hedgehog', bucket: 'hedgehog' },
   nightshift: { skitter: 'bat', hopper: 'moth', roller: 'forklift', bucket: 'bat' },
-  farm: { skitter: 'paint', hopper: 'frog', roller: 'hedgehog', bucket: 'hedgehog' },
+  farm: { skitter: ['barrow', 'crow'], hopper: 'churn', roller: 'mower', bucket: 'can' },
   yard: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'forklift' },
 };
-export const whoIs = (world, kind) => (WHO[world] || WHO.groundworks)[kind] || 'paint';
+/** `n` tells two of a kind apart, where a world has two who do the same */
+export const whoIs = (world, kind, n = 0) => { const w = (WHO[world] || WHO.groundworks)[kind] || 'paint'; return Array.isArray(w) ? w[Math.floor(n) % w.length] : w; };
 
+const HIGH = { mixer: 1.3, forklift: 1.36, mower: 1.1 };          // whose back is a floor, and how high it is
 const AWAY = 3.2, BIG = 1.22, { sin, cos, PI, min, max, abs } = Math;
 const ease = (v, to, k) => v + (to - v) * min(1, k);
 
 export class Folk extends Robot {
   constructor(scene, level, span) {
-    const who = whoIs(level.world, span.kind || 'skitter'), pup = new FolkPuppet(who, who === 'hedgehog' ? 1.6 : BIG);
+    const who = whoIs(level.world, span.kind || 'skitter', span.c0), pup = new FolkPuppet(who, who === 'hedgehog' ? 1.6 : BIG);
     super(scene, level, span, { folk: () => ({ group: new THREE.Group(), eye: { material: { color: new THREE.Color() } }, legs: [] }) });
     this.who = who; this.pup = pup; this.group.add(pup.g); this.scene = scene;
     this.a = 0; this.s = 1; this.v = 0; this.turn = 1; this.wasX = this.x; this.home = this.x; this.gait = 0; this.balled = 0; this.dx = 0;
     if (this.kind === 'hopper') this.t = (span.c0 * 0.37) % 1.3;                    // two of them never go up together
-    if (who === 'mixer' || who === 'forklift') {
+    if (HIGH[who]) {
       // HOP ON AND HE CARRIES YOU: his back is a floor like any other (js/hoist.js)
-      const me = this; this.carries = true; this.high = (who === 'mixer' ? 1.3 : 1.36) * BIG; this.stompable = false;
+      const me = this; this.carries = true; this.high = HIGH[who] * BIG; this.stompable = false;
       this.deckTop = { vy: 0, get y() { return me.y + me.high; }, overlaps: (x, hw) => !me.dead && abs(x - me.x) < 0.9 + hw, top: () => me.y + me.high };
     }
     if (this.deck === null) this.y = this.baseY = level.groundTop(this.x, 5.9);        // on the ground, not on the shelf over it
     if (who === 'mole') {                                                           // the earth he comes up out of
       this.group.add(this.hole = new THREE.Group()); this.hole.add(pup.earth()); this.hole.position.z = 0.2;
     }
-    if (who === 'paint' || who === 'drip') { this.trail = []; this.trailT = 0; }
+    if (who === 'paint' || who === 'drip' || who === 'can') { this.trail = []; this.trailT = 0; }
     this.pose(0, false);
   }
 
@@ -88,7 +90,7 @@ export class Folk extends Robot {
     this.v += ((1 - this.s) * 260 - this.v * 13) * min(dt, 0.03); this.s = max(0.5, min(1.4, this.s + this.v * min(dt, 0.03)));
     this.turn = ease(this.turn, this.face, dt * 14); if (abs(this.turn) < 0.12) this.turn = 0.12 * (this.face || 1);
     const tell = this.state === 'crouch' ? 0.86 : this.state === 'wind' ? 0.84 : this.state === 'notice' ? 1.08 : 1, k = this.s * (off ? 0.8 : tell), wink = off || (a * 0.27 + this.c0) % 1 > 0.965;
-    this.group.position.set(this.x, this.y, who === 'mixer' || who === 'forklift' ? -0.15 : 0); this.group.rotation.y = 0; this.group.scale.set(1, 1, 1);
+    this.group.position.set(this.x, this.y, this.carries ? -0.15 : 0); this.group.rotation.y = 0; this.group.scale.set(1, 1, 1);
     pup.g.scale.set(this.turn * (1 + (1 - k) * 0.5), k, 1); pup.g.position.set(0, 0, 0); pup.it.rotation.z = 0; pup.it.position.y = pup.foot;
     const face = (n, i = 1) => pup.look(n, wink ? i : 0), swing = (n, f, r) => { p[n].rotation.z = sin(step + f) * r * w * go; };
     const bob = abs(sin(step)) * 0.05 * w * go; pup.it.position.y += bob;
@@ -134,6 +136,22 @@ export class Folk extends Robot {
       const f = sin(a * (this.state === 'lunge' ? 22 : 11)) * 0.55 * go; p.wing.rotation.z = f; p.farwing.rotation.z = -f; p.farwing.scale.x = -1; face('head'); p.head.rotation.z = sin(a * 2) * 0.08 * go; pup.it.position.y += this.state === 'lunge' ? 0.15 : 0.5 + sin(a * 2.6) * 0.1 * go;
     } else if (who === 'forklift') {
       face('body'); for (const n of ['wheel1', 'wheel2']) p[n].rotation.z -= this.dx * this.face / 0.27; const l = (0.5 + sin(a * 1.3) * 0.5) * 0.28 * go; p.fork.position.y = pup.home.fork.y + l; p.box.position.y = pup.home.box.y + l;
+    } else if (who === 'barrow') {                                                   // the handles go up and down with nobody holding them
+      p.wheel.rotation.z -= this.dx * this.face / 0.32; face('face'); const tip = this.state === 'wind' ? 0.3 : this.state === 'lunge' ? -0.26 : sin(step * 0.5) * 0.06 * w * go;
+      this.tip = ease(this.tip || 0, tip, dt * 12); pup.it.rotation.z = this.tip; p.arm.rotation.z = sin(step) * 0.05 * w * go; p.fararm.rotation.z = -p.arm.rotation.z; p.hay.scale.set(1, 1 + (this.state === 'notice' ? 0.35 : abs(sin(step)) * 0.08 * w * go), 1);
+    } else if (who === 'crow') {                                                     // one wheel, and never quite straight on it
+      p.wheel.rotation.z -= this.dx * this.face / 0.4; this.tip = ease(this.tip || 0, this.state === 'wind' ? 0.3 : this.state === 'lunge' ? -0.32 : sin(a * 2.3) * 0.1 * go, dt * 10); pup.it.rotation.z = this.tip;
+      pup.it.position.x = -sin(this.tip) * -pup.foot * 0.55; face('head'); p.head.rotation.z = -this.tip * 0.9 + sin(a * 1.7) * 0.07 * go; p.hat.rotation.z = 0.14 + (this.state === 'notice' ? 0.3 : 0); p.hat.position.y = pup.home.hat.y + (this.state === 'notice' ? 0.16 : 0);
+    } else if (who === 'churn') {                                                    // the spring does all of it
+      const q = this.state === 'crouch' ? 0.62 : this.hop > 0.05 ? 1.15 : 1; this.coil = ease(this.coil ?? 1, off ? 0.8 : q, dt * 18); p.spring.scale.y = this.coil; pup.it.position.y = pup.foot - (1 - this.coil) * 0.5;
+      const up = min(1, max(0, this.hop - 0.25) * 1.6); p.lid.position.y = pup.home.lid.y + up * 0.3; p.lid.rotation.z = up * 0.35; pup.show('milk', up > 0.3); p.milk.scale.setScalar(max(0.01, up)); p.milk.rotation.z = 0.7; face('eyes'); pup.it.rotation.z = sin(a * 5) * 0.03 * go;
+    } else if (who === 'mower') {
+      for (const n of ['wheel1', 'wheel2']) p[n].rotation.z -= this.dx * this.face / 0.33; face('eyes'); p.box.rotation.z = sin(a * 9) * 0.03 * go; pup.it.rotation.z = sin(a * 17) * 0.008 * go;
+      const g = (a * 1.7) % 1; p.grass.scale.setScalar(max(0.01, w * sin(g * PI) * 0.8 * go)); p.grass.position.set(pup.home.grass.x - g * 0.35, pup.home.grass.y + sin(g * PI) * 0.2, pup.home.grass.z);
+    } else if (who === 'can') {                                                      // asleep with his spout on the ground until somebody lands beside him
+      const zz = off || this.state === 'sleep' || this.state === 'settle', pour = this.state === 'chase'; pup.look('face', zz || wink ? 1 : 0); swing('leg', 0, 0.7); swing('farleg', PI, 0.7);
+      this.tip = ease(this.tip || 0, zz ? -0.16 : pour ? -0.2 : this.state === 'wake' ? 0.2 : 0, dt * 9); pup.it.rotation.z = this.tip + (zz ? sin(a * 1.8) * 0.02 * go : 0); p.spout.rotation.z = zz ? -0.35 : pour ? sin(a * 14) * 0.12 * go : 0.15;
+      pup.show('wet', pour); p.wet.scale.setScalar(0.8 + sin(a * 22) * 0.2 * go);
     }
     if (this.trail) this.paintOn(dt, reduced);
   }
