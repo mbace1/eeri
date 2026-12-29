@@ -2,6 +2,7 @@
 // of neighbours in both orders, and two thousand whole levels at random, each
 // walked by the same check() the campaign is held to.
 // Run: node test/maker.mjs
+import { readFileSync } from 'node:fs';
 import { check, compile } from '../js/parts.js?v=118';
 import { ORDER, SHELVES, RULES, EXTRAS, dice, setRule, BAYS, BLANK, EMPTY, SAMPLE, PIECES, put, clean, ownRoom, parseOwn, ownSlug, setWorld } from '../js/ownroom.js?v=118';
 
@@ -32,6 +33,9 @@ ok('a link with nonsense in it is refused or tidied', clean('9aaaaaaaaaa') === n
   ok('…and is a link like any other', rolls.every((c) => clean(c) === c)); }
 ok('the eight extra sites can be finished, and are links', EXTRAS.length === 8 && EXTRAS.every((c) => clean(c) === c && !wrong(c).length), first(EXTRAS));
 ok('a site keeps its magic when a piece changes', put(setRule(BLANK, 'm'), 2, 'c').endsWith('m') && put(setRule(BLANK, 'm'), 2, 'c').length === 12 && Object.keys(RULES).every((r) => parseOwn('#' + ownSlug(setRule(BLANK, r))) === setRule(BLANK, r)));
+{ const src = readFileSync(new URL('../js/domino-events.js', import.meta.url), 'utf8'), kinds = [...src.slice(src.indexOf('const KIND = {')).matchAll(/^  (\w+)[(:]/gm)].map((m) => m[1]);
+  const rows = ORDER.flatMap((c) => compile(ownRoom(put(BLANK, 2, c))).dominoes);
+  ok('his dominoes are a kind the game can build', kinds.includes('grow') && rows.length > 0 && rows.every((d) => (d.how === undefined || kinds.includes(d.how)) && d.gap > 0), JSON.stringify(rows)); }
 ok('six shelves, twelve on a shelf at most', SHELVES.length === 6 && SHELVES.every((s) => s.length <= 12));
 ok('every piece has a name of its own', new Set(ORDER.map((c) => PIECES[c].id)).size === ORDER.length && SHELVES[3].at(-1) === EMPTY);
 console.log(`\n${pass} passed, ${fail} failed`);

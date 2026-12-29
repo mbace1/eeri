@@ -66,7 +66,7 @@ export const PIECES = {
   // the surprises, out of all four worlds (js/events.js, js/world?-events.js)
   p: { id: 'boxes', make: (s) => [crates(s + 4, 4), boltRun(5, s + 1, s + 6), boltRun(6, s + 2, s + 5)] },
   q: { id: 'trap', make: (s) => [lid(s + 1, s + 3), tunnel(s + 4, s + 6, 3), tarp(s + 4, s + 6, 0), boltRun(1, s + 2, s + 3), boltCol(s + 5, 2, 6)] },
-  r: { id: 'boards', make: (s) => [dominoes(s + 1.4, 4, 1.5), boltRun(5, s + 1, s + 6)] },
+  r: { id: 'boards', make: (s) => [dominoes(s + 1.4, 4, undefined, 1.5), boltRun(5, s + 1, s + 6)] },
   s: { id: 'geyser', make: (s) => [spout(s + 2.5, 10), girderBeam(s + 4, s + 6, 9), boltCol(s + 2, 6, 7), boltRun(11, s + 4, s + 6)] },
   t: { id: 'raft', make: (s) => [fills(s + 1, s + 6), boltRun(5, s + 1, s + 6)] },
   u: { id: 'timber', make: (s) => [timber(s + 3, s + 6, 3), boltArc(5, s + 2, s + 7, 1)] },
