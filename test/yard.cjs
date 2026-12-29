@@ -50,8 +50,8 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       D.setPos(100.6, 10.05); play([], 30); for (let k = 0; k < 8 && !inside(); k++) { D.setPos(100.6, 10.05); play([], 40, () => at('Mill').baskets.some(([x, y]) => x < 104.4 && y > 9.4 && y < 10.6)); play(['right', 'jump'], 26); play([], 50, inside); }
       const had = D.counts().golden; out.ride = inside(); play([], 420, () => at('Mill').seen); out.top = +P.y.toFixed(1); out.seen = at('Mill').seen; play([], 90); out.gold = D.counts().golden - had; play(['right'], 200, () => P.x > 112); play([], 60); out.off = [+P.x.toFixed(1), +P.y.toFixed(1)];
       // everybody home
-      for (const x of [59, 167, 137]) { D.setPos(x, 4.05); play([], 40); }
-      out.with = at('Herd').states.join(); D.setPos(170, 4.05); play([], 30); play(['right'], 60); play([], 260); out.herd = at('Herd');
+      for (const x of [59, 287, 327]) { D.setPos(x, 4.05); play([], 40); }
+      out.with = at('Herd').states.join(); D.setPos(370, 4.05); play([], 30); play(['right'], 60); play([], 260); out.herd = at('Herd');
       return out;
     });
     const J = JSON.stringify(r);

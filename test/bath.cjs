@@ -28,16 +28,16 @@ const only = process.argv.slice(2), on = (n) => !only.length || only.includes(n)
   const where = (type) => ROOMS.flatMap((r, i) => r.parts.flat().map((q) => q.event).filter((e) => e?.type === type).map((e) => [`eeri-${Math.floor(i / 3) + 1}-${(i % 3) + 1}`, e, r]));
 
   const mud = async () => { for (const [slug, d, room] of where('Mud')) for (const still of [false, true]) {
-    const wash = room.parts.flat().find((q) => q.kind === 'carwash'), p = await open(slug, still), k = `${slug}${still ? ', standing still' : ''}: `;
+    const wash = room.parts.flat().find((q) => q.kind === 'carwash' && q.x > d.c0 && q.x < d.c1 + 20), p = await open(slug, still), k = `${slug}${still ? ', standing still' : ''}: `;
     const r = await p.evaluate(([c0, c1, x]) => {
       const E = __eeri, P = E.player, out = {}, shown = () => P.kid.mud.value;
       E.debug.setPos(c0 - 2, 4.05); play([], 30); out.clean = shown(); play(['right'], 200, () => P.x > c1 + 2); out.walk = shown(); out.speed = +P.vx.toFixed(1);
       E.debug.setPos((c0 + c1) / 2, 5.9); play([], 80); out.jump = shown(); P.dried = 10; play([], 60 * 4); out.keeps = shown(); P.mud = 0.15; P.dried = 15.5; play([], 60 * 5); out.dry = shown();
       if (x) {
-        for (const way of [1, -1]) { P.mud = 1; P.dried = 0; const n = T('CarWash').washed; E.debug.setPos(x - way * 6, 4.05); play([], 20); const t = play([way > 0 ? 'right' : 'left'], 300, () => (P.x - x) * way > 4.4); play([], 4); (out.wash ??= []).push({ t, mud: shown(), n: T('CarWash').washed - n, hat: T('CarWash').hats[0].visible }); }
+        for (const way of [1, -1]) { P.mud = 1; P.dried = 0; const n = T('CarWash', x).washed; E.debug.setPos(x - way * 6, 4.05); play([], 20); const t = play([way > 0 ? 'right' : 'left'], 300, () => (P.x - x) * way > 4.4); play([], 4); (out.wash ??= []).push({ t, mud: shown(), n: T('CarWash', x).washed - n, hat: T('CarWash', x).hats[0].visible }); }
         // half way in and out again: half clean, and it is not counted
-        P.mud = 1; P.dried = 0; const n = T('CarWash').washed; E.debug.setPos(x - 6, 4.05); play([], 20); play(['right'], 200, () => P.x > x - 1); play([], 10); out.half = P.mud; play(['left'], 200, () => P.x < x - 5); play([], 5); out.back = [P.mud, T('CarWash').washed - n];
-        E.debug.setPos(x - 8, 4.05); play([], 60 * 6); out.hat = T('CarWash').hats[0].visible;
+        P.mud = 1; P.dried = 0; const n = T('CarWash', x).washed; E.debug.setPos(x - 6, 4.05); play([], 20); play(['right'], 200, () => P.x > x - 1); play([], 10); out.half = P.mud; play(['left'], 200, () => P.x < x - 5); play([], 5); out.back = [P.mud, T('CarWash', x).washed - n];
+        E.debug.setPos(x - 8, 4.05); play([], 60 * 6); out.hat = T('CarWash', x).hats[0].visible;
       }
       return out;
     }, [d.c0, d.c1, wash?.x]), J = JSON.stringify(r);

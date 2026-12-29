@@ -20,19 +20,19 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) real.apply(this, a); }; }
       window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       window.play = (keys, frames, until) => { const D = window.__eeri.debug; keys.forEach((k) => D.press(k)); let n = 0; while (n < frames && !(until && until())) { at += 1000 / 60; const q = Q; Q = []; q.forEach((f) => f(at)); n++; } keys.forEach((k) => D.release(k)); return n; };
-      window.the = (t) => window.__eeri.debug.events().more.find((e) => e.type === t);
+      window.the = (t, x) => { const all = window.__eeri.debug.siteEvents().filter((e) => e.debug && e.debug().type === t); return (all.find((e) => x !== undefined && e.def?.x === x) || all[0])?.debug(); };
     });
     await p.goto(`http://localhost:${srv.address().port}/?skip#${slugOf(6 + n)}`);
     await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && window.__eeri.player.grounded, null, { timeout: 60000 });
     await p.evaluate(() => window.own()); await p.waitForTimeout(250);
     for (const d of defs) {
       const r = await p.evaluate((d) => {
-        const E = window.__eeri, P = E.player, go = (x, y = 4.05) => { E.debug.setPos(x, y); play([], 12); }, me = () => the(d.type);
+        const E = window.__eeri, P = E.player, go = (x, y = 4.05) => { E.debug.setPos(x, y); play([], 12); }, me = () => the(d.type, d.x);
         if (d.type === 'Bear') { go(d.x - 4); play(['right'], 60, () => P.x > d.x); const thru = P.x > d.x - 0.2; let top = 0; go(d.x, 8); play([], 160, () => { top = Math.max(top, P.vy > 0 ? P.y : 0); return me().bounced > 1; }); return { thru, bounced: me().bounced, top }; }
         if (d.type === 'Badger') { go(d.x + 9); go(d.x - 1); play([], 30); return me(); }
         if (d.type === 'Squirrel') { go(d.x - 2.6, d.y + 0.05); play([], 260); return me(); }
         // the other two: run after them, up hill and down
-        const end = d.type === 'Hare' ? d.end : d.xs[d.xs.length - 1], done = () => ['home', 'found'].includes(me().state); let least = 99; go((d.x ?? d.xs[0]) - 7); const was = me().state;
+        const end = d.type === 'Hare' ? d.end : d.xs[d.xs.length - 1], done = () => ['home', 'found'].includes(me().state); let least = 99; go((d.x ?? d.xs[0]) - (d.type === 'Hare' ? 4.8 : 7)); const was = me().state;
         const n = play(['right'], 1400, () => { least = Math.min(least, me().x - P.x); if (P.cart) return true; return done(); }); return { was, n, state: me().state, x: me().x, end, least, at: P.x };
       }, d);
       const name = `4-${n + 1}${say}: the ${d.type.toLowerCase()} `;

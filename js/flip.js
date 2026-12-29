@@ -14,8 +14,8 @@ import { BACK, turnOver } from './back.js?v=114';
 
 const { sin, cos, PI, max, min, abs, floor, sign, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
 export const PUPS = 3; const TURN = 0.95, FLOOR = 4, PRESENT = 20;
-// how far before the flag their mother lives, in the levels that are full of other things there. In the new barn she lives in the barn.
-const HOME = { 0: 5.3, 3: 22.7, 4: 30.9, 5: 14.6, 6: 14, 8: 5.5, 9: 8, 10: 13.5, 14: 6.8 }, NO_KENNEL = 14;
+// In the new barn she lives in the barn, and has no house of her own.
+const NO_KENNEL = 14;
 const SCARF = ['#e2503f', '#3f8fd6', '#f4b52e'], PAIL = ['#e2503f', '#2f9e8f', '#f4b52e', '#5a86d8', '#e98bb4', '#8fbf4d'], shut = (o) => { o.userData.noShadow = true; return o; };
 
 /** an upturned bucket, its rim on the ground */
@@ -37,7 +37,9 @@ export class Flip {
     const g = this.group = new THREE.Group(); g.name = 'flip'; this.scene.add(g); const back = this.behind = new THREE.Group(); back.visible = false; g.add(back);
     this.table(g, clamp(spawn.x - 2.5, 1.6, 99));
     // six buckets, and which three of them it is depends on the level
-    let hx = seed in HOME ? flag - HOME[seed] : null; for (const r of [2.6, 1.8, 1.1]) for (let d = 0; d < 9 && hx === null; d += 0.5) for (const q of [flag - 6 - d, flag - 6 + d]) if (hx === null && q < flag - 2.5 && free(q, r)) hx = q; hx ??= flag - 5;
+    // her house: on the flat, near the flag, with room round it. As near as there is, and less room before further off.
+    const start = (level.def.events || []).filter((e) => e.type === 'Marble').map((e) => e.x), flat = (q) => start.every((x) => abs(q + 0.6 - x) > 4) && [-0.8, 0, 0.8, 1.6, 2.2].every((o) => abs((level.groundTop(q + o, 9) ?? -9) - FLOOR) < 0.05); let hx = seed === NO_KENNEL ? flag - 6.8 : null;
+    for (const far of [10, 24, 40]) for (const r of [2.6, 1.8, 1.1]) for (let d = 0; d < far && hx === null; d += 0.5) if (flat(flag - 5 - d) && free(flag - 5 - d, r)) hx = flag - 5 - d; hx ??= flag - 5;
     const w = min(flag - 9, hx - 5), spots = []; for (let k = 0; k < PUPS * 2; k++) { const want = 13 + (w - 13) * (k + 0.5) / (PUPS * 2); let x = null; for (const r of [2.2, 1.4, 0.8, 0.3]) for (let d = 0; d < 13 && x === null; d += 0.5) for (const q of [want + d, want - d]) if (x === null && q > 11 && q < w && free(q, r) && spots.every((o) => abs(o - q) > 5)) x = q; if (x !== null) spots.push(x); }
     spots.sort((a, b) => a - b); const n = spots.length, pick = [0, 1, 2].map((k) => min(n - 1, k * 2 + ((seed * 5 + k * 3) >> k & 1)));
     spots.forEach((x, k) => { const pup = pick.indexOf(k), y = level.groundTop(x, 9); if (y == null) return; const o = { x, y, pup, up: 0, o: bucket(PAIL[(k + seed) % 6]), v: 0, w: 0, s: 1, sv: 0, next: 1 + k * 0.7 }; o.o.position.set(x, y, -0.78); back.add(o.o); if (pup >= 0) { o.tail = piece('farm_cast2', 'dogTail', 0.34, 0.2, 0.8); o.tail.position.set(-0.52, 0.14, 0.12); o.o.add(o.tail); } this.pails.push(o); });

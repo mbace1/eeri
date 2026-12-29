@@ -563,7 +563,7 @@ export const WORLD34_ROOMS = [
       hoist(318, 319, GROUND, 9, 4.4), ledge(320, 326, 9), loose(327, 333, 9), boltRun(11, 321, 333), ledge(334, 338, 9), golden(12, [338]), robot(335, 337, 'hopper', 10),
 
       // 10 · HOME ON THE MOON
-      hopper(337, 340), moon(344, 376),
+      hopper(334, 336), moon(344, 376),
       flagAt(381.5),
 
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),

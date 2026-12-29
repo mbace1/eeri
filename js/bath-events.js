@@ -94,11 +94,11 @@ export class CarWash {
     const inside = (p) => abs(p.x - this.x) < WASH.half && p.y < GROUND + 3.4 && !(w.mode !== 'foot' && p === w.player), ps = them(w), on = ps.filter(inside), near = ps.some((p) => abs(p.x - this.x) < 9), still = w.reduced;
     this.t += dt; this.go += ((on.length ? 1 : near ? 0.16 : 0) - this.go) * min(1, dt * 5);
     for (const p of on) {
-      if (!p.washing) { p.washing = { from: Math.sign(p.x - this.x) || -1, was: p.mud || 0 }; w.audio.splat(); }
+      if (!p.washing) { p.washing = { by: this, from: Math.sign(p.x - this.x) || -1, was: p.mud || 0 }; w.audio.splat(); }
       // the further through, the cleaner: so that at the far side there is none, however fast he runs
       const k = clamp((1 + p.washing.from * -1 * (p.x - this.x) / WASH.half) / 1.7, 0, 1); p.mud = min(p.mud || 0, p.washing.was * (1 - k)); p.suds = 4.5;
     }
-    for (const p of ps) if (p.washing && !inside(p)) {
+    for (const p of ps) if (p.washing?.by === this && !inside(p)) {
       const through = Math.sign(p.x - this.x) !== p.washing.from; if (through) { p.mud = 0; this.washed++; w.audio.found(2); w.magic.burst(p.x, p.y + 1.1, p.washing.was > 0.2 ? 30 : 16, 0.8); for (let k = 0; k < 6; k++) this.suds.blow(p.x, p.y + rnd(0.5, 1.8), 0.22, p.vx * 0.2); }
       p.washing = null;
     }
