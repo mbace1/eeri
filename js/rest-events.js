@@ -1,15 +1,15 @@
 // EERI: the calm stretch, as it looks. The data is js/rest-parts.js.
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
-import { written } from './back.js?v=113';
+import { written } from './back.js?v=114';
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=113';
-import { craftMat, craftBox } from './craft.js?v=113';
-import { piece } from './farm-cast.js?v=113';
-import { Person, isFamily } from './family.js?v=113';
-import { rise } from './land-parts.js?v=113';
-import { GROUND } from './parts.js?v=113';
-import { t as tr } from './lang.js?v=113';
+import { mix, PAL } from './palette.js?v=114';
+import { craftMat, craftBox } from './craft.js?v=114';
+import { piece } from './farm-cast.js?v=114';
+import { Person, isFamily } from './family.js?v=114';
+import { rise } from './land-parts.js?v=114';
+import { GROUND } from './parts.js?v=114';
+import { t as tr } from './lang.js?v=114';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {

@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=113';
-import { craftMat, craftBox, snugBox } from './craft.js?v=113';
+import { PAL, mix } from './palette.js?v=114';
+import { craftMat, craftBox, snugBox } from './craft.js?v=114';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);

@@ -33,7 +33,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const shut = (p) => p.context().close(), both = async (room, f) => { for (const still of [false, true]) { const p = await open(room, null, still); await f(p, still ? 'standing still: ' : ''); await shut(p); } };
 
   const J = JSON.stringify;
-  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
     const p = await open(i, null, still), tag = `${slugOf(i)}${still ? ', standing still' : ''}: `;
     const r = await p.evaluate(() => {
       const L = __eeri.level.def, t = L.turn, out = { t, w: L.w, n: L.bolts.length }, on = () => D().cabs().map((c) => c.listening); D().invincible(true); D().robotsLive().length = 0;

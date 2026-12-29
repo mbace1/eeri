@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=113';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=114';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=113';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=113';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=113';
-import { getLayerTexture } from './assets.js?v=113';
-import { buildGroundworksDressing } from './world1-dressing.js?v=113';
-import { buildPipeworksDressing } from './world2-dressing.js?v=113';
-import { craftMat, craftBox } from './craft.js?v=113';
-import { placeScenery } from './scenery.js?v=113';
-import { Street, crowded } from './street.js?v=113';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=113';
-import { applyMood, buildLamp, flicker } from './light.js?v=113';
-import { hangings } from './paper.js?v=113';
-import { AHEAD, frontRow, overhead } from './front.js?v=113';
-import { stepBack } from './quiet.js?v=113';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=114';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=114';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=114';
+import { getLayerTexture } from './assets.js?v=114';
+import { buildGroundworksDressing } from './world1-dressing.js?v=114';
+import { buildPipeworksDressing } from './world2-dressing.js?v=114';
+import { craftMat, craftBox } from './craft.js?v=114';
+import { placeScenery } from './scenery.js?v=114';
+import { Street, crowded } from './street.js?v=114';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=114';
+import { applyMood, buildLamp, flicker } from './light.js?v=114';
+import { hangings } from './paper.js?v=114';
+import { AHEAD, frontRow, overhead } from './front.js?v=114';
+import { stepBack } from './quiet.js?v=114';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -92,7 +92,7 @@ export function layerPx(name) {
 // (sizes listed in assets/README.md). The plane is the same either way —
 // only where the pixels come from changes.
 /** how far to the right the set goes: the longest level, and what the lens shows past the end of it */
-export const FAR_END = 446;
+export const FAR_END = 462;
 export const LAYER_RECTS = {
   sky:     { z: LAYER_Z.SKY,     x0: -60, x1: 170, y0: -6, y1: 40 },
   skyline: { z: LAYER_Z.SKYLINE, x0: -30, x1: 130, y0: 0, y1: 30 },

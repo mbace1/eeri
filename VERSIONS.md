@@ -1,5 +1,13 @@
 # EERI — versions
 
+## v22.9 — The old block comes down
+
+- **World 6, the Construction yard, is twice as long**, and with it every level in the game. Each has a second half with **a machine of its own** and 240 bolts.
+- **The old block** (all three yard levels). A cardboard tower block, five floors high, with a plunger in front of it. Three jumps, three, two, one, and **it comes down floor by floor**. What is left is a stair up to a golden bolt. He can also just walk past. Ade can do it too.
+- **6-1:** the old block, a ravine for the crane truck, a lift, a belt and the long wire home. **6-2:** the yard's car over the sand, the mixer and its road, the old block, more steel, and a marble run. **6-3:** thrown up on to the steel, the wrecking ball and its wall, the last old block, and the last wire to the flag.
+- The far skyline goes on to the end of the longest levels.
+- Tests: `test/blast.cjs`, and `test/long.cjs` for all eighteen levels.
+
 ## v22.8 — Fireworks
 
 - **World 5, the Night shift, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
