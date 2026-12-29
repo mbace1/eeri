@@ -927,6 +927,12 @@ function oneRide(r, m) {
   return RIDE.mount + drive + work + RIDE.dismount;
 }
 
+// The machine that does this job: the one that can reach it, if a long level has two of them.
+const clearer = (r, o) => {
+  const able = r.machines.filter((m) => m.verbs.includes(o.clears));
+  return able.find((m) => o.at + (o.size ?? 1) + m.arm >= m.track[0] && o.at - m.arm <= m.track[1]) || able[0];
+};
+
 export function check(room) {
   const r = compile(room), W = r.w;
   const problems = [];
@@ -975,7 +981,7 @@ export function check(room) {
   // machine that HAS that verb
   for (const o of r.obstacles) {
     if (!o.clears) continue;
-    const m = r.machines.find((mm) => mm.verbs.includes(o.clears));
+    const m = clearer(r, o);
     if (!m) { note(`${r.name}: the ${o.kind} at x=${o.at} needs "${o.clears}" and no machine in the room provides it`); continue; }
     const [t0, t1] = m.track;
     // it must be able to STAND somewhere on its track and still reach: the
@@ -1049,7 +1055,7 @@ export function check(room) {
       note(`${r.name}: the ride's payoff (the ${o.kind} at x=${o.at}) is in the first `
         + `${Math.round((o.at / W) * 100)}% of the room — a ride is beat 3–4, not the way in`);
     }
-    const m = r.machines.find((mm) => mm.verbs.includes(o.clears));
+    const m = clearer(r, o);
     if (m && m.x > o.at) note(`${r.name}: the ${m.type} is parked at x=${m.x}, PAST the ${o.kind} it clears at x=${o.at}`);
   }
 
@@ -1101,7 +1107,7 @@ export function check(room) {
   // no way to tell which. The old track rules only ever asked about holes.
   for (const o of r.obstacles) {
     if (!o.clears) continue;
-    const m = r.machines.find((mm) => mm.verbs.includes(o.clears));
+    const m = clearer(r, o);
     if (!m) continue;
     const lo = Math.min(m.x, o.at), hi = Math.max(m.x, o.at) + (o.size ?? 1);
     const inTheWay = [];

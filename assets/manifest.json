@@ -497,7 +497,7 @@
         "_note": "built by art-src/tools/build-worlds.mjs from art-src/world-N-library — the approved craft libraries. WEBP, not PNG: the v3 PNG set was 8.5 MB for five strips and these are a tenth of that at the same documented sizes. Rebuild: NODE_PATH=$(npm root -g) node art-src/tools/build-worlds.mjs <world>. NOTE FOR ANYONE EDITING THIS BLOCK: main.js `dressed()` calls Object.values(set).every(e => e.status === 'live'), so every key here must be a layer entry. A bare '_note' string beside them reads as an undressed world and hides that world's levels from the pause menu."
       },
       "far": {
-        "file": "2d/grove_far_v3.webp",
+        "file": "2d/grove_far_v4.webp",
         "status": "live"
       },
       "mid": {

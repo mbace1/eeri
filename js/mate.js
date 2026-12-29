@@ -3,13 +3,13 @@
 // what only a second child needs: the balloon, sharing a ride, and which of the two an
 // event is looking at. One controller: nothing in here is ever built or called.
 import * as THREE from 'three';
-import { Kid, Player } from './kid.js?v=111';
-import { Actor } from './acting.js?v=111';
-import { Ball } from './ball.js?v=111';
-import { getModel } from './assets.js?v=111';
-import { craftMat } from './craft.js?v=111';
-import { piece } from './farm-cast.js?v=111';
-import { buildLamp } from './light.js?v=111';
+import { Kid, Player } from './kid.js?v=112';
+import { Actor } from './acting.js?v=112';
+import { Ball } from './ball.js?v=112';
+import { getModel } from './assets.js?v=112';
+import { craftMat } from './craft.js?v=112';
+import { piece } from './farm-cast.js?v=112';
+import { buildLamp } from './light.js?v=112';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const Z = 0.4;                      // she walks a little nearer the lens, so the two never share a plane
@@ -119,7 +119,7 @@ const SPAN = {
   Lid: (e) => [e.c0, e.c1 + 1], Loose: cells, Drum: ball, Runaway: ball,
   Sheep: wide(1.25), Bear: wide(1.45), Bales: (e) => [e.list[0].x - 1.6, e.def.c1 + 1], Indoors: cells,
   Fill: cells, Harbour: cells, Whale: cells, Kiosk: wide(1.5), Moon: point, Pail: point, Seed: point, Spout: wide(0.8), Button: wide(1.3), Lorry: point, Mill: (e) => [e.x - 7, e.x + 7],
-  Hay: wide(1.6), Swing: point, Well: cells, Cart: point, Moose: point, Horse: point, Zip: point, Balloon: point, Bubble: (e) => [e.def.x, e.def.x],
+  Hay: wide(1.6), Swing: point, Well: cells, Cart: point, Moose: point, Horse: point, Flume: point, Zip: point, Balloon: point, Bubble: (e) => [e.def.x, e.def.x],
 };
 // …and the ones that are stood on: how far above or below it somebody is counts as well
 const TOP = { Bubble: (e) => (e.state === 'ride' ? e.y : e.cy), Hay: (e) => e.top, Sheep: (e) => e.top, Bear: (e) => e.top, Spout: (e) => e.y, Button: (e) => e.def.cy + 1 };

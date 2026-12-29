@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v22.7 — Popcorn and the log ride
+
+- **World 3, the Farm, and World 4, the Forest, are twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **The popcorn machine** (3-1 and 3-2). Jump on the button three times and the popcorn fills the hole until he can bounce across it. Fall in first, and the popcorn lifts him out.
+- **The log ride** (4-1, and a bigger one in 4-3). Step into the hollow log: up the chain, over the top, a dip, down, and a big splash. Right is faster, left is slower, jump is a hop. Ade rides behind him.
+- **3-1:** wheat, popcorn, the cherry picker up a cliff, a wire, the tyre swing, the seesaw to the loft, and the marble run. **3-2:** the barn, the pump truck, more popcorn and the horse. **3-3:** the swing, the washer and its ducks, sheep, the well, the bales, the horse and the herd.
+- **4-1:** mushrooms, a digger and a bank, the log ride, and a tree that is a bridge. **4-2:** trees at his heels, the feller, the moose, the board up to the treetops, the bear and the marble run. **4-3:** the big log ride, a crane truck that lays the road, and a wire home from the top of the wood.
+- **Fixed:** the birch in the background has a top now.
+- Tests: `test/popcorn.cjs`, `test/flume.cjs`, and `test/long.cjs` for the six new levels.
+
 ## v22.6 — The whale
 
 - **World 2, the Pipes, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.

@@ -27,26 +27,26 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { marble } from './marble-parts.js?v=111';
-import { hill, boltHill, indoors } from './land-parts.js?v=111';
-import { cart } from './cart-parts.js?v=111';
-import { zip, boltZip } from './zip-parts.js?v=111';
-import { rest } from './rest-parts.js?v=111';
+import { marble } from './marble-parts.js?v=112';
+import { hill, boltHill, indoors } from './land-parts.js?v=112';
+import { cart } from './cart-parts.js?v=112';
+import { zip, boltZip } from './zip-parts.js?v=112';
+import { rest } from './rest-parts.js?v=112';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, turn, GROUND,
-} from './parts.js?v=111';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=111';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=111';
-import { raise, beam, boltBeam } from './raise-parts.js?v=111';
-import { harbour } from './harbour-parts.js?v=111';
-import { whale } from './whale-parts.js?v=111';
-import { cliff } from './world3-parts.js?v=111';
-import { bridge } from './site-parts.js?v=111';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=111';
+} from './parts.js?v=112';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=112';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=112';
+import { raise, beam, boltBeam } from './raise-parts.js?v=112';
+import { harbour } from './harbour-parts.js?v=112';
+import { whale } from './whale-parts.js?v=112';
+import { cliff } from './world3-parts.js?v=112';
+import { bridge } from './site-parts.js?v=112';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=112';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
