@@ -26,7 +26,7 @@ srv.listen(0, async () => {
         const real = WebGL2RenderingContext.prototype[k];
         WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) real.apply(this, a); };
       }
-      window.own = () => { at = now(); };
+      window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       // right, with a jump whenever something is in the way or missing, until()
       window.go = (frames, until) => {
         let n = 0;

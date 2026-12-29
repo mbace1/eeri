@@ -13,7 +13,7 @@ srv.listen(0, async () => {
       const now = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let at = null, Q = [];
       performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f));
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) real.apply(this, a); }; }
-      window.own = () => { at = now(); };
+      window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       window.play = (keys, n, until) => { const D = window.__eeri.debug; let k = 0; keys.forEach((x) => D.press(x)); while (k < n && !(until && until())) { at += 1000 / 60; const q = Q; Q = []; q.forEach((f) => f(at)); k++; } keys.forEach((x) => D.release(x)); return k; };
     });
     await p.goto(`http://localhost:${srv.address().port}/?skip#${slug}`); await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && window.__eeri.player.grounded, null, { timeout: 60000 });

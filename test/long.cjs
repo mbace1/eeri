@@ -20,7 +20,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
       window.pad = (i) => ({ connected: true, index: i, id: 'Xbox Wireless Controller', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }); window.PADS = []; navigator.getGamepads = () => window.PADS;
       window.D = () => __eeri.debug; window.P = () => __eeri.player; window.M = () => D().mate(); window.T = (t, k = 0) => D().siteEvents().filter((e) => e.constructor.name === t)[k];
       const now = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let at = null, Q = [];
-      performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f)); window.own = () => { at = now(); };
+      performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f)); window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) return real.apply(this, a); }; }
       window.play = (keys, frames, until, two = []) => { keys.forEach((k) => D().press(k)); two.forEach((k) => D().press2(k)); let n = 0; while (n < frames && !(until && until())) { at += 1000 / 60; const q = Q; Q = []; q.forEach((f) => f(at)); n++; } keys.forEach((k) => D().release(k)); two.forEach((k) => D().release2(k)); return n; };
       // the ball, thrown from where he stands: it finds the nearest thing by itself
@@ -33,7 +33,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const shut = (p) => p.context().close(), both = async (room, f) => { for (const still of [false, true]) { const p = await open(room, null, still); await f(p, still ? 'standing still: ' : ''); await shut(p); } };
 
   const J = JSON.stringify;
-  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 13, 14].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
     const p = await open(i, null, still), tag = `${slugOf(i)}${still ? ', standing still' : ''}: `;
     const r = await p.evaluate(() => {
       const L = __eeri.level.def, t = L.turn, out = { t, w: L.w, n: L.bolts.length }, on = () => D().cabs().map((c) => c.listening); D().invincible(true); D().robotsLive().length = 0;

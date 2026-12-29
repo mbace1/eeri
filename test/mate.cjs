@@ -154,7 +154,7 @@ const G = {
       window.settle = (more) => { play([], [], 55); return play([], [], 900, () => M() && !M().fly && M().player.grounded && P().grounded && (!more || more())); };
       window.beside = (q, x, y) => { q.x = x; q.y = y; q.vx = q.vy = 0; }; window.tap = (k, n) => { hold(k, n, true); play([], [], 2); hold(k, n, false); play([], [], 1); };
       const now = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let at = null, Q = [];
-      performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f)); window.own = () => { at = now(); };
+      performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f)); window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) return real.apply(this, a); }; }
       window.play = (one, two, frames, until) => { one.forEach((k) => D().press(k)); two.forEach((k) => D().press2(k)); let n = 0; while (n < frames && !(until && until())) { at += 1000 / 60; const q = Q; Q = []; q.forEach((f) => f(at)); n++; } one.forEach((k) => D().release(k)); two.forEach((k) => D().release2(k)); return n; };
     });

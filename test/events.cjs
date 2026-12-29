@@ -26,7 +26,7 @@ srv.listen(0, async () => {
         const real = WebGL2RenderingContext.prototype[k];
         WebGL2RenderingContext.prototype[k] = function (...a) { if (at === null) real.apply(this, a); };
       }
-      window.own = () => { at = now(); };
+      window.own = () => { at = now(); return new Promise((go) => { let n = 0; const t = setInterval(() => { if (Q.length || ++n > 300) { clearInterval(t); go(); } }, 30); }); };
       window.play = (keys, frames, until) => {
         const D = window.__eeri.debug;
         keys.forEach((k) => D.press(k));

@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v22.8 — Fireworks
+
+- **World 5, the Night shift, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **Fireworks** (5-1, and more of them in 5-3). He jumps on a big cardboard tube and up he goes, and a paper flower opens in the sky. Hold right and he comes down on the next one. After the last one the whole sky goes off. He can also walk past them. They go off for Ade too.
+- **5-1:** a belt into the boxes, the fireworks, the lamp truck and the sleeping flowers, the clock, and the night car over the hills. **5-2:** the lantern song, the loader and a bank, two belts with a lift over the top, and home on the moon. **5-3:** up on the pipes, a crane truck that lays the road, the kiosk, the lanterns, and the biggest fireworks before the flag.
+- Tests: `test/fireworks.cjs`, and `test/long.cjs` for the three new levels. Tests wait until the page is really running before they start.
+
 ## v22.7 — Popcorn and the log ride
 
 - **World 3, the Farm, and World 4, the Forest, are twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.

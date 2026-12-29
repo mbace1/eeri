@@ -15,9 +15,9 @@
 // same distance world2-dressing closed for the pipe yard.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=112';
-import { craftMat, craftBox } from './craft.js?v=112';
-import { placeScenery } from './scenery.js?v=112';
+import { PAL, mix } from './palette.js?v=113';
+import { craftMat, craftBox } from './craft.js?v=113';
+import { placeScenery } from './scenery.js?v=113';
 
 export function buildGroundworksDressing(scene) {
   const root = new THREE.Group();
