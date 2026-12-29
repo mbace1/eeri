@@ -245,6 +245,8 @@ NODE_PATH=$(npm root -g) node test/flume.cjs        # the log ride in 4-1 and 4-
 NODE_PATH=$(npm root -g) node test/fireworks.cjs    # the fireworks in 5-1 and 5-3: walking by, one after another, all at once, and Ade (trip|two)
 NODE_PATH=$(npm root -g) node test/blast.cjs        # the old block in the yard: walking by, three jumps, the count, the stair that is left, and Ade (trip|two)
 NODE_PATH=$(npm root -g) node test/row.cjs          # the row on the second calm hill: eight notes there, eight back, quiet again, and Ade (run|two)
+NODE_PATH=$(npm root -g) node test/girders.cjs      # the crane truck: the bridge it builds, and every kind of it (yard|kinds)
+node test/repeats.mjs                               # THE SECOND TIME, ONLY A VARIATION: no event or machine comes back unchanged (list)
 NODE_PATH=$(npm root -g) node test/long.cjs         # a level of two halves: which machine listens, waking, driving and leaving both (0 … 17)
 NODE_PATH=$(npm root -g) node test/sound.cjs        # the band and the toy box: tunes, arrangements, parts that come and go, switches, no files (band|worlds|kit|menu|none|resting)
 NODE_PATH=$(npm root -g) node test/face.cjs         # the children's faces, and what they do about each other (moods|eyes|pair|still)

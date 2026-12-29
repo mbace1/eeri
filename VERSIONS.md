@@ -1,5 +1,17 @@
 # EERI — versions
 
+## v23.1 — No bridge twice
+
+- **A new rule for the whole game:** the second time, only a variation. An event or a machine may come back in another level only if it is another kind of itself.
+- **The crane truck** came to six levels and laid the same girders in all of them. Now it lays something else every time, and you can see on its back what it will be:
+  - **1-3:** girders, as before. This is where he meets it.
+  - **2-2:** rafts, on water. They give when he lands, and splash.
+  - **4-3:** logs. They roll under his feet, and he goes faster.
+  - **5-3:** the keys of a big piano. Each lights up, with its own note.
+  - **6-1:** girders that land crooked, one end in the air. The hook has to bang them flat.
+  - **6-2:** trampolines, with the bolts up high.
+- Tests: `test/girders.cjs kinds`, and `test/repeats.mjs`, which counts what still comes back unchanged. That number only goes down.
+
 ## v23.0 — Something to play on the calm hills
 
 - A look at the second half of all eighteen levels, end to end, for empty spots, things in each other and things seen before.
