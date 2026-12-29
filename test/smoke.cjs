@@ -1357,6 +1357,8 @@ s.listen(0, '127.0.0.1', async () => {
     const ends = await p.evaluate(() => {
       const w = window.__eeri.debug.levelObj().w, far = {}; window.__eeri.scene.updateMatrixWorld(true);
       window.__eeri.scene.traverse((o) => { const k = /^\w+\/(sky|skyline|far|mid|near)\b/.exec(o.name || '')?.[1]; if (!k) return; o.traverse((m) => { if (!m.isMesh) return; m.geometry.computeBoundingBox(); far[k] = Math.max(far[k] ?? -1e9, m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).max.x - w); }); });
+      // …where they will be when the lens has got to the end: what is far off comes along with it (js/distance.js)
+      const go = w - window.__eeri.camera.position.x, F = { sky: 0.6, skyline: 0.41, far: 0.25 }; for (const k in far) far[k] = +(far[k] + go * (F[k] || 0)).toFixed(1);
       return far;
     });
     const sunk = await p.evaluate(() => {
@@ -1364,7 +1366,7 @@ s.listen(0, '127.0.0.1', async () => {
       return { of: streets.map((s) => s.standing().length), bad: streets.flatMap((s) => s.standing().filter(([a, b]) => hills.some(([p, q]) => a < q && b > p))) };
     });
     ok(`${want}: nothing painted behind the road stands in a hill`, sunk.of.length === 2 && sunk.of.every((n) => n > 8) && !sunk.bad.length, JSON.stringify(sunk));
-    ok(`${want}: every painted sheet goes on past the end of the level`, ['sky', 'skyline', 'far', 'mid', 'near'].every((k) => ends[k] > ({ sky: 70, skyline: 55 }[k] || 25)), JSON.stringify(ends));
+    ok(`${want}: every painted sheet goes on past the end of the level`, ['sky', 'skyline', 'far', 'mid', 'near'].every((k) => ends[k] > ({ sky: 80, skyline: 50 }[k] || 25)), JSON.stringify(ends));
   }
   await p.evaluate(() => window.__eeri.debug.goSite(0));
   await p.waitForFunction(() => window.__eeri.debug.world() === 'groundworks'
