@@ -196,8 +196,8 @@ export class Roller {
   get step() { return this.steps[this.i]; }
   get state() { return this.done ? 'done' : this.legs || this.pause ? 'roll' : 'wait'; }
   /** what he should do now, and where */
-  next() { return this.state === 'wait' ? this.step.x : null; }
-  get aim() { const q = this.next(); return q === null || this.step.verb === 'in' ? null : { x: this.x + q, y: G + (this.step.verb === 'bump' ? DRUM : 0.8), quiet: true }; }
+  goal() { return this.state === 'wait' ? this.step.x : null; }
+  get aim() { const q = this.goal(); return q === null || this.step.verb === 'in' ? null : { x: this.x + q, y: G + (this.step.verb === 'bump' ? DRUM : 0.8), quiet: true }; }
   /** in a cart: js/kid.js, js/mate.js */
   get heavy() { return true; }
   get pose() { return 'jump'; }
@@ -274,7 +274,7 @@ export class Roller {
   }
 
   show(foot) {
-    const B = this.ball, q = this.next(), s = this.step; B.visible = !this.hide; B.position.set(this.at[0], this.at[1], this.front); const near = foot && q !== null && !this.rider && !this.gone && abs(this.w.x - this.x - q) < 11; this.arrow.visible = !!near; if (!near) return;
+    const B = this.ball, q = this.goal(), s = this.step; B.visible = !this.hide; B.position.set(this.at[0], this.at[1], this.front); const near = foot && q !== null && !this.rider && !this.gone && abs(this.w.x - this.x - q) < 11; this.arrow.visible = !!near; if (!near) return;
     const b = this.still ? 0 : sin(this.t * 3.4) * 0.16, r = s.verb === 'bump' ? 0 : s.verb === 'run' ? -PI / 2 : PI; this.arrow.rotation.z = r; if (s.verb === 'bump') this.arrow.position.set(q, G + 1.95 + b, 0.5); else if (s.verb === 'run') this.arrow.position.set(q + b, G + 2.5, 0.3); else this.arrow.position.set(q, G + (s.verb === 'in' ? 3.1 : s.verb === 'stand' ? 2.7 : 2.45) + b, 0.3);
   }
 
