@@ -18,27 +18,27 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { marble } from './marble-parts.js?v=116';
-import { hill, boltHill, indoors } from './land-parts.js?v=116';
-import { cart } from './cart-parts.js?v=116';
-import { bridge as road } from './site-parts.js?v=116';
-import { flume, boltFlume } from './flume-parts.js?v=116';
-import { fireworks, boltWork } from './firework-parts.js?v=116';
-import { zip, boltZip } from './zip-parts.js?v=116';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=116';
-import { rest, again } from './rest-parts.js?v=116';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=116';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=116';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=116';
+import { marble } from './marble-parts.js?v=117';
+import { hill, boltHill, indoors } from './land-parts.js?v=117';
+import { cart } from './cart-parts.js?v=117';
+import { bridge as road } from './site-parts.js?v=117';
+import { flume, boltFlume } from './flume-parts.js?v=117';
+import { fireworks, boltWork } from './firework-parts.js?v=117';
+import { zip, boltZip } from './zip-parts.js?v=117';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=117';
+import { rest, again } from './rest-parts.js?v=117';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=117';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=117';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=117';
 import {
   ground, turn, tower, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, dominoes, ladder, loose, GROUND,
-} from './parts.js?v=116';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=116';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=116';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=116';
+} from './parts.js?v=117';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=117';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=117';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=117';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -256,7 +256,7 @@ export const WORLD34_ROOMS = [
       bear(351), boltCol(351, 6, 9),
 
       // ── THE MARBLE RUN ──
-      ...marble(357, 'owl'),
+      ...marble(357, 'owl', 'nut'),
       flagAt(385),
 
       shot(10, 24, { z: 40, y: 3.5 }),
@@ -544,7 +544,7 @@ export const WORLD34_ROOMS = [
       ledge(174, 180, 9), boltRun(11, 174, 179), ledge(182, 184, 6), boltRun(8, 182, 184), roller(176, 181),
 
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
-      ...marble(192, 'bat'),
+      ...marble(192, 'bat', 'glow'),
 
       // ═══ THE SECOND HALF ═══
       crates(219, 3), checkpoint(221.4), turn(224.8), snapper(228), boltCol(228, 7, 10), pile(231, 234), boltRun(5, 230, 238),

@@ -1,8 +1,8 @@
 // Structural gate for the experimental World 3/4 pack.
 // Run: node test/world34.mjs
 
-import { WORLD34_ROOMS } from '../js/world34-rooms.js?v=116';
-import { check, estimate, LEVEL } from '../js/parts.js?v=116';
+import { WORLD34_ROOMS } from '../js/world34-rooms.js?v=117';
+import { check, estimate, LEVEL } from '../js/parts.js?v=117';
 
 let fail = 0;
 const ok = (name, pass, detail = '') => {

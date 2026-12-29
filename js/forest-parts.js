@@ -1,8 +1,8 @@
 // EERI: the animals of the forest (World 4 on the map). Data only: node imports this to
 // prove the rooms (see js/world2-parts.js for what an `event` may carry). What they look
 // like and do is js/forest-events.js. None of them can hurt him.
-import { GROUND } from './parts.js?v=116';
-import { cart } from './cart-parts.js?v=116';
+import { GROUND } from './parts.js?v=117';
+import { cart } from './cart-parts.js?v=117';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 

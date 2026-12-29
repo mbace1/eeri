@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=116';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=116';
-import { hill, boltHill } from './land-parts.js?v=116';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=116';
-import { blast } from './blast-parts.js?v=116';
-import { rest, again } from './rest-parts.js?v=116';
-import { cart } from './cart-parts.js?v=116';
-import { zip, boltZip } from './zip-parts.js?v=116';
-import { road, bridge, house } from './site-parts.js?v=116';
+import { marble } from './marble-parts.js?v=117';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=117';
+import { hill, boltHill } from './land-parts.js?v=117';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=117';
+import { blast } from './blast-parts.js?v=117';
+import { rest, again } from './rest-parts.js?v=117';
+import { cart } from './cart-parts.js?v=117';
+import { zip, boltZip } from './zip-parts.js?v=117';
+import { road, bridge, house } from './site-parts.js?v=117';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -43,7 +43,7 @@ export const WORLD6_ROOMS = [
       dominoes(158, 7), boltRun(5, 152, 170), boltRun(6, 161, 164),
 
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
-      ...marble(182, 'paint'),
+      ...marble(182, 'paint', 'steel'),
 
       // ═══ THE SECOND HALF ═══ (v22.9)
       checkpoint(209), pile(211, 213.5), turn(217),
@@ -114,7 +114,7 @@ export const WORLD6_ROOMS = [
       checkpoint(333), puffer(336), ledge(338, 341, 6), ledge(343, 346, 8), loose(348, 352, 8), ledge(354, 357, 8), boltRun(8, 338, 341), boltRun(10, 343, 357), boltCol(336, 5, 9), robot(339, 353, 'skitter'), boltRun(5, 338, 354),
 
       // ── THE MARBLE RUN ──
-      ...marble(360, 'rooster'),
+      ...marble(360, 'him', 'ride'),
       flagAt(388),
 
       shot(4, 38, { z: 41, y: 4.6, lead: 3, minW: 13 }),

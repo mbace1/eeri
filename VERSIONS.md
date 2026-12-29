@@ -1,5 +1,17 @@
 # EERI — versions
 
+## v23.2 — No marble run twice
+
+- **The marble run** came to seven levels and was the same one in all of them. **1-2** keeps the first one. In every other level something else rolls, he does something else to it, and it ends another way:
+  - **2-1, the rubber duck:** down a slide into a tall glass. He stands on the pump, the water rises and the duck with it, over the edge, down the gutters and into the tub. A crab comes up on a fountain.
+  - **3-1, the egg:** he runs on a belt, and it goes up on the lift. Then he wakes the cock, and it hatches.
+  - **4-2, the acorn:** he bumps three drums from below. It hops from toadstool to toadstool, and into the owl's stump.
+  - **5-2, pinball:** three flippers and nine lamps. When all are lit, so is the moon.
+  - **6-1, the steel balls:** they click, a magnet lifts the last one, and it knocks five girders down one after another.
+  - **6-2, he is the marble:** in he gets, round the loop, over the jump and into the box, and out of the lid. As often as he likes, and Ade with him.
+- They all still wait for him, and he may still walk past.
+- Tests: `test/marble.cjs kinds kindsmore`. Unchanged repeats left: 71 (they were 77).
+
 ## v23.1 — No bridge twice
 
 - **A new rule for the whole game:** the second time, only a variation. An event or a machine may come back in another level only if it is another kind of itself.

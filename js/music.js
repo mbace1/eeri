@@ -11,7 +11,7 @@
 //
 // A tune is only fetched when somebody is about to hear it, and only the parts in use are kept, because a minute of
 // sound is a lot of memory on an old tablet. If a file does not come that part is missing, and nothing else changes.
-import { TUNES } from './audio-kit.js?v=116';
+import { TUNES } from './audio-kit.js?v=117';
 
 /** The music is resting (owner, 2026-12-29: "leave the new music out for now"). `true` here brings all of it back,
  *  the switch in the menu too. An address with ?music on it plays it anyway, to listen to it and to test it. */
@@ -23,7 +23,7 @@ const LOUD = 0.62, HUSH = 0.35, IN = 0.35;                                // beh
 const REST = 4.5, OPEN = 18000;                                           // seconds of standing about before the tune sits down; no wall
 // how loud each part is, and how long it takes to come and to go
 const PART = { bed: [1, 0.3, 0.3], lead: [1, 0.35, 0.9], drive: [0.85, 0.25, 0.5], sneak: [0.9, 0.3, 0.8] };
-export const file = (name) => new URL(`../assets/audio/${name}.mp3?v=116`, import.meta.url).href;
+export const file = (name) => new URL(`../assets/audio/${name}.mp3?v=117`, import.meta.url).href;
 
 /** who plays, from what he is doing */
 export const mix = ({ driving, near, idle, still }) => ({ bed: 1, lead: near && !driving ? 0.3 : still && idle > REST ? 0.12 : 1, drive: driving ? 1 : 0, sneak: near && !driving ? 1 : 0 });

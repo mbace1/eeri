@@ -1,11 +1,11 @@
 // EERI: the whale, cut out of felt. The data is js/whale-parts.js; the lake is the harbour's.
 import * as THREE from 'three';
-import { craftMat } from './craft.js?v=116';
-import { arrowCard } from './gizmos.js?v=116';
-import { Drops, Raft, cut, FOAM, BLUE } from './world2-events.js?v=116';
-import { lake } from './harbour-events.js?v=116';
-import { GROUND } from './parts.js?v=116';
-import { WHALE } from './whale-parts.js?v=116';
+import { craftMat } from './craft.js?v=117';
+import { arrowCard } from './gizmos.js?v=117';
+import { Drops, Raft, cut, FOAM, BLUE } from './world2-events.js?v=117';
+import { lake } from './harbour-events.js?v=117';
+import { GROUND } from './parts.js?v=117';
+import { WHALE } from './whale-parts.js?v=117';
 
 const { sin, max, min, abs, random, sign } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a);
 const them = (w) => [w.player, w.other].filter(Boolean), W = WHALE.water, HIGH = 5.4;

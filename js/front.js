@@ -7,11 +7,11 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=116';
-import { grassOver, grassTop } from './paper.js?v=116';
-import { mix } from './palette.js?v=116';
-import { BOX, SHEET } from './life.js?v=116';
-import { RESIDENTS } from './farm-cast.js?v=116';
+import { cutMat, craftMat } from './craft.js?v=117';
+import { grassOver, grassTop } from './paper.js?v=117';
+import { mix } from './palette.js?v=117';
+import { BOX, SHEET } from './life.js?v=117';
+import { RESIDENTS } from './farm-cast.js?v=117';
 
 // …and a few off the small animals' sheet (js/life.js), a loop at the top of each
 const sky = (name, h) => [...BOX[name], h, [0.5], 'life', SHEET];
