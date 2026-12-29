@@ -1,5 +1,19 @@
 # EERI — versions
 
+## v23.3 — No row of dominoes twice
+
+- **The row of boards** that falls over stood in eight levels and was the same in all of them. The first one he meets, in **1-1**, is still that one. Everywhere else one push does something new:
+  - **1-1, further on:** from knee high to a giant.
+  - **1-2:** posts on springs. They fall, and get up again. He can push from either end, as often as he likes.
+  - **1-3:** cards that turn round, one after another, into one long picture.
+  - **3-2:** sunflowers that were lying down, and stand up. They sway when he runs through.
+  - **5-2, on the moon:** nothing falls there. They lift off, light up and hang in the air, and move aside for him.
+  - **6-1:** steel beams. The last one lands on a plank, and a bucket flies.
+  - **6-2:** six doors, and somebody behind each. They shut again, so he can knock again.
+  - **6-3:** up a stair instead of down, to a bell.
+- In 6-1 and 6-3 the wire over the row sets it off too. The second rows of 6-1 and 6-3 are gone.
+- Tests: `test/domino.cjs`. Unchanged repeats left: 64 (they were 71).
+
 ## v23.2 — No marble run twice
 
 - **The marble run** came to seven levels and was the same one in all of them. **1-2** keeps the first one. In every other level something else rolls, he does something else to it, and it ends another way:

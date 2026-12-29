@@ -9,8 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { GIFT, COSTUMES } from './costume-parts.js?v=117';
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=117';
+import { GIFT, COSTUMES } from './costume-parts.js?v=118';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=118';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;

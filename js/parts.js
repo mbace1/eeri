@@ -333,7 +333,8 @@ export const loose = (c0, c1, cy) => ({
 });
 // A row of big boards behind the walking line. Whatever comes through first,
 // boy or machine, sets them off. Nobody is ever stopped by one.
-export const dominoes = (x, n, gap = 1.6) => ({ kind: 'dominoes', x, n, gap, dominoes: { x, n, gap } });
+// `how` is another kind of row (js/domino-events.js): the plain one is only the first he meets
+export const dominoes = (x, n, how, gap = 1.6) => ({ kind: 'dominoes', x, n, gap, how, dominoes: { x, n, gap, how } });
 // A cable drum parked on the end of a deck. Walk past under it and it follows
 // you along the floor to the hole at `pit`, and goes down it.
 export const runaway = (x, cy, pit) => ({ kind: 'runaway', x, cy, runaway: { x, cy, pit } });

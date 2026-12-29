@@ -4,8 +4,8 @@
 //
 // Nobody has to, nothing can go wrong, and it is a different thing in every world.
 // Data only: node imports this to prove the rooms. What it looks like is js/row-events.js.
-import { rise } from './land-parts.js?v=117';
-import { GROUND } from './parts.js?v=117';
+import { rise } from './land-parts.js?v=118';
+import { GROUND } from './parts.js?v=118';
 
 export const ROW = { n: 8, near: 0.75, high: 3.4 };
 /** where they stand: `n` of them along the hill `h`, [x, y] */

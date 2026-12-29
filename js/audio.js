@@ -8,8 +8,8 @@
 //
 // The bed is a worksite: an engine that RISES when he is driving, because the machine is the loudest thing in the game
 // and silence while it moves reads as broken.
-import { KIT } from './audio-kit.js?v=117';
-import { Music, file } from './music.js?v=117';
+import { KIT } from './audio-kit.js?v=118';
+import { Music, file } from './music.js?v=118';
 
 // five notes that are right over any of the tunes, in the key of each: what a row of bolts climbs up
 const LEVEL = 0.8, WAS = 0.38;      // the master; and the old synth kit against it, which was tuned for 0.3

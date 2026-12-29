@@ -2,9 +2,9 @@
 // Hanging pipes on the building site, fountains at the pipe works, birds in the forest,
 // jars of fireflies at night, windmills on the farm, and oil drums in the yard.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=117';
-import { craftMat, craftBox } from './craft.js?v=117';
-import { ROW } from './row-parts.js?v=117';
+import { mix, PAL } from './palette.js?v=118';
+import { craftMat, craftBox } from './craft.js?v=118';
+import { ROW } from './row-parts.js?v=118';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o), { sin, cos, abs, min, max, PI } = Math;
 const RAINBOW = ['#e8483a', '#f58a2c', '#ffc92e', '#7cc04a', '#2fae8f', '#3a9be0', '#6a6fe0', '#c25fc8'];

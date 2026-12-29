@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=117';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=117';
-import { hill, boltHill } from './land-parts.js?v=117';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=117';
-import { blast } from './blast-parts.js?v=117';
-import { rest, again } from './rest-parts.js?v=117';
-import { cart } from './cart-parts.js?v=117';
-import { zip, boltZip } from './zip-parts.js?v=117';
-import { road, bridge, house } from './site-parts.js?v=117';
+import { marble } from './marble-parts.js?v=118';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=118';
+import { hill, boltHill } from './land-parts.js?v=118';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=118';
+import { blast } from './blast-parts.js?v=118';
+import { rest, again } from './rest-parts.js?v=118';
+import { cart } from './cart-parts.js?v=118';
+import { zip, boltZip } from './zip-parts.js?v=118';
+import { road, bridge, house } from './site-parts.js?v=118';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -40,7 +40,7 @@ export const WORLD6_ROOMS = [
       ladder(130, 4, 9), ledge(131, 135, 9), belt(136, 141, 9, 1), ledge(142, 146, 9), boltCol(130, 5, 8), boltRun(11, 131, 145), pile(133, 136), blueprint(14, 149), 
       ledge(148, 150, 11), 
       zip(150.4, 12, 175, GROUND), boltZip(150.4, 12, 175, GROUND, 155, 171, 2),
-      dominoes(158, 7), boltRun(5, 152, 170), boltRun(6, 161, 164),
+      dominoes(158, 7, 'steel'), boltRun(5, 152, 170), boltRun(6, 161, 164),
 
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
       ...marble(182, 'paint', 'steel'),
@@ -58,7 +58,7 @@ export const WORLD6_ROOMS = [
       ...again(293, 'forklift', 0),
 
       // ── 6 · THE TOP DECK ── up in the lift, along the belt, and home by the wire
-      hoist(332, 333, GROUND, 9, 4), ledge(334, 339, 9), belt(340, 346, 9, 1), ledge(347, 350, 9), boltRun(11, 334, 350), golden(12, [349]), dominoes(337, 6), boltRun(5, 335, 349), thrower(353, 350, 356),
+      hoist(332, 333, GROUND, 9, 4), ledge(334, 339, 9), belt(340, 346, 9, 1), ledge(347, 350, 9), boltRun(11, 334, 350), golden(12, [349]), boltRun(5, 335, 349), thrower(353, 350, 356),
       zip(350.6, 10, 372, GROUND), boltZip(350.6, 10, 372, GROUND, 355, 368, 2), crates(362, 4), crates(376.4, 3),
       flagAt(381),
 
@@ -93,7 +93,7 @@ export const WORLD6_ROOMS = [
 
       // ── 3 · THE TALL FRAME ── a lift, a walk in the air, and a bounce
       hoist(142, 143, GROUND, 10, 4), ledge(144, 149, 10), boltRun(12, 144, 149), loose(151, 154, 10), ledge(156, 159, 10), boltRun(12, 156, 159), 
-      robot(146, 156, 'roller'), boltRun(5, 145, 155), dominoes(162, 6), boltRun(5, 157, 171), boltRun(5, 46, 51), golden(10, [172]), tarp(171, 173, 4),
+      robot(146, 156, 'roller'), boltRun(5, 145, 155), dominoes(162, 6, 'doors'), boltRun(5, 157, 171), boltRun(5, 46, 51), golden(10, [172]), tarp(171, 173, 4),
 
       // ═══ THE SECOND HALF ═══
       checkpoint(177), turn(181), snapper(184.5), boltCol(184, 7, 10),
@@ -148,7 +148,7 @@ export const WORLD6_ROOMS = [
       ...rest(111, 'mixer', 1),
 
       // ── 3 · DOWN TO THE FLAG ── a lift, the last wire, and everything falls over
-      hoist(149, 150, GROUND, 10, 4), ledge(151, 155, 10), boltRun(12, 151, 155), zip(156.4, 12, 178, GROUND), boltZip(156.4, 12, 178, GROUND, 160, 174, 2), dominoes(164, 6), boltRun(5, 161, 176),
+      hoist(149, 150, GROUND, 10, 4), ledge(151, 155, 10), boltRun(12, 151, 155), zip(156.4, 12, 178, GROUND), boltZip(156.4, 12, 178, GROUND, 160, 174, 2), dominoes(164, 6, 'stairs'), boltRun(5, 161, 176),
 
       // ═══ THE SECOND HALF ═══
       puffer(179.6), checkpoint(182.4), turn(185), snapper(188.6), crates(192, 4), 
@@ -166,7 +166,7 @@ export const WORLD6_ROOMS = [
       blast(296, 302), golden(10, [311]), crates(317, 5), boltRun(5, 292, 294),
 
       // ── 7 · THE TOP ── the lift, the longest boards of all, and the last wire home
-      checkpoint(321), hoist(325, 326, GROUND, 10, 4), ledge(327, 331, 10), loose(333, 338, 10), ledge(340, 345, 10), boltRun(12, 327, 345), dominoes(330, 8), boltRun(5, 340, 345), hopper(347, 351),
+      checkpoint(321), hoist(325, 326, GROUND, 10, 4), ledge(327, 331, 10), loose(333, 338, 10), ledge(340, 345, 10), boltRun(12, 327, 345), boltRun(5, 340, 345), hopper(347, 351),
       zip(346, 11, 372, GROUND), boltZip(346, 11, 372, GROUND, 350, 368, 2), crates(363, 5), crates(377, 4),
       flagAt(386, true), exitAt(392, 7.2),
 
