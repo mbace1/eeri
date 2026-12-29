@@ -28,8 +28,8 @@
 // always a plausible object rather than nine floating cubes.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=110';
-import { craftMat, craftBox } from './craft.js?v=110';
+import { PAL, mix } from './palette.js?v=111';
+import { craftMat, craftBox } from './craft.js?v=111';
 
 // Each world was working on something different, and the difference is in the
 // proportions and the fill, never in the part COUNT — nine bolts is nine

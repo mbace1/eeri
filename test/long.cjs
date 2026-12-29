@@ -33,7 +33,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const shut = (p) => p.context().close(), both = async (room, f) => { for (const still of [false, true]) { const p = await open(room, null, still); await f(p, still ? 'standing still: ' : ''); await shut(p); } };
 
   const J = JSON.stringify;
-  for (const i of [0, 1, 2].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
+  for (const i of [0, 1, 2, 3, 4, 5].filter((n) => !only.length || only.includes(n))) for (const still of [false, true]) {
     const p = await open(i, null, still), tag = `${slugOf(i)}${still ? ', standing still' : ''}: `;
     const r = await p.evaluate(() => {
       const L = __eeri.level.def, t = L.turn, out = { t, w: L.w, n: L.bolts.length }, on = () => D().cabs().map((c) => c.listening); D().invincible(true); D().robotsLive().length = 0;
@@ -42,7 +42,8 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
       // each of them: aboard (it wakes), along a little, and out again
       out.rides = [0, 1].map((k) => {
         const c = D().cabs()[k]; at(c.x - 2.6); play([], 40); play(['right'], 90, () => P().x > c.x - 1); play([], 20); play(['action'], 4); play([], 200, () => __eeri.mode() === 'riding');
-        const m = __eeri.mode(), was = D().cabs()[k].asleep, x0 = __eeri.exc.x; play(['right'], 60); const went = +(__eeri.exc.x - x0).toFixed(1), me = Math.abs(P().x - __eeri.exc.x) < 4; play([], 30); play(['action'], 4); play([], 200, () => __eeri.mode() === 'foot');
+        const m = __eeri.mode(), was = D().cabs()[k].asleep, x0 = __eeri.exc.x; play(['right'], 60); if (Math.abs(__eeri.exc.x - x0) < 0.4) play(['left'], 60);      // …the other way, if its job is right in front of it
+        const went = +(__eeri.exc.x - x0).toFixed(1), me = Math.abs(P().x - __eeri.exc.x) < 4; play([], 30); play(['action'], 4); play([], 200, () => __eeri.mode() === 'foot');
         return { kind: c.kind, m, was, went, me, out: __eeri.mode() };
       });
       // the other one is left where he got out of it

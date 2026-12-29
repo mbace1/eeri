@@ -10,15 +10,15 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=110';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=110';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=110';
-import { grass, grassTop } from './paper.js?v=110';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=110';
+import { PAL, mix } from './palette.js?v=111';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=111';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=111';
+import { grass, grassTop } from './paper.js?v=111';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=111';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=110';
-import { ROOMS, LAB } from './rooms.js?v=110';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=110';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=111';
+import { ROOMS, LAB } from './rooms.js?v=111';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=111';
 
 export { ROOMS, LAB };
 const EPS = 0.001;

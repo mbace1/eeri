@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v22.6 — The whale
+
+- **World 2, the Pipes, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **There is a whale.** She waits at the lake in 2-1 and in 2-3. He walks on to her back and she swims the way he looks. He hops, and she blows him up into the sky, and he comes down on her back again. Whoever falls in is lifted out, and she comes to fetch them. She takes Ade too, and throws them both.
+- **2-1:** the raft again and two ponds, then a digger and a bank with a water tower on it. The whale, mud and a wash, up the spout, and the marble run at the end.
+- **2-2:** a pipe up over the water, a crane truck that lays a road where the river took it, a wave, and two lids up to a wire over all the ponds at once.
+- **2-3:** the raft, the lid and along the top of the pipes, the pump truck, the whale for longer, then up the steel and down the big slide.
+- **Fixed before anybody met it:** two different machines in one level could stop the game.
+- Tests: `test/whale.cjs`, and `test/long.cjs` for the three new levels.
+
 ## v22.5 — The band
 
 - **The game has music.** A tune for every world and one for the title, played by a real upright piano, plucked bass, clarinet, fiddle and brass. All the tunes are our own.

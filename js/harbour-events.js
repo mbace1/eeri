@@ -1,10 +1,10 @@
 // EERI: the harbour, off the water sheet (art PR #39). The data is js/harbour-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=110';
-import { piece, pieceRect } from './farm-cast.js?v=110';
-import { Drops, Raft, wet, cut, sheet, FOAM, BLUE } from './world2-events.js?v=110';
-import { GROUND } from './parts.js?v=110';
-import { BOAT } from './harbour-parts.js?v=110';
+import { craftMat, craftBox } from './craft.js?v=111';
+import { piece, pieceRect } from './farm-cast.js?v=111';
+import { Drops, Raft, wet, cut, sheet, FOAM, BLUE } from './world2-events.js?v=111';
+import { GROUND } from './parts.js?v=111';
+import { BOAT } from './harbour-parts.js?v=111';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0, from = 'harbour') => { const o = piece(from, n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };
@@ -42,6 +42,16 @@ class Strip {
   }
 }
 
+// ---- a lake to go over: card before and behind, and a bowl of it cut into the ground
+export function lake(scene, x0, x1) {
+    const g = new THREE.Group(); scene.add(g);
+    const sheets = [['#8fd3ea', -0.825, 1.18, 1.5], [BLUE[0], -0.8, 0.98, 1.3], [FOAM, -0.77, 0.62, 1.1], [BLUE[1], -0.74, 0.5, 1.1], [FOAM, 0.64, 0.1, 0.84], [BLUE[0], 0.7, 0, 0.84], [FOAM, 0.76, -0.4, 1], [BLUE[1], 0.8, -0.5, 1]]
+      .map(([c, z, dy, step]) => { const m = cut(g, sheet(x0, x1, 0.04 - W - dy, step, 0.13, () => 0), c, z); m.position.y = W + dy; return m; });
+    const bowl = (inn, y, deep, c, z, seed) => { const s = new THREE.Shape(), a = x0 - 0.2 + inn, b = x1 + 0.2 - inn, N = Math.round((b - a) / 1.15), n = 60; s.moveTo(a, y); for (let k = 1; k <= n; k++) { const u = k / n; s.lineTo(a + (b - a) * u, y - deep * (sin(PI * u) ** 0.28) * (1 + 0.05 * sin(u * 23 + seed))); } for (let k = N; k > 0; k--) s.quadraticCurveTo(a + (b - a) * (k - 0.5) / N, y + 0.26, a + (b - a) * (k - 1) / N, y); const m = cut(g, s, c, z); m.userData.noShadow = true; return m; };
+    bowl(0, W - 0.78, 2.35, FOAM, 1.09, 0); bowl(0.12, W - 0.84, 2.2, BLUE[1], 1.11, 0.4); bowl(0.9, W - 1.4, 1.35, BLUE[2], 1.13, 1.7);
+    return [g, sheets];
+}
+
 export class Harbour {
   constructor(scene, level, def) {
     const { c0, c1 } = def, x0 = c0, x1 = c1 + 1; Object.assign(this, { def, level, scene, t: 0, dir: 1, turn: 0, rides: 0, toots: 0, on: new Map(), go: 0, open: 0, wait: 0, part: 0, roll: 0, leaps: 0, soaked: 0, splash: 0, cool: 0 });
@@ -49,11 +59,7 @@ export class Harbour {
     const boat = this.raft = new Boat(scene, this.a, GROUND); level.platforms.push(boat);
     // the water: card in front of the hull, card behind it all the way to the far bank, and in front
     // of everything a deep bowl of it, cut into the ground as the ponds and the mud are
-    const g = this.water = new THREE.Group(); scene.add(g);
-    this.sheets = [['#8fd3ea', -0.825, 1.18, 1.5], [BLUE[0], -0.8, 0.98, 1.3], [FOAM, -0.77, 0.62, 1.1], [BLUE[1], -0.74, 0.5, 1.1], [FOAM, 0.64, 0.1, 0.84], [BLUE[0], 0.7, 0, 0.84], [FOAM, 0.76, -0.4, 1], [BLUE[1], 0.8, -0.5, 1]]
-      .map(([c, z, dy, step]) => { const m = cut(g, sheet(x0, x1, 0.04 - W - dy, step, 0.13, () => 0), c, z); m.position.y = W + dy; return m; });
-    const bowl = (inn, y, deep, c, z, seed) => { const s = new THREE.Shape(), a = x0 - 0.2 + inn, b = x1 + 0.2 - inn, N = Math.round((b - a) / 1.15), n = 60; s.moveTo(a, y); for (let k = 1; k <= n; k++) { const u = k / n; s.lineTo(a + (b - a) * u, y - deep * (sin(PI * u) ** 0.28) * (1 + 0.05 * sin(u * 23 + seed))); } for (let k = N; k > 0; k--) s.quadraticCurveTo(a + (b - a) * (k - 0.5) / N, y + 0.26, a + (b - a) * (k - 1) / N, y); const m = cut(g, s, c, z); m.userData.noShadow = true; return m; };
-    bowl(0, W - 0.78, 2.35, FOAM, 1.09, 0); bowl(0.12, W - 0.84, 2.2, BLUE[1], 1.11, 0.4); bowl(0.9, W - 1.4, 1.35, BLUE[2], 1.13, 1.7);
+    [this.water, this.sheets] = lake(scene, x0, x1);
     this.drops = new Drops(scene, W - 0.1, 40);
     // the lock: posts before and behind the boat, the gate between, and who sits on its wheel
     const L = this.lock = new THREE.Group(), s = BOAT.lock / 929; L.position.set(def.lock, W - 0.6, 0); scene.add(L); const y = (q) => (1373 - q) * s;

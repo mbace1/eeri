@@ -7,12 +7,12 @@
 // The field is worth something on foot as well: it is taller than he is, it parts for
 // him, and it closes behind.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=110';
-import { craftMat, craftBox } from './craft.js?v=110';
-import { Truck } from './picker.js?v=110';
-import { Puppet } from './farm-cast.js?v=110';
-import { Fluff, bit } from './farm-events.js?v=110';
-import { GROUND } from './parts.js?v=110';
+import { arrowCard } from './gizmos.js?v=111';
+import { craftMat, craftBox } from './craft.js?v=111';
+import { Truck } from './picker.js?v=111';
+import { Puppet } from './farm-cast.js?v=111';
+import { Fluff, bit } from './farm-events.js?v=111';
+import { GROUND } from './parts.js?v=111';
 
 const ROWS = GROUND, POUR = 0.8, REEL = 2.4;
 export class Combine extends Truck {
