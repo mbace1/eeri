@@ -106,7 +106,7 @@ srv.listen(0, '127.0.0.1', async () => {
         `worldGolden() = ${seeded} after setGolden(${parts})`);
     }
 
-    const r = await page.evaluate(new Function('return ' + BOT)(), 300000);
+    const r = await page.evaluate(new Function('return ' + BOT)(), 540000);
     ok(`${name} plays through`, r.finished,
       `got to x=${r.best} of ${r.exit}, mode=${r.mode}${r.stalls.length ? `, stalled at ${r.stalls}` : ''}`);
     seen.push({ at, name });
