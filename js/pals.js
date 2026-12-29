@@ -10,7 +10,8 @@ const GAP = 1.02;                        // how far apart two hands meet
 
 export class Pals {
   constructor() { this.t = 0; this.wait = 2.5; this.idle = 0; this.five = null; this.fives = 0; this.was = new Map(); this.waved = -9; }
-  static free(c) { const p = c.player; return p.grounded && !p.climbing && !p.cart && p.mercyT <= 0 && abs(p.vx) < 0.4 && !p.ax && !p.blocked && !p.ducks; }
+  // …and not on something that carries him: a boat goes the way he faces, and would turn round with him
+  static free(c) { const p = c.player; return p.grounded && !p.carrier && !p.climbing && !p.cart && p.mercyT <= 0 && abs(p.vx) < 0.4 && !p.ax && !p.blocked && !p.ducks; }
   /** Glad, all of him: arms up if they are his to put up. */
   glad(c, secs = 1.2) { const A = c.kid.actor; c.kid.feel('laugh', secs, 2); if (A && !A.act && !A.holds) c.kid.act('cheer'); }
   /** Something big has gone off near (k: how hard the ground shook). */
