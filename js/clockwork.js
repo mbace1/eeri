@@ -216,7 +216,7 @@ export class Clockwork {
       const tall = (min(b.y, 9) - max(a.y, 4)) / 5; for (let i = max(0, floor(a.x * 2)); i <= min(wall.length - 1, floor(b.x * 2)); i++) wall[i] = min(1.4, wall[i] + tall * min(1, b.x - a.x));
     });
     const behind = (x, h) => { let s = 0; for (let q = floor((x - h) * 2); q <= (x + h) * 2; q++) s += wall[q] || 0; return s / (h * 4); };
-    const bad = (x, h) => 7 * behind(x, h) + busy.reduce((s, b) => s + (b && b.x != null && abs(b.x - x) < h + min(b.r, 4) * 0.7 ? (b.hard ? 3 : 1) * (1 - 0.6 * abs(b.x - x) / (h + 4)) : 0), 0);
+    const bad = (x, h) => 7 * behind(x, h) + busy.reduce((s, b) => s + (b && b.x != null && abs(b.x - x) < h + (b.r > 8 ? b.r : min(b.r, 4) * 0.7) ? (b.r > 8 ? 12 : b.hard ? 3 : 1) * (1 - 0.6 * abs(b.x - x) / (h + 4)) : 0), 0);
     for (let i = 0; i < count; i++) {
       const kind = plan[(i + n) % plan.length], h = HALF[kind], mid = 14 + (flag - 22) * (i + 0.5) / count; let best = null;
       for (let x = mid - 17; x <= mid + 17; x += 0.5) {

@@ -788,7 +788,7 @@ async function boot() {
     // …and a few plots on it are for something that works (js/clockwork.js): nothing else of the set stands there
     breeze.setWorld(diorama.world);
     const plots = works.setLevel(diorama.world, siteIndex % 3, site.level, [...busy, ...crowd, ...d.events.map((e) => e.busy && { ...e.busy, hard: true }), ...friends.all.map((o) => ({ x: o.x, r: 1.5, box: true }))].filter(Boolean), crowded(d), d.flag?.x, site.group);
-    diorama.lay(d, plots.map((o) => [o.x - o.half, o.x + o.half]));
+    diorama.lay(d, [...plots.map((o) => [o.x - o.half, o.x + o.half]), ...d.events.filter((e) => e.coda).map((e) => [e.sky[0] + 0.6, e.sky[1] - 0.6])]);
     if (laid !== siteIndex) { diorama.vary(siteIndex % 3); laid = siteIndex; }
     stage.setWorld(diorama.world, real(siteIndex) ? hourOf(diorama.world, siteIndex % 3) : 'day');       // morning, day, evening
     // …nor does anything hang across what he is looking up at

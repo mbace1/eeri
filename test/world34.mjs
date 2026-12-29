@@ -26,8 +26,9 @@ for (const room of WORLD34_ROOMS) {
     `${c.bolts.length}`);
   ok(`${room.name}: has ${LEVEL.golden} golden bolts`, c.golden.length === LEVEL.golden,
     `${c.golden.length}`);
+  const run = c.w - (c.events || []).reduce((n, e) => n + (e.coda || 0), 0);      // what he can fall in (see test/rooms.mjs)
   ok(`${room.name}: the first flag is in the first half and the second in the other`, !!c.checkpoint
-    && c.checkpoint.x > c.w * 0.24 && c.checkpoint.x < c.w * 0.5 && c.checkpoints[1]?.x > c.w * 0.5,
+    && c.checkpoint.x > run * 0.24 && c.checkpoint.x < run * 0.5 && c.checkpoints[1]?.x > run * 0.5,
     c.checkpoint ? `x=${c.checkpoint.x}` : 'none');
   ok(`${room.name}: learned run is level-sized`, e.total > 20 && e.total < 120,
     `${e.total.toFixed(1)}s`);

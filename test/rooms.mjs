@@ -128,8 +128,10 @@ for (const room of ROOMS) {
     c.bolts.length === LEVEL.bolts && c.golden.length === LEVEL.golden,
     `${c.bolts.length} bolts, ${c.golden.length} golden`);
 
+  // …midway through what he can FALL in. A `coda` is a toy at the end on flat ground (js/marble-parts.js): nobody is sent back out of it
+  const run = c.w - (c.events || []).reduce((n, e) => n + (e.coda || 0), 0);
   ok(`${room.name}: has a midway checkpoint`, !!c.checkpoint
-    && c.checkpoint.x > c.w * 0.24 && c.checkpoint.x < c.w * 0.7 && c.checkpoints.length === 2 && c.checkpoints[1].x > c.w * 0.5 && c.checkpoints[1].x < c.w * 0.75,
+    && c.checkpoint.x > run * 0.24 && c.checkpoint.x < run * 0.7 && c.checkpoints.length === 2 && c.checkpoints[1].x > run * 0.5 && c.checkpoints[1].x < run * 0.75,
     c.checkpoint ? `x=${c.checkpoint.x} (${Math.round((c.checkpoint.x / c.w) * 100)}%)` : 'none');
 
   ok(`${room.name}: ends in a ${c.finish.kind} past everything in it`,

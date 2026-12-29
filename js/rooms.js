@@ -27,6 +27,7 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
+import { marble } from './marble-parts.js?v=107';
 import { hill, boltHill, indoors } from './land-parts.js?v=107';
 import { cart } from './cart-parts.js?v=107';
 import { zip, boltZip } from './zip-parts.js?v=107';
@@ -148,7 +149,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 2 — THE SCAFFOLD',
     idea: 'nothing stays up',
-    w: 204,
+    w: 236,
     parts: [
       ground(),
       startAt(4.5),
@@ -213,7 +214,10 @@ export const ROOMS = [
       // the crane takes him down on the last (js/raise-parts.js). There is floor all the way under
       mound(166, 168, 1), beam(171.8, 7.1), beam(177.2, 8.6), beam(182.6, 10.1, [195, 6.3]),
       boltRun(8, 171, 173), boltRun(10, 176, 178), hopper(172, 181), boltBeam(182.6, 10.1, [195, 6.3], 8),
-      flagAt(200),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(203, 'mole'),
+      flagAt(232),
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
       shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
@@ -319,7 +323,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 4 — THE WET TRENCH',
     idea: 'the water comes up',
-    w: 208,
+    w: 240,
     parts: [
       ground(),
       startAt(4.5),
@@ -378,7 +382,10 @@ export const ROOMS = [
       carwash(174), boltRun(5, 171, 177),
       bubble(183, 11.5), boltCol(183, 7, 8), golden(13, [183]), ledge(187, 192, 8), boltRun(10, 187, 192), thrower(189.5, 186, 193),
       millwheel(198.4),
-      flagAt(202.5),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(204, 'crab'),
+      flagAt(233),
 
       shot(8, 28, { z: 34, y: 2.6, lead: 2.4 }),
       shot(28, 42, { z: 37, y: 3.0 }),
@@ -386,7 +393,7 @@ export const ROOMS = [
       shot(62, 96, { z: 42, y: 3.5, lead: 2.0 }),
       shot(126, 158, { z: 39, y: 3.2, lead: 4, minW: 13 }),
       shot(158, 179, { z: 37, y: 3.2, lead: 3.4, minW: 12 }),
-      shot(179, 208, { z: 41, y: 4.2, lead: 3, minW: 13 }),
+      shot(179, 200, { z: 41, y: 4.2, lead: 3, minW: 13 }),
     ],
   },
 

@@ -18,6 +18,7 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
+import { marble } from './marble-parts.js?v=107';
 import { hill, boltHill, indoors } from './land-parts.js?v=107';
 import { cart } from './cart-parts.js?v=107';
 import { zip, boltZip } from './zip-parts.js?v=107';
@@ -156,7 +157,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 8 — THE TIMBER LIFT',
     idea: 'the trees at your heels',
-    w: 189,
+    w: 220,
     parts: [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
@@ -206,14 +207,17 @@ export const WORLD34_ROOMS = [
       ledge(150, 156, 10), boltRun(12, 150, 155), squirrel(152.6, 154.8, 11),
       hill(...DOWN), zip(156, 11, 179.5, GROUND), boltZip(156, 11, 179.5, GROUND, 164, 176, 6),
       thrower(171.5, 168.4, 174.6),
-      flagAt(184),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(186, 'owl'),
+      flagAt(214.5),
 
       shot(10, 24, { z: 40, y: 3.5 }),
       shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 12 }),
       shot(46, 70, { z: 42, y: 3.7, lead: 2 }),
       shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 12 }),
       shot(130, 150, { z: 42, y: 4.4, lead: 1.6, minW: 12 }),
-      shot(150, 189, { z: 43, y: 4.2, lead: 4, minW: 13 }),
+      shot(150, 181, { z: 43, y: 4.2, lead: 4, minW: 13 }),
     ],
   },
 
@@ -381,7 +385,7 @@ export const WORLD34_ROOMS = [
   {
     name: 'LEVEL 11 — THE LIT SCAFFOLD',
     idea: 'he paints the way with lamps',
-    w: 192,
+    w: 225,
     parts: [
       ground(), startAt(4.5),
       lights({ dark: true, eyes: [34.6, 86] }),
@@ -442,7 +446,10 @@ export const WORLD34_ROOMS = [
       // 6 · THE CLOCK ── up on one of its hands, a bell at the top, and off over the shelf
       clock(169.5),
       ledge(174, 180, 9), boltRun(11, 174, 179), ledge(182, 184, 6), boltRun(8, 182, 184), roller(176, 181),
-      flagAt(188.5),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(192, 'bat'),
+      flagAt(220.5),
 
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
       shot(20, 34, { z: 39, y: 4.2, lead: 2.6 }),
@@ -452,7 +459,7 @@ export const WORLD34_ROOMS = [
       shot(80, 96, { z: 43, y: 3.8, lead: 2.4 }),
       shot(128, 163, { z: 41, y: 3.6, lead: 4, minW: 13 }),
       shot(163, 183, { z: 46, y: 6.4, lead: 2.4, minW: 13 }),
-      shot(183, 192, { z: 40, y: 3.6, lead: 2, minW: 13 }),
+      shot(183, 186, { z: 40, y: 3.6, lead: 2, minW: 13 }),
     ],
   },
 

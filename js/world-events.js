@@ -20,6 +20,7 @@ import { BATH } from './bath-events.js?v=107';
 import { HARBOUR } from './harbour-events.js?v=107';
 import { NIGHTOUT } from './night-events.js?v=107';
 import { TREETOP } from './treetop-events.js?v=107';
+import { MARBLES } from './marble-events.js?v=107';
 import { RAISING } from './raise-events.js?v=107';
 import { PRIZES } from './prize-events.js?v=107';
 import { REST } from './rest-events.js?v=107';
@@ -29,4 +30,4 @@ import { ZIP } from './zip-events.js?v=107';
 import { WOODS } from './forest-events.js?v=107';
 import { GANGS } from './foe-events.js?v=107';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...PRIZES, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...PLAYTHINGS, ...FAIR, ...BATH, ...HARBOUR, ...NIGHTOUT, ...TREETOP, ...RAISING, ...POURS, ...SPANS, ...HOUSES, ...GANGS };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...PRIZES, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...PLAYTHINGS, ...FAIR, ...BATH, ...HARBOUR, ...NIGHTOUT, ...TREETOP, ...RAISING, ...POURS, ...SPANS, ...HOUSES, ...GANGS, ...MARBLES };

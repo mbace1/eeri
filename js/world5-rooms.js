@@ -3,6 +3,7 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
+import { marble } from './marble-parts.js?v=107';
 import { seesaw, balloon, boltSky } from './fair-parts.js?v=107';
 import { hill, boltHill, indoors } from './land-parts.js?v=107';
 import { pile, snapper, puffer, thrower } from './foe-parts.js?v=107';
@@ -27,7 +28,7 @@ export const WORLD5_ROOMS = [
   {
     name: 'LEVEL 13 — THE FARM',
     idea: 'the animals are the level',
-    w: 212,
+    w: 244,
     parts: [
       ground(), startAt(4.5),
 
@@ -71,7 +72,10 @@ export const WORLD5_ROOMS = [
       hay(177.5), boltCol(177, 6, 11), golden(12, [177]),
       swing(185), boltArc(6, 185, 190, 1), boltRun(5, 192, 194),
       crates(198, 4), boltRun(5, 196, 199), prop(202.2, 'crateRed', 1.05), prop(203.6, 'crateGreen', 1.05),
-      flagAt(205.5),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(208.5, 'rooster'),
+      flagAt(237),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 40, { z: 41, y: 5, lead: 2, minW: 12 }),

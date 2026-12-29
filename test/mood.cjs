@@ -34,10 +34,10 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
 
   const RIDE = `(() => { D().invincible(true); const e = __eeri.exc, m = e.mood; at(e.x - 1.9); play([], 40); const x0 = e.x; const seen = [], note = () => { if (m.name && seen[seen.length - 1] !== m.name) seen.push(m.name); return false; };
     let low = 0, tilt = 0, tall = [1, 1], calm = 0; const all = () => { note(); low = Math.min(low, m.body.position.y - Math.abs(Math.sin(m.body.rotation.z)) * e.hw * 0.86); tilt = Math.max(tilt, Math.abs(m.body.rotation.z)); tall = [Math.min(tall[0], m.body.scale.y), Math.max(tall[1], m.body.scale.y)]; return false; };
-    const slept = e.asleep; for (let k = 0; k < 6 && D().mode() !== 'riding'; k++) { play(['action'], 4); play([], 50, all); } const on = D().mode() === 'riding', xs = e.x; play([], 100, all);
+    const slept = e.asleep; for (let k = 0; k < 6 && __eeri.mode() !== 'riding'; k++) { play(['action'], 4); play([], 50, all); } const on = __eeri.mode() === 'riding', xs = e.x; play([], 100, all);
     let go = 0, back = 0; play(['right'], 12, () => { all(); go = Math.max(go, m.p); return false; }); play([], 40, all); play(['left'], 40, () => { all(); go = Math.max(go, m.p); return false; }); play([], 60, all);
     m.update(1 / 60, { x: e.x, y: 4 }, true, 'job'); m.update(1 / 60, { x: e.x, y: 4 }, true, null); note(); let hop = 0; play([], 150, () => { all(); hop = Math.max(hop, m.body.position.y); return false; });
-    for (let k = 0; k < 5 && D().mode() === 'riding'; k++) { play(['action'], 4); play([], 45, all); } const off = D().mode() !== 'riding'; play([], 120, all);
+    for (let k = 0; k < 5 && __eeri.mode() === 'riding'; k++) { play(['action'], 4); play([], 45, all); } const off = __eeri.mode() !== 'riding'; play([], 120, all);
     at(e.x - 16); play([], 60, all); at(e.x - 4); play([], 20, all); const hi = seen[seen.length - 1]; play([], 90, all); calm = Math.abs(m.p); const x1 = e.x; play([], 200, all);
     return { kind: e.kind, slept, on, off, seen, go: +go.toFixed(3), hop: +hop.toFixed(2), low: +low.toFixed(3), tilt: +tilt.toFixed(3), tall, hi, still: Math.abs(e.x - x1) < 0.01 }; })()`;
   if (on('all')) for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 13, 14, 15, 16, 17].filter((i) => !process.env.ONLY || +process.env.ONLY === i)) {
