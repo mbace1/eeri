@@ -1,15 +1,15 @@
 // EERI: the calm stretch, as it looks. The data is js/rest-parts.js.
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
-import { written } from './back.js?v=114';
+import { written } from './back.js?v=115';
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=114';
-import { craftMat, craftBox } from './craft.js?v=114';
-import { piece } from './farm-cast.js?v=114';
-import { Person, isFamily } from './family.js?v=114';
-import { rise } from './land-parts.js?v=114';
-import { GROUND } from './parts.js?v=114';
-import { t as tr } from './lang.js?v=114';
+import { mix, PAL } from './palette.js?v=115';
+import { craftMat, craftBox } from './craft.js?v=115';
+import { piece } from './farm-cast.js?v=115';
+import { Person, isFamily } from './family.js?v=115';
+import { rise } from './land-parts.js?v=115';
+import { GROUND } from './parts.js?v=115';
+import { t as tr } from './lang.js?v=115';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -57,7 +57,7 @@ export class Rest {
     const green = M(night ? '#2f6a62' : '#3f8a3c'), leaf = petals(0.2, 2, 0.05), bud = new THREE.SphereGeometry(0.13, 10, 8);
     this.flowers = [];
     for (let x = def.x0 + 1, k = 0; x < def.x1; x += 1.55 + ((k * 7) % 5) * 0.16, k++) {
-      if ((x > def.at - 1.5 && x < def.at + 3.6) || Math.abs(x - def.at + 2.7) < 0.8 || Math.abs(x - (def.clear ?? -99)) < 2) continue;       // not on anybody's toes, nor on the flag, nor in front of the machine
+      if ((def.row && x > def.row[0] && x < def.row[1]) || (x > def.at - 1.5 && x < def.at + 3.6) || Math.abs(x - def.at + 2.7) < 0.8 || Math.abs(x - (def.clear ?? -99)) < 2) continue;       // not on anybody's toes, nor on the flag, nor in front of the machine
       const q = kinds[(k * 2 + (k >> 2)) % 3], f = new THREE.Group(), back = true, head = new THREE.Group();
       const s = craftBox(0.055, q.h, 0.04, green); s.position.y = q.h / 2; f.add(s);
       for (const m of [-1, 1]) { const l = new THREE.Mesh(leaf, green); l.position.set(m * 0.13, q.h * 0.36 + m * 0.05, 0.01); l.rotation.z = m * 0.5; f.add(l); }

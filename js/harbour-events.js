@@ -1,10 +1,10 @@
 // EERI: the harbour, off the water sheet (art PR #39). The data is js/harbour-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=114';
-import { piece, pieceRect } from './farm-cast.js?v=114';
-import { Drops, Raft, wet, cut, sheet, FOAM, BLUE } from './world2-events.js?v=114';
-import { GROUND } from './parts.js?v=114';
-import { BOAT } from './harbour-parts.js?v=114';
+import { craftMat, craftBox } from './craft.js?v=115';
+import { piece, pieceRect } from './farm-cast.js?v=115';
+import { Drops, Raft, wet, cut, sheet, FOAM, BLUE } from './world2-events.js?v=115';
+import { GROUND } from './parts.js?v=115';
+import { BOAT } from './harbour-parts.js?v=115';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0, from = 'harbour') => { const o = piece(from, n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

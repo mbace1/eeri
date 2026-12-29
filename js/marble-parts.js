@@ -6,7 +6,7 @@
 // seesaw. He jumps on the other end and it flies up, round the loop, and down the horn of a music box.
 // He jumps on the last button, three times, and the box plays, and plays, and somebody comes out.
 // The marble waits for him every time. Nothing can go wrong, and he may walk past the lot.
-import { GROUND, shot } from './parts.js?v=114';
+import { GROUND, shot } from './parts.js?v=115';
 
 // where things are, from the first button on: the buttons, the spoon, the box
 export const RUN = { go: 0, spoon: 9.4, pivot: 11.7, pad: 14, wind: 18.4, box: 22.4, w: 25.2, high: 9.2 };

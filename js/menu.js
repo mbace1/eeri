@@ -23,9 +23,9 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { PLAYS } from './music.js?v=114';
-import { HAMMER } from './maker.js?v=114';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=114';
+import { PLAYS } from './music.js?v=115';
+import { HAMMER } from './maker.js?v=115';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=115';
 
 const CSS = `
 #menu {

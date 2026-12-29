@@ -4,9 +4,10 @@
 // goes by, somebody who says hello, a prize machine, and a second flag to start again from.
 //
 // Data only: node imports this to prove the rooms. What it looks like is js/rest-events.js.
-import { hill, boltHill } from './land-parts.js?v=114';
-import { prize } from './costume-parts.js?v=114';
-import { GROUND, boltRun, checkpoint, shot } from './parts.js?v=114';
+import { hill, boltHill } from './land-parts.js?v=115';
+import { row } from './row-parts.js?v=115';
+import { prize } from './costume-parts.js?v=115';
+import { GROUND, boltRun, checkpoint, shot } from './parts.js?v=115';
 
 // [the hills, the columns with bolts over them, where somebody stands], from the start of the stretch
 const LIES = [
@@ -17,16 +18,19 @@ const LIES = [
 ];
 export const REST_BOLTS = 20;
 
-/** `x` is its first column, `who` lives there (js/rest-events.js CAST), `lie` is which of the shapes above */
-export const rest = (x, who, lie = 0) => {
-  const L = LIES[lie], hills = L.hills.map((h) => h.map(([a, y]) => [x + a, y])), at = x + L.at;
+/** `x` is its first column, `who` lives there (js/rest-events.js CAST), `lie` is which of the shapes above.
+ *  The first one in a level has the prize machine on its hill, and the second (`again`) the row (js/row-parts.js) */
+export const rest = (x, who, lie = 0) => stretch(x, who, lie, false);
+export const again = (x, who, lie = 0) => stretch(x, who, lie, true);
+const stretch = (x, who, lie, play) => {
+  const L = LIES[lie], hills = L.hills.map((h) => h.map(([a, y]) => [x + a, y])), at = x + L.at, top = x + L.prize[0], h = hills.find((q) => top > q[0][0] && top < q[q.length - 1][0]);
   return [
     ...hills.map((h) => hill(...h)),
     ...L.bolts.map(([a, b], k) => boltHill(hills[k], x + a, x + b)),
     ...(L.flat ? [boltRun(GROUND + 1, x + L.flat[0], x + L.flat[1])] : []),
-    checkpoint(at - 2.7), prize(x + L.prize[0], L.prize[1]),
+    checkpoint(at - 2.7), play ? row(h) : prize(top, L.prize[1]),
     shot(x + 1, x + L.n - 1, { z: 40, y: 3.6, lead: 3, minW: 13 }),
-    { kind: 'rest', x, event: { type: 'Rest', x0: x + 0.5, x1: x + L.n - 0.5, hills, who, at, clear: x + L.prize[0] + 0.7, asks: [at], busy: { x: at, r: 4 } } },
+    { kind: 'rest', x, event: { type: 'Rest', x0: x + 0.5, x1: x + L.n - 0.5, hills, who, at, ...(play ? { row: [h[0][0], h[h.length - 1][0]] } : { clear: top + 0.7 }), asks: [at], busy: { x: at, r: 4 } } },
   ];
 };
 

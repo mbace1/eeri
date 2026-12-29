@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v23.0 — Something to play on the calm hills
+
+- A look at the second half of all eighteen levels, end to end, for empty spots, things in each other and things seen before.
+- **The second calm hill has something to play on**, where there used to be another prize machine. Eight things in a row, and each one answers with its own note as he runs past. There and back is a tune. All eight, and there is confetti. A different one in every world: **hanging pipes** on the building site, **fountains** at the pipes, **windmills** on the farm, **a bird choir** in the forest, **jars of fireflies** at night, **oil drums** in the yard. The prize machine is still on the first hill of every level.
+- **2-3 ends its own way:** up on one water spout, up again on the next, and down the big slide. It used to end just like 1-3.
+- **5-2:** dominoes and boxes under the moon, for when he does not ride it.
+- The yard has its own folk on the calm hills now, not the farmers. Its flags stand clear of the snappers, the clouds and the wire. 5-3: the goat is out of the well.
+- Tests: `test/row.cjs`.
+
 ## v22.9 — The old block comes down
 
 - **World 6, the Construction yard, is twice as long**, and with it every level in the game. Each has a second half with **a machine of its own** and 240 bolts.

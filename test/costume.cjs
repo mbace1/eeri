@@ -32,7 +32,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const shut = (p) => p.context().close(); let p, r;
 
   if (on('machine')) {
-    const at = ROOMS.slice(0, 18).map((R, i) => [i, R.parts.flat().map((q) => q.event).filter((e) => e?.type === 'Prize').length]); ok('there is one machine in every level, and one in each half of a long one', at.length === 18 && at.every(([i, n]) => n === (ROOMS[i].w >= 300 ? 2 : 1)), at);
+    const at = ROOMS.slice(0, 18).map((R, i) => [i, R.parts.flat().map((q) => q.event).filter((e) => e?.type === 'Prize').length]); ok('there is one machine in every level', at.length === 18 && at.every(([i, n]) => n === 1), at);
     ok('…and more to win than there are levels', COSTUMES.length > 18 && new Set(COSTUMES).size === COSTUMES.length, COSTUMES.length);
     for (const still of [false, true]) {
       const k = still ? 'standing still: ' : ''; p = await open(0, SAVE({ purse: PRICE + 12 }), still);

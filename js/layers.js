@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=114';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=115';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=114';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=114';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=114';
-import { getLayerTexture } from './assets.js?v=114';
-import { buildGroundworksDressing } from './world1-dressing.js?v=114';
-import { buildPipeworksDressing } from './world2-dressing.js?v=114';
-import { craftMat, craftBox } from './craft.js?v=114';
-import { placeScenery } from './scenery.js?v=114';
-import { Street, crowded } from './street.js?v=114';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=114';
-import { applyMood, buildLamp, flicker } from './light.js?v=114';
-import { hangings } from './paper.js?v=114';
-import { AHEAD, frontRow, overhead } from './front.js?v=114';
-import { stepBack } from './quiet.js?v=114';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=115';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=115';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=115';
+import { getLayerTexture } from './assets.js?v=115';
+import { buildGroundworksDressing } from './world1-dressing.js?v=115';
+import { buildPipeworksDressing } from './world2-dressing.js?v=115';
+import { craftMat, craftBox } from './craft.js?v=115';
+import { placeScenery } from './scenery.js?v=115';
+import { Street, crowded } from './street.js?v=115';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=115';
+import { applyMood, buildLamp, flicker } from './light.js?v=115';
+import { hangings } from './paper.js?v=115';
+import { AHEAD, frontRow, overhead } from './front.js?v=115';
+import { stepBack } from './quiet.js?v=115';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
