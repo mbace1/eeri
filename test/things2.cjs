@@ -1,6 +1,18 @@
 // EERI: World 2, the water that arrives (js/world2-events.js). Run by things.cjs.
 module.exports = async ({ open, ok }) => {
   const J = JSON.stringify;
+  { // ---- 2-3: the last one stands at the wall, for him who came along the ground
+    const p = await open('2-3', {});
+    const w = await p.evaluate(() => {
+      const Q = () => S().more.filter((e) => e.type === 'spout').at(-1), o = [];
+      for (const how of [0, 1, 2]) {
+        __eeri.debug.setPos(350, 4.02); play([], 700, () => Q().state === 'rest'); play([], 40); __eeri.debug.setPos(how === 2 ? 370.7 : 362, 4.02);
+        let n = 0; while (n++ < 60 && P.x < 373) { if (how) play(['right', 'jump'], 8); play(['right'], 8); } o.push([+P.x.toFixed(1), n]);
+      }
+      return o;
+    });
+    ok('the wall at the end of 2-3: walking, hopping, or stood against it, the water takes him up', w.every(([x]) => x >= 373), J(w)); await p.context().close();
+  }
   for (const [name, opt] of [['', {}], [' (reduced motion)', { reducedMotion: 'reduce' }]]) {
     // ---- 2-1: the trench that fills
     let p = await open('2-1', opt);
@@ -69,6 +81,15 @@ module.exports = async ({ open, ok }) => {
       return o;
     });
     ok('hopping over a lid does not get past it' + name, h.got.every(([n, y]) => n === 1 && y > 7), J(h));
+    const mash = await p.evaluate(() => {
+      const Q = () => S().more.filter((e) => e.type === 'spout')[0], o = [];
+      for (const d of [-0.6, 0, 0.6]) {
+        __eeri.debug.setPos(9, 4.02); play([], 700, () => Q().state === 'rest'); play([], 40); const n = Q().pops; __eeri.debug.setPos(Q().x + d, 4.4); play([], 60, () => Q().state === 'up');
+        for (let k = 0; k < 24 && Q().state === 'up'; k++) play(['jump'], 3), play([], 3); play([], 50); o.push([Q().pops - n, +P.y.toFixed(1)]);
+      }
+      return o;
+    });
+    ok('jump, jump, jump on the way up, and the water still has him' + name, mash.every(([n, y]) => n === 1 && y > 7), J(mash));
     const c = await p.evaluate(() => {
       const V = () => S().more.find((e) => e.type === 'wave'), o = {};
       __eeri.debug.setPos(81.5, 4.02); play([], 30); o.wait = V().state; play(['right'], 500, () => V().got); o.got = V().got; o.at = P.x;

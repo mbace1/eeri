@@ -731,10 +731,11 @@ export const ROOMS = [
       whale(303, 328), boltRun(8, 308, 324),
       checkpoint(332), snapper(337),
 
+      // (a third spout right at the wall: he who missed the first two is standing there)
       // ── 10 · THE TOP OF THE WORKS ── up on the water, up again on more of it, and then the
       // whole of the big slide, in a swim ring
       spout(350.5, 8), boltCol(350, 6, 8), ledge(352, 358, 7), boltRun(9, 352, 357), spout(357.5, 12, 8),
-      boltCol(357, 10, 15), girderBeam(359, 370, 11), robot(361, 366, 'hopper', 12), golden(14, [364]), boltRun(13, 361, 363),
+      boltCol(357, 10, 15), girderBeam(359, 367, 11), spout(369.9, 12), robot(361, 366, 'hopper', 12), golden(14, [364]), boltRun(13, 361, 363),
       hill(...DOWN_6), boltHill(DOWN_6, 375, 382), crates(387.4, 4),
       flagAt(396, true),
       exitAt(400.6, 7),

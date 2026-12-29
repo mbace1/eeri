@@ -4,9 +4,10 @@
 
 - A look at the second half of all eighteen levels, end to end, for empty spots, things in each other and things seen before.
 - **The second calm hill has something to play on**, where there used to be another prize machine. Eight things in a row, and each one answers with its own note as he runs past. There and back is a tune. All eight, and there is confetti. A different one in every world: **hanging pipes** on the building site, **fountains** at the pipes, **windmills** on the farm, **a bird choir** in the forest, **jars of fireflies** at night, **oil drums** in the yard. The prize machine is still on the first hill of every level.
-- **2-3 ends its own way:** up on one water spout, up again on the next, and down the big slide. It used to end just like 1-3.
+- **2-3 ends its own way:** up on one water spout, up again on the next, and down the big slide. A third spout stands at the wall, so there is a way up wherever he comes from. It used to end just like 1-3.
 - **5-2:** dominoes and boxes under the moon, for when he does not ride it.
 - The yard has its own folk on the calm hills now, not the farmers. Its flags stand clear of the snappers, the clouds and the wire. 5-3: the goat is out of the well.
+- **Jumping while the water lifts him** is a little hop now. He used to fall through it.
 - Tests: `test/row.cjs`.
 
 ## v22.9 — The old block comes down
