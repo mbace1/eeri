@@ -18,6 +18,7 @@ import { PLAYTHINGS } from './works-events.js?v=111';
 import { FAIR } from './fair-events.js?v=111';
 import { BATH } from './bath-events.js?v=111';
 import { HARBOUR } from './harbour-events.js?v=111';
+import { POPS } from './popcorn-events.js?v=111';
 import { WHALES } from './whale-events.js?v=111';
 import { NIGHTOUT } from './night-events.js?v=111';
 import { TREETOP } from './treetop-events.js?v=111';
@@ -31,4 +32,4 @@ import { ZIP } from './zip-events.js?v=111';
 import { WOODS } from './forest-events.js?v=111';
 import { GANGS } from './foe-events.js?v=111';
 
-export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...PRIZES, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...PLAYTHINGS, ...FAIR, ...BATH, ...HARBOUR, ...WHALES, ...NIGHTOUT, ...TREETOP, ...RAISING, ...POURS, ...SPANS, ...HOUSES, ...GANGS, ...MARBLES };
+export const EVENTS = { ...WORLD2, ...WORLD3, ...WORLD4, ...PLAY, ...WASH, ...LAND, ...FARM, ...REAP, ...REST, ...PRIZES, ...CART, ...ZIP, ...WOODS, ...BALES, ...YARD, ...MILLS, ...PLAYTHINGS, ...FAIR, ...BATH, ...HARBOUR, ...WHALES, ...POPS, ...NIGHTOUT, ...TREETOP, ...RAISING, ...POURS, ...SPANS, ...HOUSES, ...GANGS, ...MARBLES };
