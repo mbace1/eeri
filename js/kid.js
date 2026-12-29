@@ -9,13 +9,14 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=107';
+import { PAL } from './palette.js?v=108';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=107';
-import { muddy } from './mud.js?v=107';
-import { Wear } from './costumes.js?v=107';
-import { Actor } from './acting.js?v=107';
+import { outlineShell, rimLight } from './craft.js?v=108';
+import { muddy } from './mud.js?v=108';
+import { Face } from './face.js?v=108';
+import { Wear } from './costumes.js?v=108';
+import { Actor } from './acting.js?v=108';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -150,7 +151,7 @@ const CLIMB_YAW = Math.PI - 0.3;
 const SKIN_RIDE_YAW = Math.PI / 2;
 
 export class Kid {
-  constructor(asset) {
+  constructor(asset, who = 'eeri') {
     this.group = new THREE.Group();
     this.group.add(asset.root);
     this.n = asset.nodes;
@@ -177,6 +178,7 @@ export class Kid {
     // him. Built at the groundworks setting; `main.js` retunes it per world
     // through `setRim` as he walks in (light.js's CAST_RIM).
     rimLight(this.group);
+    if (this.actor) { this.look = new Face(asset.root, who, this.actor.still); this.actor.who = who; }
 
     // blob shadow — the landing aid (no shadow maps anywhere)
     this.shadow = new THREE.Mesh(
@@ -201,6 +203,8 @@ export class Kid {
   // tip lands, not by whether the number looks right.
   /** A moment rather than a state: 'toss', 'fist', 'wave'… (acting.js ACTS) */
   act(name) { this.actor?.play(name); }
+  /** A face for a moment (face.js FACES): 'wow', 'laugh', 'worried'… */
+  feel(name, secs, rank) { this.look?.feel(name, secs, rank); }
 
   pose(state, t, speed = 0) {
     // the turn is animated, not mirrored — a 3D cast's free win.
@@ -225,7 +229,7 @@ export class Kid {
     if (this.actor) {
       const at = this.at || (this.at = { x: 0, y: 0 });
       at.face = state === 'ride' || state === 'mount' ? 1 : this.face;
-      this.actor.holds = !!this.wear?.holds; const r = this.actor.update(state, t, speed, at); this.wear?.update(state, at); return r;
+      this.actor.holds = !!this.wear?.holds; const was = this.actor.now, r = this.actor.update(state, t, speed, at); this.look?.update(this.actor.now - was, this.actor, state, at, speed); this.wear?.update(state, at); return r;
     }
 
     const n = this.n;

@@ -3,13 +3,13 @@
 // what only a second child needs: the balloon, sharing a ride, and which of the two an
 // event is looking at. One controller: nothing in here is ever built or called.
 import * as THREE from 'three';
-import { Kid, Player } from './kid.js?v=107';
-import { Actor } from './acting.js?v=107';
-import { Ball } from './ball.js?v=107';
-import { getModel } from './assets.js?v=107';
-import { craftMat } from './craft.js?v=107';
-import { piece } from './farm-cast.js?v=107';
-import { buildLamp } from './light.js?v=107';
+import { Kid, Player } from './kid.js?v=108';
+import { Actor } from './acting.js?v=108';
+import { Ball } from './ball.js?v=108';
+import { getModel } from './assets.js?v=108';
+import { craftMat } from './craft.js?v=108';
+import { piece } from './farm-cast.js?v=108';
+import { buildLamp } from './light.js?v=108';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const Z = 0.4;                      // she walks a little nearer the lens, so the two never share a plane
@@ -41,7 +41,7 @@ export class Badges {
 export async function buildAde(scene, level, pad, warm) {
   const asset = await getModel('ade', () => null);
   if (!asset?.skinned || !Actor.fits(asset.root)) { console.warn('[eeri] no model for Ade'); return null; }
-  const kid = new Kid(asset); kid.at = {};
+  const kid = new Kid(asset, 'ade'); kid.at = {};
   const player = new Player(level, { x: 0, y: 6 }, kid); player.z0 = Z;
   const lamp = buildLamp(THREE, { x: 0, y: 0, r: 5.4, colour: '#ffd9a0', i: 0, z: 1.12 }), balloon = buildBalloon();
   await warm?.(kid.group);

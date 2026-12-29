@@ -50,6 +50,7 @@ const SWING = 6, DRIFT = 3.5, DRIFT_X = 0.085;      // degrees, degrees, per til
 
 const DEFAULT = { ...BASE, minW: MIN_W };
 
+const smooth = (k) => k * k * (3 - 2 * k);
 export class Camera {
   constructor(camera, def) {
     this.cam = camera;
@@ -57,7 +58,7 @@ export class Camera {
     // the framing we are easing toward, and the one we are showing
     this.f = { ...DEFAULT };
     this.shots = [];
-    this.t = 0;
+    this.t = 0; this.still = 0;
     this.punchT = 0; this.punchAmt = 0;
     this.reduced = false;   // set by main.js from prefers-reduced-motion
     this.setSite(def);
@@ -96,7 +97,10 @@ export class Camera {
     // the game, so the camera leans in for it; riding pulls back, because
     // the machine is three times the kid and needs the room
     // somebody very small is looked at from nearer by
-    const near = mode === 'foot' ? this.near ?? 1 : 1;
+    // …and a child who has stopped to scratch his head is looked at from nearer as well: slowly in,
+    // quickly out, never with reduced motion
+    const lean = !this.reduced && (this.still || 0) > 2.6 ? 1 : 0; this.lean = (this.lean || 0) + (lean - (this.lean || 0)) * (1 - Math.exp(-(lean ? 0.8 : 3.5) * dt));
+    const near = (mode === 'foot' ? this.near ?? 1 : 1) * (1 - 0.3 * smooth(this.lean));
     // A TABLET IS HELD CLOSER THAN A LAPTOP and shows more floor than it needs to
     // (owner, 2026-12-27: "iPad scene could be zoomed in 5-10%"). Seven per cent,
     // on that shape and nowhere else.

@@ -110,10 +110,22 @@ const ACTS = {
   cap: { top: true, k: [[0, { yaw: 44, nod: 12, as: 30, ao: 116, ae: 30, ai: -40, bs: 30, bo: 116, be: 30, bi: -40 }], ...[0, 1, 2].map((i) => [0.3 + i * 0.13, { yaw: 44, nod: i % 2 ? 10 : -8, tilt: i % 2 ? -11 : 11, as: 30, ao: 122, ae: 30, ai: -42, bs: 30, bo: 122, be: 30, bi: -42 }]), [0.85, null]] },
   // shakes the stars out of his head
   shake: { top: true, k: [0, 1, 2, 3].map((i) => [i * 0.1, { nod: 12, turn: i % 2 ? 40 : -30, as: 20, ao: 40, bs: 20, bo: 40 }]).concat([[0.42, null]]) },
+  // a digger, done with one arm: out, down, a good big scoop, up, round and tip it
+  scoop: { k: [[0, { yaw: 30, drop: 0.04, lean: -8, as: 104, ao: 14, ae: 4, bs: 30, bo: 30, be: 90, nod: 0 }], [0.45, { yaw: 24, drop: 0.13, lean: 34, nod: 10, as: 72, ao: 10, ae: 2, bs: -30, bo: 30, be: 60, fx: 0.1, gx: -0.1 }], [0.85, { yaw: 24, drop: 0.17, lean: 40, nod: 14, as: 20, ao: 10, ae: 80, bs: -40, bo: 30, be: 60, fx: 0.1, gx: -0.1 }],
+    [1.25, { yaw: 34, drop: 0.02, lean: -14, nod: -10, as: 96, ao: 14, ae: 70, bs: 20, bo: 34, be: 80 }], [1.75, { yaw: 74, drop: 0.02, lean: -6, nod: 2, as: 96, ao: 60, ae: 60, bs: 20, bo: 34, be: 80 }], [2.1, { yaw: 74, drop: 0.05, lean: 10, nod: 12, as: 100, ao: 64, ae: 0, bs: 20, bo: 34, be: 80 }], [2.6, null]] },
+  // side to side, and the arms go with it
+  dance: { k: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const u = i % 2, up = i > 3; return [i * 0.26, { yaw: 52, turn: 10, drop: u ? 0.09 : 0.03, roll: u ? 9 : -9, tilt: u ? -12 : 12, lean: -2, nod: -8, wide: 0.05, as: 20, ao: up ? (u ? 150 : 100) : u ? 84 : 30, ae: up ? 20 : 70, ai: u ? -50 : 20, bs: 20, bo: up ? (u ? 100 : 150) : u ? 30 : 84, be: up ? 20 : 70, bi: u ? 20 : -50, fy: u ? 0.05 : 0, gy: u ? 0 : 0.05 }]; }).concat([[2.1, { yaw: 56, turn: 8, nod: -14, drop: 0.02, as: 24, ao: 140, ae: 4, bs: 24, bo: 60, be: 90, bi: 60 }], [2.7, null]]) },
+  // hands up, on what the two of them have done: back, up… smack
+  five: { k: [[0, { yaw: 0, drop: 0.07, lean: -14, twist: -18, nod: -4, turn: 8, as: -40, ao: 24, ae: 50, bs: 20, bo: 24, be: 60 }], [0.26, { yaw: 4, drop: -0.03, lean: 14, twist: 22, nod: -14, turn: 8, as: 142, ao: 6, ae: 2, ai: 0, bs: -30, bo: 30, be: 40, ft: -14, gt: -22 }], [0.56, { yaw: 20, drop: 0.06, lean: -8, twist: -6, nod: -8, turn: 20, as: 120, ao: 40, ae: 60, bs: 30, bo: 40, be: 80 }], [0.72, { yaw: 40, drop: -0.02, lean: -6, nod: -12, turn: 14, as: 30, ao: 140, ae: 10, bs: 30, bo: 60, be: 90 }], [1.05, null]] },
+  // hooray, whoever did it. He can do it running
+  cheer: { top: true, run: true, k: [0, 1, 2, 3].map((i) => [i * 0.16, { yaw: 36, turn: 12, nod: i % 2 ? -4 : -16, tilt: i % 2 ? 8 : -8, as: 30, ao: i % 2 ? 118 : 156, ae: i % 2 ? 50 : 2, ai: 0, bs: 30, bo: i % 2 ? 118 : 156, be: i % 2 ? 50 : 2, bi: 0 }]).concat([[0.7, null]]) },
+  // oh no: both hands to his face
+  gasp: { top: true, k: [[0, { lean: -10, nod: -6, as: 96, ao: 22, ae: 112, ai: 34, bs: 96, bo: 22, be: 112, bi: 34 }], [0.85, null]] },
   // he has woken with a jump
   start: { k: [[0, { drop: -0.12, fy: 0.12, gy: 0.12, lean: -18, nod: -18, as: 110, ao: 70, ae: 10, bs: 110, bo: 70, be: 10 }], [0.16, { drop: 0.08, lean: 6 }], [0.34, null]] },
 };
-const IDLES = ['stretch', 'peek', 'kick', 'hops', 'poke', 'cap', 'wave'];
+// each of them has their own ways of standing about: he is a digger, she dances
+export const IDLES = { eeri: ['stretch', 'peek', 'kick', 'hops', 'poke', 'cap', 'wave', 'scoop', 'scoop'], ade: ['stretch', 'peek', 'hops', 'poke', 'cap', 'wave', 'dance', 'dance'] };
 
 // ---- the rungs level.js draws: two to a tile, at .2 and .7 ------------------
 export const RUNG = { step: 0.5, at: 0.2, z: 0.45 };
@@ -291,7 +303,7 @@ export class Actor {
       return P({ air: 1, drop: 0.36, shift: -0.05, lean: z ? 20 + 3 * br : -8, nod: z ? 34 + 4 * br : 0, turn: z ? 0 : 30 * sin(t * 0.6), tilt: z ? 14 : 8 * sin(t * 0.9), yaw: 24, as: z ? 28 : -34, ao: 24, ae: z ? 24 : 4, bs: z ? 28 : -34, bo: 24, be: z ? 24 : 4, lt: 84, lk: 6 + (z ? 0 : 12 * max(0, sin(t * 2.4))), mt: 82, mk: 10 + (z ? 0 : 12 * max(0, -sin(t * 2.4))) });
     }
     if (!this.act && this.still4 > this.nextIdle && this.now - (this.landedAt ?? -9) > 1) {
-      let k; do k = IDLES[Math.floor(Math.random() * IDLES.length)]; while (k === this.lastIdle);
+      let k; const own = IDLES[this.who] || IDLES.eeri; do k = own[Math.floor(Math.random() * own.length)]; while (k === this.lastIdle);
       const keep = this.still4; this.lastIdle = k; this.play(k); this.still4 = keep; this.nextIdle = keep + 3.5 + Math.random() * 2.5;
     }
     // breathing, and his weight going from one foot to the other

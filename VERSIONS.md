@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v22.3 — Faces, moods and a marble run
+
+- **Eeri and Ade have living faces.** They look at things, blink, grin when they run, screw their eyes up at a knock, go wide-eyed at a bang, yawn, and sleep with their eyes shut. Seventeen faces, drawn on the same two children, one easing into the next.
+- **They notice each other.** Side by side with nothing to do, they high five. One finds a golden bolt and the other cheers. One is knocked over and the other's hands go to their face. It never takes the controls from anybody.
+- **They have their own ways of waiting.** Eeri is a digger, done with one arm. Ade dances. When they stand still the camera comes in slowly to see it, and is back out as soon as anybody goes anywhere.
+- **Machines have moods.** They wake with a stretch, say hello, lean toward him, rock back when they set off and dip when they stop, jump when a ball hits them, are pleased when a job is done and droop when it is not going well.
+- **A giant marble run in every world.** Jump on the button and the marble plays its way down the stairs. It waits for him at each step: the seesaw throws it round the loop, and three jumps wind up the box. Who comes out is different in every world. He can also just walk past.
+- **Buttons are easier to land on**: coming down near one is coming down on it.
+
 ## v22.2 — The set comes alive
 
 - **Wind.** Every few seconds a gust comes in from the left and goes out at the right, with a few leaves

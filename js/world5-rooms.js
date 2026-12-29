@@ -3,16 +3,16 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { marble } from './marble-parts.js?v=107';
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=107';
-import { hill, boltHill, indoors } from './land-parts.js?v=107';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=107';
-import { cart } from './cart-parts.js?v=107';
-import { rest, athome } from './rest-parts.js?v=107';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=107';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=107';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=107';
-import { hay, swing, well, prop } from './works-parts.js?v=107';
+import { marble } from './marble-parts.js?v=108';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=108';
+import { hill, boltHill, indoors } from './land-parts.js?v=108';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=108';
+import { cart } from './cart-parts.js?v=108';
+import { rest, athome } from './rest-parts.js?v=108';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=108';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=108';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=108';
+import { hay, swing, well, prop } from './works-parts.js?v=108';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
