@@ -1,7 +1,7 @@
 // EERI: THE WHALE. Data only: node imports this to prove the rooms (see js/world2-parts.js for what an
 // `event` may carry). What stands in the set is js/whale-events.js. Nobody can sink: the water lifts
 // whoever is in it, and she comes.
-import { GROUND, H } from './parts.js?v=119';
+import { GROUND, H } from './parts.js?v=120';
 
 // A LAKE FROM c0 TO c1, AND SOMEBODY BIG IN IT. He walks on to her back and she swims the way he faces.
 // Whenever he comes down on it from a hop she blows, and up he goes, to where the good things are.

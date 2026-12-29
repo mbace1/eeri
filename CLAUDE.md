@@ -242,6 +242,7 @@ NODE_PATH=$(npm root -g) node test/mood.cjs         # what a machine is like: wa
 NODE_PATH=$(npm root -g) node test/marble.cjs       # the marble run: the first one, and the six other kinds of it (play|pass|ball|still|kinds|kindsmore)
 NODE_PATH=$(npm root -g) node test/domino.cjs       # the rows that fall over: every kind, from both ends, from the wire, and Ade (kinds|kindsmore|wire|two)
 NODE_PATH=$(npm root -g) node test/carkinds.cjs     # the cars that are another kind of car: what jump does in each, a second go, and Ade (tub|hens|rocket|ghosts|stomp|two)
+NODE_PATH=$(npm root -g) node test/liftkinds.cjs    # the cherry pickers that are another kind of lift: up and out, half way, a second go, and Ade (plain|fruit|squeeze|balloon|two)
 NODE_PATH=$(npm root -g) node test/popcorn.cjs      # the popcorn machine in 3-1 and 3-2: filling, falling in first, and with Ade (trip|fall|two)
 NODE_PATH=$(npm root -g) node test/flume.cjs        # the log ride in 4-1 and 4-3: up, over, the splash, out, again, and with Ade (trip|two)
 NODE_PATH=$(npm root -g) node test/fireworks.cjs    # the fireworks in 5-1 and 5-3: walking by, one after another, all at once, and Ade (trip|two)

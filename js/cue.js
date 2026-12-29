@@ -18,8 +18,8 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { BACK } from './back.js?v=119';
-import { GLYPHS } from './glyphs.js?v=119';
+import { BACK } from './back.js?v=120';
+import { GLYPHS } from './glyphs.js?v=120';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;

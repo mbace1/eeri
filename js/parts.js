@@ -353,9 +353,10 @@ export const tower = (c0, c1) => ({
 // the checker holds the room to it: every obstacle this machine is supposed
 // to clear must lie inside the track, and the track must contain no hole,
 // or the machine is penned away from its own job.
-export const machine = (type, x, track) => ({
-  kind: 'machine', type, x, track,
-  machine: { type, x, track, verbs: MACHINE_REACH[type].verbs, arm: MACHINE_REACH[type].arm },
+// `how`: another kind of the same machine (js/picker-kinds.js)
+export const machine = (type, x, track, how) => ({
+  kind: 'machine', type, x, track, how,
+  machine: { type, x, track, how, verbs: MACHINE_REACH[type].verbs, arm: MACHINE_REACH[type].arm },
 });
 
 // Where a girder waits before the machine slings it. Pairs with a chasm:

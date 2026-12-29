@@ -8,8 +8,9 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { Excavator } from './excavator.js?v=119';
-import { PICK } from './parts.js?v=119';
+import { Excavator } from './excavator.js?v=120';
+import { PICK } from './parts.js?v=120';
+import { KIT } from './picker-kinds.js?v=120';
 
 const HW = 1.75, BW = 0.62, KID = 1.75;
 
@@ -78,6 +79,10 @@ export class Picker extends Truck {
     this.lay();
   }
 
+  /** which kind of lift it is here (js/picker-kinds.js); `w` is what it can make a noise and a mess with */
+  dress(how, w) { this.how = how; this.kit = KIT[how](this, w, this.level); }
+  debug() { return { how: this.how || 'plain', up: this.up, ...this.kit?.debug() }; }
+
   get floor() { return this.y + this.up; }
   get basketX() { return this.x + PICK.ahead; }
   get perch() { return { x: this.basketX, y: this.floor }; }      // where he stands
@@ -104,9 +109,10 @@ export class Picker extends Truck {
 
     // up and down. With nobody in it, it comes down again by itself
     const lift = this.manned ? (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0) : -1;
-    this.upV += (lift * PICK.speed - this.upV) * Math.min(1, 9 * dt);
+    const K = this.kit, fast = lift * (K?.speed || PICK.speed) * (this.manned && lift ? K?.puff?.() || 1 : 1);
+    this.upV += (fast - this.upV) * Math.min(1, (K?.ease || 9) * dt);
     const was = this.up, m = L.moveY(this.cup(), this.upV * dt);
-    this.bumped = m.hit && this.upV > 0.5;
+    this.bumped = m.hit && (lift > 0 || this.upV > 0.5);       // as long as he pushes, so the arrow stays
     if (m.hit && lift < 0 && !this.manned) this.backing = true;
     this.up = Math.max(PICK.low, Math.min(PICK.high, m.y - this.y));
     if (m.hit) this.upV = 0;
@@ -114,6 +120,7 @@ export class Picker extends Truck {
     this.rising = (this.up - was) / Math.max(dt, 1e-4);
     this.lay();
     this.n.basket.rotation.z = Math.sin(this.t * 2.1) * 0.012 - this.vx * 0.018;    // it swings a touch, and hangs level
+    K?.step(dt, { lift, on: this.manned, vy: this.rising });
     this.animate(dt, drive || Math.abs(this.upV) > 0.4);
   }
 }

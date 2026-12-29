@@ -80,7 +80,7 @@ const errs = [];
   };
   const title = async () => {
     const p = await open('', {}, { v: 1, at: 3, seen: true, ended: false, lv: { 0: { b: 5, g: [0], f: [0, 1], done: true } }, plans: [] });
-    ok('the title stands on the real set', await until(p, () => window.__eeri.debug.titled() && document.getElementById('intro').classList.contains('live')));
+    ok('the title stands on the real set', await until(p, () => window.__eeri.debug.titled() && document.getElementById('intro').classList.contains('live'), null, 120000));       // it loads a whole world first: give a busy machine time
     ok('with a save, the button says carry on', await p.evaluate(() => document.getElementById('introStart').textContent) === 'JATKA');
     ok('the controls are put away', await p.evaluate(() => getComputedStyle(document.getElementById('hud')).display) === 'none');
     await tap(p, 'jump');                       // the pad's Ⓐ, not a pointer

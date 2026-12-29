@@ -1,6 +1,6 @@
 // EERI: THE OLD BLOCK, in the yard. Data only: node imports this to prove the rooms (see js/world2-parts.js
 // for what an `event` may carry). What stands in the set is js/blast-events.js.
-import { GROUND, H } from './parts.js?v=119';
+import { GROUND, H } from './parts.js?v=120';
 
 // A TOWER BLOCK OUT OF CARDBOARD at `x0`, and a plunger at `x`. Three jumps on the plunger, three, two, one, and
 // it comes down floor by floor behind him. What is left is a stair, and it goes up to whatever hangs over it.

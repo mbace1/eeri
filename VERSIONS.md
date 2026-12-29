@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v23.5 — No cherry picker twice
+
+- **The lift truck** stood in four levels and was the same one in all of them. **1-2** keeps it. Everywhere else ▲ ▼ and ◀ ▶ still do what they did, and something else carries him:
+  - **3-1, a balloon:** asleep, it hangs limp. He climbs in and it fills. ▲ lights the flame, the bags of sand drop off, and it floats up on a rope from the truck.
+  - **4-2, real cherries:** they hang in the trees, and he picks them by going past, a note for each. At the top the basket tips, and the bear who has been waiting there eats them all. They grow again.
+  - **4-3, an accordion:** it goes up in puffs and plays every step, up and down again.
+- With something over his head the lift now keeps saying "go along" for as long as he pushes up.
+- Tests: `test/liftkinds.cjs`. Unchanged repeats left: 56 (they were 59).
+
 ## v23.4 — No pedal car twice
 
 - **The cardboard car** in the hills stood in six levels, and only its paint was different. **1-1** keeps it. Everywhere else it is another car, and jump is good for something else in it:
