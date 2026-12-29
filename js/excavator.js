@@ -339,7 +339,7 @@ export class Excavator {
       this.boomV = (n.boom.rotation.z - was) / Math.max(dt, 1e-3) * 0.3;
     } else {
       this.ik = null;
-      this.boomV += ((this.boomTarget - cur) * 26 - this.boomV * 7.5) * dt;
+      this.boomV += ((this.boomTarget + (this.nod || 0) - cur) * 26 - this.boomV * 7.5) * dt;
       n.boom.rotation.z = cur + this.boomV * dt;
       n.stick.rotation.z += (this.stickTarget - n.stick.rotation.z) * Math.min(1, 5 * dt);
     }

@@ -32,6 +32,7 @@ import { Ball } from './ball.js?v=107';
 import { Buried } from './buried.js?v=107';
 import { EVENTS } from './world-events.js?v=107';
 import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=107';
+import { Mood } from './mood.js?v=107';
 import { Nap } from './sleep.js?v=107';
 import { Picker } from './picker.js?v=107';
 import { FloodTruck } from './floodtruck.js?v=107';
@@ -559,6 +560,7 @@ async function boot() {
       // per-kind rest pose it otherwise has no reason to know about.
       if (machine.kind === 'flattener') { machine.boomTarget = 0; machine.stickTarget = 0; }
       group.add(machine.group, machine.shadow, ...machine.puffs);
+      machine.mood = new Mood(machine, REDUCED); machine.mood.sound = (n) => feels(machine, n);
       if (machine.beam) group.add(machine.beam);
     }
     // WORLD 1's MACHINES ARE ASLEEP (owner, 2026-12-23: "make the digger
@@ -1066,6 +1068,11 @@ async function boot() {
     toy.fling(h.x, h.y, kid.face, at, player.size < 1 ? 0.7 : 1);
     audio.toss(); kid.act('toss'); if (c === E) learned.threw = true;
   }
+  // what a machine has to say for itself (js/mood.js)
+  function feels(m, what) {
+    if (m !== exc) return;
+    if (what === 'joy') audio.toot(); else if (what === 'hello') audio.beep?.(); else if (what === 'fright') { audio.boing(); magic.toot(m.x, m.y + 2, 6, 0.6); } else if (what === 'sag') audio.sigh?.(); else if (what === 'cough') audio.chuff(0.5);
+  }
   function rouse(c = lead) { caller = c; if (exc.asleep) audio.horn(); exc.tame(); exc.coming = true; exc.squashV = 1; }
   function playBall(dt, c = lead) {
     const { player, toy } = c, ev = toy.update(dt, site.level, hand(c));
@@ -1078,6 +1085,7 @@ async function boot() {
       toy.knock(); audio.friend(); magic.burst(o.x, 5.4, 80, 1); cam.punch(0.6);
       banner(tr('friend'), 2000); setCounts();
     }
+    if (toy.flying && exc?.mood && !hears(player) && mode !== 'riding' && Math.abs(toy.x - exc.x) < exc.hw && toy.y > exc.y && toy.y < exc.y + exc.h && exc.mood.name !== 'fright') { toy.knock(); audio.thunk(); if (exc.asleep) exc.mood.show('cough', true); else exc.mood.show('fright', true); }
     if (toy.flying && hears(player) && Math.abs(toy.x - exc.x) < exc.hw && toy.y < exc.y + exc.h) { toy.knock(); audio.thunk(); rouse(c); magic.toot(exc.x, exc.y + 2, 12, 1.1); }
     for (const r of site.robots) if (!r.dead && Math.abs(r.x - toy.x) < r.hw + 0.42 && toy.y < r.y + r.h + 0.25 && toy.y + 0.6 > r.y) {
       r.kill(true); toy.knock(); audio.stomp(); cam.punch(0.4); magic.burst(r.x, r.y + 0.6, 24, 0.7); stomps++; break;
@@ -2506,7 +2514,7 @@ async function boot() {
     const also = second();
     for (const p of site.planks) { const on = (c) => p.overlaps(c.x, c.hw), who = also && !on(player) && on(also.player) ? also.player : player; p.update(dt, who.x, who.hw, REDUCED); }
     friends.update(dt, focusAt); life.update(dt, { x: focusAt, y: mode === 'riding' && exc ? exc.y : player.y }, cam.aimX);
-    site.nap?.update(dt, player.x);
+    site.nap?.update(dt, player.x); if (exc) { const m = also?.player, who = m && Math.abs(m.x - exc.x) < Math.abs(player.x - exc.x) ? m : player; exc.mood?.update(dt, who, mode === 'riding' || mode === 'mounting', jobAt()); }
     site.bank?.update(dt); site.buried?.update(dt, !!site.bank?.armed && mode === 'riding', REDUCED);
     site.wall?.update(dt);
     site.sheet?.update(dt);

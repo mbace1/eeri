@@ -258,7 +258,7 @@ export class Crane {
     this.group.rotation.y = this.turn;
 
     const cur = n.boom.rotation.z;
-    this.boomV += ((this.boomTarget - cur) * 20 - this.boomV * 7) * dt;
+    this.boomV += ((this.boomTarget + (this.nod || 0) - cur) * 20 - this.boomV * 7) * dt;
     n.boom.rotation.z = cur + this.boomV * dt;
 
     // the arc: wind back slow, come through fast, settle
