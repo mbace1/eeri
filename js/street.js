@@ -10,6 +10,7 @@
 // windows on the same picture.
 import * as THREE from 'three';
 import { rise } from './land-parts.js?v=106';
+import { reach, softMap } from './breeze.js?v=106';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing
@@ -32,17 +33,25 @@ function survey(img, w, h) {
   return { foot: foot / H, list: list.map(([p, q]) => [p * u, q * u]) };
 }
 
+// `soft(u, v)`, where a thing has one, says how leafy it is there: those are cut fine enough to bend (js/breeze.js)
+const FINE = 0.5;
 const quads = (list) => {
-  const pos = [], uv = [], nor = [], idx = [];
-  for (const [x0, x1, y0, y1, u0, u1, v0, v1] of list) {
-    const n = pos.length / 3; pos.push(x0, y1, 0, x1, y1, 0, x0, y0, 0, x1, y0, 0); uv.push(u0, v1, u1, v1, u0, v0, u1, v0); nor.push(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1); idx.push(n, n + 2, n + 1, n + 2, n + 3, n + 1);
+  const pos = [], uv = [], nor = [], idx = [], air = [];
+  for (const [x0, x1, y0, y1, u0, u1, v0, v1, soft] of list) {
+    const n = pos.length / 3, A = soft ? Math.max(1, Math.round((x1 - x0) / FINE)) : 1, B = soft ? Math.max(1, Math.round((y1 - y0) / FINE)) : 1;
+    for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) {
+      const a = i / A, b = 1 - j / B, u = u0 + (u1 - u0) * a, v = v0 + (v1 - v0) * b;
+      pos.push(x0 + (x1 - x0) * a, y0 + (y1 - y0) * b, 0); uv.push(u, v); nor.push(0, 0, 1);
+      air.push(soft && i && i < A ? soft(u, v) * reach((y1 - y0) * b) : 0);
+      if (i < A && j < B) { const k = n + j * (A + 1) + i; idx.push(k, k + A + 1, k + 1, k + A + 1, k + A + 2, k + 1); }
+    }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aSoft', new THREE.Float32BufferAttribute(air, 1)); g.setIndex(idx); return g;
 };
 
 /** One painted lane: `sheets` are its planes in the world, left to right or turned over, each with the clear sheet over it (or none) */
 export class Street {
-  constructor(sheets, z) {
+  constructor(sheets, z, gold = false) {
     this.slack = 8 * -z / 40;                  // how far it slides against the path while both are on the screen
     const seen = new Map(); this.sheets = []; this.key = '';
     for (const { mesh, glass } of sheets) {
@@ -50,7 +59,7 @@ export class Street {
       if (!img?.width) continue;
       if (!seen.has(img)) seen.set(img, survey(img, w, h));
       const s = seen.get(img), flip = Math.sign(mesh.scale.x), x = mesh.position.x, at = (u) => x + flip * (u - w / 2);
-      const one = { mesh, glass, w, h, flip, foot: s.foot, n: [...seen.keys()].indexOf(img) }; this.sheets.push(one);
+      const one = { mesh, glass, w, h, flip, soft: softMap(img, w, h, gold), foot: s.foot, n: [...seen.keys()].indexOf(img) }; this.sheets.push(one);
       // `l` and `r` are where it is cut: in the gap on either side, never into what is next to it
       one.things = s.list.map(([p, q], k) => ({ of: one, p, q, id: `${one.n}:${k}`, l: Math.max(0, p - PAD[0], k ? s.list[k - 1][1] : 0), r: Math.min(w, q + PAD[1], k + 1 < s.list.length ? s.list[k + 1][0] : w), a: Math.min(at(p), at(q)), b: Math.max(at(p), at(q)) }));
     }
@@ -85,7 +94,7 @@ export class Street {
       let c = 0; const strip = (p, q, lip) => { if (q > p) list.push([X(p), X(q), -h / 2, y + lip, p / w, q / w, 0, 1 - foot + lip / h]); };
       for (const t of s.things) { const p = Math.max(0, t.p - 0.05), q = Math.min(w, t.q + 0.05); strip(c, p, LIP); strip(p, q, 0); c = q; }
       strip(c, w, LIP);
-      for (const { t, a } of put) for (const o of t.parts) if (o.of === s) { const d = (a - t.a) * s.flip; list.push([X(o.l) + d, X(o.r) + d, y, h / 2, o.l / w, o.r / w, 1 - foot, 1]); }
+      for (const { t, a } of put) for (const o of t.parts) if (o.of === s) { const d = (a - t.a) * s.flip; list.push([X(o.l) + d, X(o.r) + d, y, h / 2, o.l / w, o.r / w, 1 - foot, 1, s.soft]); }
       const g = quads(list); s.mesh.geometry.dispose(); s.mesh.geometry = g; if (s.glass) { if (s.glass.geometry !== g) s.glass.geometry.dispose(); s.glass.geometry = g; }
     }
   }

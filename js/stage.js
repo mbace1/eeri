@@ -25,6 +25,7 @@
 
 import { BACK, CARD } from './back.js?v=106';
 import { LANES } from './distance.js?v=106';
+import { blow } from './breeze.js?v=106';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -268,7 +269,7 @@ export function paperLane(scene, name, planes, rect, world) {
     // the ones that are cut here have their edges and shadows drawn in already: one look at the picture is enough
     if (LANES[name]) {
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, own);
+        Object.assign(sh.uniforms, own); blow(sh);
         sh.uniforms.uBack = BACK.u; sh.fragmentShader = `uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec3 uSheet;\n${CARD}${sh.fragmentShader}`.replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z ); if ( ink.a < 0.004 ) discard;
           if ( uBack > 0.5 ) diffuseColor *= vec4( mix( backOf( ink.rgb, vMapUv, vec2( textureSize( map, 0 ) ) ), uSky, uHue.y * 0.5 ), ink.a );
@@ -277,7 +278,7 @@ export function paperLane(scene, name, planes, rect, world) {
       mat.customProgramCacheKey = () => 'cut'; mat.needsUpdate = true; continue;
     }
     mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, own);
+      Object.assign(sh.uniforms, own); blow(sh);
       sh.uniforms.uBack = BACK.u; sh.fragmentShader = `${CARD}uniform vec2 uHue; uniform vec3 uDye; uniform vec3 uSky; uniform vec2 uDrop; uniform vec2 uEdge; uniform vec3 uSheet;\n${sh.fragmentShader}`
         .replace('#include <map_fragment>', `
           vec4 ink = texture2D( map, vMapUv, uSheet.z );
@@ -310,6 +311,7 @@ export function paperLane(scene, name, planes, rect, world) {
       mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
         depthPacking: THREE.RGBADepthPacking, map: mat.map, alphaTest: 0.5, side: THREE.DoubleSide,
       });
+      mesh.customDepthMaterial.onBeforeCompile = blow;
       const glass = catcher(mat.map, w, h);
       glass.position.copy(mesh.position); glass.position.z += 0.02; glass.renderOrder = mesh.renderOrder + 0.02;
       glass.name = `${mesh.name} shadow-catcher`;
@@ -325,6 +327,7 @@ function catcher(map, w, h) {
   const m = new THREE.ShadowMaterial({ color: 0x1b1626, opacity: 0.42, transparent: true, depthWrite: false });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uCut = { value: map };
+    blow(sh);
     sh.vertexShader = `varying vec2 vCut;\n${sh.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCut = uv;');
     sh.fragmentShader = `varying vec2 vCut; uniform sampler2D uCut;\n${sh.fragmentShader}`
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.a *= texture2D( uCut, vCut ).a;\n#include <tonemapping_fragment>');

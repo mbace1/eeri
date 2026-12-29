@@ -1,6 +1,7 @@
 // EERI: THE FARM'S PUPPETS. Felt animals cut from the approved sheets, joined with
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
+import { airy, bend } from './breeze.js?v=106';
 import * as THREE from 'three';
 import { cutMat, craftMat } from './craft.js?v=106';
 
@@ -68,17 +69,19 @@ export function hinged(sheet, name, h) {
 }
 
 /** one piece as a flat shape `w` wide, its pin (px, py: shares of it, from the top left) at the origin */
+// what the wind moves (js/breeze.js): a treetop goes over as a whole, a bush from its foot, what hangs from its foot up
+const LEAFY = { trees: (n) => (/Top$/.test(n) ? (x, y) => 0.1 + 0.26 * y : /^bush/.test(n) ? (x, y) => 0.24 * y * y : /^torn/.test(n) ? (x, y) => 0.1 * (1 - y) : null), bigtree: (n) => (n === 'hang' ? (x, y) => 0.22 * (1 - y) ** 1.5 : null) };
 export function pieceGeo(sheet, name, w, px = 0.5, py = 0.5, h = 0) {
   const [T, W, H] = SHEET[sheet], [x, y, a, b] = T[name]; h = h || w * b / a; w = w || h * a / b;
-  const g = new THREE.PlaneGeometry(w, h); g.translate(w * (0.5 - px), h * (py - 0.5), 0);
-  const u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (x + u.getX(i) * a) / W, 1 - (y + (1 - u.getY(i)) * b) / H);
-  return g;
+  const how = LEAFY[sheet]?.(name), g = new THREE.PlaneGeometry(w, h, how ? 4 : 1, how ? 4 : 1); g.translate(w * (0.5 - px), h * (py - 0.5), 0);
+  const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (x + u.getX(i) * a) / W, 1 - (y + (1 - u.getY(i)) * b) / H);
+  return how ? bend(g, (q, r) => how(q, r) * Math.min(1, 0.35 + h * 0.13)) : g;
 }
 /** where a piece is on its sheet, as shares of it: left, top, wide and tall, and in pixels */
 export const pieceRect = (sheet, name) => { const [T, W, H] = SHEET[sheet], [x, y, w, h] = T[name]; return { u: x / W, du: w / W, v: 1 - y / H, dv: h / H, w, h }; };
 const mats = {};
 const BACK = { costumes: '#b98a55', raise: '#8a6440', bigtree: '#33201a', treetop: '#5b4630', trees: '#3d4a2c' };
-const mat = (sheet, back) => (mats[sheet + !!back] ??= cutMat(sheet, back ? { color: BACK[sheet] || '#a5805c' } : {}));
+const mat = (sheet, back) => (mats[sheet + !!back] ??= airy(cutMat(sheet, back ? { color: BACK[sheet] || '#a5805c' } : {})));
 /** …and as a cut-out: the picture, and the edge of the card it is glued to */
 export function piece(sheet, name, w, px, py, h) {
   const g = new THREE.Group(), geo = pieceGeo(sheet, name, w, px, py, h);

@@ -15,6 +15,7 @@
 //   far 0.52 · hedge 0.66 · mid 0.84 · tufts 0.89 · near 0.94 · him 1 · the lens's own 1.3
 import * as THREE from 'three';
 import { mix } from './palette.js?v=106';
+import { reach, softMap } from './breeze.js?v=106';
 
 /** The share of the lens's travel each sheet goes along with. */
 export const FOLLOW = { sky: 0.6, high: 0.5, ridge: 0.45, skyline: 0.41, low: 0.3, row: 0.28, far: 0.25, hedge: 0.13, tufts: 0 };
@@ -139,24 +140,27 @@ export function paperRow(world, name) {
   return m;
 }
 
+const LEAFY = ['row', 'hedge', 'tufts'];            // …and in the forest every one of them but the clouds
 /** Cut a sheet to what is on it. A lane is a rectangle a hundred tiles long and most of it is
  *  nothing, and nothing costs as much to draw as a tree does: these are the biggest things on
  *  the screen, one behind another (v20.6: eleven lanes cut out cost less than five whole ones). */
-export function trim(mesh) {
+export function trim(mesh, name = '', world = '') {
   const { width: w, height: h } = mesh.geometry.parameters, img = mesh.material.map?.image; if (!img?.width) return;
   const cols = Math.round(w), rows = Math.round(h * 2), K = 4, c = document.createElement('canvas'); c.width = cols * K; c.height = rows * K;
   const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
   const a = g.getImageData(0, 0, c.width, c.height).data, top = [], foot = [];
   for (let x = 0; x < cols; x++) { let hi = -1, lo = -1; for (let y = 0; y < c.height; y++) for (let k = 0; k < K; k++) if (a[(y * c.width + x * K + k) * 4 + 3] > 1) { if (hi < 0) hi = y; lo = y; break; } top.push(hi < 0 ? -1 : Math.floor(hi / K)); foot.push(Math.ceil((lo + 1) / K)); }
   // a shadow falls a little way off the thing it is the shadow of: one column and one tile more, all round
-  const round = [-1, 0, 1], full = mesh.geometry.attributes.uv, n = Math.round(full.getX(1)), pos = [], uv = [], nor = [], idx = [], W = w * n;
+  const round = [-1, 0, 1], full = mesh.geometry.attributes.uv, n = Math.round(full.getX(1)), pos = [], uv = [], nor = [], idx = [], air = [], W = w * n, soft = LEAFY.includes(name) || (world === 'grove' && name) ? softMap(img, w, h, world === 'grove') : null;
   for (let t = 0; t < n; t++) for (let x = 0; x < cols; x++) {
     const near = round.map((d) => (x + d + cols) % cols).filter((k) => top[k] >= 0); if (!near.length) continue;
-    const hi = Math.max(0, Math.min(...near.map((k) => top[k])) - 2) / rows, lo = Math.min(rows, Math.max(...near.map((k) => foot[k])) + 2) / rows, at = pos.length / 3;
-    for (const [q, v] of [[0, hi], [1, hi], [0, lo], [1, lo]]) { const u = t + (x + q) / cols; pos.push(u * w - W / 2, h / 2 - v * h, 0); uv.push(u, 1 - v); nor.push(0, 0, 1); }
-    idx.push(at, at + 2, at + 1, at + 1, at + 2, at + 3);
+    const hi = Math.max(0, Math.min(...near.map((k) => top[k])) - 2), lo = Math.min(rows, Math.max(...near.map((k) => foot[k])) + 2);
+    // cut across every tile, at the same heights in every column, so that what is leafy can bend (js/breeze.js)
+    const cuts = [hi]; if (soft) for (let k = hi + 2 - (hi % 2); k < lo; k += 2) cuts.push(k); cuts.push(lo); const at = pos.length / 3;
+    cuts.forEach((v, r) => { for (const q of [0, 1]) { const u = t + (x + q) / cols, up = mesh.position.y + h / 2 - v / rows * h - 4.6; pos.push(u * w - W / 2, h / 2 - v / rows * h, 0); uv.push(u, 1 - v / rows); nor.push(0, 0, 1); air.push(soft ? soft(u, 1 - v / rows) * reach(up) * 1.25 : 0); }
+      if (r) { const k = at + r * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
   }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setIndex(idx);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('aSoft', new THREE.Float32BufferAttribute(air, 1)); geo.setIndex(idx);
   geo.parameters = mesh.geometry.parameters; mesh.geometry.dispose(); mesh.geometry = geo;
 }
 

@@ -26,6 +26,7 @@ import { Cue } from './cue.js?v=106';
 import { FOLLOW } from './distance.js?v=106';
 import { Stage, hourOf } from './stage.js?v=106';
 import { Magic } from './magic.js?v=106';
+import { Breeze } from './breeze.js?v=106';
 import { Magical } from './rules.js?v=106';
 import { Ball } from './ball.js?v=106';
 import { Buried } from './buried.js?v=106';
@@ -207,7 +208,7 @@ async function boot() {
 
   // the sun, its shadows, and the light each world stands in (js/stage.js)
   const stage = new Stage(renderer, scene);
-  const magic = new Magic(scene, REDUCED);
+  const magic = new Magic(scene, REDUCED), breeze = new Breeze(REDUCED);
   const life = new Life(scene, REDUCED);           // …and who lives there and is in nobody's way (js/life.js)
   const flip = new Flip(scene, renderer.domElement, REDUCED);      // the other side of the set
   const friends = new Friends(scene, REDUCED);     // who is hiding in this level
@@ -1380,7 +1381,7 @@ async function boot() {
     // of the game having to know effects exist. Same category as `tris` and
     // `camera` below — a debug export, kept out of `debug` only because
     // three.js wants the constructor as well as the container.
-    THREE, scene,
+    THREE, scene, breeze,
     // …and the CAMERA object, for the same reason and on the same terms. The
     // pack could already add things to the scene; it could not ask "what is
     // under this pointer", because a raycast needs the camera the picture was
@@ -1726,7 +1727,7 @@ async function boot() {
       stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x);
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
-      magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
+      magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); magic.update(dt, camera, cam.aimX, stage.high);
       renderer.render(scene, camera);
       return;
     }
@@ -1766,7 +1767,7 @@ async function boot() {
       diorama.fore?.(0);      // nothing stands between him and what he is making
       stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player); friends.update(dt, player.x); life.update(dt, { x: -99, y: 0 }, cam.aimX); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
-      magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
+      magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
       renderer.render(scene, camera);
       return;
     }
@@ -2517,7 +2518,7 @@ async function boot() {
     site.board?.done(!jobAt());
     if (!REDUCED) site.flooded?.update(performance.now() / 1000);
     if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
-    magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); magic.update(dt, camera, cam.aimX, stage.high);
+    magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3, mode === 'foot' && !player.climbing ? player : null);
 

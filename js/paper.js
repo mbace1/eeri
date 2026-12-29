@@ -7,6 +7,7 @@
 // hung in front of the lens. Both are cut out of coloured paper here, in code,
 // like the drawings and the finds (js/doodles.js).
 import * as THREE from 'three';
+import { airy, bend } from './breeze.js?v=106';
 
 const rnd = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909)) >>> 0) / 4294967296;
 const cache = new Map();
@@ -72,15 +73,16 @@ function grassSheet(world) {
     g.restore(); g.fillStyle = petals[i % 3] === '#ffd23c' ? '#c9702a' : '#ffb01f'; g.beginPath(); g.arc(x, y, q * 0.55, 0, 7); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
-  const m = new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.04 });
+  const m = airy(new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.04 }));
   cache.set(key, m);
   return m;
 }
 
+const blade = (x, y) => (x > 0.001 && x < 0.999 ? 0.16 * Math.max(0, y - 0.35) / 0.65 : 0);          // the tips; the foot is glued down, and so are the ends
 /** The grass along one run of ground, x0 to x1, with the ground's top at y. The
  *  picture is pinned to the WORLD and not to the run, so two runs that touch join. */
 export function grass(world, x0, x1, y, z) {
-  const geo = new THREE.PlaneGeometry(x1 - x0, TALL), uv = geo.attributes.uv;
+  const geo = bend(new THREE.PlaneGeometry(x1 - x0, TALL, Math.max(1, Math.round((x1 - x0) / 0.5)), 2), blade), uv = geo.attributes.uv;
   for (let k = 0; k < uv.count; k++) uv.setX(k, (x0 + uv.getX(k) * (x1 - x0)) / SPAN);
   const m = new THREE.Mesh(geo, grassSheet(world));
   m.name = 'grass';   m.position.set((x0 + x1) / 2, y - 0.24 + TALL / 2 + 0.02, z); m.userData.noShadow = true;
@@ -89,7 +91,7 @@ export function grass(world, x0, x1, y, z) {
 
 /** …and over a hill: the same grass, laid along `at(x)`. */
 export function grassOver(world, x0, x1, at, z) {
-  const n = Math.max(2, Math.round((x1 - x0) / 0.35)), geo = new THREE.PlaneGeometry(x1 - x0, TALL, n, 1), p = geo.attributes.position, uv = geo.attributes.uv, mx = (x0 + x1) / 2;
+  const n = Math.max(2, Math.round((x1 - x0) / 0.35)), geo = new THREE.PlaneGeometry(x1 - x0, TALL, n, 1), p = geo.attributes.position, uv = geo.attributes.uv, mx = (x0 + x1) / 2; bend(geo, blade);
   for (let k = 0; k < p.count; k++) { const x = mx + p.getX(k); p.setY(k, p.getY(k) + at(x) - 0.22 + TALL / 2); uv.setX(k, x / SPAN); }
   const m = new THREE.Mesh(geo, grassSheet(world)); m.position.set(mx, 0, z); m.userData.noShadow = true; m.frustumCulled = false;
   return m;

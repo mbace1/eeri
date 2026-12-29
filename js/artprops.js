@@ -40,6 +40,8 @@
 // The z each lane sits at is NOT here. `layers.js` owns `LAYER_Z` and hands
 // it in, because a second copy of those numbers is a second thing to keep in
 // step, and this repo has written down what that costs.
+import { airy, bend } from './breeze.js?v=106';
+
 export const ART = {
   // World 1 — groundworks. Approved flat side views, black backing keyed
   // out. Same lane as the rest of this world's dressing (`play`). The rope
@@ -100,6 +102,8 @@ export const ART = {
  * `zFor(layer)` maps a lane name to its depth — `layers.js` passes its own
  * `LAYER_Z` through, so the numbers stay in one place.
  */
+// …the ones the wind moves (js/breeze.js), and how: the trunk stands, the crown goes
+const SOFT = { treeSpruce: 0.3, treeOak: 0.34, treeBirch: 0.36, treePine: 0.3, treeApple: 0.26, fernClump: 0.22, brashPile: 0.06 };
 export function buildArtBuilders(THREE, scene, zFor, baseURL, painted = () => {}) {
   const cache = new Map();
   const loader = new THREE.TextureLoader();
@@ -131,7 +135,7 @@ export function buildArtBuilders(THREE, scene, zFor, baseURL, painted = () => {}
         const iw = t.image?.naturalWidth || t.image?.width || 1;
         const ih = t.image?.naturalHeight || t.image?.height || 1;
         const m = new THREE.Mesh(
-          new THREE.PlaneGeometry(h * iw / ih, h),
+          SOFT[name] ? bend(new THREE.PlaneGeometry(h * iw / ih, h, 5, 10), (q, r) => SOFT[name] * r ** 1.7) : new THREE.PlaneGeometry(h * iw / ih, h),
           new THREE.MeshBasicMaterial({
             map: t, transparent: true, depthWrite: false,
             // A placed cutout shares its lane's z with the backdrop card.
@@ -141,6 +145,7 @@ export function buildArtBuilders(THREE, scene, zFor, baseURL, painted = () => {}
             opacity: row.o ?? 1, side: THREE.DoubleSide,
           }),
         );
+        if (SOFT[name]) airy(m.material);
         painted(m);
         m.renderOrder = z + 0.05;       // see mountLane in layers.js: order is depth
         g.add(m);
