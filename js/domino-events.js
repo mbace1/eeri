@@ -6,23 +6,23 @@
 //   float  on the moon nothing falls: it lifts off   steel  beams, a plank, and a bucket that flies
 //   doors  a row of cabins, somebody in each   stairs up instead of down, and a bell at the top
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=118';
-import { Dominoes } from './events.js?v=118';
-import { piece } from './farm-cast.js?v=118';
-import { GROUND as G } from './parts.js?v=118';
+import { craftMat, craftBox } from './craft.js?v=119';
+import { Dominoes } from './events.js?v=119';
+import { piece } from './farm-cast.js?v=119';
+import { GROUND as G } from './parts.js?v=119';
 
 const { sin, cos, PI, max, min, abs, asin, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v)), UP = PI / 2;
 const Z = -0.78, PAINT = ['#ef6b57', '#f6c445', '#4aa7c9', '#7dbb62', '#f29a3f', '#8f7cc8'];
-const M = (c, m = 'card') => craftMat(c, m), lit = (c, k = 0.3) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: k });
-const put = (o, m, x, y, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; o.add(m); return m; };
-const block = (o, w, h, d, x, y, z, m, r = 0) => { const q = put(o, craftBox(w, h, d, m), x, y, z); q.rotation.z = r; return q; };
-const cyl = (o, r0, r1, h, x, y, z, m, seg = 24) => put(o, new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m), x, y, z);
-const ball = (o, r, x, y, z, m) => put(o, new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m), x, y, z);
-const ring = (o, r, t, x, y, z, m) => put(o, new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 30), m), x, y, z);
-const group = (o, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); o.add(g); return g; };
-const shape = (pts, m, d = 0.1) => { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), m); };
+export const M = (c, m = 'card') => craftMat(c, m), lit = (c, k = 0.3) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: k });
+export const put = (o, m, x, y, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; o.add(m); return m; };
+export const block = (o, w, h, d, x, y, z, m, r = 0) => { const q = put(o, craftBox(w, h, d, m), x, y, z); q.rotation.z = r; return q; };
+export const cyl = (o, r0, r1, h, x, y, z, m, seg = 24) => put(o, new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m), x, y, z);
+export const ball = (o, r, x, y, z, m) => put(o, new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m), x, y, z);
+export const ring = (o, r, t, x, y, z, m) => put(o, new THREE.Mesh(new THREE.TorusGeometry(r, t, 10, 30), m), x, y, z);
+export const group = (o, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); o.add(g); return g; };
+export const shape = (pts, m, d = 0.1) => { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), m); };
 /** a spring: v and x of `o` toward `to` */
-const spring = (o, to, h, k = 90, c = 7) => { o.v += ((to - o.a) * k - o.v * c) * h; o.a += o.v * h; };
+export const spring = (o, to, h, k = 90, c = 7) => { o.v += ((to - o.a) * k - o.v * c) * h; o.a += o.v * h; };
 
 // ---- a picture nine cards wide -----------------------------------------------------------
 // the longest dog there is, in a helmet, cut out of paper

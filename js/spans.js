@@ -3,10 +3,10 @@
 // Every piece is `long` wide with the middle of its top at 0, and no thicker than a girder: it is
 // carried on the truck's back. None of it can hurt him, and the ground under him is always solid.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=118';
-import { Fluff, bit } from './farm-events.js?v=118';
-import { BRIDGE } from './site-parts.js?v=118';
-import { GROUND } from './parts.js?v=118';
+import { craftMat, craftBox } from './craft.js?v=119';
+import { Fluff, bit } from './farm-events.js?v=119';
+import { BRIDGE } from './site-parts.js?v=119';
+import { GROUND } from './parts.js?v=119';
 
 const { sin, abs, max, min, floor, exp, PI } = Math, L = BRIDGE.long, them = (w) => [w.player, w.other].filter(Boolean);
 const M = (c, m = 'card') => craftMat(c, m);

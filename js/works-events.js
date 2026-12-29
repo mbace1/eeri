@@ -2,12 +2,12 @@
 // js/works-parts.js: hay that throws him higher every time, a tyre to swing over a hole in,
 // a well with a cellar under it; and the machines that work at the sawmill.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=118';
-import { piece, part } from './farm-cast.js?v=118';
-import { Fluff, bit } from './farm-events.js?v=118';
-import { GROUND } from './parts.js?v=118';
-import { HAY, SWING, WELL } from './works-parts.js?v=118';
-import { PAL } from './palette.js?v=118';
+import { craftMat, craftBox } from './craft.js?v=119';
+import { piece, part } from './farm-cast.js?v=119';
+import { Fluff, bit } from './farm-events.js?v=119';
+import { GROUND } from './parts.js?v=119';
+import { HAY, SWING, WELL } from './works-parts.js?v=119';
+import { PAL } from './palette.js?v=119';
 
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('works2', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };
 const { sin, cos, PI, max, min, abs } = Math;

@@ -1,8 +1,8 @@
 // EERI: the village fair, at the end of the harvest: a seesaw, and a hot-air balloon home. Data only: node imports this to
 // prove the rooms (see js/world2-parts.js for what an `event` may carry). What stands in the set
 // is js/fair-events.js. None of it can hurt him.
-import { GROUND, H } from './parts.js?v=118';
-import { catapult } from './world3-parts.js?v=118';
+import { GROUND, H } from './parts.js?v=119';
+import { catapult } from './world3-parts.js?v=119';
 
 // THE BOARD THAT THROWS HIM, on the farm: a plank on a barrel, and flour sacks on a rope over
 // the far end. The same rules as the one in the wood, so the same proof.

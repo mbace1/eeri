@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=118';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=118';
-import { hill, boltHill } from './land-parts.js?v=118';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=118';
-import { blast } from './blast-parts.js?v=118';
-import { rest, again } from './rest-parts.js?v=118';
-import { cart } from './cart-parts.js?v=118';
-import { zip, boltZip } from './zip-parts.js?v=118';
-import { road, bridge, house } from './site-parts.js?v=118';
+import { marble } from './marble-parts.js?v=119';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=119';
+import { hill, boltHill } from './land-parts.js?v=119';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=119';
+import { blast } from './blast-parts.js?v=119';
+import { rest, again } from './rest-parts.js?v=119';
+import { cart } from './cart-parts.js?v=119';
+import { zip, boltZip } from './zip-parts.js?v=119';
+import { road, bridge, house } from './site-parts.js?v=119';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -99,7 +99,7 @@ export const WORLD6_ROOMS = [
       checkpoint(177), turn(181), snapper(184.5), boltCol(184, 7, 10),
 
       // ── 4 · OVER THE HEAPS ── in the yard's own car
-      cart(189, 219), puffer(222), hill(...DUNES), boltHill(DUNES, 198, 214),
+      cart(189, 219, { how: 'stomp' }), puffer(222), hill(...DUNES), boltHill(DUNES, 198, 214),
 
       // ── 5 · THE ROAD ── fill it, pour it, and run through it
       checkpoint(224), machine('mixer', 230, [226, 250.5]), road(240, 252, 258), boltRun(5, 232, 239), boltRun(5, 252, 258), pile(262, 265),

@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v23.3';
+export const VERSION = 'v23.4';
 
 export const LANGS = ['fi', 'en', 'ja'];
 

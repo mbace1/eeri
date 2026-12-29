@@ -2,12 +2,13 @@
 // Walk into it and he is in. It goes by itself; right is faster, left is slower, and
 // jump is a hop. A crest taken fast throws it in the air. Nothing on the way can hurt.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=118';
-import { craftMat, craftBox } from './craft.js?v=118';
-import { pair } from './wheels.js?v=118';
-import { GROUND } from './parts.js?v=118';
-import { Drops } from './world2-events.js?v=118';
-import { piece } from './farm-cast.js?v=118';
+import { mix, PAL } from './palette.js?v=119';
+import { craftMat, craftBox } from './craft.js?v=119';
+import { pair } from './wheels.js?v=119';
+import { GROUND } from './parts.js?v=119';
+import { Drops } from './world2-events.js?v=119';
+import { piece } from './farm-cast.js?v=119';
+import { KIND } from './cart-kinds.js?v=119';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);
@@ -36,7 +37,8 @@ export class Cart {
     this.def = def; this.level = level; this.t = 0; this.rides = 0; this.dust = 0; this.rattle = 0;
     const g = this.group = new THREE.Group(); g.name = 'cart'; scene.add(g);
     const body = this.body = new THREE.Group(); g.add(body); this.wheels = [];
-    if (def.ring) this.ring(scene, body); else this.car(level, g, body);
+    this.kind = null; if (def.how) this.kind = KIND[def.how](this, g, body, scene, level); else if (def.ring) this.ring(scene, body); else this.car(level, g, body);
+    this.feel = { cruise: CRUISE, fast: FAST, slow: SLOW, hop: HOP, ...this.kind?.feel };
     this.stop(scene, def.ring ? '#fff6e4' : (LOOKS[level.world] || LOOKS.groundworks)[1]);
     this.home();
   }
@@ -124,9 +126,12 @@ export class Cart {
     else if (world === 'groundworks') { const o = ball(0.2, M('#fff6e4'), 0.86, 0.94, 0); o.scale.set(1.1, 0.75, 1); add(0.5, 0.05, 0.44, M('#fff6e4'), 0.9, 0.94); }
   }
 
+  /** what works it, till he has (js/cue.js) */
+  get cue() { return this.def.how === 'rocket' ? 'flutter' : null; }
+  get lit() { return !!this.kind?.got; }
   /** how far up he sits */
   get seatY() { return SEAT_Y + (this.level.world === 'farm' && !this.def.ring ? 0.28 : 0); }
-  home() { this.x = this.def.x; this.v = 0; this.air = 0; this.tilt = 0; this.y = this.floor(this.x); this.vy = 0; this.state = 'wait'; this.sq = 0; this.sv = 0; this.place(0); }
+  home() { this.x = this.def.x; this.v = 0; this.air = 0; this.tilt = 0; this.y = this.floor(this.x); this.vy = 0; this.state = 'wait'; this.sq = 0; this.sv = 0; this.kind?.home(); this.place(0); }
   ground(x) { return Math.max(GROUND, this.level.groundTop(x, 40)); }
   floor(x) { return Math.max((this.ground(x - AXLE) + this.ground(x + AXLE)) / 2, this.ground(x) - 0.14); }     // it stands on four wheels, not on its middle
   hole(x) { return this.level.groundTop(x, 40) < GROUND - 1; }
@@ -138,20 +143,20 @@ export class Cart {
     if (this.state !== 'ride') { p.cart = null; return false; }
     this.rt += dt;
     if (hop) this.buf = 0.14; else this.buf -= dt;
-    const want = ax > 0 ? FAST : ax < 0 ? SLOW : CRUISE, left = this.def.end - this.x;
+    const F = this.feel, want = ax > 0 ? F.fast : ax < 0 ? F.slow : F.cruise, left = this.def.end - this.x;
     this.v += (want - this.v) * Math.min(1, dt * (ax ? 2.4 : 1.6)) - (this.air ? 0 : down * PULL * dt);
     this.v = Math.max(2.6, Math.min(13, this.v));
     if (left < 3) this.v = Math.min(this.v, 3 + left * 3);
     if (!this.air && this.hole(this.x + 0.7)) { this.buf = 0.1; this.v = Math.max(this.v, 7.5); }      // it jumps a hole by itself
     this.x += this.v * dt;
-    this.vy -= G * dt; if (this.vy < -2 && this.y < GROUND + 1 && this.hole(this.x)) this.vy = -2;      // nobody lands on a hole: it carries on over
+    this.vy -= G * dt; this.kind?.push?.(dt, input); if (this.vy < -2 && this.y < GROUND + 1 && this.hole(this.x)) this.vy = -2;      // nobody lands on a hole: it carries on over
     this.y += this.vy * dt;
     const top = this.floor(this.x);
     p.justLanded = false;
     if (this.y <= top) {
       if (this.air > 0.16) { this.land = Math.min(1, -this.vy / 12 + 0.25); this.sv -= 5 * this.land; }
       this.y = top; this.air = 0; this.vy = this.slope(this.x) * this.v;
-      if (this.buf > 0) { this.vy = Math.max(this.vy, 0) * 0.5 + HOP; this.buf = 0; this.air = 0.001; p.justJumped = true; this.sv += 3; }
+      if (this.buf > 0) { this.vy = Math.max(this.vy, 0) * 0.5 + F.hop; this.buf = 0; this.air = 0.001; p.justJumped = true; this.kind?.hop?.(); this.sv += 3; }
     } else this.air += dt;
     p.x = this.x - 0.18; p.y = this.y + this.seatY; p.vx = this.v; p.vy = this.vy; p.grounded = !this.air; p.groundedT = 0; p.carrier = null; p.climbing = false; p.falls = 0;
     p.kid.setFace(1);
@@ -189,7 +194,7 @@ export class Cart {
   }
 
   update(dt, w) {
-    this.t += dt; dt = Math.min(dt, 0.05);
+    if (!this.t) this.kind?.settle?.(); this.t += dt; dt = Math.min(dt, 0.05);
     const p = w.player, near = Math.abs(p.x - this.x);
     if (this.state === 'done' && p.x < this.def.x + 3 && near > 18) this.home();                       // he went back for another go: so did it
     if (this.state !== 'ride' && near > 40) return;
@@ -197,13 +202,13 @@ export class Cart {
       if (!w.reduced) this.sq = Math.sin(this.t * 3) * 0.012;
       if (w.mode === 'foot' && !w.riding && p.mercyT <= 0 && near < 0.95 && p.y < this.y + 1.5 && !p.climbing) this.start(p, w);
     } else if (this.state === 'done') {
-      if (this.bump) { this.bump = false; w.audio.boing(); w.shake(0.6); w.paper(this.x + 1, this.y + 0.8, 26, 0.8); this.twang = 1; }
+      if (this.bump) { this.bump = false; this.kind?.end?.(w); w.audio.boing(); w.shake(0.6); w.paper(this.x + 1, this.y + 0.8, 26, 0.8); this.twang = 1; }
       const f = this.floor(this.x);                                             // he got off while it was in the air: down it comes
       if (this.y > f) { this.vy = Math.min(this.vy, 0) - G * dt; this.y = Math.max(f, this.y + this.vy * dt); }
       if (this.y <= f) { this.y = f; this.vy = 0; this.air = 0; }
     } else {
       if (p.cart !== this) { this.state = 'done'; this.v = 0; }                  // the level took him out of it
-      if (this.land) { if (this.drops) { this.drops.throw(this.x, this.y + 0.3, 14, this.v * 0.3, 9); w.audio._noise(0.5, 0.12, 620, 0.5); } else w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }
+      if (this.land) { this.kind?.land?.(w, this.land); if (this.drops) { this.drops.throw(this.x, this.y + 0.3, 14, this.v * 0.3, 9); w.audio._noise(0.5, 0.12, 620, 0.5); } else w.audio.thunk(); w.shake(0.35 * this.land); w.paper(this.x, this.y + 0.1, 8 + 10 * this.land, 0.6); this.land = 0; }
       this.rattle -= dt * this.v;
       if (!this.air && this.rattle < 0) { this.rattle = this.drops ? 2.4 : 1.5; this.roll(w); }
     }
@@ -213,19 +218,19 @@ export class Cart {
       if (this.state === 'ride' && !this.air && this.wetT < 0) { this.wetT = 0.7; this.drops.throw(this.x - 0.7, this.y + 0.3, 2, -this.v * 0.15, 5.5); }
       for (const m of this.foam) { const u = m.userData; if (!w.reduced) u.at = (u.at + dt * 5) % u.len; const x = u.x0 + u.at; m.position.x = x; m.position.y = this.ground(x) + 0.17; m.rotation.z = Math.PI / 2 + Math.atan(this.slope(x)); }
     }
-    this.place(dt);
+    this.place(dt); this.kind?.step(dt, w);
   }
 
-  roll(w) { if (this.drops) w.audio._noise(0.35, 0.07, 900, 0.6); else w.audio.chuff(0.35); }
+  roll(w) { if (this.kind?.roll) return this.kind.roll(w); if (this.drops) w.audio._noise(0.35, 0.07, 900, 0.6); else w.audio.chuff(0.35); }
   greet(w) { w.audio.clank(); }
 
   start(p, w) {
-    this.state = 'ride'; this.rides++; this.rt = 0; this.buf = 0; this.v = Math.max(3, p.vx); this.vy = 0; this.air = 0; this.sv -= 4; p.cart = this; this.from = [p.x - this.x + 0.18, p.y - this.y - this.seatY];
+    this.state = 'ride'; this.rides++; this.rt = 0; this.mate = null; this.buf = 0; this.v = Math.max(3, p.vx); this.vy = 0; this.air = 0; this.sv -= 4; p.cart = this; this.from = [p.x - this.x + 0.18, p.y - this.y - this.seatY];
     if (this.drops) { this.drops.throw(this.x, this.y + 0.4, 16, 1, 8); w.audio._noise(0.5, 0.15, 620, 0.5); } else this.greet(w); w.audio.found(1); w.paper(this.x, this.y + 1, 14, 0.7);
   }
 
   /** what the camera and the boxes on the road ask */
   get heavy() { return this.state === 'ride'; }
-  debug() { return { type: 'Cart', x: this.x, y: this.y, v: this.v, state: this.state, rides: this.rides, air: this.air }; }
+  debug() { return { type: 'Cart', x: this.x, y: this.y, v: this.v, state: this.state, rides: this.rides, air: this.air, how: this.def.how, ...this.kind?.debug() }; }
 }
 export const CART = { Cart };

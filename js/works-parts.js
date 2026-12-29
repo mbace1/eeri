@@ -1,7 +1,7 @@
 // EERI: what there is to play with on the farm, and what works at the sawmill. Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the set is
 // js/works-events.js. None of it can hurt him.
-import { GROUND, H } from './parts.js?v=118';
+import { GROUND, H } from './parts.js?v=119';
 
 const flat = (what, a, b, y, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, y - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 const dig = (g, cy0, cy1, c0, c1, ch = ' ') => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };

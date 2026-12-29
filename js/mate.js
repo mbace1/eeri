@@ -3,13 +3,13 @@
 // what only a second child needs: the balloon, sharing a ride, and which of the two an
 // event is looking at. One controller: nothing in here is ever built or called.
 import * as THREE from 'three';
-import { Kid, Player } from './kid.js?v=118';
-import { Actor } from './acting.js?v=118';
-import { Ball } from './ball.js?v=118';
-import { getModel } from './assets.js?v=118';
-import { craftMat } from './craft.js?v=118';
-import { piece } from './farm-cast.js?v=118';
-import { buildLamp } from './light.js?v=118';
+import { Kid, Player } from './kid.js?v=119';
+import { Actor } from './acting.js?v=119';
+import { Ball } from './ball.js?v=119';
+import { getModel } from './assets.js?v=119';
+import { craftMat } from './craft.js?v=119';
+import { piece } from './farm-cast.js?v=119';
+import { buildLamp } from './light.js?v=119';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const Z = 0.4;                      // she walks a little nearer the lens, so the two never share a plane
@@ -100,6 +100,7 @@ export class Pillion {
       Object.assign(p, { x: r.x - 0.5, y: r.y, vx: r.vx, vy: r.vy, cutJump: false, grounded: false, justLanded: false });
       return false;
     }
+    this.of.mate = input;
     if (input.take('jump') && !this.of.handle) this.rider.input.pressed.jump = true;      // either of them can make it hop (on a wire it would drop them both)
     Object.assign(p, { x: r.x - 0.75, y: r.y, vx: r.vx, vy: r.vy, grounded: r.grounded, groundedT: 0, carrier: null, climbing: false, falls: 0 });
     const e = (1 - Math.min(1, this.t / 0.25)) ** 2, at = r.kid.group.position;

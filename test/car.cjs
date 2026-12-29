@@ -9,9 +9,9 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
   r.writeHead(e ? 404 : 200, { 'content-type': TYPE[path.extname(q.url.split('?')[0])] || (q.url.startsWith('/?') ? 'text/html' : 'application/octet-stream') }); r.end(b);
 }));
 (async () => {
-  const from = (f) => import(path.join(ROOT, 'js', f)), rooms = [...(await from('rooms.js')).ROOMS.slice(0, 6), ...(await from('world34-rooms.js')).WORLD34_ROOMS, ...(await from('world5-rooms.js')).WORLD5_ROOMS], { slugOf } = await import(path.join(ROOT, 'js/levelid.js'));
+  const from = (f) => import(path.join(ROOT, 'js', f)), rooms = [...(await from('rooms.js')).ROOMS.slice(0, 6), ...(await from('world34-rooms.js')).WORLD34_ROOMS, ...(await from('world5-rooms.js')).WORLD5_ROOMS, ...Object.values(await from('world6-rooms.js')).find((v) => Array.isArray(v) && v[0]?.parts)], { slugOf } = await import(path.join(ROOT, 'js/levelid.js'));
   const def = (r) => (r.parts || []).flat().map((q) => q.event).find((e) => ['Cart', 'Moose', 'Horse'].includes(e?.type)), all = rooms.map((r, i) => [i, def(r)]).filter(([, d]) => d), want = process.argv.slice(2).map(Number);
-  ok('there is a car in every world', new Set(all.map(([i]) => Math.floor(i / 3))).size === 5, JSON.stringify(all.map(([i]) => i)));
+  ok('there is a car in every world', new Set(all.map(([i]) => Math.floor(i / 3))).size === 6, JSON.stringify(all.map(([i]) => i)));
   await new Promise((r) => srv.listen(0, r));
   const b = await chromium.launch(), errs = [];
   for (const [i, d] of all.filter(([k]) => !want.length || want.includes(k))) for (const still of i ? [false] : [false, true]) {

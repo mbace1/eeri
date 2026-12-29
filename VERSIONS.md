@@ -1,5 +1,16 @@
 # EERI — versions
 
+## v23.4 — No pedal car twice
+
+- **The cardboard car** in the hills stood in six levels, and only its paint was different. **1-1** keeps it. Everywhere else it is another car, and jump is good for something else in it:
+  - **2-1, a bath on wheels:** hop through the soap bubbles. Every one plays a note, and the bath fills with foam.
+  - **3-2, the hay wagon:** six hens want to come along. They jump in as he goes by, and every hop has them flapping.
+  - **5-1, a firework on the back:** hold jump and it burns, and the car flies. At the end it takes off without him.
+  - **5-2, the ghost train:** ghosts pop up out of the dark. Hop, and it is they who get the fright: the sheet flies off, and there is an owl, a hedgehog or a frog under it.
+  - **6-2, a road roller:** heavy and slow, over ten tins, each flat with a clang of its own. When it lands, everything on the road jumps.
+- Ade's jump works all of it too.
+- Tests: `test/carkinds.cjs`, and `test/car.cjs` now drives the yard's car as well. Unchanged repeats left: 59 (they were 64).
+
 ## v23.3 — No row of dominoes twice
 
 - **The row of boards** that falls over stood in eight levels and was the same in all of them. The first one he meets, in **1-1**, is still that one. Everywhere else one push does something new:

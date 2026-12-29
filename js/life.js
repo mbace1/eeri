@@ -6,7 +6,7 @@
 //
 // Cut from the painted sheets (art PR #39) by art-src/tools/build-folk2.py.
 import * as THREE from 'three';
-import { cutMat } from './craft.js?v=118';
+import { cutMat } from './craft.js?v=119';
 
 export const BOX = { ball: [1106, 532, 162, 158], beeA: [321, 319, 188, 202], beeB: [1504, 319, 188, 173], bumble: [1154, 8, 234, 255], cloud: [1700, 319, 240, 172], clover: [665, 8, 223, 271], creepA: [1746, 709, 215, 105], creepB: [1551, 709, 187, 116], dove: [1276, 532, 182, 151], dragonA: [517, 319, 204, 195], dragonB: [1203, 709, 208, 127], fishA: [1636, 532, 194, 147], fishB: [625, 709, 190, 141], flower: [417, 709, 200, 142], flutterA: [8, 319, 155, 205], flutterB: [8, 532, 102, 169], frog: [729, 532, 161, 163], frogA: [1267, 319, 229, 174], hedgehog: [524, 532, 197, 164], kite: [201, 8, 185, 299], ladyA: [118, 532, 191, 169], ladyB: [1466, 532, 162, 149], lily: [222, 860, 223, 37], magpie: [8, 709, 213, 143], magpieA: [1720, 8, 210, 219], martin: [896, 8, 250, 265], mouse: [921, 319, 156, 193], mouseA: [317, 532, 199, 166], puff: [8, 8, 185, 303], rain: [394, 8, 263, 292], rainbow: [1396, 8, 316, 238], reed: [171, 319, 142, 205], shell: [1419, 709, 124, 123], snail: [229, 709, 180, 143], sparrow: [1028, 709, 167, 131], sparrowA: [1085, 319, 174, 192], swallow: [823, 709, 197, 132], swallowA: [729, 319, 184, 193], swallowB: [898, 532, 200, 158], tadpole: [8, 860, 206, 76] };
 export const SHEET = [2048, 1024];

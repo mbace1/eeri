@@ -3,20 +3,20 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { marble } from './marble-parts.js?v=118';
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=118';
-import { hill, boltHill, indoors } from './land-parts.js?v=118';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=118';
-import { cart } from './cart-parts.js?v=118';
-import { rest, again, athome } from './rest-parts.js?v=118';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=118';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=118';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=118';
-import { popcorn } from './popcorn-parts.js?v=118';
-import { cliff } from './world3-parts.js?v=118';
-import { ducks } from './world2-parts.js?v=118';
-import { zip, boltZip } from './zip-parts.js?v=118';
-import { hay, swing, well, prop } from './works-parts.js?v=118';
+import { marble } from './marble-parts.js?v=119';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=119';
+import { hill, boltHill, indoors } from './land-parts.js?v=119';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=119';
+import { cart } from './cart-parts.js?v=119';
+import { rest, again, athome } from './rest-parts.js?v=119';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=119';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=119';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=119';
+import { popcorn } from './popcorn-parts.js?v=119';
+import { cliff } from './world3-parts.js?v=119';
+import { ducks } from './world2-parts.js?v=119';
+import { zip, boltZip } from './zip-parts.js?v=119';
+import { hay, swing, well, prop } from './works-parts.js?v=119';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -148,7 +148,7 @@ export const WORLD5_ROOMS = [
       ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      cart(130.6, 162), dominoes(149, 9, 'rise'), boltRun(5, 149, 158),
+      cart(130.6, 162, { how: 'hens' }), dominoes(149, 9, 'rise'), boltRun(5, 149, 158),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), 
       crates(173, 4), boltRun(5, 170, 172),
 
