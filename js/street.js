@@ -9,8 +9,8 @@
 // wherever that leaves flat ground empty another one is put down. Nothing is painted twice: the pieces are
 // windows on the same picture.
 import * as THREE from 'three';
-import { rise } from './land-parts.js?v=108';
-import { reach, softMap } from './breeze.js?v=108';
+import { rise } from './land-parts.js?v=109';
+import { reach, softMap } from './breeze.js?v=109';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing
@@ -78,7 +78,7 @@ export class Street {
     // …and where that left a flat place empty, something else off the same sheet stands there: the
     // one that has been used least, and never one that is already in the same picture
     const spare = this.things.filter((t) => !t.cut).sort((m, n) => (n.b - n.a) - (m.b - m.a)), used = new Map(put.map((p) => [p.t.id, 1])), stuck = [];
-    for (let guard = 0; guard < 120; guard++) {
+    for (let guard = 0; guard < 260; guard++) {
       const walls = [...no, ...put.map((p) => [p.a - 1, p.b + 1]), ...stuck].sort((m, n) => m[0] - n[0]); let x = -8, hole = null;
       for (const [p, q] of walls) { if (p - x > 0.6 && p < end) { hole = [x, p]; const wide = Math.min(...put.map((o) => Math.max(o.a - p, x - o.b, 0))); if (p - x > 7 || wide > 3 || no.some((l) => l[1] === x || l[0] === p)) break; hole = null; } x = Math.max(x, q); }
       if (!hole) { if (end - x > 7) hole = [x, end]; else break; }

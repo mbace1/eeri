@@ -1,5 +1,16 @@
 # EERI — versions
 
+## v22.4 — Twice as far
+
+- **World 1 is twice as long.** Every level has a second half, with **a machine of its own**.
+- **1-1:** a row of boards as tall as a door, then a roller. He flattens the sheet and drives into the next row with all of it. Three bounces over steel, the big drum again, and a longer floor that falls away.
+- **1-2:** a hoist up to boards that give way, a lift truck up a wall too tall to climb, two decks up and a wire down to the marble run.
+- **1-3:** after the mountain there is no road. The crane truck lays one, and he drives out on it. Then up the steel, and down the last mountain.
+- **240 bolts** in a long level, five flags or so to start again from, and something golden in each half.
+- **Only the machine he is near listens.** The other one sleeps, or waits where he left it.
+- The painted hills, houses and clouds go on for as long as the level does.
+- Tests: `test/long.cjs`, and the rules for two halves in `test/rooms.mjs`.
+
 ## v22.3 — Faces, moods and a marble run
 
 - **Eeri and Ade have living faces.** They look at things, blink, grin when they run, screw their eyes up at a knock, go wide-eyed at a bang, yawn, and sleep with their eyes shut. Seventeen faces, drawn on the same two children, one easing into the next.

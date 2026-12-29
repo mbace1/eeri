@@ -27,23 +27,25 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { marble } from './marble-parts.js?v=108';
-import { hill, boltHill, indoors } from './land-parts.js?v=108';
-import { cart } from './cart-parts.js?v=108';
-import { zip, boltZip } from './zip-parts.js?v=108';
-import { rest } from './rest-parts.js?v=108';
+import { marble } from './marble-parts.js?v=109';
+import { hill, boltHill, indoors } from './land-parts.js?v=109';
+import { cart } from './cart-parts.js?v=109';
+import { zip, boltZip } from './zip-parts.js?v=109';
+import { rest } from './rest-parts.js?v=109';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
-  boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=108';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=108';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=108';
-import { raise, beam, boltBeam } from './raise-parts.js?v=108';
-import { harbour } from './harbour-parts.js?v=108';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=108';
+  boltRun, boltArc, boltCol, turn, GROUND,
+} from './parts.js?v=109';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=109';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=109';
+import { raise, beam, boltBeam } from './raise-parts.js?v=109';
+import { harbour } from './harbour-parts.js?v=109';
+import { cliff } from './world3-parts.js?v=109';
+import { bridge } from './site-parts.js?v=109';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=109';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -56,6 +58,10 @@ const OUTFALL = [[151, 7], [153, 7], [163, 0.4], [166, 0.4], [170, 2.6], [172, 2
 const SAND_A = [[127, 0], [132.5, 4], [134.5, 4], [140, 0]];
 const SAND_B = [[154, 0], [158, 2.8], [159, 2.8], [163, 0]];
 
+// …and of the second halves (v22.4)
+const DOWN_2 = [[260, 6], [262, 6], [271, 0]];
+const DOWN_3 = [[342, 8], [344, 8], [355.5, 0]];
+
 export const ROOMS = [
   // ── LEVEL 1 — GROUNDWORKS ───────────────────────────────────────────
   // THINGS HAPPEN. It taught the stomp and the digger, correctly, and the kid
@@ -64,7 +70,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 1 — GROUNDWORKS',
     idea: 'things happen',
-    w: 189,
+    w: 371,
     parts: [
       ground(),
       startAt(4.5),
@@ -124,20 +130,54 @@ export const ROOMS = [
       // down into the dip, and up the big one
       cart(114, 156.4),
       hill(...HILLS_1), boltHill(HILLS_1, 130, 149),
-      golden(11, [144]),
       crates(155, 3),
 
-      // ── 6 · BUILD IT ── half a house, and three big nails. Bang one in, and the
+      // ═══ THE SECOND HALF ═══ twice as long as it was (v22.4), with a machine of its own
+      checkpoint(160), turn(164),
+
+      // ── 6 · BOARDS ── as tall as a door, all in a row, and one push does it
+      dominoes(164, 7), boltRun(5, 164, 173),
+      hopper(177, 181), boltArc(5, 176, 182, 2),
+
+      // ── 7 · THE ROLLER ── over the tin, flat, and into the next row with all of it
+      machine('flattener', 188, [184, 208]),
+      sheet(195, 200, 3), boltRun(5, 201, 216),
+      dominoes(206, 9), crates(221, 5),
+
+      // ── 8 · BOUNCE ── one, two, three, and steel to land on in between
+      tarp(226, 227, GROUND - 1), girderBeam(229, 230, 7), tarp(231, 232, GROUND - 1), girderBeam(234, 235, 7), tarp(236, 237, GROUND - 1),
+      boltCol(226, 6, 8), boltRun(9, 229, 230), boltCol(232, 6, 8), boltRun(9, 234, 235), boltCol(237, 6, 8),
+      golden(10, [235]),
+      checkpoint(241),
+
+      // ── 9 · HERE IT COMES ── walk under the big drum, and run
+      ladder(245, 4, 6), ledge(246, 250, 6), boltCol(245, 5, 7), boltRun(8, 246, 250),
+      runaway(250.4, 6, 264), crates(256, 4), boltRun(5, 253, 261),
+      pit(264, 266), boltArc(5, 263, 267, 2),
+
+      // ── A BREATH ──
+      ...rest(272, 'paint', 3),
+
+      // ── 10 · THE FLOOR GOES, AGAIN ── he knows this one, and it is longer
+      tunnel(300, 318), lid(303, 307, true), boltRun(1, 306, 317), tunnel(319, 322, 3), tarp(319, 322, 0),
+      hopper(326, 328), pile(330, 333), hopper(335, 337), crates(341, 5),
+
+      // ── 11 · BUILD IT ── half a house, and three big nails. Bang one in, and the
       // crane lets the next piece down. Then somebody moves in (js/raise-parts.js)
-      raise(171.5), boltCol(166, 7, 9), boltCol(171, 7, 9), boltCol(176, 7, 9),
-      flagAt(184.5),
+      raise(353.5), boltCol(348, 7, 9), boltCol(353, 7, 9), boltCol(358, 7, 9),
+      flagAt(366.5),
 
       shot(24, 41, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
       shot(47, 62, { z: 34, y: 2.8 }),
       shot(62, 74, { z: 38, y: 3.2, lead: 4.6, minW: 13 }),
       shot(74, 96, { z: 38, y: 3.4, lead: 4.6, minW: 13 }),
       shot(126, 160, { z: 38, y: 3.2, lead: 4, minW: 13 }),
-      shot(160, 183, { z: 41, y: 6.2, lead: 1.5, minW: 14 }),
+      shot(160, 224, { z: 41, y: 3.6, lead: 4.6, minW: 13 }),
+      shot(224, 241, { z: 39, y: 4, lead: 2.6, minW: 12 }),
+      shot(243, 268, { z: 37, y: 3, lead: 2.4 }),
+      shot(299, 319, { z: 28, y: 2.2, floor: 4.2, lead: 2.6 }),
+      shot(324, 343, { z: 35, y: 2.9 }),
+      shot(343, 365, { z: 41, y: 6.2, lead: 1.5, minW: 14 }),
     ],
   },
 
@@ -149,7 +189,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 2 — THE SCAFFOLD',
     idea: 'nothing stays up',
-    w: 236,
+    w: 393,
     parts: [
       ground(),
       startAt(4.5),
@@ -174,7 +214,6 @@ export const ROOMS = [
       loose(28, 38, 9),
       boltCol(26, 5, 10),
       boltRun(11, 28, 38),
-      golden(12, [39]),
       pile(30, 33),
       roller(35, 41),
       boltRun(5, 28, 38),
@@ -215,9 +254,35 @@ export const ROOMS = [
       mound(166, 168, 1), beam(171.8, 7.1), beam(177.2, 8.6), beam(182.6, 10.1, [195, 6.3]),
       boltRun(8, 171, 173), boltRun(10, 176, 178), hopper(172, 181), boltBeam(182.6, 10.1, [195, 6.3], 8),
 
+      // ═══ THE SECOND HALF ═══ higher than the first, and it does not stay up either
+      checkpoint(200), turn(205),
+
+      // ── 7 · THE LIFT ── up on the hoist, along, and the boards go
+      hoist(207, 208, GROUND, 9, 4), boltCol(206, 6, 10), ledge(209, 215, 9), boltRun(11, 209, 215),
+      loose(216, 221, 9), boltRun(11, 217, 221), crates(219, 4),
+
+      // ── 8 · THE LIFT TRUCK ── stand in the basket, and it goes up the wall
+      machine('cherrypicker', 230, [227, 236]), boltCol(233, 7, 10),
+      cliff(238, 246, 6), boltRun(11, 239, 246),
+      loose(248, 254, 9), boltRun(11, 248, 254), crates(251.5, 3), ledge(256, 259, 9), golden(12, [258]),
+      hill(...DOWN_2), boltHill(DOWN_2, 263, 269),
+      checkpoint(274), hopper(275, 278),
+
+      // ── 9 · MIND OUT ── somebody is throwing things away up there
+      thrower(283.5, 279, 287), boltRun(5, 279, 289), crates(290, 3),
+
+      // ── 10 · THE TALL ONE ── deck, ladder, deck, and home by the wire
+      ladder(294, 4, 6), ledge(295, 300, 6), robot(296, 299, 'hopper', 7), boltRun(8, 295, 300),
+      ladder(301, 4, 10), boltCol(301, 5, 10), ledge(302, 307, 10), boltRun(12, 302, 307),
+      zip(307, 11, 329.5, GROUND), boltZip(307, 11, 329.5, GROUND, 312, 326, 2),
+      hopper(314, 318), crates(322, 3),
+
+      // ── A BREATH ──
+      ...rest(333, 'mixer', 3),
+
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
-      ...marble(203, 'mole'),
-      flagAt(232),
+      ...marble(360, 'mole'),
+      flagAt(389),
 
       shot(10, 24, { z: 34, y: 3.2, lead: 2.4 }),
       shot(24, 42, { z: 38, y: 4.0, lead: 2.8 }),
@@ -226,6 +291,11 @@ export const ROOMS = [
       shot(86, 114, { z: 39, y: 3.8, lead: 2.6, minW: 12 }),
       shot(150, 165, { z: 40, y: 3.4, lead: 4, minW: 13 }),
       shot(165, 198, { z: 40, y: 3.6, lead: 3, minW: 14 }),
+      shot(204, 224, { z: 41, y: 4.4, lead: 2.6, minW: 12 }),
+      shot(224, 247, { z: 42, y: 3.8, lead: 2 }),
+      shot(247, 274, { z: 41, y: 4.2, lead: 3, minW: 13 }),
+      shot(276, 291, { z: 38, y: 3.4, lead: 3, minW: 12 }),
+      shot(292, 331, { z: 42, y: 4.4, lead: 3, minW: 13 }),
     ],
   },
 
@@ -237,7 +307,7 @@ export const ROOMS = [
   {
     name: 'LEVEL 3 — THE HIGH WALL',
     idea: 'both verbs, and the crane',
-    w: 195,
+    w: 381,
     parts: [
       ground(),
       startAt(4.5),
@@ -272,7 +342,6 @@ export const ROOMS = [
       hopper(50, 55),
       boltRun(5, 50, 55),
       boltRun(8, 49, 56),
-      golden(9, [57]),
       checkpoint(59),
       hazard(63, 'steam'),
 
@@ -303,15 +372,45 @@ export const ROOMS = [
       // …or take hold of the handle, and go over all of it (js/zip-parts.js)
       zip(152.4, 12, 176, GROUND), boltZip(152.4, 12, 176, GROUND, 158, 173, 5),
       hopper(165, 169), crates(171.6, 3),            // under it, for whoever runs down instead (and his boots reach the top one)
-      flagAt(180, true),
-      exitAt(184.6, 7),
+
+      // ═══ THE SECOND HALF ═══
+      checkpoint(180), hopper(181, 184), turn(184),
+
+      // ── 6 · ALL OF IT ── teeth, a hole, a climb, and boards that go
+      snapper(187), boltCol(186, 7, 10),
+      pit(190, 192), boltArc(5, 189, 193, 2),
+      ladder(195, 4, 7), ledge(196, 203, 7), robot(198, 202, 'hopper', 8), boltRun(9, 196, 203),
+      loose(205, 210, 7), boltRun(9, 205, 210), roller(197, 203), crates(207.5, 4),
+
+      // ── 7 · THE CRANE TRUCK ── there is no road, so it lays one, and drives out on it
+      checkpoint(214.5),
+      machine('cranetruck', 222, [217.5, 232]),
+      bridge(234), boltRun(5, 235, 247), boltRun(5, 251, 254), thrower(253.5, 250, 256),
+      dominoes(260, 9), boltRun(5, 260, 272), pile(275, 278),
+
+      // ── A BREATH ──
+      ...rest(282, 'paint', 0),
+
+      // ── 8 · THE TOP, THE OTHER ONE ── up on the steel, up again, and down the last mountain
+      tarp(322, 324, GROUND - 1), boltCol(323, 6, 8),
+      girderBeam(326, 331, 7), boltRun(9, 326, 331),
+      ladder(332, 4, 11), boltCol(332, 5, 10), girderBeam(333, 341, 11),
+      robot(334, 340, 'hopper', 12), boltRun(13, 334, 339), golden(14, [337]),
+      hill(...DOWN_3), boltHill(DOWN_3, 346, 351), crates(358, 5),
+      flagAt(366, true),
+      exitAt(370.6, 7),
 
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
       shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
       shot(66, 86, { z: 43, y: 3.6, lead: 5.8, minW: 13 }),
       shot(126, 152, { z: 42, y: 4.4, lead: 2.6, minW: 12 }),
-      shot(152, 187, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
+      shot(152, 178, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
+      shot(178, 214, { z: 40, y: 3.6, lead: 3, minW: 12 }),
+      shot(214, 258, { z: 42, y: 3.6, lead: 4, minW: 14 }),
+      shot(258, 281, { z: 41, y: 3.6, lead: 4.6, minW: 13 }),
+      shot(318, 342, { z: 42, y: 4.4, lead: 2.6, minW: 12 }),
+      shot(342, 373, { z: 44, y: 4.2, lead: 4.6, minW: 13 }),
     ],
   },
 

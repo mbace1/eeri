@@ -67,7 +67,9 @@ srv.listen(0, '127.0.0.1', async () => {
     // budget is wall-clock generous rather than tuned to real play. The
     // viewport is small for the same reason: fewer pixels to rasterise is
     // the cheapest speed-up available to a software renderer.
-    const r = await page.evaluate(new Function('return ' + BOT)(), 300000);
+    // (a level of two halves, v22.4, gets the time for two)
+    const wide = await page.evaluate(() => window.__eeri.level.def.w);
+    const r = await page.evaluate(new Function('return ' + BOT)(), wide > 300 ? 540000 : 300000);
     ok(`${name} can be finished`, r.finished,
       `got to x=${r.best} of ${r.exit}, mode=${r.mode}${r.stalls.length ? `, stalled at ${r.stalls}` : ''}`);
     // the ride is meant to be lost to a mistake, not to the level's layout

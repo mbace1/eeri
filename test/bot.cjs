@@ -34,7 +34,12 @@ module.exports.BOT = `async (budgetMs) => {
   // in one level is a hostile arrangement even though it is passable.
   let rideLosses = 0, wasRiding = false, along = 0, lastM = -99, still = 0, lastJob = null;
 
-  const need = () => {
+  // A LONG LEVEL HAS TWO MACHINES (v22.4), one in each half: a job in the other half
+  // is not his business, and neither is the other half's machine.
+  const half2 = () => E.level.def.turn != null && E.player.x > E.level.def.turn;
+  const need = () => { const job = anyJob(), t = E.level.def.turn; return job && t != null && (job.at > t) !== half2() ? null : job; };
+  const liftHere = () => { const d = E.level.def; return d.lift && (d.turn == null || (d.lift.c0 > d.turn) === half2()) ? d.lift : null; };
+  const anyJob = () => {
     // what, if anything, only the machine can clear — and where it is
     const d = E.level.def, q = E.player;
     if (d.bank && E.debug.bank() && !E.debug.bank().cleared) return { at: d.bank.c0, verb: 'down' };
@@ -97,7 +102,7 @@ module.exports.BOT = `async (budgetMs) => {
       const m = E.debug.excPos();
       // the cherry picker: up until the basket is over the edge, along while
       // there is something over his head, and on until it lets him out
-      const lift = E.level.def.lift;
+      const lift = liftHere();
       if (lift) {
         E.debug.release('left');                              // it may have walked back to get here
         const q = E.debug.machine(), up = m.y + q.up < lift.top + 0.1;
@@ -146,7 +151,7 @@ module.exports.BOT = `async (budgetMs) => {
       continue;
     }
 
-    if (E.level.def.lift) E.debug.release('up');
+    if (liftHere()) E.debug.release('up');
     if (mode !== 'foot') continue;                            // mid mount/dismount
 
     // on foot: always rightward

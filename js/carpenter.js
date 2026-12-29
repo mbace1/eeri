@@ -9,9 +9,9 @@
 // so nothing goes on the stage until done(): then everything made of one material is
 // one mesh, each piece carrying its own colour.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=108';
-import { craftMat, cutMat } from './craft.js?v=108';
-import { pieceGeo } from './farm-cast.js?v=108';
+import { PAL, mix } from './palette.js?v=109';
+import { craftMat, cutMat } from './craft.js?v=109';
+import { pieceGeo } from './farm-cast.js?v=109';
 
 const TAU = Math.PI * 2, PIN = '#d6a93c';
 // how much of the world one copy of each picture covers: [across, up]

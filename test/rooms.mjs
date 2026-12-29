@@ -28,15 +28,15 @@
 // One token, and `levelid.js` imported before `ROOMS` is read — the
 // registration is a side effect of the import itself, so nothing here
 // spreads WORLD34_ROOMS in a second time; `ROOMS` already holds all twelve.
-import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, SOON, PER_WORLD } from '../js/levelid.js?v=108';
-import { ROOMS, LAB } from '../js/rooms.js?v=108';
+import { slugOf, builtSlugOf, labelOf, parseSlug, playOrder, BUILT, LINE, SOON, PER_WORLD } from '../js/levelid.js?v=109';
+import { ROOMS, LAB } from '../js/rooms.js?v=109';
 import {
-  check, estimate, REACH, LEVEL, TELL, CLOCK, SOLID_CHARS, H, GROUND,
+  check, estimate, REACH, LEVEL, boltsIn, TELL, CLOCK, SOLID_CHARS, H, GROUND,
   ground, mound, pit, bank, chasm, machine, robot, startAt, exitAt,
   ladder, ledge, checkpoint, flagAt, golden, boltRun, belt, tarp, TARP_RISE,
   swingBall, hazard, shallow, deep, pipe, flooded, machine as mach, hoist,
   deadAir, DEAD_AIR, compile, landsOn,
-} from '../js/parts.js?v=108';
+} from '../js/parts.js?v=109';
 
 // a hundred bolts is the level's completion figure, so most of the BAD rooms
 // below would fail on the count alone and say nothing about what they are
@@ -124,13 +124,20 @@ for (const room of ROOMS) {
   // ---- the shape of a level (DESIGN §4) ---------------------------------
   ok(`${room.name}: is about ONE thing, and says which`, typeof c.idea === 'string' && c.idea.length > 0);
 
-  ok(`${room.name}: carries the level's ${LEVEL.bolts} bolts and ${LEVEL.golden} golden ones`,
-    c.bolts.length === LEVEL.bolts && c.golden.length === LEVEL.golden,
+  ok(`${room.name}: carries the level's ${boltsIn(c.w)} bolts and ${LEVEL.golden} golden ones`,
+    c.bolts.length === boltsIn(c.w) && c.golden.length === LEVEL.golden,
     `${c.bolts.length} bolts, ${c.golden.length} golden`);
 
   // …midway through what he can FALL in. A `coda` is a toy at the end on flat ground (js/marble-parts.js): nobody is sent back out of it
   const run = c.w - (c.events || []).reduce((n, e) => n + (e.coda || 0), 0);
-  ok(`${room.name}: has a midway checkpoint`, !!c.checkpoint
+  // a long level (v22.4) is two halves: five flags or so, a machine in each, and something golden in each
+  const long = c.w >= LEVEL.long;
+  if (long) {
+    const flags = c.checkpoints.map((q) => q.x), sorted = flags.every((x, k) => !k || x > flags[k - 1]);
+    ok(`${room.name}: has a checkpoint all the way along (${flags.map(Math.round)})`, flags.length >= 4 && sorted);
+    ok(`${room.name}: has a machine in each half`, c.machines.length === 2 && c.machines[0].x < c.turn && c.machines[1].x > c.turn);
+    ok(`${room.name}: hides something golden in each half`, [0, 1].every((k) => c.golden.some(([, x]) => (x > c.turn) === !!k)));
+  } else ok(`${room.name}: has a midway checkpoint`, !!c.checkpoint
     && c.checkpoint.x > run * 0.24 && c.checkpoint.x < run * 0.7 && c.checkpoints.length === 2 && c.checkpoints[1].x > run * 0.5 && c.checkpoints[1].x < run * 0.75,
     c.checkpoint ? `x=${c.checkpoint.x} (${Math.round((c.checkpoint.x / c.w) * 100)}%)` : 'none');
 
@@ -160,7 +167,7 @@ for (const room of ROOMS) {
       + `(worst ${d.worst} at x=${d.where}, ${d.asks} asks)`, d.worst < DEAD_AIR);
   }
   ok(`${room.name}: is a level, not a landscape (${e.total.toFixed(0)}s learned)`,
-    e.total > 20 && e.total < 120);
+    e.total > 20 && e.total < (long ? 190 : 120));
   ok(`${room.name}: the platformer is the spine (${Math.round(e.onFoot * 100)}% on foot)`,
     e.onFoot >= 0.6);
 

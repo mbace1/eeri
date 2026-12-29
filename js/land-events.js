@@ -1,15 +1,15 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=108';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=108';
-import { carpenter } from './carpenter.js?v=108';
-import { grassOver, grassTop } from './paper.js?v=108';
-import { groundPalette } from './ground.js?v=108';
-import { sheet, printOn, hang } from './crust.js?v=108';
-import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=108';
-import { arrowCard } from './gizmos.js?v=108';
-import { rise, DOOR } from './land-parts.js?v=108';
-import { GROUND, H } from './parts.js?v=108';
+import { PAL, mix } from './palette.js?v=109';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=109';
+import { carpenter } from './carpenter.js?v=109';
+import { grassOver, grassTop } from './paper.js?v=109';
+import { groundPalette } from './ground.js?v=109';
+import { sheet, printOn, hang } from './crust.js?v=109';
+import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=109';
+import { arrowCard } from './gizmos.js?v=109';
+import { rise, DOOR } from './land-parts.js?v=109';
+import { GROUND, H } from './parts.js?v=109';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

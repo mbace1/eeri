@@ -4,13 +4,13 @@
 // the picture of it already hangs. Two presses a bale, three bales, and there are steps.
 // Nothing can be put in the wrong place, and nothing can be dropped on anybody.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=108';
-import { arrowCard } from './gizmos.js?v=108';
-import { piece } from './farm-cast.js?v=108';
-import { Truck } from './picker.js?v=108';
-import { Fluff, bit } from './farm-events.js?v=108';
-import { STACK } from './yard-parts.js?v=108';
-import { GROUND } from './parts.js?v=108';
+import { craftMat, craftBox } from './craft.js?v=109';
+import { arrowCard } from './gizmos.js?v=109';
+import { piece } from './farm-cast.js?v=109';
+import { Truck } from './picker.js?v=109';
+import { Fluff, bit } from './farm-events.js?v=109';
+import { STACK } from './yard-parts.js?v=109';
+import { GROUND } from './parts.js?v=109';
 
 const REACH = 3.1, R = 1, HANG = 1.42;                    // where the claw hangs, how big a bale is, how far under the claw its middle is
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };

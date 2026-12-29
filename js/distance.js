@@ -14,8 +14,8 @@
 //   sky 0.16 · high cloud 0.21 · ridge 0.25 · skyline 0.3 · low cloud 0.38 · row 0.42
 //   far 0.52 · hedge 0.66 · mid 0.84 · tufts 0.89 · near 0.94 · him 1 · the lens's own 1.3
 import * as THREE from 'three';
-import { mix } from './palette.js?v=108';
-import { reach, softMap } from './breeze.js?v=108';
+import { mix } from './palette.js?v=109';
+import { reach, softMap } from './breeze.js?v=109';
 
 /** The share of the lens's travel each sheet goes along with. */
 export const FOLLOW = { sky: 0.6, high: 0.5, ridge: 0.45, skyline: 0.41, low: 0.3, row: 0.28, far: 0.25, hedge: 0.13, tufts: 0 };
@@ -133,7 +133,7 @@ export function paperRow(world, name) {
   const [z, y0, y1, px] = LANES[name], h = y1 - y0, c = document.createElement('canvas'); c.width = TILE * px; c.height = Math.round(h * px);
   const g = c.getContext('2d'); g.setTransform(px, 0, 0, -px, 0, y1 * px); art(world, name)(g);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
-  const n = 5, geo = new THREE.PlaneGeometry(TILE * n, h), uv = geo.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, uv.getX(i) * n);
+  const n = 8, geo = new THREE.PlaneGeometry(TILE * n, h), uv = geo.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, uv.getX(i) * n);
   geo.parameters.width = TILE;                    // the paper shader measures in the painting's own size
   const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
   m.name = `${world}/${name} (cut)`; m.position.set(TILE * (n / 2 - 1), y0 + h / 2, z); m.renderOrder = z;

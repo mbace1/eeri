@@ -634,6 +634,8 @@ export const blueprint = (cy, c) => ({ kind: 'blueprint', blueprint: cell(cy, c)
 export const startAt = (x) => ({ kind: 'start', x, spawnKid: { x, y: GROUND } });
 /** `lot` is how far past the gate his building stands; `mid`, where the last picture is centred */
 export const exitAt = (x, lot = 1.7) => ({ kind: 'exit', x, exit: { x, y: GROUND, lot, mid: x + Math.max(1.5, lot * 0.6) } });
+/** where the second half of a long level starts: from here on it is the other machine that listens */
+export const turn = (x) => ({ kind: 'turn', turn: x });
 export const shot = (x0, x1, framing) => ({ kind: 'shot', shot: { x0, x1, ...framing } });
 
 // ---- compile -------------------------------------------------------------
@@ -688,6 +690,7 @@ export function compile(room) {
     if (p.checkpoint) { out.checkpoint ||= p.checkpoint; out.checkpoints.push(p.checkpoint); }
     if (p.flag) out.flag = p.flag;
     if (p.shot) out.shots.push(p.shot);
+    if (p.turn != null) out.turn = p.turn;
     if (p.spawnKid) out.spawn.kid = { x: p.spawnKid.x, y: p.spawnKid.y };
     if (p.exit) out.exit = p.exit;
     if (p.obstacle) out.obstacles.push({ ...p.obstacle, part: p });
@@ -735,7 +738,9 @@ export function compile(room) {
 
 // The level's own counts (DESIGN §4.2; 120 since the levels got longer, v18.2; 140 with the calm stretch, v19.1). `x/140` is the level's completion
 // figure, so a level with 97 bolts in it is a level whose HUD lies.
-export const LEVEL = { bolts: 140, golden: 3 };
+export const LEVEL = { bolts: 140, golden: 3, long: 300, boltsLong: 240 };
+/** A LONG LEVEL (v22.4, owner: "levels can still be 2x longer") is two halves with a machine in each. How many bolts it holds. */
+export const boltsIn = (w) => (w >= LEVEL.long ? LEVEL.boltsLong : LEVEL.bolts);
 
 // How far above a standable surface a bolt can hang and still be taken: the
 // jump apex (2.65) plus the collect radius, minus a margin, in tiles.
@@ -840,7 +845,7 @@ export function deadAir(room) {
   // else quiet inside it is the ride's own beat, not an absence of one.
   const busy = [];
   for (const m of r.machines || []) {
-    const jobs = (r.obstacles || []).filter((o) => o.at > m.x).map((o) => o.at);
+    const jobs = (r.obstacles || []).filter((o) => o.at > m.x && (r.machines.length < 2 || m.verbs.includes(o.clears))).map((o) => o.at);
     if (jobs.length) busy.push([m.x, Math.max(...jobs)]);
   }
   const clear = (a, b) => {           // the part of a…b nobody is driving
@@ -892,10 +897,10 @@ export function estimate(room) {
 
 // the ride, from its own parts: get to the cab, drive to the job, do it,
 // step off
-function rideTime(r) {
-  const m = r.machines[0];
-  const job = r.obstacles.find((o) => o.clears);
-  if (!m || !job) return 0;
+function rideTime(r) { return r.machines.reduce((n, m) => n + oneRide(r, m), 0); }
+function oneRide(r, m) {
+  const job = r.obstacles.find((o) => o.clears && m.verbs.includes(o.clears));
+  if (!job) return 0;
   const speed = MACHINE_SPEED[m.type] || 3;
   const drive = Math.abs(job.at - m.x) / speed;
   let work = 0;
@@ -1046,6 +1051,20 @@ export function check(room) {
     }
     const m = r.machines.find((mm) => mm.verbs.includes(o.clears));
     if (m && m.x > o.at) note(`${r.name}: the ${m.type} is parked at x=${m.x}, PAST the ${o.kind} it clears at x=${o.at}`);
+  }
+
+  // TWO MACHINES, and the level changes hands between them: neither may reach into the other's half
+  if (r.machines.length > 2) note(`${r.name}: ${r.machines.length} machines, and a level has room for two`);
+  if (r.machines.length === 2) {
+    const [a, b] = r.machines, turn = r.turn;
+    if (a.type === b.type) note(`${r.name}: both its machines are the ${a.type}`);
+    if (turn == null) note(`${r.name}: two machines, and nothing says where the second half starts`);
+    else if (a.track[1] > turn - 14 || b.track[0] < turn + 14) note(`${r.name}: the second half starts at x=${turn}, too near a machine (${a.track[1]}, ${b.track[0]})`);
+  }
+  // …and in a long one it is never far back to a flag
+  if (W >= LEVEL.long) {
+    const at = [r.spawn.kid.x, ...r.checkpoints.map((c) => c.x), r.finish.x];
+    for (let k = 1; k < at.length; k++) if (at[k] - at[k - 1] > 96) note(`${r.name}: ${Math.round(at[k] - at[k - 1])} tiles without a checkpoint after x=${at[k - 1]}`);
   }
 
   // the midway gate
@@ -1335,8 +1354,8 @@ export function check(room) {
     if (seen.has(k)) note(`${r.name}: two bolts share the cell (row ${row}, col ${col}) — one of them can never be counted`);
     seen.add(k);
   }
-  if (r.bolts.length !== LEVEL.bolts) {
-    note(`${r.name}: ${r.bolts.length} bolts, and the HUD says x/${LEVEL.bolts}`);
+  if (r.bolts.length !== boltsIn(W)) {
+    note(`${r.name}: ${r.bolts.length} bolts, and the HUD says x/${boltsIn(W)}`);
   }
   if (r.golden.length !== LEVEL.golden) {
     note(`${r.name}: ${r.golden.length} golden bolts — a level hides exactly ${LEVEL.golden}`);
