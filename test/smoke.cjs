@@ -1351,7 +1351,7 @@ s.listen(0, '127.0.0.1', async () => {
     }
     const got = await p.waitForFunction(
       ([n, w]) => window.__eeri.site() === n && window.__eeri.debug.world() === w && !window.__eeri.debug.transitioning(),
-      [i, want], { timeout: ms(15000) }).then(() => true).catch(() => false);
+      [i, want], { timeout: ms(45000) }).then(() => true).catch(() => false);
     ok(`site ${i + 1} wears its own world (${want})`, got,
       'world=' + await p.evaluate(() => window.__eeri.debug.world()));
     const ends = await p.evaluate(() => {

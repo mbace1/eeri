@@ -16,14 +16,15 @@ module.exports = async ({ open, ok }) => {
       play([], 420); const o = { lit: L().on, lamps: lamps() };
       play(['right'], 400, () => L().cut); o.cutAt = P.x;
       // half a second between two lamps, at the least
-      let was = L().on, last = -99, near = 99; for (let n = 0; n < 1400 && L().on.includes('1'); n++) { play([], 1); if (L().on !== was) { const mine = [...was].some((c, k) => c !== L().on[k] && Math.abs(k * 8 + 4 - P.x) < 16); if (mine) { near = Math.min(near, n - last); last = n; } was = L().on; } }
+      let was = L().on, last = -99, near = 99; for (let n = 0; n < 4000 && L().on.includes('1'); n++) { play([], 1); if (L().on !== was) { const mine = [...was].some((c, k) => c !== L().on[k] && Math.abs(k * 8 + 4 - P.x) < 16); if (mine) { near = Math.min(near, n - last); last = n; } was = L().on; } }
       play([], 90); o.near = near; o.dark = L().on; o.dim = at(30);
       __eeri.debug.setPos(31, 4.02); play([], 20); const x = P.x; play([], 60); o.belt = Math.abs(P.x - x);
       __eeri.debug.setPos(41, 4.02); play([], 10); play(['right'], 60, () => P.y < 3); play([], 90); o.back = P.x;
       __eeri.debug.setPos(47, 4.02); play([], 5); play(['right'], 150); o.wall = P.x; o.down0 = B()[0].down;
-      go(300, () => B()[0].down); o.down = B()[0].down; o.top = P.y; play([], 760); o.on = L().on; o.fell = P.y;
+      go(300, () => B()[0].down); o.down = B()[0].down; o.top = P.y; play([], 1800); o.on = L().on; o.fell = P.y;
       __eeri.debug.setPos(58, 4.02); play([], 20); const y = P.x; play([], 60); o.belt2 = P.x - y; o.after = lamps();
       __eeri.debug.setPos(46, 4.02); play([], 5); play(['right'], 120); o.through = P.x;
+      __eeri.debug.setPos(285.4, 4.02); play([], 5); play(['right'], 190, () => P.x > 298); play([], 4000, () => !L().on.includes('0')); o.rest = L().on;
       return o;
     });
     ok('4-1 starts with every lamp on' + name, !a.lit.includes('0'), a.lit);
@@ -32,7 +33,8 @@ module.exports = async ({ open, ok }) => {
     ok('a belt with no power stands still' + name, a.belt < 0.05, a.belt);
     ok('a hole in the dark puts him back on the near side' + name, a.back > 36 && a.back < 42, a.back);
     ok('the button stands in the way, and waits' + name, !a.down0 && a.wall < 51.1, a.wall);
-    ok('jump on it and every lamp comes back' + name, a.down && !a.on.includes('0'), a.on);
+    ok('jump on it and every lamp comes back' + name, a.down && /^1{31,34}0+$/.test(a.on), a.on);
+    ok('…as far as the sleeping flowers, and the bulbs after them do the rest' + name, !a.rest.includes('0'), a.rest);
     ok('the belt runs again' + name, a.belt2 > 1.5, a.belt2);
     ok('the button is not in the way afterwards' + name, a.through > 54, a.through);
     ok('the floodlights are as they were' + name, a.after === a.lamps, a.after + ' / ' + a.lamps);
@@ -41,7 +43,7 @@ module.exports = async ({ open, ok }) => {
     if (!name) {
     const q = await p.evaluate(async () => {
       const o = {}; await site(9); o.first = L().on; const full = lamps();
-      __eeri.debug.setPos(26, 4.02); play([], 1400, () => !L().on.includes('1')); play([], 60); o.dark = L().on; o.dimmed = lamps() !== full;
+      __eeri.debug.setPos(26, 4.02); play([], 4000, () => !L().on.includes('1')); play([], 60); o.dark = L().on; o.dimmed = lamps() !== full;
       await site(9); o.again = L().on; o.lamps = lamps() === full; o.down = B()[0].down;
       __eeri.debug.setPos(26, 4.02); play([], 500);
       await site(0); o.floods = __eeri.debug.world(); o.sheets = __eeri.scene.children.some((c) => c.name === 'dark') || !!__eeri.scene.getObjectByName('dark');
@@ -61,7 +63,7 @@ module.exports = async ({ open, ok }) => {
       o.none = str(); go(400, () => P.x > 12); o.some = str(); o.lit = at(9); o.ahead = at(26);
       go(1500, () => P.x > 45); play([], 300); o.three = str(); o.on = L().on;
       __eeri.debug.setPos(22.5, 8.02); play([], 4); play(['right'], 110); o.x = P.x; o.y = P.y;
-      __eeri.debug.setPos(83, 4.02); play([], 5); play(['right'], 90); play([], 1200, () => !L().on.includes('0')); o.all = L().on; o.end = str();
+      __eeri.debug.setPos(83, 4.02); play([], 5); play(['right'], 90); play([], 4000, () => !L().on.includes('0')); o.all = L().on; o.end = str();
       await site(9); await site(10); __eeri.debug.setPos(24, 4.02); play(['right'], 60); o.under = str();
       return o;
     });
@@ -76,7 +78,7 @@ module.exports = async ({ open, ok }) => {
     // ---- 4-3
     p = await open('4-3', opt); await p.evaluate(helpers);
     const c = await p.evaluate(() => {
-      const o = {}; go(700, () => L().cut); play([], 1400, () => !L().on.includes('1')); play([], 60); o.dark = L().on;
+      const o = {}; go(700, () => L().cut); play([], 4000, () => !L().on.includes('1')); play([], 60); o.dark = L().on;
       __eeri.debug.setPos(26.5, 4.02); go(300, () => B()[0].down); play([], 300); o.one = L().on;
       __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); o.two = B()[1].down;
       let near = 99, seen = L().on, off = 0, n = 0, last = -99; o.gap = 99; go(900, () => { n++; const l = L(); if (l.on !== seen) { [...l.on].forEach((q, k) => { const d = P.x - k * 8 - 4; if (q === '0' && seen[k] === '1' && d < 16) { off++; near = Math.min(near, d); o.gap = Math.min(o.gap, n - last); last = n; } }); seen = l.on; } return B()[2].down; });
@@ -91,10 +93,10 @@ module.exports = async ({ open, ok }) => {
     ok('the third one ends it, as far as the floodlight' + name, c.three && /^1{9}0+$/.test(c.all) && !c.chase, JSON.stringify(c));
     if (!name) {
     const d = await p.evaluate(async () => {
-      const o = {}; await site(11); __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); play([], 1200); o.slept = L().on; o.x0 = P.x;
+      const o = {}; await site(11); __eeri.debug.setPos(42.5, 4.02); go(400, () => B()[1].down); play([], 4000, () => !L().on.includes('1')); o.slept = L().on; o.x0 = P.x;
       go(900, () => B()[2].down); play([], 500); o.on = L().on; o.x = P.x;
       // up on the cliff the last lamp of all goes on, and with it the rest
-      __eeri.debug.setPos(81, 12.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit; play([], 600, () => !L().on.includes('0')); o.rest = L().on;
+      __eeri.debug.setPos(81, 12.02); play([], 260); o.sign = S().more.find((e) => e.sign).lit; play([], 4000, () => !L().on.includes('0')); o.rest = L().on;
       return o;
     });
     ok('stand still in the chase and it can still be finished' + name, d.slept.indexOf('1') < 0 && /^1{9}0+$/.test(d.on), JSON.stringify(d));

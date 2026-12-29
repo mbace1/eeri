@@ -1,6 +1,6 @@
 // EERI: the band and the toy box (js/music.js, js/audio.js, js/audio-kit.js): a tune for every world, an arrangement
 // for every level, parts that come and go with what he does, two switches, and a game that still works with no files.
-// `node test/sound.cjs [band|worlds|kit|menu|none]`
+// `node test/sound.cjs [band|worlds|kit|menu|none|resting]`
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..'), TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
@@ -14,7 +14,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
 (async () => {
   const { slugOf } = await import(path.join(ROOT, 'js/levelid.js')), DONE = (...n) => SAVE({ lv: Object.fromEntries(n.map((i) => [i, { b: 90, g: [], f: [], done: true }])) });
   await new Promise((r) => srv.listen(0, r)); const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
-  const open = async (room, save, still, before) => {
+  const open = async (room, save, still, before, music = '&music') => {
     const p = await (await b.newContext({ viewport: { width: 480, height: 270 }, ...(still ? { reducedMotion: 'reduce' } : {}) })).newPage(); p.on('pageerror', (e) => errs.push(`${room}: ${e.message}`));
     await p.addInitScript((save) => {
       if (save && !sessionStorage.put) { localStorage.eeriSave = save; sessionStorage.put = 1; }
@@ -28,7 +28,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
       window.lob = (n = 90, until) => { play(['action'], 3); return play([], n, until); };
       window.at = (x, y = 4.05) => { D().setPos(x, y, true); P().mercyT = 0; };
     }, save);
-    await before?.(p); await p.goto(`http://localhost:${srv.address().port}/?skip#${slugOf(room)}`); await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && __eeri.player.grounded, null, { timeout: 90000 });
+    await before?.(p); await p.goto(`http://localhost:${srv.address().port}/?skip${music}#${slugOf(room)}`); await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && __eeri.player.grounded, null, { timeout: 90000 });
     await p.keyboard.press('Shift'); await p.waitForTimeout(100); return p;
   };
   const shut = (p) => p.context().close(), both = async (room, f) => { for (const still of [false, true]) { const p = await open(room, null, still); await f(p, still ? 'standing still: ' : ''); await shut(p); } };
@@ -99,6 +99,12 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     const p = await open(0, null, false, (p) => p.route('**/*.mp3*', (r) => r.abort())); await p.waitForTimeout(800); await own(p);
     const r = await p.evaluate(() => { const K = D().kit; let n = 0; const osc = K.ctx.createOscillator.bind(K.ctx); K.ctx.createOscillator = () => { n++; return osc(); }; K.jump(); K.bolt(3); K.horn(); K.gold(); K.folk('mole'); const x = P().x; play(['right'], 60); K.music.clear(); return { n, went: P().x - x, a: D().audio() }; });
     ok('no files: the old noises, no music, and the game goes on', r.n >= 5 && r.went > 2 && !r.a.box && !r.a.music.parts.length, r); await shut(p);
+  }
+  // the music is resting (PLAYS in js/music.js): not a note of it is fetched, there is no switch for it, and every sound is there
+  if (on('resting')) {
+    const got = [], p = await open(0, null, false, (p) => p.on('request', (r) => /\.mp3/.test(r.url()) && got.push(r.url().split('/').pop().split('?')[0])), ''); ok('the sounds arrive', await until(p, () => D().audio().box), await A(p)); await p.waitForTimeout(600); await own(p);
+    const r = await p.evaluate(() => { play(['right'], 60); const K = D().kit; let hits = 0; const src = K.ctx.createBufferSource.bind(K.ctx); K.ctx.createBufferSource = () => { hits++; return src(); }; K.jump(); K.music.clear(); play(['menu'], 3); play([], 3); return { hits, music: D().audio().music, menu: [...document.querySelectorAll('#menuSound button')].map((b) => [b.dataset.s, b.getBoundingClientRect().height]) }; });
+    ok('no tune plays and none is fetched', got.join() === 'kit.mp3' && !r.music.parts.length && r.music.vol === 0, [got, r]); ok('…the flag still has its sound', r.hits >= 2, r); ok('one switch in the menu: SOUNDS', r.menu.length === 1 && r.menu[0][0] === 'sound' && r.menu[0][1] >= 44, r.menu); await shut(p);
   }
   ok('no page errors', !errs.length, errs); console.log(`${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 })();

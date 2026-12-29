@@ -37,46 +37,45 @@ module.exports.BOT = `async (budgetMs) => {
   // A LONG LEVEL HAS TWO MACHINES (v22.4), one in each half: a job in the other half
   // is not his business, and neither is the other half's machine.
   const half2 = () => E.level.def.turn != null && E.player.x > E.level.def.turn;
-  const need = () => { const job = anyJob(), t = E.level.def.turn; return job && t != null && (job.at > t) !== half2() ? null : job; };
+  const need = () => { const t = E.level.def.turn; for (const job of jobs()) if (t == null || (job.at > t) === half2()) return job; return null; };
   const liftHere = () => { const d = E.level.def; return d.lift && (d.turn == null || (d.lift.c0 > d.turn) === half2()) ? d.lift : null; };
-  const anyJob = () => {
+  const jobs = function* () {
     // what, if anything, only the machine can clear — and where it is
     const d = E.level.def, q = E.player;
-    if (d.bank && E.debug.bank() && !E.debug.bank().cleared) return { at: d.bank.c0, verb: 'down' };
-    if (d.wall && E.debug.wall() && !E.debug.wall().cleared) return { at: d.wall.c0, verb: 'down' };
+    if (d.bank && E.debug.bank() && !E.debug.bank().cleared) yield { at: d.bank.c0, verb: 'down' };
+    if (d.wall && E.debug.wall() && !E.debug.wall().cleared) yield { at: d.wall.c0, verb: 'down' };
     // the flattener needs no held verb at all (DESIGN §8.4) — 'down' here
     // does nothing and costs nothing; parking near the sheet is the whole
     // job, so the bot just has to arrive and sit still long enough.
-    if (d.sheet && E.debug.sheet() && !E.debug.sheet().cleared) return { at: d.sheet.c0, verb: 'down' };
+    if (d.sheet && E.debug.sheet() && !E.debug.sheet().cleared) yield { at: d.sheet.c0, verb: 'down' };
     // the girder is TWO actions, not one: pick it off its stack first, then
     // carry it to the seating window at the lip. A bot that only ever drove
     // at the gap sat there holding the verb with an empty hook.
     // WORLD 2: a flooded trench is the pump's job. Same shape as the bank —
     // drive at it and hold the verb — so it costs the bot one entry.
     if (d.flooded && E.debug.flooded && E.debug.flooded() && !E.debug.flooded().cleared) {
-      return { at: d.flooded.c0, verb: 'down' };
+      yield { at: d.flooded.c0, verb: 'down' };
     }
     // WORLD 5: the harvest. Drive through the field to the bin, and hold the verb.
     const field = ((E.debug.events && E.debug.events().more) || []).find((e) => e.type === 'Harvest' && e.bin && e.rows < 4);
-    if (field) return { at: field.bin, verb: 'down' };
+    if (field) yield { at: field.bin, verb: 'down' };
     // THE MACHINES THAT BUILD: the bale loader, the mixer, the crane truck, the tower
     // crane. For these the bot does what a child does: it reads the sign and does that.
-    const builds = ((E.debug.events && E.debug.events().more) || []).find((e) => (['Stack', 'Bridge', 'House'].includes(e.type) && e.done < 3) || (e.type === 'Road' && e.rows < 4));
-    if (builds) return { at: E.level.def.events.find((e) => e.type === builds.type).c0, verb: 'sign' };
+    for (const builds of ((E.debug.events && E.debug.events().more) || []).filter((e) => (['Stack', 'Bridge', 'House'].includes(e.type) && e.done < 3) || (e.type === 'Road' && e.rows < 4)))
+      yield { at: E.level.def.events.find((e) => e.type === builds.type).c0, verb: 'sign' };
     const bud = E.debug.machine && E.debug.machine() && E.debug.machine().want;
-    if (bud || E.debug.asleep && E.debug.asleep()) return { at: (bud || E.debug.asleep()).x, verb: 'down' };
+    if (bud || E.debug.asleep && E.debug.asleep()) yield { at: (bud || E.debug.asleep()).x, verb: 'down' };
     // WORLD 3: trees to fell, the big one last. Drive up and hold the verb.
     const pile = (E.debug.events().more || []).find((e) => e.type === 'Stack' && e.done < 3);
-    if (pile) return pile.held ? { at: pile.stop, verb: 'down', tol: 0.8 } : { at: pile.next.x - 3.1, verb: 'down', tol: 0.8 };
+    if (pile) yield pile.held ? { at: pile.stop, verb: 'down', tol: 0.8 } : { at: pile.next.x - 3.1, verb: 'down', tol: 0.8 };
     const wood = E.debug.fell && E.debug.fell();
-    if (wood) return { at: wood.x - 1.4, verb: 'down' };
-    if (d.lift && q.x < d.lift.c0) return { at: d.lift.c0, verb: 'up' };
+    if (wood) yield { at: wood.x - 1.4, verb: 'down' };
+    if (d.lift && q.x < d.lift.c0) yield { at: d.lift.c0, verb: 'up' };
     if (d.girder && E.debug.girder()) {
       const g = E.debug.girder();
-      if (g.state === 0) return { at: d.girder.stackX, verb: 'down' };
-      if (g.state === 1) return { at: (d.girder.seat.x0 + d.girder.seat.x1) / 2, verb: 'down' };
+      if (g.state === 0) yield { at: d.girder.stackX, verb: 'down' };
+      if (g.state === 1) yield { at: (d.girder.seat.x0 + d.girder.seat.x1) / 2, verb: 'down' };
     }
-    return null;
   };
 
   // is the kid standing at a pipe mouth?

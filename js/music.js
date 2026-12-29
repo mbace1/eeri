@@ -13,6 +13,10 @@
 // sound is a lot of memory on an old tablet. If a file does not come that part is missing, and nothing else changes.
 import { TUNES } from './audio-kit.js?v=114';
 
+/** The music is resting (owner, 2026-12-29: "leave the new music out for now"). `true` here brings all of it back,
+ *  the switch in the menu too. An address with ?music on it plays it anyway, to listen to it and to test it. */
+export const PLAYS = false || /[?&]music\b/.test(globalThis.location?.search || '');
+
 const TUNE = { groundworks: 'site', pipeworks: 'pipes', farm: 'farm', grove: 'forest', nightshift: 'night', yard: 'yard' };
 const PACE = [1, 0.972, 2 ** (1 / 12)];                                   // the three levels of a world
 const LOUD = 0.62, HUSH = 0.35, IN = 0.35;                                // behind a menu; where a loop starts in its file (0.2 of click, then some run-in)
@@ -25,11 +29,11 @@ export const file = (name) => new URL(`../assets/audio/${name}.mp3?v=114`, impor
 export const mix = ({ driving, near, idle, still }) => ({ bed: 1, lead: near && !driving ? 0.3 : still && idle > REST ? 0.12 : 1, drive: driving ? 1 : 0, sneak: near && !driving ? 1 : 0 });
 
 export class Music {
-  constructor(kit) { this.kit = kit; this.have = new Map(); this.now = null; this.name = null; this.lead = 1; this.pace = 1; this.level = 1; this.vol = 1; this.want = mix({}); this.idle = 0; this.wall = 0; this.calm = 0; }
+  constructor(kit) { this.kit = kit; this.have = new Map(); this.now = null; this.name = null; this.lead = 1; this.pace = 1; this.level = 1; this.vol = PLAYS ? 1 : 0; this.want = mix({}); this.idle = 0; this.wall = 0; this.calm = 0; }
 
   /** Every frame. `world` and `n` (0, 1, 2: which level of it), and how things are with him. */
   at(dt, world, n, { driving = false, near = false, moving = true, behind = false, hushed = false } = {}) {
-    const c = this.kit.ctx; if (!c) return;
+    const c = this.kit.ctx; if (!c || !PLAYS) return;
     const name = TUNE[world] || world, lead = name === 'title' ? 1 : n + 1, pace = name === 'title' ? 1 : PACE[n] || 1;
     if (name !== this.name || lead !== this.lead) { this.name = name; this.lead = lead; this.pace = pace; this.idle = 0; this.start(); }
     this.idle = moving || driving ? 0 : this.idle + dt;
@@ -44,7 +48,7 @@ export class Music {
   gain(k) { return LOUD * PART[k][0] * this.want[k]; }
   turn(slow) { const c = this.kit.ctx; if (c) this.kit.tunes.gain.setTargetAtTime(this.vol * this.level, c.currentTime, slow); }
   /** the switch in the menu */
-  set(v) { this.vol = v ? 1 : 0; this.turn(0.05); if (v && this.kit.ctx && this.name && !this.now) this.start(); }
+  set(v) { this.vol = v && PLAYS ? 1 : 0; this.turn(0.05); if (v && this.kit.ctx && this.name && !this.now) this.start(); }
 
   part(f) {
     if (!this.have.has(f)) this.have.set(f, this.kit.fetch(file(f)).catch(() => { this.have.delete(f); return null; }));
@@ -76,6 +80,7 @@ export class Music {
 
   /** the end of a level: the band stands up, and the tune waits until they have sat down again */
   async clear() {
+    if (!PLAYS) return this.kit.found(5);                                  // no band: the sound of finding something
     const c = this.kit.ctx; if (!c || !this.vol) return;
     try {
       this.jingle ||= this.kit.fetch(file('clear')); const q = await this.jingle, was = this.name + this.lead; this.stop(0.12);

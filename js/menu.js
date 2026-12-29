@@ -23,6 +23,7 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
+import { PLAYS } from './music.js?v=114';
 import { HAMMER } from './maker.js?v=114';
 import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=114';
 
@@ -180,7 +181,7 @@ export function openMenu(api) {
       <div class="grid" id="menuExtras"></div>
       <div class="rowlbl" data-l="lang"></div>
       <div class="grid" id="menuLangs"></div>
-      <div class="grid two" id="menuSound"><button type="button" data-s="music"></button><button type="button" data-s="sound"></button></div>
+      <div class="grid${PLAYS ? ' two' : ''}" id="menuSound">${PLAYS ? '<button type="button" data-s="music"></button>' : ''}<button type="button" data-s="sound"></button></div>
       <button type="button" data-a="pad"></button>
       <button type="button" data-a="home"></button>
       <p class="ver">EERI ${VERSION}</p>
