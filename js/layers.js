@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=106';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=107';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=106';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=106';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=106';
-import { getLayerTexture } from './assets.js?v=106';
-import { buildGroundworksDressing } from './world1-dressing.js?v=106';
-import { buildPipeworksDressing } from './world2-dressing.js?v=106';
-import { craftMat, craftBox } from './craft.js?v=106';
-import { placeScenery } from './scenery.js?v=106';
-import { Street, crowded } from './street.js?v=106';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=106';
-import { applyMood, buildLamp, flicker } from './light.js?v=106';
-import { hangings } from './paper.js?v=106';
-import { AHEAD, frontRow, overhead } from './front.js?v=106';
-import { stepBack } from './quiet.js?v=106';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=107';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=107';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=107';
+import { getLayerTexture } from './assets.js?v=107';
+import { buildGroundworksDressing } from './world1-dressing.js?v=107';
+import { buildPipeworksDressing } from './world2-dressing.js?v=107';
+import { craftMat, craftBox } from './craft.js?v=107';
+import { placeScenery } from './scenery.js?v=107';
+import { Street, crowded } from './street.js?v=107';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=107';
+import { applyMood, buildLamp, flicker } from './light.js?v=107';
+import { hangings } from './paper.js?v=107';
+import { AHEAD, frontRow, overhead } from './front.js?v=107';
+import { stepBack } from './quiet.js?v=107';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -862,7 +862,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // and this repo has written down what happens when one number lives in
     // two files. Eased, because a foreground that snaps is a glitch.
     vary,
-    lay: (def) => { const land = crowded(def); for (const s of streets) s.lay(land, def.w); },
+    // `plots` are taken: on the nearest sheet only, what is further off goes on behind them
+    lay: (def, plots = []) => { const land = crowded(def); streets.forEach((s) => s.lay(s.z > -4 ? [...land, ...plots] : land, def.w)); },
     streets,
     look: (x, dt) => {
       deep.look(x, dt);
@@ -875,11 +876,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
         m.material.opacity += ((m.userData.pulled ? high : k) - m.material.opacity) * 0.14;       // what hangs on cords is pulled up instead (js/front.js)
       }
     },
-    update: (dt, who) => {
-      over.update(dt, who, reduced); if (!reduced) front.update(dt, who);
+    update: (dt, who, breeze) => {
+      const air = breeze ? (x) => breeze.at(x, 12) : null; over.update(dt, who, reduced, air); if (!reduced) front.update(dt, who, air);
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
-      fore?.update(dt);
+      fore?.update(dt, air);
       lampT += dt;
       for (const m of lamps) if (m.userData.flicker) flicker(m, lampT, m.userData.flicker);
     },

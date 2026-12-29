@@ -27,22 +27,22 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=106';
-import { cart } from './cart-parts.js?v=106';
-import { zip, boltZip } from './zip-parts.js?v=106';
-import { rest } from './rest-parts.js?v=106';
+import { hill, boltHill, indoors } from './land-parts.js?v=107';
+import { cart } from './cart-parts.js?v=107';
+import { zip, boltZip } from './zip-parts.js?v=107';
+import { rest } from './rest-parts.js?v=107';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=106';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=106';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=106';
-import { raise, beam, boltBeam } from './raise-parts.js?v=106';
-import { harbour } from './harbour-parts.js?v=106';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
+} from './parts.js?v=107';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=107';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=107';
+import { raise, beam, boltBeam } from './raise-parts.js?v=107';
+import { harbour } from './harbour-parts.js?v=107';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=107';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.

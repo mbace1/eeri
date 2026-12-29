@@ -19,8 +19,8 @@
 // up, the air is still, and the game is the same game.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=106';
-import { lampTexture } from './light.js?v=106';
+import { PAL } from './palette.js?v=107';
+import { lampTexture } from './light.js?v=107';
 
 const AIR = {
   groundworks: { mote: '#fff3d6', drift: [0.35, 0.05], alpha: 0.5,  shaft: '#ffe9b8', k: 0.09 },
@@ -107,6 +107,7 @@ export class Magic {
    *  passes jumps. `reach` in tiles, `amp` how hard. */
   toot(x, y, reach = 9, amp = 1) {
     if (this.reduced) return;
+    if (amp >= 1) this.ear?.horn(x, reach);        // what works behind him hears it too (js/clockwork.js)
     this.rings.forEach((r, i) => { r.t = -i * 0.09; r.reach = reach * 0.42; r.m.position.set(x, y, 1.2); });
     this.nudge(x, reach, amp, 0.045);
     this.thump = { t: 0, a: amp };          // …and the painted sheets jump on the table

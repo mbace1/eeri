@@ -7,7 +7,7 @@
 // hung in front of the lens. Both are cut out of coloured paper here, in code,
 // like the drawings and the finds (js/doodles.js).
 import * as THREE from 'three';
-import { airy, bend } from './breeze.js?v=106';
+import { airy, bend } from './breeze.js?v=107';
 
 const rnd = (s) => () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909)) >>> 0) / 4294967296;
 const cache = new Map();
@@ -125,9 +125,9 @@ export function hangings(scene, world, z, w = 205) {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(0.035, top - y - ch / 2 + 0.2), cord);
     s.position.y = (y + ch / 2 - 0.2 - top) / 2; m.position.y = y - top; m.renderOrder = z + 0.02; s.renderOrder = z + 0.01;
     m.userData.noShadow = s.userData.noShadow = true;
-    one.add(s, m); one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, m, q() * 6, 0.35 + q() * 0.3]);
+    one.add(s, m); one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, m, q() * 6, 0.35 + q() * 0.3, { a: 0, v: 0 }]);
   }
   scene.add(g);
   let t = 0;
-  return { group: g, update(dt) { t += dt; for (const [one, m, at, k] of hung) { one.rotation.z = Math.sin(t * k + at) * 0.022; m.rotation.z = Math.sin(t * k * 1.7 + at) * 0.07; } } };
+  return { group: g, update(dt, air) { t += dt; for (const [one, m, at, k, w] of hung) { if (air) { w.v += (air(one.position.x) * 0.16 - w.a * 2.1 - w.v * 0.4) * dt; w.a += w.v * dt; } one.rotation.z = Math.sin(t * k + at) * 0.022 + w.a; m.rotation.z = Math.sin(t * k * 1.7 + at) * 0.07; } } };
 }

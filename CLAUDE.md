@@ -236,6 +236,7 @@ NODE_PATH=$(npm root -g) node test/night.cjs        # a night out in 5-1, 5-2 an
 NODE_PATH=$(npm root -g) node test/treetop.cjs      # the village up in the trees at the end of 4-1 (mushrooms|pail|climb|bridge|seed|hut)
 NODE_PATH=$(npm root -g) node test/costume.cjs      # the prize machine, the costumes, the bumps they take, the dressing-up row (machine|bumps|menu|ade|old)
 NODE_PATH=$(npm root -g) node test/foes.cjs         # the craft box gang: the pile, the snapper, the cloud, whoever throws, and all of them in every level (pile|snap|puff|throw|all|ade)
+NODE_PATH=$(npm root -g) node test/diorama.cjs      # the set is alive: wind, what works behind him, what hangs, who looks over the front hills (wind|works|front|all)
 NODE_PATH=$(npm root -g) node test/flip.cjs         # the other side of the set: the turntable, left and right, the puppies, their mother (turn|pups|all|ade|leave)
 NODE_PATH=$(npm root -g) node test/raise.cjs        # the house he nails together in 1-1, and the girders in 1-2 (nails|build|ball|tip|crane|under)
 ```

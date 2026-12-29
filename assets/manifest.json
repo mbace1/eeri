@@ -886,6 +886,11 @@
       "status": "live",
       "_note": "fifteen animals and nine things to wear (js/costumes.js), cut from art PRs #38 and #39"
     },
+    "clockwork": {
+      "file": "2d/clockwork_v1.webp",
+      "status": "live",
+      "_note": "the pump house, water tower, fish tank, crane, silo, site cabin, conveyor and weathercock, each in the part that stands and the parts that move (js/clockwork.js), farm-world delivery"
+    },
     "raise": {
       "file": "2d/raise_v1.webp",
       "status": "live",

@@ -9,8 +9,8 @@
 // wherever that leaves flat ground empty another one is put down. Nothing is painted twice: the pieces are
 // windows on the same picture.
 import * as THREE from 'three';
-import { rise } from './land-parts.js?v=106';
-import { reach, softMap } from './breeze.js?v=106';
+import { rise } from './land-parts.js?v=107';
+import { reach, softMap } from './breeze.js?v=107';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing
@@ -52,7 +52,7 @@ const quads = (list) => {
 /** One painted lane: `sheets` are its planes in the world, left to right or turned over, each with the clear sheet over it (or none) */
 export class Street {
   constructor(sheets, z, gold = false) {
-    this.slack = 8 * -z / 40;                  // how far it slides against the path while both are on the screen
+    this.z = z; this.slack = 8 * -z / 40;                  // how far it slides against the path while both are on the screen
     const seen = new Map(); this.sheets = []; this.key = '';
     for (const { mesh, glass } of sheets) {
       const { width: w, height: h } = mesh.geometry.parameters, img = mesh.material.map.image;

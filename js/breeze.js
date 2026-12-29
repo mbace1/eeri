@@ -61,16 +61,32 @@ export function softMap(img, w, h, gold = false) {
 export const reach = (up) => 0.42 * min(1, max(0, up) / 7) ** 1.25;
 
 /** What blows, and when. One for the whole game. */
+const LEAF = { groundworks: ['#f4ead2', '#e9b04a', '#8fbf6a'], pipeworks: ['#cfeef2', '#7fc8b4', '#f4ead2'], farm: ['#f2c14a', '#e08a3c', '#a9c25c'], grove: ['#e9a23c', '#d9742e', '#8fb04c'], nightshift: ['#6f7fc0', '#9aa6d8', '#4f5c98'], yard: ['#f4ead2', '#9cc7dc', '#e9b04a'] }, LEAVES = 18;
+
 export class Breeze {
+  /** What a gust carries along: a handful of leaves, or scraps of paper where nothing grows. */
+  dress(scene) {
+    const s = new THREE.Shape(); s.moveTo(-0.17, 0); s.quadraticCurveTo(0, 0.13, 0.17, 0); s.quadraticCurveTo(0, -0.13, -0.17, 0);
+    this.leaves = new THREE.InstancedMesh(new THREE.ShapeGeometry(s, 5), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), LEAVES); this.leaves.name = 'breeze:leaves'; this.leaves.frustumCulled = false; this.leaves.userData.noShadow = true; this.leaves.visible = false; this.o = new THREE.Object3D(); scene.add(this.leaves);
+  }
+  setWorld(world) { if (!this.leaves || this.world === world) return; this.world = world; const c = new THREE.Color(), l = LEAF[world] || LEAF.groundworks; for (let i = 0; i < LEAVES; i++) this.leaves.setColorAt(i, c.set(l[i % l.length])); this.leaves.instanceColor.needsUpdate = true; }
+  blowLeaves() {
+    const m = this.leaves; if (!m) return; m.visible = this.k > 0; if (!m.visible) return;
+    for (let i = 0; i < LEAVES; i++) {
+      const r = (n) => { const v = sin((i + 1) * 91.7 + n * 47.3 + this.n * 13.1) * 43758.5; return v - floor(v); }, t = this.t * (0.7 + r(1) * 0.6), lag = 1 + r(2) * 11;
+      this.o.position.set(this.x - lag + sin(t * 2.1 + i) * 0.9, 5 + r(3) * 7.5 + sin(t * 1.7 + i * 2) * 0.8 + sin(t * 3.9 + i) * 0.25, -0.8 - r(4) * 3.6); this.o.rotation.set(t * 5 + i, t * 3.3, t * 2 + i * 2); this.o.scale.setScalar(0.8 + r(5) * 0.7); this.o.updateMatrix(); m.setMatrixAt(i, this.o.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  }
   constructor(still = false) { this.still = still; this.t = 0; this.wait = 3.5; this.k = 0; this.x = -99; this.n = 0; AIR.uAir.value.w = still ? 0 : 1; }
   /** A gust now, from `x` on. */
   gust(x, k = 1) { if (this.still) return; this.x = x; this.k = k; this.n++; this.fresh = true; }
   update(dt, camX, who) {
     if (this.still) return;
     this.t += dt; this.fresh = false;
-    if (this.k > 0) { this.x += dt * 15; if (this.x > camX + 34) { this.k = 0; this.wait = 5 + (this.n * 7 % 5); } }
+    if (this.k > 0) { this.x += dt * 15; if (this.x > camX + 42) { this.k = 0; this.wait = 5 + (this.n * 7 % 5); } }
     else if ((this.wait -= dt) < 0) this.gust(camX - 30, 0.65 + (this.n * 3 % 4) * 0.12);
-    AIR.uAir.value.set(this.t, this.x, this.k, 1);
+    AIR.uAir.value.set(this.t, this.x, this.k, 1); this.blowLeaves();
     const f = AIR.uFoot.value, want = who ? max(-1, min(1, (who.vx || 0) / 7)) : 0;
     f.x = who ? who.x : -99; f.y = who ? who.y + 0.6 : 0; f.z += (want - f.z) * min(1, dt * 7);
   }

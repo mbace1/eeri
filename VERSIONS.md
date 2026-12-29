@@ -1,5 +1,22 @@
 # EERI — versions
 
+## v22.2 — The set comes alive
+
+- **Wind.** Every few seconds a gust comes in from the left and goes out at the right, with a few leaves
+  or scraps of paper on it. Trees, bushes, reeds and grass bend as it passes, one after another, and
+  their shadows with them. Plants beside the path lean the way he runs. Walls, pipes and girders stay firm.
+- **Something works behind him in every level**, on ground of its own: a pump house with turning gears, a
+  water tower whose dial climbs until it lets go, a fish tank, a crane setting down a box, stones going
+  up a belt into a silo, a site cabin with somebody in the windows, a weathercock with chimes, two buckets on
+  a rope with an animal in each.
+- **They know he is there.** They go faster as he passes, the fish swim over to him, somebody looks out.
+  The ball or a horn sets the whole thing off.
+- **Somebody sits behind the front hills**, on a stick. They look over the top as he comes by, and
+  hop when he hops. They never follow him and never come as high as the path.
+- What hangs on cords has weight now: it swings in the wind and when he runs under it.
+- Shadows are a little darker, and the new things are dark where they touch the table.
+- With "reduce motion" on, all of it stands still.
+
 ## v22.1 — The craft box gang
 
 - **Four new kinds of enemies**, in all eighteen levels. They take the place of robots that were there

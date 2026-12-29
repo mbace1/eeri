@@ -7,10 +7,11 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=106';
-import { grassOver, grassTop } from './paper.js?v=106';
-import { mix } from './palette.js?v=106';
-import { BOX, SHEET } from './life.js?v=106';
+import { cutMat, craftMat } from './craft.js?v=107';
+import { grassOver, grassTop } from './paper.js?v=107';
+import { mix } from './palette.js?v=107';
+import { BOX, SHEET } from './life.js?v=107';
+import { RESIDENTS } from './farm-cast.js?v=107';
 
 // …and a few off the small animals' sheet (js/life.js), a loop at the top of each
 const sky = (name, h) => [...BOX[name], h, [0.5], 'life', SHEET];
@@ -29,6 +30,8 @@ const PARTS = {
   yard: ['front_yard', [2048, 1024], { girders: [8, 8, 916, 604], tools: [932, 8, 916, 587] },
     { hook: [1856, 8, 172, 415, 2.5, [0.55]], girder: [8, 620, 507, 402, 2.4, [0.13, 0.87]], bucket: [523, 620, 261, 395, 2.2, [0.5]], lamp: [792, 620, 468, 393, 2.2, [0.04, 0.96]] }],
 };
+// who sits behind the front hills on a stick, and looks over the top when he comes by
+const FOLKS = { groundworks: ['paint', 'forklift', 'mole'], pipeworks: ['frog', 'crab', 'drip'], farm: ['farmgirl', 'grandpa', 'hedgehog', 'grandma'], grove: ['hedgehog', 'owl', 'beaver', 'frog'], nightshift: ['bat', 'owl', 'moth'], yard: ['mixer', 'forklift', 'paint'] };
 export const AHEAD = 0.2;                                             // how much more than its depth asks for
 const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };
@@ -42,7 +45,7 @@ const paint = (world, part) => cutMat(part[0], { color: world === 'nightshift' ?
 
 /** `n` is which level of the world it is: the same pieces, begun somewhere else, each time. */
 export function frontRow(scene, world, z, n0 = 0, w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]), lean = [];
+  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]), lean = [], stage = [], folk = paint(world, ['residents']), wood = craftMat(night ? '#5a5570' : '#b98a55', 'balsa');
   const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
   for (let x = [24, 20, 28][n0 % 3], i = n0; x < w + 6; x += 17 + q(i) * 9, i++) {
     const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4; };
@@ -53,6 +56,11 @@ export function frontRow(scene, world, z, n0 = 0, w = 205) {
       const o = new THREE.Mesh(new THREE.ShapeGeometry(s), m); o.position.z = 0.04 + n * 0.012; one.add(o);
     });
     const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f); lean.push({ f, x, s: { a: 0, v: 0 } });
+    // one on a stick, from below: down there until he is near, and it never comes higher than the path
+    {
+      const names = FOLKS[world] || FOLKS.groundworks, box = RESIDENTS[names[i % names.length]], tall = 1.75, pup = new THREE.Group(), m = plane(box, [2048, 1280], tall * box[2] / box[3], folk), stick = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 3), wood); m.renderOrder = 5.7; stick.position.set(0, -1.4, -0.01); stick.renderOrder = 5.6;
+      for (const o of [m, stick]) { o.userData.k = 1; o.userData.noShadow = true; } pup.add(stick, m); pup.position.set((i % 2 ? -1 : 1) * 2.05, -2.4, -0.06); pup.visible = false; one.add(pup); stage.push({ pup, x, k: 0, v: 0, hop: 0, hv: 0, t: i * 1.7, face: 1, px: pup.position.x });
+    }
     const grass = grassOver(world, 0.15 - half, half - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
     one.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; if (!o.userData.k) o.renderOrder = 5.9; } });
     one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4 + 12 * AHEAD; g.add(one);          // …wherever on the screen it has got to
@@ -61,9 +69,16 @@ export function frontRow(scene, world, z, n0 = 0, w = 205) {
   // he runs past, and they feel it
   // …and they go by quicker than he does: they are nearer the lens than he is (js/distance.js)
   const slide = (at) => { for (const o of g.children) o.position.x = o.userData.x + (o.userData.x - at) * AHEAD; };
-  return { group: g, slide, update(dt, p) {
+  return { group: g, slide, stage, update(dt, p, air) {
     t += dt;
-    for (const { f, s } of lean) { const x = f.parent.position.x; if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
+    for (const q of stage) {
+      const one = q.pup.parent, d = p ? p.x - one.position.x : 99, near = one.visible && Math.abs(d) < 6.5 && p.y > 3.4; q.t += dt;
+      q.v += (((near ? 1 : 0) - q.k) * (near ? 46 : 22) - q.v * (near ? 6.5 : 9)) * dt; q.k = Math.max(0, q.k + q.v * dt); q.pup.visible = q.k > 0.01; if (!q.pup.visible) { q.hop = q.hv = 0; continue; }
+      // he jumps: so does it, a moment later and not as well
+      if (near && p.vy > 6 && q.hop <= 0 && !q.was) q.hv = 3.1; q.was = p.vy > 6; q.hv -= 13 * dt; q.hop = Math.max(0, q.hop + q.hv * dt); if (q.hop <= 0) q.hv = Math.max(0, q.hv);
+      q.face += ((d < 0 ? -1 : 1) - q.face) * Math.min(1, dt * 6); q.pup.position.y = Math.min(1.72, -1.1 + 2.75 * Math.min(1.08, q.k)) + Math.min(0.34, q.hop); q.pup.scale.x = q.face; q.pup.rotation.z = Math.sin(q.t * 4.2) * 0.07 + Math.sin(q.t * 11) * 0.05 * Math.max(0, 1 - Math.abs(d) / 3);
+    }
+    for (const { f, s } of lean) { const x = f.parent.position.x; if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5 + (air ? air(x) * 1.5 : 0)) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
   } };
 }
 
@@ -77,16 +92,21 @@ export function overhead(scene, world, z, taken = [], n0 = 0, w = 205) {
     const [, , bw, bh, h, at] = all[i % all.length], wide = h * bw / bh, y = 13.3 + q(i * 5) * 0.8, one = new THREE.Group(), drop = top - y;
     const [, , , , , , sheet, size] = all[i % all.length], f = plane(all[i % all.length], size || part[1], wide, sheet ? (other ??= paint(world, [sheet])) : mat, 0); f.geometry.translate(0, -h, 0); f.position.y = -drop; f.renderOrder = z + 0.02; one.add(f);
     for (const a of at) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.05, drop + 0.12), cord); s.position.set((a - 0.5) * wide, -drop / 2 - 0.05, -0.01); s.renderOrder = z + 0.01; s.userData.noShadow = true; one.add(s); }
-    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3, x, y - h, wide / 2 + 1.1, 0]);
+    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push({ one, f, two: at.length > 1, low: y - h, half: wide / 2 + 1.1, up: 0, a: 0, v: 0, b: 0, w: 0, t: q(i * 7) * 6 });
   }
-  scene.add(g); let t = 0;
+  scene.add(g);
   const slide = (at) => { for (const o of g.children) o.position.x = o.userData.x + (o.userData.x - at) * AHEAD * 0.6; };
-  return { group: g, slide, update(dt, p, still) {
-    t += dt;
+  // Each is a weight on a long cord: the wind pushes it, he pulls the air along as he runs under it, and
+  // it goes on swinging after both have gone. What is on ONE cord turns about its ring as well, a moment later.
+  return { group: g, slide, hung, update(dt, p, still, air) {
     for (const H of hung) {
-      const [one, a, k, , low, half] = H, x = one.position.x, up = p && Math.abs(p.x - x) < half + Math.abs(p.vx || 0) * 0.25 && p.y + 4 > low ? 1 : 0;
-      if (!still) one.rotation.z = Math.sin(t * k + a) * 0.02;
-      if (H[6] !== up) { H[6] += Math.sign(up - H[6]) * Math.min(Math.abs(up - H[6]), dt * (up ? 3.4 : 0.8)); one.position.y = top + 6 * H[6] * H[6] * (3 - 2 * H[6]); }     // somebody pulls it up when he is as high as that
+      const { one, f } = H, x = one.position.x, d = p ? p.x - x : 99, up = p && Math.abs(d) < H.half + Math.abs(p.vx || 0) * 0.25 && p.y + 4 > H.low ? 1 : 0;
+      if (!still) {
+        const push = (air ? air(x) : 0) * 0.16 + (Math.abs(d) < 3 ? (p.vx || 0) * 0.03 * (1 - Math.abs(d) / 3) : 0), h = Math.min(dt, 0.033); H.t += dt;
+        H.v += (-H.a * 2.1 - H.v * 0.34 + push * (H.two ? 0.7 : 1)) * h; H.a += H.v * h; one.rotation.z = H.a = Math.max(-0.13, Math.min(0.13, H.a));
+        if (!H.two) { H.w += (-H.b * 17 - H.w * 0.9 - H.v * 9) * h; H.b += H.w * h; f.rotation.z = H.b = Math.max(-0.5, Math.min(0.5, H.b)); f.rotation.y = Math.sin(H.t * 0.5) * 0.35 + H.b * 0.6; } else f.rotation.z = -H.a * 0.4;
+      }
+      if (H.up !== up) { H.up += Math.sign(up - H.up) * Math.min(Math.abs(up - H.up), dt * (up ? 3.4 : 0.8)); one.position.y = top + 6 * H.up * H.up * (3 - 2 * H.up); }     // somebody pulls it up when he is as high as that
     }
   } };
 }

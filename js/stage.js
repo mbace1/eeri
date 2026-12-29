@@ -23,9 +23,9 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { BACK, CARD } from './back.js?v=106';
-import { LANES } from './distance.js?v=106';
-import { blow } from './breeze.js?v=106';
+import { BACK, CARD } from './back.js?v=107';
+import { LANES } from './distance.js?v=107';
+import { blow } from './breeze.js?v=107';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -324,7 +324,7 @@ export function paperLane(scene, name, planes, rect, world) {
 
 // A clear sheet that shows only shadow, cut to the painting's own outline
 function catcher(map, w, h) {
-  const m = new THREE.ShadowMaterial({ color: 0x1b1626, opacity: 0.42, transparent: true, depthWrite: false });
+  const m = new THREE.ShadowMaterial({ color: 0x1b1626, opacity: 0.5, transparent: true, depthWrite: false });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uCut = { value: map };
     blow(sh);
