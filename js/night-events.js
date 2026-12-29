@@ -1,11 +1,11 @@
 // EERI: a night out, off the night sheet (art PR #39): lanterns that sing, a clock that lifts him, a moon
 // to ride and a kiosk with buns. The data is js/night-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox, cutMat } from './craft.js?v=115';
-import { buildLamp } from './light.js?v=115';
-import { piece } from './farm-cast.js?v=115';
-import { GROUND } from './parts.js?v=115';
-import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=115';
+import { craftMat, craftBox, cutMat } from './craft.js?v=116';
+import { buildLamp } from './light.js?v=116';
+import { piece } from './farm-cast.js?v=116';
+import { GROUND } from './parts.js?v=116';
+import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=116';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece('nightout', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

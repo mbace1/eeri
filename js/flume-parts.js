@@ -1,6 +1,6 @@
 // EERI: THE LOG RIDE. Data only: node imports this to prove the rooms (see js/world2-parts.js for what an
 // `event` may carry). What stands in the set is js/flume-events.js, and it drives as the car does.
-import { GROUND, H } from './parts.js?v=115';
+import { GROUND, H } from './parts.js?v=116';
 
 // A HOLLOW LOG IN A WOODEN CHANNEL FULL OF WATER. He walks into it at `x`: up the chain, `high` above the
 // ground, along the top with a dip in it, and down, and the splash is at the bottom. He gets out at `end`.

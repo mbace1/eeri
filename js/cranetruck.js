@@ -4,15 +4,16 @@
 // for one, brings it over his head and lays it down. Then he drives out on to it, over
 // nothing, and lays the next.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=115';
-import { craftMat, craftBox } from './craft.js?v=115';
-import { Truck } from './picker.js?v=115';
-import { Fluff, bit } from './farm-events.js?v=115';
-import { BRIDGE } from './site-parts.js?v=115';
-import { GROUND } from './parts.js?v=115';
+import { arrowCard } from './gizmos.js?v=116';
+import { craftMat, craftBox } from './craft.js?v=116';
+import { Truck } from './picker.js?v=116';
+import { Fluff, bit } from './farm-events.js?v=116';
+import { BRIDGE } from './site-parts.js?v=116';
+import { GROUND } from './parts.js?v=116';
+import { PIECE, Feel, under } from './spans.js?v=116';
 
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, between = (t, a, b) => ease((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
-export const THICK = 0.56;
+export const THICK = 0.56, TILT = 0.24;
 
 /** a girder, its middle at the top of it: two flanges, a lattice, rivets, and yellow where you walk */
 export function girder(long = BRIDGE.long) {
@@ -31,6 +32,11 @@ export class CraneTruck extends Truck {
     this.load = Array.from({ length: BRIDGE.n }, (_, k) => { const g = girder(); this.suit.deck.add(g); g.position.set(-0.55, (k + 1) * (THICK + 0.03), 0); return g; });
   }
   doze() {}
+  /** what it carries here: girders, or one of js/spans.js */
+  dress(how) {
+    if (this.how === how) return; this.how = how; const make = PIECE[how]; if (!make) return; for (const g of this.load) this.suit.deck.remove(g);
+    this.load = this.load.map((o, k) => { const g = make(BRIDGE.n - 1 - k); this.suit.deck.add(g); g.position.copy(o.position); return g; });
+  }
   /** how far down the hook hangs, for its girder's top to be at `y` */
   hang(y) { return this.suit.high + this.y - y - 0.62; }
   update(dt, controls) {
@@ -47,11 +53,12 @@ export class CraneTruck extends Truck {
 
 export class Bridge {
   constructor(scene, level, def) {
-    this.def = def; this.level = level; this.done = 0; this.t = 0; this.job = null; this.bridge = true; const g = this.group = new THREE.Group(); g.name = 'bridge'; scene.add(g);
+    this.def = def; this.level = level; this.done = 0; this.t = 0; this.job = null; this.bridge = true; this.loose = -1; this.laid = []; const g = this.group = new THREE.Group(); g.name = 'bridge'; scene.add(g);
     // two piers in the ravine: that is where the ends go
+    this.sea = under(g, def); this.feel = new Feel(scene, this);
     const stone = craftMat('#c3cbce', 'card'), cap = craftMat('#e4e8e9', 'card'), pad = craftMat('#2f5b78', 'card');
     const box = (w, h, d, m, x, y, z = 0) => { const o = craftBox(w, h, d, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-    for (let k = 1; k < BRIDGE.n; k++) { const x = def.c0 + k * BRIDGE.long, top = GROUND - THICK; box(0.9, top - 0.3, 1.2, stone, x, (top - 0.3) / 2); box(1.3, 0.3, 1.5, cap, x, top - 0.21); box(1.0, 0.07, 1.3, pad, x, top - 0.03); }
+    if (!this.sea) for (let k = 1; k < BRIDGE.n; k++) { const x = def.c0 + k * BRIDGE.long, top = GROUND - THICK; box(0.9, top - 0.3, 1.2, stone, x, (top - 0.3) / 2); box(1.3, 0.3, 1.5, cap, x, top - 0.21); box(1.0, 0.07, 1.3, pad, x, top - 0.03); }
     // where the next one goes: its outline in dashes, and an arrow
     const gh = this.ghost = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: '#fff6da' }), L = BRIDGE.long; g.add(gh);
     for (let k = 0; k < 8; k++) for (const y of [0, -THICK]) { const o = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.28, 4, 8), m); o.rotation.z = Math.PI / 2; o.position.set(-L / 2 + (k + 0.5) * L / 8, y, 0.7); gh.add(o); }
@@ -60,19 +67,20 @@ export class Bridge {
     const ar = this.arrow = arrowCard(1.0, '#ff8a1c', '#7a3a0c'); ar.rotation.z = Math.PI; gh.add(ar);
     this.dust = new Fluff(scene, bit(new THREE.CircleGeometry(0.1, 8), ['#dfe4e5', '#c3cbce', '#f4efe2']), 40);
   }
-  get cleared() { return this.done === BRIDGE.n; }
+  get cleared() { return this.done === BRIDGE.n && this.loose < 0; }
   mid(k = this.done) { return this.def.c0 + (k + 0.5) * BRIDGE.long; }
-  get at() { return { x: this.mid(), y: GROUND + 1.9 }; }
+  get at() { return { x: this.mid(this.loose < 0 ? this.done : this.loose), y: GROUND + 1.9 }; }
   /** built, and he is still out on it */
   over(x) { return this.cleared && x < this.def.c1 + 4; }
 
   update(dt, w) {
-    if (w.x < this.def.c0 - 34 || w.x > this.def.c1 + 30) return; this.t += dt; this.dust.update(dt); const exc = w.exc?.kind === 'cranetruck' ? w.exc : null, edge = this.def.c0 + this.done * BRIDGE.long;
+    const exc = w.exc?.kind === 'cranetruck' ? w.exc : null; exc?.dress(this.def.how);
+    if (w.x < this.def.c0 - 34 || w.x > this.def.c1 + 30) return; this.t += dt; this.dust.update(dt); this.feel.update(dt, w); const edge = this.def.c0 + (this.loose < 0 ? this.done : this.loose) * BRIDGE.long;
     if (exc) {
-      exc.near = !this.cleared && !this.job && w.riding && exc.x + exc.hw > edge - 1.5 ? 'seat' : null; if (exc.near && exc.press) { this.job = { t: 0, x: exc.x, k: this.done }; w.audio._blip(120, 0.5, 'sawtooth', 0.05, 1.5); }
-      if (this.job) this.lay(dt, w, exc); exc.busy = !!this.job;
+      exc.near = !this.cleared && !this.job && w.riding && exc.x + exc.hw > edge - 1.5 ? 'seat' : null; if (exc.near && exc.press) { this.job = { t: 0, x: exc.x, k: this.loose < 0 ? this.done : this.loose, bang: this.loose >= 0 }; w.audio._blip(120, 0.5, 'sawtooth', 0.05, 1.5); }
+      if (this.job) this.job.bang ? this.bang(dt, w, exc) : this.lay(dt, w, exc); exc.busy = !!this.job;
     }
-    const gh = this.ghost; gh.visible = !this.cleared && !(this.job && this.job.t > 2.6); if (gh.visible) { gh.position.set(this.mid(), GROUND, 0); this.arrow.position.set(0, 1.1 + (w.reduced ? 0 : Math.abs(Math.sin(this.t * 3.4)) * 0.3), 0.6); this.arrow.visible = !this.job; }
+    const gh = this.ghost; gh.visible = !this.cleared && !(this.job && this.job.t > 2.6) && !(this.loose >= 0 && this.job); if (gh.visible) { const up = this.loose >= 0; gh.children.forEach((o) => { if (o !== this.arrow) o.visible = !up; }); gh.position.set(this.mid(up ? this.loose : this.done), GROUND, 0); this.arrow.position.set(up ? BRIDGE.long / 2 - 0.6 : 0, (up ? 2.3 : 1.1) + (w.reduced ? 0 : Math.abs(Math.sin(this.t * 3.4)) * 0.3), 0.6); this.arrow.visible = !this.job; }
   }
 
   // round for it; down, and on; round the other way, over his head and out; down
@@ -84,13 +92,27 @@ export class Bridge {
     else { exc.yaw = Math.PI * (1 - between(t, 1.4, 2.3)); exc.reach = mix(A.back, far, between(t, 1.6, 2.5)); exc.drop = t < 3.2 ? mix(high, end, between(t, 2.45, 2.95)) : mix(end, 0.9, between(t, 3.2, 3.6)); }
     if (hit(1.05)) { A.sling.add(g); g.position.set(0, -0.62, 0); w.audio.clank(); A.legs.visible = true; } if (hit(1.45)) w.audio._blip(150, 0.7, 'sawtooth', 0.04, 0.8);
     if (hit(2.95)) {
-      this.group.add(g); g.position.set(this.mid(j.k), GROUND, 0); g.rotation.set(0, 0, 0); A.legs.visible = false; const c = this.def.c0 + j.k * BRIDGE.long; this.level.fillRow(c, c + BRIDGE.long - 1, GROUND - 1, 'G');
-      this.done++; exc.track = [exc.track[0], c + BRIDGE.long - exc.hw - 0.2];            // it comes when it is called, on to its own bridge too
-      w.audio.thunk(); w.audio.clank(); w.shake(0.9); for (const x of [c, c + BRIDGE.long]) this.dust.puff(x, GROUND, 9, 1.1); w.magic.nudge(this.mid(j.k), 6, 1);
-      if (this.cleared) { w.audio.friend(); w.paper((this.def.c0 + this.def.c1) / 2, GROUND + 3, 70, 1.2); }
+      this.group.add(g); g.position.set(this.mid(j.k), GROUND, 0); g.rotation.set(0, 0, 0); A.legs.visible = false; const c = this.def.c0 + j.k * BRIDGE.long; this.laid[j.k] = g; this.done++;
+      if (this.def.how === 'crooked') { this.loose = j.k; this.lean(j.k, TILT); } else this.settle(exc, j.k);
+      if (this.sea) w.audio.splat(); w.audio.thunk(); w.audio.clank(); w.shake(0.9); for (const x of [c, c + BRIDGE.long]) this.dust.puff(x, GROUND, 9, 1.1); w.magic.nudge(this.mid(j.k), 6, 1);
+      if (this.cleared) this.hooray(w);
     }
     if (t > 3.3) this.job = null;
   }
-  debug() { return { type: 'Bridge', done: this.done, busy: !!this.job, c0: this.def.c0, c1: this.def.c1 }; }
+  /** it lies there, and will carry him */
+  settle(exc, k) { const c = this.def.c0 + k * BRIDGE.long; this.level.fillRow(c, c + BRIDGE.long - 1, GROUND - 1, 'G'); exc.track = [exc.track[0], c + BRIDGE.long - exc.hw - 0.2]; }      // it comes when it is called, on to its own bridge too
+  /** one end down, the other up in the air */
+  lean(k, a) { const g = this.laid[k], c = this.def.c0 + k * BRIDGE.long, h = BRIDGE.long / 2; g.rotation.z = a; g.position.set(c + h * Math.cos(a), GROUND + h * Math.sin(a), 0); }
+  // THE CROOKED ONE: the hook goes out to the end that sticks up, and down it comes. Bang
+  bang(dt, w, exc) {
+    const j = this.job, was = j.t; j.t += dt; const t = j.t, hit = (at) => was < at && t >= at, A = exc.suit, far = this.def.c0 + (j.k + 1) * BRIDGE.long - 0.7 - (exc.x + A.mast), end = exc.hang(GROUND);
+    exc.yaw = 0; exc.reach = mix(2.5, far, between(t, 0, 0.6)); const top = end - Math.sin(TILT) * BRIDGE.long - 0.5, fall = t < 0.95 ? 0 : Math.min(1, ((t - 0.95) / 0.2) ** 2);
+    exc.drop = t < 0.6 ? 0.9 : t < 0.95 ? mix(0.9, Math.max(0.3, top - 0.7), between(t, 0.6, 0.95)) : t < 1.5 ? mix(Math.max(0.3, top - 0.7), end, fall) : mix(end, 0.9, between(t, 1.5, 2));
+    const a = t < 1.02 ? TILT : t < 1.15 ? TILT * (1 - (t - 1.02) / 0.13) : w.reduced ? 0 : Math.exp(-(t - 1.15) * 9) * 0.05 * Math.abs(Math.sin((t - 1.15) * 26)); this.lean(j.k, a);
+    if (hit(1.15)) { const c = this.def.c0 + j.k * BRIDGE.long; this.loose = -1; this.settle(exc, j.k); w.audio.stomp(); w.audio.clank(); w.audio.gong?.(); w.shake(1.4); this.dust.puff(c + BRIDGE.long, GROUND, 14, 1.5); w.magic.nudge(c + BRIDGE.long, 6, 1.4); if (this.cleared) this.hooray(w); }
+    if (t > 2) { this.job = null; this.lean(j.k, 0); }
+  }
+  hooray(w) { w.audio.friend(); w.paper((this.def.c0 + this.def.c1) / 2, GROUND + 3, 70, 1.2); }
+  debug() { return { type: 'Bridge', done: this.done, busy: !!this.job, c0: this.def.c0, c1: this.def.c1, how: this.def.how, loose: this.loose, rung: this.feel.rung, hops: this.feel.hops }; }
 }
 export const SPANS = { Bridge };

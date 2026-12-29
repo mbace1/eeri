@@ -11,9 +11,9 @@
 // Pictures: art-src/tools/build-clockwork.py. Every number named `px` is in the pixels of
 // the picture it was painted in, so a gear sits where the painter put it.
 import * as THREE from 'three';
-import { cutMat, craftBox, craftMat } from './craft.js?v=115';
-import { pieceGeo, wideOf, rectOf } from './farm-cast.js?v=115';
-import { stepBack } from './quiet.js?v=115';
+import { cutMat, craftBox, craftMat } from './craft.js?v=116';
+import { pieceGeo, wideOf, rectOf } from './farm-cast.js?v=116';
+import { stepBack } from './quiet.js?v=116';
 
 const { sin, cos, PI, min, max, abs, sign, floor, ceil, sqrt } = Math, Z = -1.72, G = 4, SEEN = 25;
 const ease = (v, to, k) => v + (to - v) * min(1, k), clamp = (v, a = 0, b = 1) => max(a, min(b, v)), smooth = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };

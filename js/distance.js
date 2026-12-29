@@ -14,8 +14,8 @@
 //   sky 0.16 · high cloud 0.21 · ridge 0.25 · skyline 0.3 · low cloud 0.38 · row 0.42
 //   far 0.52 · hedge 0.66 · mid 0.84 · tufts 0.89 · near 0.94 · him 1 · the lens's own 1.3
 import * as THREE from 'three';
-import { mix } from './palette.js?v=115';
-import { reach, softMap } from './breeze.js?v=115';
+import { mix } from './palette.js?v=116';
+import { reach, softMap } from './breeze.js?v=116';
 
 /** The share of the lens's travel each sheet goes along with. */
 export const FOLLOW = { sky: 0.6, high: 0.5, ridge: 0.45, skyline: 0.41, low: 0.3, row: 0.28, far: 0.25, hedge: 0.13, tufts: 0 };

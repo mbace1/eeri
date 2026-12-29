@@ -2,13 +2,13 @@
 // bucket on a rope, a treehouse, a rope bridge, a lookout, and a maple seed to come down on.
 // The data is js/treetop-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=115';
-import { buildLamp } from './light.js?v=115';
-import { piece } from './farm-cast.js?v=115';
-import { Fluff, bit } from './farm-events.js?v=115';
-import { GROUND } from './parts.js?v=115';
-import { PAL } from './palette.js?v=115';
-import { SHROOM, shrooms, PAIL, HOUSE, houseDeck, TOWER, towerDeck, SEED, seedLeaves, sag } from './treetop-parts.js?v=115';
+import { craftMat, craftBox } from './craft.js?v=116';
+import { buildLamp } from './light.js?v=116';
+import { piece } from './farm-cast.js?v=116';
+import { Fluff, bit } from './farm-events.js?v=116';
+import { GROUND } from './parts.js?v=116';
+import { PAL } from './palette.js?v=116';
+import { SHROOM, shrooms, PAIL, HOUSE, houseDeck, TOWER, towerDeck, SEED, seedLeaves, sag } from './treetop-parts.js?v=116';
 
 const { sin, cos, PI, max, min, abs, floor, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean), soft = (u) => u * u * (3 - 2 * u);
 const put = (g, sheet, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece(sheet, n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

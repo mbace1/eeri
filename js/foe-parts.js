@@ -6,7 +6,7 @@
 //   snapper  WHEN: it opens and it shuts. Shut, its lid is a floor, and a good way up
 //   puffer   LEAN: a cloud that blows him back. It cannot hurt him, and its top is a bouncy bed
 //   thrower  WHERE: somebody pops up behind and throws, and a paper ring shows where it will land
-import { GROUND, H, TELL } from './parts.js?v=115';
+import { GROUND, H, TELL } from './parts.js?v=116';
 
 const flat = (what, c0, c1, solidAt, note) => { for (let c = Math.floor(c0); c <= c1; c++) if (!solidAt(c, GROUND - 1) || solidAt(c, GROUND)) return note(`${what} needs flat ground, and x=${c} is not`); };
 const air = (what, c0, c1, cy0, cy1, solidAt, note) => { for (let c = Math.floor(c0); c <= c1; c++) for (let cy = Math.floor(cy0); cy <= cy1; cy++) if (solidAt(c, cy)) return note(`${what} runs into something at (${c}, ${cy})`); };

@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=115';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=115';
-import { hill, boltHill } from './land-parts.js?v=115';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=115';
-import { blast } from './blast-parts.js?v=115';
-import { rest, again } from './rest-parts.js?v=115';
-import { cart } from './cart-parts.js?v=115';
-import { zip, boltZip } from './zip-parts.js?v=115';
-import { road, bridge, house } from './site-parts.js?v=115';
+import { marble } from './marble-parts.js?v=116';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=116';
+import { hill, boltHill } from './land-parts.js?v=116';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=116';
+import { blast } from './blast-parts.js?v=116';
+import { rest, again } from './rest-parts.js?v=116';
+import { cart } from './cart-parts.js?v=116';
+import { zip, boltZip } from './zip-parts.js?v=116';
+import { road, bridge, house } from './site-parts.js?v=116';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -52,7 +52,7 @@ export const WORLD6_ROOMS = [
       blast(220.5, 226), golden(10, [235]), crates(241, 5), boltRun(5, 217, 219), boltRun(5, 243, 247), boltRun(6, 243, 248), snapper(246.6),
 
       // ── 5 · THE RAVINE ── the crane truck lays the way over it
-      checkpoint(250), machine('cranetruck', 257, [252.5, 267]), bridge(269), boltRun(5, 260, 266), boltRun(5, 270, 282), hopper(287, 291), boltRun(5, 286, 292),
+      checkpoint(250), machine('cranetruck', 257, [252.5, 267]), bridge(269, 'crooked'), boltRun(5, 260, 266), boltRun(5, 270, 282), hopper(287, 291), boltRun(5, 286, 292),
 
       // ── A BREATH ──
       ...again(293, 'forklift', 0),
@@ -86,14 +86,14 @@ export const WORLD6_ROOMS = [
       // ── 2 · THE RAVINE ── three girders, and he is over
       checkpoint(62.5),
       machine('cranetruck', 68, [63.5, 78]),
-      bridge(80), boltRun(5, 71, 77), boltRun(5, 81, 93), boltRun(5, 97, 100), thrower(99.5, 96, 102),
+      bridge(80, 'spring'), boltRun(5, 71, 77), ...[[81, 8], [82, 8], [86, 9], [87, 9], [91, 8], [92, 8]].map(([c, top]) => boltCol(c, 5, top)), boltRun(5, 97, 100), thrower(99.5, 96, 102),
 
       // ── A BREATH ──
       ...rest(103, 'forklift', 0),
 
       // ── 3 · THE TALL FRAME ── a lift, a walk in the air, and a bounce
       hoist(142, 143, GROUND, 10, 4), ledge(144, 149, 10), boltRun(12, 144, 149), loose(151, 154, 10), ledge(156, 159, 10), boltRun(12, 156, 159), 
-      robot(146, 156, 'roller'), boltRun(5, 145, 155), dominoes(162, 6), boltRun(5, 157, 171), boltRun(6, 81, 93), boltRun(5, 46, 51), golden(10, [172]), tarp(171, 173, 4),
+      robot(146, 156, 'roller'), boltRun(5, 145, 155), dominoes(162, 6), boltRun(5, 157, 171), boltRun(5, 46, 51), golden(10, [172]), tarp(171, 173, 4),
 
       // ═══ THE SECOND HALF ═══
       checkpoint(177), turn(181), snapper(184.5), boltCol(184, 7, 10),

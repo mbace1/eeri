@@ -1,6 +1,6 @@
 // EERI: WHAT THE CONSTRUCTION YARD IS MADE OF. Data only: node imports this to prove the
 // rooms. What it looks like, and what it does, is js/mixer.js.
-import { H, GROUND } from './parts.js?v=115';
+import { H, GROUND } from './parts.js?v=116';
 
 const flat = (what, c0, c1, solidAt, note) => { for (let c = c0; c <= c1; c++) if (!solidAt(c, GROUND - 1) || solidAt(c, GROUND)) return note(`${what} wants flat ground under it, and x=${c} is not`); };
 
@@ -28,7 +28,9 @@ export const road = (silo, c0, c1) => ({
 // truck has the girders on its own back: a press lays one, it drives out on to it, and a
 // press lays the next.
 export const BRIDGE = { n: 3, long: 5 };
-export const bridge = (c0) => {
+// `how`: what it lays, and what it is like to be on it (js/spans.js). No kind twice in the game:
+// flat (a girder), float (rafts), logs, keys (a piano), crooked (it wants a bang), spring.
+export const bridge = (c0, how = 'flat') => {
   const c1 = c0 + BRIDGE.n * BRIDGE.long - 1;
   return {
     kind: 'bridge', c0, c1,
@@ -36,8 +38,9 @@ export const bridge = (c0) => {
     pit: { c0, c1, backX: c0 - 2 }, blocksMachine: true,
     obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'bridge' },
     event: {
-      type: 'Bridge', c0, c1, asks: [c0, c0 + BRIDGE.long, c0 + BRIDGE.long * 2], busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 3 },
+      type: 'Bridge', c0, c1, how, asks: [c0, c0 + BRIDGE.long, c0 + BRIDGE.long * 2], busy: { x: (c0 + c1) / 2, r: (c1 - c0) / 2 + 3 },
       finished: (g) => { for (let c = c0; c <= c1; c++) g[H - GROUND][c] = 'G'; },
+      reaches: how === 'spring' ? (cy, c) => c >= c0 && c <= c1 && cy >= GROUND && cy <= GROUND + 5 : undefined,
       check: (r, solidAt, note) => { flat('the crane truck', c0 - 8, c0 - 1, solidAt, note); flat('the far side of the ravine', c1 + 1, c1 + 8, solidAt, note); },
     },
   };

@@ -18,27 +18,27 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { marble } from './marble-parts.js?v=115';
-import { hill, boltHill, indoors } from './land-parts.js?v=115';
-import { cart } from './cart-parts.js?v=115';
-import { bridge as road } from './site-parts.js?v=115';
-import { flume, boltFlume } from './flume-parts.js?v=115';
-import { fireworks, boltWork } from './firework-parts.js?v=115';
-import { zip, boltZip } from './zip-parts.js?v=115';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=115';
-import { rest, again } from './rest-parts.js?v=115';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=115';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=115';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=115';
+import { marble } from './marble-parts.js?v=116';
+import { hill, boltHill, indoors } from './land-parts.js?v=116';
+import { cart } from './cart-parts.js?v=116';
+import { bridge as road } from './site-parts.js?v=116';
+import { flume, boltFlume } from './flume-parts.js?v=116';
+import { fireworks, boltWork } from './firework-parts.js?v=116';
+import { zip, boltZip } from './zip-parts.js?v=116';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=116';
+import { rest, again } from './rest-parts.js?v=116';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=116';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=116';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=116';
 import {
   ground, turn, tower, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, dominoes, ladder, loose, GROUND,
-} from './parts.js?v=115';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=115';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=115';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=115';
+} from './parts.js?v=116';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=116';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=116';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=116';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -354,7 +354,7 @@ export const WORLD34_ROOMS = [
       ...again(296, 'beaver', 3),
 
       // 10 · THE CRANE TRUCK ── the road has gone, and it lays another
-      checkpoint(322), machine('cranetruck', 329, [325, 339]), road(341), boltRun(5, 342, 354), boltRun(6, 345, 349),
+      checkpoint(322), machine('cranetruck', 329, [325, 339]), road(341, 'logs'), boltRun(5, 342, 354), boltRun(6, 345, 349),
 
       // 11 · THE TOP OF THE WOOD ── the big tree on the board, along the top, and home by the wire
       catapult(361, 369.5, 12, 5.4), boltsAt(9, [362]), boltsAt(12, [364]), ledge(367, 376, 11), boltRun(13, 367, 375), golden(14, [374]),
@@ -652,7 +652,7 @@ export const WORLD34_ROOMS = [
       tarp(212, 214, GROUND - 1), boltCol(213, 6, 8), girderBeam(216, 224, 7), robot(218, 222, 'skitter', 8), boltRun(9, 217, 223), hopper(218, 222), boltRun(5, 216, 224), boltRun(6, 217, 224),
 
       // 7 · THE CRANE TRUCK ── there is a hole in the road, and it lays another
-      checkpoint(228), machine('cranetruck', 234, [230, 245]), road(247), boltRun(5, 248, 260), boltRun(6, 251, 255), hopper(264, 268),
+      checkpoint(228), machine('cranetruck', 234, [230, 245]), road(247, 'keys'), boltRun(5, 248, 260), boltRun(6, 251, 255), hopper(264, 268),
 
       // ── A BREATH ──
       ...again(270, 'mole', 1),

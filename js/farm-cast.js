@@ -1,9 +1,9 @@
 // EERI: THE FARM'S PUPPETS. Felt animals cut from the approved sheets, joined with
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
-import { airy, bend } from './breeze.js?v=115';
+import { airy, bend } from './breeze.js?v=116';
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=115';
+import { cutMat, craftMat } from './craft.js?v=116';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
