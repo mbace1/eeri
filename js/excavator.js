@@ -9,8 +9,9 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=120';
-import { craftMat, craftBox, snugBox } from './craft.js?v=120';
+import { PAL, mix } from './palette.js?v=121';
+import { craftMat, craftBox, snugBox } from './craft.js?v=121';
+import { GEAR } from './work-kinds.js?v=121';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -176,6 +177,10 @@ export class Excavator {
     }
   }
 
+  // another kind of the same machine (js/work-kinds.js)
+  dress(how, w) { this.how = how; this.gear = GEAR[how]?.(this, w) || null; }
+  debug() { return this.gear?.debug() ?? null; }
+
   box() { return { x: this.x, y: this.y, hw: this.hw, h: this.h }; }
   seatWorld(v) { return this.n.seat.getWorldPosition(v); }
   stepWorld(v) { return this.n.step.getWorldPosition(v); }
@@ -220,7 +225,7 @@ export class Excavator {
 
   // controls: {drive: -1|0|1, boomUp, boomDown} — null when nobody is in the cab
   update(dt, controls) {
-    this.t += dt;
+    this.t += dt; if (!controls) this.digging = this.sawing = false;      // nobody in it, nobody digging
     const drive = controls ? controls.drive : 0;
 
     // drive: heavy ease in and out — weight is the whole act. A slung
@@ -285,7 +290,7 @@ export class Excavator {
       if (controls) {
         const dir = (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0);
         this.boomTarget = Math.max(this.kind === 'loader' || this.kind === 'pump' ? 0.08 : 0.45, Math.min(0.95, this.boomTarget + dir * 1.1 * dt));
-        this.stickTarget = -1.35 + (0.52 - this.boomTarget) * 0.9;
+        this.stickTarget = this.gear?.lift ? -0.45 : -1.35 + (0.52 - this.boomTarget) * 0.9;
       }
     }
 
@@ -300,13 +305,14 @@ export class Excavator {
   reachOut(k) {
     const A = this.arm, m = this.mark;
     if (!A || !m || this.kind === 'pump') return;
-    const gx = (m.x - this.x) * this.face, gy = m.y - this.y, lift = Math.max(1.2, 3 - gy);
+    const gx = (m.x - this.x) * this.face, gy = m.y - this.y + (this.gear?.over || 0), lift = Math.max(1.2, 3 - gy);
     const P = this.kind === 'loader'
       ? [[0, A.x + 1.2, 0.5], [0.3, gx - 1.1, 0.42], [0.55, gx - 0.1, 0.5], [0.72, gx - 0.3, gy + 0.9], [1, A.x + 1.2, 0.5]]
       : [[0, A.x + 1.9, 1.5], [0.26, gx + 0.35, gy + lift], [0.5, gx + 0.45, gy - 0.42], [0.66, gx - 0.45, gy - 0.3], [0.84, gx - 1.1, gy + lift * 0.9], [1, A.x + 1.9, 1.5]];
     let i = 1; while (i < P.length - 1 && P[i][0] < k) i++;
     const [k0, x0, y0] = P[i - 1], [k1, x1, y1] = P[i], u = Math.min(1, (k - k0) / (k1 - k0)), e = u * u * (3 - 2 * u);
-    const x = x0 + (x1 - x0) * e - A.x, y = y0 + (y1 - y0) * e - A.y;
+    let x = x0 + (x1 - x0) * e - A.x, y = y0 + (y1 - y0) * e - A.y;
+    if (this.gear?.path) { const q = this.gear.path(k, gx, gy); x = q[0] - A.x; y = q[1] - A.y; }
     const d = Math.max(Math.abs(A.a - A.b) + 0.08, Math.min(A.a + A.b - 0.03, Math.hypot(x, y)));
     const boom = Math.atan2(y, x) + Math.acos((A.a * A.a + d * d - A.b * A.b) / (2 * A.a * d));
     const stick = Math.acos((A.a * A.a + A.b * A.b - d * d) / (2 * A.a * A.b)) - Math.PI;
@@ -420,5 +426,6 @@ export class Excavator {
       p.scale.setScalar(1 + p.life * 2.2);
       p.material.opacity = 0.42 * (1 - p.life);
     }
+    this.gear?.step(dt);
   }
 }

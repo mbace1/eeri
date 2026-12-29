@@ -1,6 +1,6 @@
 // EERI: THE POPCORN MACHINE. Data only: node imports this to prove the rooms (see js/world2-parts.js for what an
 // `event` may carry). What stands in the set is js/popcorn-events.js.
-import { GROUND, H } from './parts.js?v=120';
+import { GROUND, H } from './parts.js?v=121';
 
 // A BIG RED BUTTON AT x, AND A HOLE FROM c0 TO c1. Three jumps on the button and the hole is full of
 // popcorn, up to the brim, and popcorn throws whoever jumps on it. He who falls in first need do nothing:

@@ -10,15 +10,15 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=120';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=120';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=120';
-import { grass, grassTop } from './paper.js?v=120';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=120';
+import { PAL, mix } from './palette.js?v=121';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=121';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=121';
+import { grass, grassTop } from './paper.js?v=121';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=121';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=120';
-import { ROOMS, LAB } from './rooms.js?v=120';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=120';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=121';
+import { ROOMS, LAB } from './rooms.js?v=121';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=121';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -396,7 +396,8 @@ export class Level {
     // the layers, from the grass down: a print on each, and its cut edge over the next (js/crust.js)
     const end = this.w + 20, ALL = [...STRATA].reverse().map((c, k) => ({ c, y0: 3 - k, y1: 4 - k })).concat(DEEP.map((b) => ({ c: b.c, y0: b.y0, y1: b.y1 })));
     // a plank lid and a trampoline are not earth: the print hung across the open hole, and over the springs
-    const earth = (c, cy) => this.solidCell(c, cy) && !'LT'.includes(this.map[H - 1 - cy]?.[c]);
+    // …and a heap or a wall is not either: its layers hung in the air when it had been dug away
+    const earth = (c, cy) => this.solidCell(c, cy) && !(cy < 4 ? 'LT' : 'LTBKF').includes(this.map[H - 1 - cy]?.[c]);
     const runsAt = (cy) => {
       if (cy < 0) return [[-20, end]]; const out = [];
       for (let c = 0; c < this.w; c++) { if (!earth(c, cy)) continue; let e = c; while (e + 1 < this.w && earth(e + 1, cy)) e++; out.push([c === 0 ? -20 : c + 0.36, e === this.w - 1 ? end : e + 0.64]); c = e; }

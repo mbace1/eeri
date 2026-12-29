@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=120';
-import { craftMat, craftBox, snugBox } from './craft.js?v=120';
+import { PAL, mix } from './palette.js?v=121';
+import { craftMat, craftBox, snugBox } from './craft.js?v=121';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
@@ -441,7 +441,8 @@ export class Wall {
   constructor(scene, level, rect, asset) {
     this.level = level; this.rect = rect;
     this.hits = 0;
-    this.n = asset.nodes;
+    this.n = asset.nodes; this.kind = asset.plain ? asset : null;      // js/work-kinds.js
+    if (this.kind) this.kind.at = [rect.c0, rect.cy0];
     this.group = new THREE.Group();
     this.group.add(asset.root);
     this.group.position.set(rect.c0, rect.cy0, 0);
@@ -464,6 +465,7 @@ export class Wall {
   get cleared() { return this.hits >= 2; }
 
   show() {
+    if (this.kind) { this.kind.show(this.hits); return; }
     for (let s = 0; s < 3; s++) {
       if (this.n[`state${s}`]) this.n[`state${s}`].visible = (s === Math.min(this.hits, 2));
     }
@@ -485,6 +487,7 @@ export class Wall {
     // walked through solid brick.
     this.show();
     this.shake = 1;
+    if (this.kind) return true;                  // it does its own falling down
     let n = 0;
     for (const p of this.spray) {
       if (p.life < 1 || n >= (this.cleared ? 14 : 6)) continue;
@@ -523,7 +526,8 @@ export class Bank {
   constructor(scene, level, rect, asset) {
     this.level = level; this.rect = rect;
     this.dug = 0;
-    this.n = asset.nodes;
+    this.n = asset.nodes; this.kind = asset.plain ? asset : null;      // js/work-kinds.js
+    if (this.kind) this.kind.at = [rect.c0, rect.cy0];
     this.states = rect.rows;
     this.group = new THREE.Group();
     this.group.add(asset.root);
@@ -556,6 +560,7 @@ export class Bank {
   }
 
   show() {
+    if (this.kind) { this.kind.show(this.dug); return; }
     for (let s = 0; s < this.states; s++) {
       if (this.n[`state${s}`]) this.n[`state${s}`].visible = (s === this.dug);
     }
@@ -569,6 +574,7 @@ export class Bank {
     this.dug++;
     this.show();
     // throw dirt off the cut
+    if (this.kind) return true;                  // it does its own falling down
     let n = 0;
     for (const p of this.spray) {
       if (p.life < 1 || n >= 12) continue;   // a bucketful throws more than six
@@ -685,7 +691,7 @@ export class Sheet {
 // darker than the dry earth above them, because a trench that has just been
 // emptied is not the same colour as one that was never full.
 export class Flood {
-  constructor(scene, level, rect, passes = 3) {
+  constructor(scene, level, rect, look = null, passes = 3) {
     this.level = level; this.rect = rect;
     this.passes = passes; this.done = 0;
     this.group = new THREE.Group();
@@ -715,6 +721,7 @@ export class Flood {
         s.quadraticCurveTo(x + k * 0.5, high * 2, x + k, 0);
       }
       s.lineTo(w / 2, -2.6); s.closePath();
+      if (look) colour = look[this.sheets.length];
       const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 6), new THREE.MeshLambertMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.22 }));
       m.position.set(0, dy, z);
       this.water.add(m); this.sheets.push(m);

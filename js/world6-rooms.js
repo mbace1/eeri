@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=120';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=120';
-import { hill, boltHill } from './land-parts.js?v=120';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=120';
-import { blast } from './blast-parts.js?v=120';
-import { rest, again } from './rest-parts.js?v=120';
-import { cart } from './cart-parts.js?v=120';
-import { zip, boltZip } from './zip-parts.js?v=120';
-import { road, bridge, house } from './site-parts.js?v=120';
+import { marble } from './marble-parts.js?v=121';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=121';
+import { hill, boltHill } from './land-parts.js?v=121';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=121';
+import { blast } from './blast-parts.js?v=121';
+import { rest, again } from './rest-parts.js?v=121';
+import { cart } from './cart-parts.js?v=121';
+import { zip, boltZip } from './zip-parts.js?v=121';
+import { road, bridge, house } from './site-parts.js?v=121';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -157,7 +157,7 @@ export const WORLD6_ROOMS = [
       tarp(197, 199, GROUND - 1), boltCol(198, 6, 8), girderBeam(201, 206, 7), belt(207, 212, 7, -1), ledge(214, 219, 8), boltRun(9, 203, 212), boltRun(10, 214, 219), robot(203, 216, 'roller'), boltRun(5, 211, 216), snapper(221),
 
       // ── 5 · THE BALL ── a wall in the way, and the machine for it
-      checkpoint(224), machine('crane', 230, [225, 246]), boltRun(5, 225, 236), brickWall(238, 241, 4), boltRun(5, 242, 246), pile(249, 252),
+      checkpoint(224), machine('crane', 230, [225, 246], 'pins'), boltRun(5, 225, 236), brickWall(238, 241, 4), boltRun(5, 242, 246), pile(249, 252),
 
       // ── A BREATH ──
       ...again(255, 'paint', 1),

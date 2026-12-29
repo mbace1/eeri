@@ -1,5 +1,19 @@
 # EERI — versions
 
+## v23.6 — No digger, wrecking ball or pump twice
+
+- **The digger, the wrecking ball and the pump** came back in the second halves of the levels and did the same job again. The first of each (**1-1**, **1-3**, **2-1**) is the one he knows. Everywhere else it is the same drive and the same ▼, and another machine:
+  - **2-1, a magnet:** the way is blocked by a heap of scrap. Every go more of it hangs on the magnet, and at the end it all drops with a clatter.
+  - **4-1, a leaf blower:** a heap of autumn leaves, gone in three gusts, and what was lost in it lies there.
+  - **2-3, a rubber duck** on the chain instead of the ball. It squeaks, and the bathroom wall comes down in tiles and soap bubbles.
+  - **6-3, bowling:** ten pins stand in the way. The first swing takes some, and with the second the ball comes off the chain and rolls through the rest.
+  - **2-3, a fish tank:** the fish in the pond move into the glass tank on the back, one after another.
+  - **3-2, an ice cream maker:** it drinks a pond of milk, and an ice cream grows on the roof. The cherry is last.
+- The board in front of such a job shows that job. It used to show the picture of the first one.
+- In the forest, strips of ground no longer hang in the air when the heap under them has been dug away.
+- The digger in the second half of 4-1 works even if he left trees standing in the first half, and no machine goes on scooping when there is nothing left.
+- Tests: `test/workkinds.cjs`. Unchanged repeats left: 50 (they were 56).
+
 ## v23.5 — No cherry picker twice
 
 - **The lift truck** stood in four levels and was the same one in all of them. **1-2** keeps it. Everywhere else ▲ ▼ and ◀ ▶ still do what they did, and something else carries him:

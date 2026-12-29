@@ -6,15 +6,15 @@
 //   float  on the moon nothing falls: it lifts off   steel  beams, a plank, and a bucket that flies
 //   doors  a row of cabins, somebody in each   stairs up instead of down, and a bell at the top
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=120';
-import { Dominoes } from './events.js?v=120';
-import { piece } from './farm-cast.js?v=120';
-import { GROUND as G } from './parts.js?v=120';
+import { craftMat, craftBox } from './craft.js?v=121';
+import { Dominoes } from './events.js?v=121';
+import { piece } from './farm-cast.js?v=121';
+import { GROUND as G } from './parts.js?v=121';
 
 const { sin, cos, PI, max, min, abs, asin, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v)), UP = PI / 2;
 const Z = -0.78, PAINT = ['#ef6b57', '#f6c445', '#4aa7c9', '#7dbb62', '#f29a3f', '#8f7cc8'];
 export const M = (c, m = 'card') => craftMat(c, m), lit = (c, k = 0.3) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, emissive: c, emissiveIntensity: k });
-export const put = (o, m, x, y, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; o.add(m); return m; };
+export const put = (o, m, x = 0, y = 0, z = 0) => { m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; o.add(m); return m; };
 export const block = (o, w, h, d, x, y, z, m, r = 0) => { const q = put(o, craftBox(w, h, d, m), x, y, z); q.rotation.z = r; return q; };
 export const cyl = (o, r0, r1, h, x, y, z, m, seg = 24) => put(o, new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m), x, y, z);
 export const ball = (o, r, x, y, z, m) => put(o, new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16), m), x, y, z);
