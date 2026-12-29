@@ -8,6 +8,8 @@
 - **The band stands up** when he raises the flag.
 - **Every noise is new.** Wood, drums, a xylophone and a cowbell instead of beeps. Bolts climb the scale of the tune that is playing. Every animal is somebody in the orchestra. Boots on the boards, and a motor that is only there while he drives. No whistling.
 - **Two switches in the menu**, MUSIC and SOUNDS, and it remembers them.
+- **The level editor opens again.** The wind (22.2) had shut it: `js/air.js` is the half of it the editor may read.
+- **A lost puppy far behind** is home as soon as the others are.
 - Tests: `test/sound.cjs`. Recordings are allowed in `assets/audio` now (the owner's decision); where they come from is in its README.
 
 ## v22.4 — Twice as far

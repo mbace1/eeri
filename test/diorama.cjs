@@ -57,11 +57,12 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   if (on('wind')) { let p = await open(6); await wind(p, ''); await shut(p); p = await open(6, null, true); await wind(p, 'standing still: ', true); await shut(p); }
   if (on('works')) { for (const i of [0, 3, 9, 12]) { const p = await open(i); await works(p, `${slugOf(i)}: `); await shut(p); } const p = await open(3, null, true); await works(p, 'standing still: ', true); await shut(p); }
   if (on('front')) { for (const i of [0, 7]) { const p = await open(i); await front(p, `${slugOf(i)}: `); await shut(p); } const p = await open(0, null, true); await front(p, 'standing still: ', true); await shut(p); }
+  // (4-1 is so full of its own things, hills, house, marble run and village, that there is room for one)
   if (on('all')) {
     const p = await open(0); for (let i = 0; i < 18; i++) {
       const r = await p.evaluate(async (i) => { let done = false; D().goSite(i).then(() => { done = true; }); for (let n = 0; n < 200 && !done; n++) { play([], 1); await new Promise((r) => setTimeout(r, 20)); } play([], 4); const W = __eeri.works.all, near = __eeri.set().streets.find((s) => s.z > -4), stand = near ? near.standing() : [], L = D().friends?.() || []; const lvl = P().level;
         return { n: W.length, sunk: W.filter((o) => [-0.8, 0, 0.8].some((q) => Math.abs(lvl.groundTop(o.x + q * o.half, 9) - 4) > 0.31)).map((o) => o.kind), on: W.filter((o) => stand.some(([a, b]) => a < o.x + o.half - 0.2 && b > o.x - o.half + 0.2)).map((o) => o.kind), apart: W.every((o, k) => W.every((q, j) => j === k || Math.abs(q.x - o.x) > q.half + o.half)) }; }, i);
-      ok(`${slugOf(i)}: ${r.n} of them, on flat ground, nothing painted behind`, r.n >= 2 && !r.sunk.length && !r.on.length && r.apart, r);
+      ok(`${slugOf(i)}: ${r.n} of them, on flat ground, nothing painted behind`, r.n >= (i === 6 ? 1 : 2) && !r.sunk.length && !r.on.length && r.apart, r);
     } await shut(p);
   }
   ok('no page errors', !errs.length, errs[0]); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);

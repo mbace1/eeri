@@ -116,7 +116,7 @@ export class Flip {
       // so many steps back along his path; on a jump they jump too, a moment later
       let far = 1.05 + place * 0.92, at = this.path[0] || him; for (let k = this.path.length - 1, a = him; k >= 0 && far > 0; k--) { const b = this.path[k], d = hypot(a.x - b.x, a.y - b.y); far -= d; at = b; a = b; }
       const dx = at.x - q.x, go = clamp(dx * 9, -11, 11); if (abs(dx) > 22) { q.x = at.x; q.y = at.y; } else if (abs(dx) > 0.06) q.x += go * dt; speed = abs(dx) > 0.12 ? min(8, abs(go)) : 0; if (abs(dx) > 0.12) q.dir = sign(dx); q.y += (at.y - q.y) * min(1, dt * 12);
-    } else if (q.state === 'home') { const h = this.home, tx = h.x - 1.9 - q.k * 0.8 + (q.k === 1 ? 3.4 : 0), dx = tx - q.x; if (abs(dx) > 0.08) { q.x += clamp(dx * 6, -7, 7) * dt; q.dir = sign(dx); speed = 5; } else q.dir = sign(h.x - q.x) || 1; q.y += (h.y - q.y) * min(1, dt * 10); if (!speed && (T_(q.t + q.k * 0.7) < 0.1)) p.squash(1.6); }
+    } else if (q.state === 'home') { const h = this.home, tx = h.x - 1.9 - q.k * 0.8 + (q.k === 1 ? 3.4 : 0), dx = clamp(tx - q.x, -14, 14); q.x = tx - dx; if (abs(dx) > 0.08) { q.x += clamp(dx * 6, -7, 7) * dt; q.dir = sign(dx); speed = 5; } else q.dir = sign(h.x - q.x) || 1; q.y += (h.y - q.y) * min(1, dt * 10); if (!speed && (T_(q.t + q.k * 0.7) < 0.1)) p.squash(1.6); }
     p.g.position.set(q.x, q.y + (speed && !still ? abs(sin(this.t * 13 + q.k)) * 0.1 : 0), -0.42 - q.k * 0.05); p.g.scale.x = q.dir; p.update(dt, { walk: speed ? 2.2 : 0, still });
   }
 

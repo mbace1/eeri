@@ -221,5 +221,15 @@ console.log('\nthe FX modules stay node-testable');
   }
 }
 
+// The top page has no import map: one `from 'three'` anywhere it can reach, and there is no editor at all.
+// It has happened twice (v15.55, and v22.2 with the wind), and the game itself never notices.
+{
+  const seen = new Set(), bad = [], walk = (f) => {
+    if (seen.has(f)) return; seen.add(f); const src = read(f); if (/^\s*(import|export)\b[^;]*from\s*'three/m.test(src)) bad.push(f);
+    for (const [, q] of src.matchAll(/^\s*(?:import|export)\b[^;]*?from\s*'(\.[^'?]+)/gm)) walk(path.join(path.dirname(f), q));
+  };
+  walk('js/rooms.js'); ok(`nothing the editor's page reads imports three (${seen.size} files)`, seen.size > 5 && !bad.length, bad.join(', '));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
