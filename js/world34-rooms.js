@@ -177,7 +177,7 @@ export const WORLD34_ROOMS = [
       boltArc(5, 40, 44, 2),
       golden(7, [42]),
       checkpoint(46),
-      thrower(49, 46, 52),
+      roller(47, 51),
       boltRun(6, 47, 51), boltRun(5, 45, 46),
 
       // 3 · UP THROUGH THE TREES ── he stands in the basket, and it goes up
@@ -205,7 +205,7 @@ export const WORLD34_ROOMS = [
       golden(13, [144]),
       ledge(150, 156, 10), boltRun(12, 150, 155), squirrel(152.6, 154.8, 11),
       hill(...DOWN), zip(156, 11, 179.5, GROUND), boltZip(156, 11, 179.5, GROUND, 164, 176, 6),
-      hopper(169, 174),
+      thrower(171.5, 168.4, 174.6),
       flagAt(184),
 
       shot(10, 24, { z: 40, y: 3.5 }),

@@ -93,9 +93,11 @@ export class Snapper {
 
   update(dt, w) {
     this.gold.update(dt); const far = abs(w.x - this.x); if (far > 30) { this.go('nap'); this.jaw = 0; this.j.open(0); return; } this.t += dt; this.T += dt; const still = w.reduced, who = afoot(w), J = this.j, near = who.some((p) => abs(p.x - this.x) < SNAP.near && abs(p.y - this.y) < 4), up = who.find((p) => p.carrier === this.deck); let want = 0, shake = 0;
+    // a machine rolls over it, or is parked on it: flat as a pancake, and up again behind it
+    this.flat = [w.exc, ...(w.movers || []).filter((m) => m.heavy)].some((m) => m && abs(m.x - this.x) < (m.hw || 1) + 0.9 && abs((m.y ?? this.y) - this.y) < 2); if (this.flat) { if (this.st !== 'nap') this.go('nap'); this.t = 0; }
     // somebody on the lid: it thinks about it, and up he goes
     if (up && this.st !== 'full') { this.held += dt; shake = 1; if (this.held > SNAP.wait) { this.held = 0; for (const p of who) if (p.carrier === this.deck) { Object.assign(p, { vy: SNAP.up, cutJump: false, justBounced: true, grounded: false, carrier: null, falls: 0 }); p.kid?.actor?.flung(); } this.flung++; this.go('fling'); this.jaw = 0.6; w.audio.boing(); w.audio._blip(240, 0.4, 'triangle', 0.18, 2.6); w.dust?.('dust', this.x, this.y + 1, 0.5); } } else this.held = 0;
-    if (this.st === 'nap') { if (near && !up) this.go('stir'); }
+    if (this.st === 'nap') { if (near && !up && !this.flat) this.go('stir'); }
     else if (this.st === 'stir') { shake = 0.35 + this.t / SNAP.tell * 0.65; if (this.t % 0.26 < dt) w.audio._blip(150 + this.t * 60, 0.05, 'square', 0.05); if (!up && this.t > SNAP.tell) { this.go('open'); w.audio.squeak?.(1.2); } }
     else if (this.st === 'open') { want = 1; if (this.t > SNAP.open) { this.go('shut'); w.audio.thunk?.(); w.audio._noise(0.06, 0.2, 1500, 1); this.v -= 5; w.shake?.(far < 5 ? 0.2 : 0); } }
     else if (this.st === 'fling') { want = this.t < 0.35 ? 0.5 : 0; if (this.t > 1.6) this.go('nap'); }
@@ -109,7 +111,7 @@ export class Snapper {
   }
 
   pose(dt, w, shake, near) {
-    const J = this.j, h = min(dt, 0.03), nap = this.st === 'nap', full = this.st === 'full', munch = full && this.t < 1.4, still = w.reduced; this.v += ((1 - this.s) * 220 - this.v * 11) * h; this.s = clamp(this.s + this.v * h, 0.72, 1.25);
+    const J = this.j, h = min(dt, 0.03), nap = this.st === 'nap', full = this.st === 'full', munch = full && this.t < 1.4, still = w.reduced; this.v += (((this.flat ? 0.3 : 1) - this.s) * 220 - this.v * 11) * h; this.s = clamp(this.s + this.v * h, this.flat || this.s < 0.72 ? 0.28 : 0.72, 1.25);
     const breath = still ? 0 : nap ? sin(this.T * 2) * 0.022 : munch ? sin(this.T * 22) * 0.05 : 0, s = this.s + breath; J.g.scale.set(1 + (1 - s) * 0.4, s, 1); J.g.rotation.z = sin(this.T * 46) * 0.022 * shake; J.g.position.x = this.x + sin(this.T * 39) * 0.03 * shake; if (this.jaw < 0.05) { const l = shake * abs(sin(this.T * 17)) * 0.05 + (munch ? abs(sin(this.T * 11)) * 0.09 : 0); if (l) J.open(l); }
     const shut = nap || (full && this.t > 0.2 && !(this.t > 1.5 && this.t < 2)); J.face.set(shut ? 1 : (this.T * 0.3) % 1 > 0.96 ? 1 : 0, this.st === 'open' || this.st === 'stir' ? 0.9 : 0.2); J.face.look((w.x - this.x) / 2.5, clamp((w.y - this.y) / 3, -1, 1)); J.tongue.rotation.z = still ? 0 : sin(this.T * 9) * 0.1 * this.jaw;
     // it is only asleep: a bubble at its nose says so

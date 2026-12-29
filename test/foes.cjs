@@ -71,7 +71,13 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     ok(`${k}…two throws back, and up goes the white flag, for good`, r.hits.join() === '1,2' && r.st === 'done' && r.flag && r.more === 0, r);
   };
 
-  if (on('pile')) await both(3, pile); if (on('snap')) await both(2, snap); if (on('puff')) await both(1, puff); if (on('throw')) await both(3, thrown);
+  // the loader's track runs right over the suitcase
+  const run = async () => {
+    const p = await open(9, null), r = await p.evaluate(() => { const e = T('Snapper'), M = __eeri.exc, out = {}; at(e.x - 4); play([], 200, () => e.jaw > 0.9); const x = M.x; M.asleep = false; M.tamed = true; for (let i = 0; i < 40; i++) { M.x = e.x; play([], 1); } out.flat = +e.s.toFixed(2); out.jaw = e.jaw; out.bit = e.bit; for (let i = 0; i < 90; i++) { M.x = x; play([], 1); } out.again = +e.s.toFixed(2); return out; });
+    ok('a machine over the snapper: flat as a pancake, shut, and up again behind it', r.flat < 0.5 && r.jaw === 0 && r.again > 0.9, r); await shut(p);
+  };
+
+  if (on('pile')) await both(3, pile); if (on('snap')) { await both(2, snap); await run(); } if (on('puff')) await both(1, puff); if (on('throw')) await both(3, thrown);
 
   // every one of them in the game: there, awake, and none of them ends a level
   for (let i = 0; i < 18; i++) if (on('all') || on(String(i))) {
