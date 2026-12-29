@@ -240,6 +240,7 @@ NODE_PATH=$(npm root -g) node test/diorama.cjs      # the set is alive: wind, wh
 NODE_PATH=$(npm root -g) node test/mood.cjs         # what a machine is like: wakes, leans, dips, jumps, is pleased, looks after him (all|ball|still)
 NODE_PATH=$(npm root -g) node test/marble.cjs       # the marble run in every world: three buttons, the stairs, the loop, the box (play|pass|ball|still)
 NODE_PATH=$(npm root -g) node test/long.cjs         # a level of two halves: which machine listens, waking, driving and leaving both (0 1 2)
+NODE_PATH=$(npm root -g) node test/sound.cjs        # the band and the toy box: tunes, arrangements, parts that come and go, switches, no files (band|worlds|kit|menu|none)
 NODE_PATH=$(npm root -g) node test/face.cjs         # the children's faces, and what they do about each other (moods|eyes|pair|still)
 NODE_PATH=$(npm root -g) node test/flip.cjs         # the other side of the set: the turntable, left and right, the puppies, their mother (turn|pups|all|ade|leave)
 NODE_PATH=$(npm root -g) node test/raise.cjs        # the house he nails together in 1-1, and the girders in 1-2 (nails|build|ball|tip|crane|under)

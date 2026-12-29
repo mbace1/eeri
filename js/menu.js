@@ -23,8 +23,8 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=109';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=109';
+import { HAMMER } from './maker.js?v=110';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=110';
 
 const CSS = `
 #menu {
@@ -57,6 +57,9 @@ const CSS = `
   letter-spacing: 0.16em; text-align: center; margin-top: 4px;
 }
 #menu .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+#menu .grid.two { grid-template-columns: 1fr 1fr; }
+#menuSound button[aria-pressed="true"] { background: #ffb01f; }
+#menuSound button[aria-pressed="false"] { opacity: 0.75; text-decoration: line-through; }
 #menu .grid button { min-height: 48px; font-size: 15px; letter-spacing: 0.02em; }
 #menu .grid button[aria-current="true"] { background: #ffb01f; }
 #menuOwn { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
@@ -177,6 +180,7 @@ export function openMenu(api) {
       <div class="grid" id="menuExtras"></div>
       <div class="rowlbl" data-l="lang"></div>
       <div class="grid" id="menuLangs"></div>
+      <div class="grid two" id="menuSound"><button type="button" data-s="music"></button><button type="button" data-s="sound"></button></div>
       <button type="button" data-a="pad"></button>
       <button type="button" data-a="home"></button>
       <p class="ver">EERI ${VERSION}</p>
@@ -208,6 +212,7 @@ export function openMenu(api) {
     el.querySelector('[data-l="extras"]').textContent = t('extras');
     el.querySelector('[data-a="pad"]').textContent = '🎮 ' + t('padHelp');
     el.querySelector('[data-l="own"]').textContent = t('own');
+    for (const b of el.querySelectorAll('[data-s]')) { const on = api.sound?.is(b.dataset.s) ?? true; b.textContent = `${b.dataset.s === 'music' ? '♫' : '🔔'} ${t('m_' + b.dataset.s)}`; b.setAttribute('aria-pressed', String(on)); }
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
       if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3${L.done ? ` — 🐾 ${L.pups.length}/3` : ''}`); }
@@ -274,6 +279,7 @@ export function openMenu(api) {
   el.querySelector('[data-a="dress"]').addEventListener('click', (e) => { const open = !rack.childElementCount; e.currentTarget.setAttribute('aria-expanded', String(open)); if (open) hang(); else rack.innerHTML = ''; });
   el.querySelector('[data-a="pad"]').addEventListener('click', () => api.padHelp?.());
   el.querySelector('[data-a="home"]').addEventListener('click', () => api.home());
+  for (const b of el.querySelectorAll('[data-s]')) b.addEventListener('click', () => { api.sound?.flip(b.dataset.s); paint(); });
   // the backdrop is a way out too — the same rule the hub's panels follow
   el.addEventListener('pointerdown', (e) => { if (e.target === el) closeMenu(); });
 

@@ -61,7 +61,7 @@ module.exports = async ({ open, ok }) => {
       o.none = str(); go(400, () => P.x > 12); o.some = str(); o.lit = at(9); o.ahead = at(26);
       go(1500, () => P.x > 45); play([], 300); o.three = str(); o.on = L().on;
       __eeri.debug.setPos(22.5, 8.02); play([], 4); play(['right'], 110); o.x = P.x; o.y = P.y;
-      __eeri.debug.setPos(83, 4.02); play([], 5); play(['right'], 90); play([], 400); o.all = L().on; o.end = str();
+      __eeri.debug.setPos(83, 4.02); play([], 5); play(['right'], 90); play([], 1200, () => !L().on.includes('0')); o.all = L().on; o.end = str();
       await site(9); await site(10); __eeri.debug.setPos(24, 4.02); play(['right'], 60); o.under = str();
       return o;
     });

@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v22.5 — The band
+
+- **The game has music.** A tune for every world and one for the title, played by a real upright piano, plucked bass, clarinet, fiddle and brass. All the tunes are our own.
+- **The music listens.** He gets into a machine: tuba, tambourine and brass join in. A robot is near: the tune drops back and plucked strings go on tiptoe. He stands about: the tune sits down and the band plays on. Indoors, in a pipe or on the other side of the set it comes through the wall.
+- **Every level has its own arrangement** of its world's tune: somebody else plays the melody, a little slower or a little higher.
+- **The band stands up** when he raises the flag.
+- **Every noise is new.** Wood, drums, a xylophone and a cowbell instead of beeps. Bolts climb the scale of the tune that is playing. Every animal is somebody in the orchestra. Boots on the boards, and a motor that is only there while he drives. No whistling.
+- **Two switches in the menu**, MUSIC and SOUNDS, and it remembers them.
+- Tests: `test/sound.cjs`. Recordings are allowed in `assets/audio` now (the owner's decision); where they come from is in its README.
+
 ## v22.4 — Twice as far
 
 - **World 1 is twice as long.** Every level has a second half, with **a machine of its own**.

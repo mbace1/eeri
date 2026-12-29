@@ -18,24 +18,24 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { marble } from './marble-parts.js?v=109';
-import { hill, boltHill, indoors } from './land-parts.js?v=109';
-import { cart } from './cart-parts.js?v=109';
-import { zip, boltZip } from './zip-parts.js?v=109';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=109';
-import { rest } from './rest-parts.js?v=109';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=109';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=109';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=109';
+import { marble } from './marble-parts.js?v=110';
+import { hill, boltHill, indoors } from './land-parts.js?v=110';
+import { cart } from './cart-parts.js?v=110';
+import { zip, boltZip } from './zip-parts.js?v=110';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=110';
+import { rest } from './rest-parts.js?v=110';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=110';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=110';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=110';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=109';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=109';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=109';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=109';
+} from './parts.js?v=110';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=110';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=110';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=110';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at

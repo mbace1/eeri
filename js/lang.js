@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v22.4';
+export const VERSION = 'v22.5';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -51,6 +51,7 @@ export const STRINGS = {
     n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS', n12: 'THE FARM', n13: 'THE HARVEST', n14: 'THE NEW BARN', n15: 'THE YARD', n16: 'THE STEEL FRAME', n17: 'THE TOP',
     b0: 'the tower', b1: 'the pumphouse', b2: 'the lodge', b3: 'the depot', b4: 'the barn', b5: 'the house',
     woof: 'WOOF!', thanks: 'THANKS!',
+    m_music: 'MUSIC', m_sound: 'SOUNDS',
     dress: 'dress up', dressAll: 'more in the prize machine',
     mResume: 'carry on',
     mRestart: 'start this bit again',
@@ -139,6 +140,7 @@ export const STRINGS = {
     n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT', n12: 'MAATILA', n13: 'ELONKORJUU', n14: 'UUSI NAVETTA', n15: 'KONEPIHA', n16: 'TERÄSRUNKO', n17: 'HUIPPU',
     b0: 'torni', b1: 'pumppaamo', b2: 'maja', b3: 'varikko', b4: 'lato', b5: 'talo',
     woof: 'HAU!', thanks: 'KIITOS!',
+    m_music: 'MUSIIKKI', m_sound: 'ÄÄNET',
     dress: 'pukeudu', dressAll: 'lisää palkintokoneesta',
     mResume: 'jatka',
     mRestart: 'aloita tämä kohta alusta',
@@ -220,6 +222,7 @@ export const STRINGS = {
     n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり', n12: 'ぼくじょう', n13: 'むぎの しゅうかく', n14: 'あたらしい なや', n15: 'こうじの ひろば', n16: 'てつの ほねぐみ', n17: 'てっぺん',
     b0: 'とう', b1: 'ポンプごや', b2: 'やまごや', b3: 'しゃこ', b4: 'なや', b5: 'いえ',
     woof: 'ワン！', thanks: 'ありがとう',
+    m_music: 'おんがく', m_sound: 'おと',
     dress: 'きがえ', dressAll: 'もっと ガチャで',
     mResume: 'つづける',
     mRestart: 'ここからやりなおす',

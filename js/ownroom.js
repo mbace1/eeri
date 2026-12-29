@@ -13,19 +13,19 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=109';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=109';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=109';
-import { hill, boltHill, indoors } from './land-parts.js?v=109';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=109';
-import { toss } from './play-parts.js?v=109';
-import { zip, boltZip } from './zip-parts.js?v=109';
-import { bear, fox, badger } from './forest-parts.js?v=109';
-import { sheep, hens, wheat } from './farm-parts.js?v=109';
-import { dog } from './yard-parts.js?v=109';
-import { hay, swing, well } from './works-parts.js?v=109';
-import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=109';
-import { lanterns, clock, kiosk } from './night-parts.js?v=109';
+} from './parts.js?v=110';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=110';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=110';
+import { hill, boltHill, indoors } from './land-parts.js?v=110';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=110';
+import { toss } from './play-parts.js?v=110';
+import { zip, boltZip } from './zip-parts.js?v=110';
+import { bear, fox, badger } from './forest-parts.js?v=110';
+import { sheep, hens, wheat } from './farm-parts.js?v=110';
+import { dog } from './yard-parts.js?v=110';
+import { hay, swing, well } from './works-parts.js?v=110';
+import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=110';
+import { lanterns, clock, kiosk } from './night-parts.js?v=110';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';

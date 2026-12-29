@@ -185,12 +185,20 @@ console.log('\nthe pack reads the game, and never writes it');
 console.log('\nno binary assets, per the handoff');
 
 {
-  for (const dir of ['assets/fx', 'assets/audio']) {
+  for (const dir of ['assets/fx']) {
     const files = fs.readdirSync(path.join(EERI, dir));
     const binary = files.filter((f) => /\.(wav|mp3|ogg|m4a|aac|flac)$/i.test(f));
     ok(`${dir} ships no binary audio${binary.length ? ' — ' + binary.join(', ') : ''}`,
       binary.length === 0);
   }
+  // THE AUDIO DIRECTION CHANGED, on purpose, by the owner (v22.5, 2026-12-29: "Yes, music and sounds"): recordings
+  // are allowed in assets/audio, the ones the game names and no others, and there is a licence note for them.
+  const kitjs = read('js/audio-kit.js') + read('js/music.js') + read('js/audio.js'), files = fs.readdirSync(path.join(EERI, 'assets/audio')).filter((f) => f.endsWith('.mp3'));
+  const tunes = JSON.parse(kitjs.match(/TUNES = (\{.*?\})/)[1]), want = ['kit', 'clear', ...Object.keys(tunes).flatMap((n) => (n === 'title' ? ['bed', 'lead1'] : ['bed', 'lead1', 'lead2', 'lead3', 'drive', 'sneak']).map((k) => `${n}-${k}`))].map((n) => n + '.mp3').sort();
+  ok('assets/audio holds what the game plays, and nothing else', JSON.stringify(files.sort()) === JSON.stringify(want));
+  ok('…and says where the recordings are from', /CC0/.test(read('assets/audio/README.md')));
+  const kb = files.reduce((n, f) => n + fs.statSync(path.join(EERI, 'assets/audio', f)).size, 0) / 1024;
+  ok(`…in under sixteen megabytes (${Math.round(kb)} KB)`, kb < 16384);
   const afx = read('js/audio-fx.js');
   ok('the audio kit is synthesised, not sampled',
     afx.includes('createOscillator') && !/fetch\(|decodeAudioData/.test(afx));

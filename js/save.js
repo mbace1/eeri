@@ -9,8 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { GIFT, COSTUMES } from './costume-parts.js?v=109';
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=109';
+import { GIFT, COSTUMES } from './costume-parts.js?v=110';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=110';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
@@ -51,6 +51,8 @@ export const save = {
   level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), seen: !!s.lv[i] }; },
   /** golden bolts found across one world: what its building is made of */
   worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },
+  /** the two switches in the menu, on until he says otherwise */
+  pref(k, v) { if (v !== undefined) { s.off = { ...(s.off || {}), [k]: !v }; write(); } return !s.off?.[k]; },
   // ---- the prize machine (js/prize-events.js). Every bolt he picks up is money as well, on a
   // second visit too; what he has found in a level is a different number and never goes down.
   purse() { return Number.isInteger(s.purse) ? s.purse : (s.purse = Math.min(GIFT, this.total('bolts'))); },

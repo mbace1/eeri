@@ -1,24 +1,21 @@
-# `assets/audio/` — and why it is empty
+# `assets/audio/` — the band and the toy box
 
-**`CLAUDE_HANDOFF.md`: *"no binary audio assets unless the project's audio
-direction changes intentionally."*** That is a direction, not an oversight,
-and `test/dev-menu.mjs` enforces it — a `.wav`/`.mp3`/`.ogg` dropped in here
-fails the gate.
+**The audio direction changed on purpose** (owner, 2026-12-29: music and sounds may be recordings). Until v22.5 this
+folder was empty and a test kept it that way.
 
-Every sound in this game is **synthesised** (`js/audio.js` for the game,
-`js/audio-fx.js` for the FX pack): oscillators and filtered noise through
-envelopes, routed through one master gain so a mute is a real mute. Every
-other game in this repo works the same way.
+- One tune for each world and one for the title, in parts that are the same length and loop together:
+  `*-bed` (piano, bass, drums), `*-lead1`, `2`, `3` (the melody, arranged for each of the world's three levels),
+  `*-drive` (comes in while he is driving) and `*-sneak` (a robot is near). `js/music.js` mixes them.
+- `clear.mp3`: the end of a level.
+- `kit.mp3`: every sound effect in one file. `js/audio-kit.js` says where each one starts.
 
-The reason is not size, it is iteration. A procedural hit can be re-tuned
-in a slider while you are listening to it, which is exactly what the dev
-menu is for. A sampled hit has to be re-recorded.
+**The tunes are our own.** They are written as notes in `tools/band/tunes.py`, and so are the sound effects
+(`tools/band/kit.py`). A small sampler plays them with single notes from the
+**VS Chamber Orchestra: Community Edition** (Versilian Studios, recorded by Sam Gossner and Simon Dalzell),
+which is **CC0 1.0**: free for anything, no credit needed. We say thank you anyway.
 
-If the direction does change — a voice, a piece of music, something no
-oscillator will do — that is a deliberate call by the owner, and it takes:
+To change a tune: get that library, edit the notes, run `tools/band/build.sh`, bump the `?v=` token.
+Do not add recordings from anywhere else without a licence note here.
 
-1. the file here,
-2. an entry in `assets/manifest.json`,
-3. an amendment to the rule in this README and in the gate that enforces it.
-
-Changing the gate is part of changing the decision, on purpose.
+Every file starts with a click at 0.05 s. The player looks for it, to find out how far a browser's decoder has moved
+everything, and never plays it.
