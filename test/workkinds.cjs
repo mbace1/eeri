@@ -56,6 +56,12 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     await shut(p);
   }
 
+  // parked, it swings by itself: getting in halfway through one is not a blow of his
+  if (on('duck')) {
+    const p = await open(5), o = await p.evaluate(`(() => { ${FIND('crane', 'duck', 'wall')} at(X - 1); play([], 30); play([], 1500, () => K().swing === 'wind'); play([], 6); const o = { was: K().swing }; play(['action'], 3); play([], 120); o.in = __eeri.mode() === 'riding'; o.near = K().x + 8 > B.c0; o.free = [J().hits, K().kit.hits]; play(['down'], 45); play([], 60); o.his = [J().hits, K().kit.hits]; return o; })()`);
+    ok('eeri-2-3: crane, duck: the swing it was in when he got in does not hit, and his own does', o.in && o.was !== 'rest' && o.near && o.free.join() === '0,0' && o.his.join() === '1,1', o); await shut(p);
+  }
+
   // Ade is there: whoever is in the cab does it, and she comes along over the place
   if (on('two')) for (const [room, how, type, job] of KINDS.slice(3)) {
     const p = await open(room, DONE(0, 1, 2)), o = await p.evaluate(`(async () => { ${FIND(type, how, job)} at(X - 3); PADS = [pad(0), pad(1)]; play([], 5); PADS[1].buttons[0] = { pressed: true, value: 1 }; play([], 5); PADS[1].buttons[0] = { pressed: false, value: 0 }; for (let i = 0; i < 900 && !D().mateReady?.(); i++) { play([], 2); await new Promise((r) => setTimeout(r, 10)); } play([], 600, () => M() && !M().fly && M().player.grounded);

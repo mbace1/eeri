@@ -194,6 +194,7 @@ export class Crane {
   heave() {
     if (this.swing !== 'rest') return false;
     this.swing = 'wind'; this.swingT = 0; this.struckThisSwing = false;
+    this.driven = false;     // a swing it began by itself, parked, is no blow of his
     return true;
   }
 
@@ -243,7 +244,7 @@ export class Crane {
       // DOWN SWINGS; it does not lower the jib as well. It did both, and a held
       // button put the ball a tile under the ground it was swinging over.
       this.boomTarget = Math.max(0.4, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
-      if (controls.swing) this.heave();
+      if (controls.swing && this.heave()) this.driven = true;
     }
     this.animate(dt, drive);
   }

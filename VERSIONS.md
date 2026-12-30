@@ -12,6 +12,7 @@
 - The board in front of such a job shows that job. It used to show the picture of the first one.
 - In the forest, strips of ground no longer hang in the air when the heap under them has been dug away.
 - The digger in the second half of 4-1 works even if he left trees standing in the first half, and no machine goes on scooping when there is nothing left.
+- A parked crane swings a little by itself. Getting in halfway through that no longer counts as a hit on the wall.
 - Tests: `test/workkinds.cjs`. Unchanged repeats left: 50 (they were 56).
 
 ## v23.5 — No cherry picker twice

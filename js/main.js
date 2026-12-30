@@ -1497,7 +1497,7 @@ async function boot() {
       flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
       audio: () => audio.debug(), kit: audio,
       cabs: () => site.cabs.map((c) => ({ kind: c.machine.kind, x: c.machine.x, asleep: c.machine.asleep, listening: c.machine === exc })),
-      machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, kit: exc.kit || exc.gear ? exc.debug() : null, bumped: !!exc.bumped, aim: exc.aim, lamp: exc.lamp?.() ?? null, want: exc.want ?? null, on: exc.on, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
+      machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, swing: exc.swing ?? null, kit: exc.kit || exc.gear ? exc.debug() : null, bumped: !!exc.bumped, aim: exc.aim, lamp: exc.lamp?.() ?? null, want: exc.want ?? null, on: exc.on, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: BACK.on ? -v.x : v.x, y: v.y }; }, flip: () => flip,
       job: () => jobAt(),
@@ -2045,7 +2045,7 @@ async function boot() {
         const wd = site.def.wall;
         exc.keep = site.wall.cleared ? null : [(wd.c0 + wd.c1) / 2, (wd.c1 - wd.c0) / 2 + 5.1];
         if (!site.wall.cleared) {
-          if (exc.striking && !exc.struckThisSwing) {
+          if (exc.striking && exc.driven && !exc.struckThisSwing) {
             exc.ballWorld(buck);
             if (buck.x > wd.c0 - 1.2 && buck.x < wd.c1 + 2.2) {
               exc.struckThisSwing = true;
