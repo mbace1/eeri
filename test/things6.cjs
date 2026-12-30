@@ -8,7 +8,7 @@ module.exports = async ({ open, ok }) => {
     const a = await p.evaluate(() => {
       const X = () => __eeri.exc, o = {}, low = () => {
         let y = 99, right = -99; X().group.updateMatrixWorld(true);
-        X().group.traverse((q) => { if (!q.isMesh || q === X().shadow) return; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld); y = Math.min(y, b.min.y - X().y); right = Math.max(right, b.max.x - X().x); });
+        X().group.traverse((q) => { if (!q.isMesh || q === X().shadow || /^(lamp|halo)$/.test(q.name)) return; q.geometry.computeBoundingBox(); const b = q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld); y = Math.min(y, b.min.y - X().y); right = Math.max(right, b.max.x - X().x); });      // a glow (js/light.js) is no part of it
         return [+y.toFixed(2), +right.toFixed(1)];
       };
       o.asleep = 0; for (let k = 0; k < 30; k++) { play([], 22); o.asleep = Math.min(o.asleep, low()[0]); }      // …all the way round its swing
