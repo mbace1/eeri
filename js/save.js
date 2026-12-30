@@ -9,8 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { GIFT, COSTUMES } from './costume-parts.js?v=126';
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=126';
+import { GIFT, COSTUMES } from './costume-parts.js?v=127';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=127';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
@@ -38,6 +38,8 @@ export const save = {
   friend: (i, n) => add(i, 'f', n),
   pup: (i, n) => add(i, 'p', n),
   star(i) { const r = room(i); if (!r.star) { r.star = true; write(); } },
+  /** how many of a world's three stars he has: three open its hidden room */
+  stars(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).star ? 1 : 0; return n; },
   done(i) { const r = room(i); if (!r.done) { r.done = true; write(); } },
   finish() { s.ended = true; s.at = 0; write(); },
   plan(w) { s.plans = list(s.plans); if (!s.plans.includes(w)) { s.plans.push(w); write(); } },

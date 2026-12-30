@@ -1,17 +1,17 @@
 // EERI: THE STAR RUN (js/star-parts.js has the places and what it is for).
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=126';
-import { Fluff, bit } from './farm-events.js?v=126';
-import { arrowCard } from './gizmos.js?v=126';
-import { starShape } from './night-kinds.js?v=126';
-import { GROUND } from './parts.js?v=126';
-import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=126';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=127';
+import { Fluff, bit } from './farm-events.js?v=127';
+import { arrowCard } from './gizmos.js?v=127';
+import { starShape } from './night-kinds.js?v=127';
+import { GROUND } from './parts.js?v=127';
+import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=127';
 
 const { sin, cos, PI, max, min, abs } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.traverse((q) => { q.castShadow = false; q.userData.noShadow = true; }); return o; };
 const thick = (r, d, m, k = 0.5) => new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(r, k), { depth: d, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 }).translate(0, 0, -d / 2), m), flat = (o) => { o.rotation.x = PI / 2; return o; };
 
 // what he stands on: its top at 0, `h` half as wide as it is
-const LOOKS = {
+export const LOOKS = {
   planks(g, h, k) { const a = M(['#e8b45c', '#dfa24c'][k % 2], 'balsa'), red = M('#e2503f'); for (let i = 0; i < 3; i++) block(g, h * 2, 0.18, 0.4, 0, -0.09, -0.46 + i * 0.44, a); for (const s of [-1, 1]) { block(g, 0.24, 0.16, 1.3, s * (h - 0.32), -0.25, 0, red); for (const z of [-0.46, 0.42]) quiet(cyl(g, 0.06, 0.06, 0.03, s * (h - 0.32), 0.01, z, M('#7b8590'), 12)); } },
   rings(g, h, k) { const c = M(['#f0604f', '#38a6c9', '#f6b52e'][k % 3], 'felt'), w = M('#fff8ea', 'felt'); for (let i = 0; i < 8; i++) { const o = put(g, new THREE.Mesh(new THREE.TorusGeometry(h - 0.3, 0.3, 12, 8, PI / 4), i % 2 ? w : c), 0, -0.3, 0); o.rotation.set(PI / 2, 0, i * PI / 4); } cyl(g, h - 0.42, h - 0.42, 0.08, 0, -0.14, 0, M('#bfe9f2'), 28); },
   pies(g, h, k) { const crust = M('#d99a4e', 'felt'), top = M('#f0c07a', 'felt'), jam = M(['#c33b4a', '#7a4fa0', '#e88a2c'][k % 3], 'felt'); cyl(g, h, h - 0.28, 0.4, 0, -0.26, 0, M('#aab6c0'), 32); cyl(g, h - 0.08, h - 0.08, 0.12, 0, -0.08, 0, jam, 32); for (const q of [-0.5, 0, 0.5]) { block(g, 0.17, 0.07, 2 * Math.sqrt(max(0.1, (h - 0.1) ** 2 - q * q)), q, -0.02, 0, top); block(g, 2 * Math.sqrt(max(0.1, (h - 0.1) ** 2 - q * q)), 0.07, 0.17, 0, -0.03, q, top); } for (let i = 0; i < 14; i++) ball(g, 0.15, cos(i * PI / 7) * (h - 0.05), -0.1, sin(i * PI / 7) * (h - 0.05), crust); },
@@ -21,6 +21,16 @@ const LOOKS = {
 };
 // what a landing on it sounds like, and up the scale they go
 const VOICE = { planks: ['triangle', 0.14], rings: ['sine', 0.2], pies: ['triangle', 0.22], leaves: ['sine', 0.12], clouds: ['sine', 0.45], tyres: ['square', 0.08] }, UP = [0, 2, 4, 7, 9, 12];
+
+// THE PAPER DOOR to the hidden room (js/secret-parts.js), up on the last step, once the world's three stars are his
+class Door {
+  constructor(scene, x, y, gold) {
+    this.x = x; this.y = y; this.u = 0; this.open = 0; const g = this.o = group(scene, x, y, -0.55); g.visible = false; const wood = M('#8a5a3a', 'balsa');
+    block(g, 1.3, 2.2, 0.06, 0, 1.12, -0.08, lit('#fff0a8', 1)); for (const s of [-1, 1]) block(g, 0.18, 2.42, 0.3, s * 0.72, 1.2, 0, wood); block(g, 1.62, 0.2, 0.3, 0, 2.36, 0, wood); put(g, thick(0.36, 0.12, gold), 0, 2.72, 0.05);
+    const leaf = this.leaf = group(g, -0.62, 0, 0.1); block(leaf, 1.24, 2.2, 0.08, 0.62, 1.12, 0, M('#3f7fc4')); put(leaf, thick(0.3, 0.05, gold), 0.62, 1.5, 0.07); ball(leaf, 0.08, 1.08, 1.02, 0.1, gold);
+  }
+  update(dt, there, w, at) { this.u = clamp(this.u + (there ? 1 : -1) * dt * 3.5, 0, 1); const s = this.u + sin(this.u * PI) * 0.2; this.o.visible = this.u > 0.01; this.o.scale.set(s, s, s); this.o.position.y = this.y = at; const near = there && this.u >= 1; const was = this.open; this.open = clamp(this.open + (near ? 1 : -1) * dt * 1.6, 0, 1); if (!was && this.open) w.audio.found(2); this.leaf.rotation.y = -1.9 * this.open * (2 - this.open); if (this.open > 0.9 && !this.gone) for (const p of them(w)) if (abs(p.x - this.x) < 0.5 && abs(p.y - at) < 0.7) { this.gone = true; w.audio.mount(); return true; } return false; }
+}
 
 export class Starrun {
   constructor(scene, level, def) {
@@ -33,6 +43,7 @@ export class Starrun {
       const q = { k, o, string, x, y, vx: 0, vy: 0, u: 0, here: false, dip: 0, dv: 0, hold: 0, gone: 0, fall: 0, had: [], top() { return this.y; }, overlaps(px, phw) { return this.here && abs(px - this.x) < hw + phw * 0.6; } }; level.platforms.push(q); return q;
     });
     this.star = group(scene, def.star[0], def.star[1], 0); this.pale = new THREE.MeshLambertMaterial({ color: '#dfe6ee', transparent: true, opacity: 0.55 }); this.gold = lit('#ffcf3a', 0.55); this.body = put(this.star, thick(0.62, 0.16, this.gold), 0, 0, 0); this.star.visible = false;
+    const out = def.steps.at(-1)[0] > def.steps.at(-2)[0] ? 1 : -1; this.side = out * hw * 0.72; this.door = new Door(scene, def.star[0] + this.side, def.star[1] - 1.25, gold);
     this.bits = new Fluff(scene, bit(new THREE.ShapeGeometry(starShape(0.13)), ['#ffd23f', '#fff3b0', '#ff9c5a']), 44);
   }
 
@@ -54,13 +65,16 @@ export class Starrun {
     for (const q of this.list) {
       const riders = them(w).filter((p) => p.carrier === q), [x, y] = stepAt(D, q.k, still && D.move === 'spin' ? this.t * 0.8 : this.t), dx = x - q.x, base = y + q.dip;
       let show = this.state !== 'wait' && this.t > q.k * 0.12, warn = this.left < 2.5 && this.state === 'run' ? 1 : 0;
-      if (D.move === 'beat' && show) { const [is, near] = beatAt(q.k, this.t); show = is || this.t < 1.2; warn = max(warn, near); }
-      if (D.move === 'drop') { if (riders.length || q.hold) q.hold += dt; if (q.hold > m.hold && !q.gone) { q.gone = 1e-3; w.audio._blip(300, 0.2, 'triangle', 0.1, 0.5); } if (q.gone) { q.gone += dt; if (q.gone < 0.6) q.fall += dt * 9 * q.gone * 4; else show = false; if (q.gone > m.back) Object.assign(q, { gone: 0, hold: 0, fall: 0, u: 0 }); } warn = max(warn, q.hold / m.hold * 0.8); }
+      const stay = this.state === 'won';                 // he has the star: nothing falls or goes away under him now
+      if (D.move === 'beat' && show && !stay) { const [is, near] = beatAt(q.k, this.t); show = is || this.t < 1.2; warn = max(warn, near); }
+      if (D.move === 'drop') { if ((riders.length && !stay) || q.hold) q.hold += dt; if (q.hold > m.hold && !q.gone) { q.gone = 1e-3; w.audio._blip(300, 0.2, 'triangle', 0.1, 0.5); } if (q.gone) { q.gone += dt; if (q.gone < 0.6) q.fall += dt * 9 * q.gone * 4; else show = false; if (q.gone > m.back) Object.assign(q, { gone: 0, hold: 0, fall: 0, u: 0 }); } warn = max(warn, q.hold / m.hold * 0.8); }
       q.u = clamp(q.u + (show ? 1 : -1) * dt * 5.5, 0, 1); q.here = show && q.u > 0.35 && !(q.gone > 0.12);
       them(w).forEach((p, i) => { const now = riders.includes(p); if (now && !q.had[i]) { q.dv = -2.2; const [type, long] = VOICE[D.look]; w.audio._blip(262 * 2 ** (UP[q.k] / 12), long, type, type === 'square' ? 0.06 : 0.17, 1); this.best = max(this.best, q.k + 1); this.run = max(this.run, q.k + 1); } q.had[i] = now; });
       q.dv += (-130 * q.dip - 10 * q.dv) * h; q.dip = clamp(q.dip + q.dv * h, -0.25, 0.1);
       if (dx) for (const p of riders) p.x = w.level.moveX(p.box(), dx).x; q.x = x; q.y = base - q.fall; q.o.visible = q.u > 0.01; const s = q.u + sin(q.u * PI) * 0.22; q.o.scale.set(s, s, s); q.o.position.set(x + (warn > 0 && !still ? sin(T * 46 + q.k) * 0.045 * warn : 0), q.y, -0.05); q.string.visible = q.fall === 0; q.o.rotation.z = still ? 0 : sin(T * 1.3 + q.k) * 0.02;
     }
+    // the door, if there is one: it goes along with the last step
+    if (on || this.door.u) { const end = this.list.at(-1); this.door.x = end.x + this.side; this.door.o.position.x = this.door.x; if (this.door.update(dt, on && this.left > 0.4 && end.u > 0.9 && !end.gone && !!w.hidden?.(), w, end.y)) w.through?.(this.x - 2); }
     // the star
     const S = this.star, up = this.state === 'run'; S.visible = up; if (up) { const k = min(1, this.t * 1.6), end = this.list[this.list.length - 1]; S.scale.setScalar(k + sin(k * PI) * 0.2); S.position.set(end.x, D.star[1] + (still ? 0 : sin(T * 2.4) * 0.1), 0); S.rotation.y = still ? 0 : T * 1.8; for (const p of them(w)) if (abs(p.x - S.position.x) < 0.95 && abs(p.y + 0.8 - S.position.y) < 1.15) { this.take(w); break; } }
     this.cv += (((on ? -0.26 : 0) - this.cap) * 240 - this.cv * 15) * h; this.cap = clamp(this.cap + this.cv * h, -0.3, 0.08); this.top.position.y = 0.42 + this.cap; this.badge.rotation.y = still ? 0 : on ? T * 6 : sin(T * 1.4) * 0.5;
@@ -68,12 +82,12 @@ export class Starrun {
   }
 
   take(w) {
-    this.got++; this.star.visible = false; this.left = 3.2; this.state = 'won'; const [x, y] = [this.star.position.x, this.star.position.y]; this.bits.puff(x, y, 26, 2.2); w.paper?.(x, y + 0.5, 60, 1); w.magic.burst(x, y, 34, 1); w.audio.found(3); w.audio.friend?.(); w.gift?.(this.fresh ? PRESENT : 2); w.star?.(); this.fresh = false; this.body.material = this.pale;
+    this.got++; this.star.visible = false; this.state = 'won'; const [x, y] = [this.star.position.x, this.star.position.y]; this.bits.puff(x, y, 26, 2.2); w.paper?.(x, y + 0.5, 60, 1); w.magic.burst(x, y, 34, 1); w.audio.found(3); w.audio.friend?.(); w.gift?.(this.fresh ? PRESENT : 2); w.star?.(); this.left = w.hidden?.() ? 9 : 3.2; this.fresh = false; this.body.material = this.pale;
   }
 
   /** time is up: they fold away, and the button is ready for another go */
   fold(w, soft) { const won = this.state === 'won'; this.state = 'wait'; this.left = 0; this.star.visible = false; if (soft) for (const q of this.list) { q.u = 0; q.here = false; q.o.visible = false; } else { w.audio._noise(0.2, 0.08, 900, 1); if (!won) w.audio._blip(330, 0.25, 'triangle', 0.1, 0.7); } }
 
-  debug() { return { type: 'Starrun', x: this.x, how: this.def.how, state: this.state, left: +this.left.toFixed(1), got: this.got, tries: this.tries, best: this.best, fresh: this.fresh, here: this.list.map((q) => q.here), at: this.list.map((q) => [+q.x.toFixed(2), +q.y.toFixed(2)]), star: [this.star.position.x, this.star.position.y] }; }
+  debug() { return { type: 'Starrun', x: this.x, how: this.def.how, state: this.state, left: +this.left.toFixed(1), got: this.got, tries: this.tries, door: [this.door.x, this.door.y, this.door.open], best: this.best, fresh: this.fresh, here: this.list.map((q) => q.here), at: this.list.map((q) => [+q.x.toFixed(2), +q.y.toFixed(2)]), star: [this.star.position.x, this.star.position.y] }; }
 }
 export const STARS = { Starrun };

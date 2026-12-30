@@ -23,9 +23,9 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { PLAYS } from './music.js?v=126';
-import { HAMMER } from './maker.js?v=126';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=126';
+import { PLAYS } from './music.js?v=127';
+import { HAMMER } from './maker.js?v=127';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=127';
 
 const CSS = `
 #menu {
@@ -90,6 +90,7 @@ const CSS = `
 #menuLevels i { display: flex; gap: 2px; align-items: center; font: 900 13px/1 system-ui, sans-serif; }
 #menuLevels .s { color: #2b211833; } #menuLevels .s.on { color: #b36b00; }
 #menuLevels .t { color: #2b211833; margin-left: 3px; } #menuLevels .t.on { color: #1f6fb8; }
+#menuLevels .door { grid-column: 1 / -1; min-height: 44px; display: flex; gap: 10px; align-items: center; justify-content: center; } #menuLevels .door:disabled { background: #fff6e0aa; } #menuLevels .door .t { margin: 0; font-size: 18px; } #menuLevels .door small { font-size: 13px; }
 #menuLevels .p { width: 11px; height: 10px; border-radius: 3px; border: 2px solid #2b211844; box-sizing: border-box; }
 #menuLevels .p.on { background: #46b7a8; border-color: #14100c; }
 #menuLevels .d { font-size: 11px; line-height: 1; filter: grayscale(1); opacity: 0.22; } #menuLevels .d.on { filter: none; opacity: 1; }
@@ -219,6 +220,7 @@ export function openMenu(api) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
       if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ★ ${L.star ? 1 : 0}/1 — ${t('friends')} ${L.friends.length}/3${L.done ? ` — 🐾 ${L.pups.length}/3` : ''}`); }
     }
+    for (const o of api.secrets?.list || []) { const b = el.querySelector(`[data-secret="${o.w}"]`); if (b) { b.setAttribute('aria-label', `${t('secret')} — ★ ${o.stars}/3`); const n = b.querySelector('small'); if (n) n.textContent = t('secret'); } }
     for (const b of el.querySelectorAll('#menuLangs button')) {
       b.setAttribute('aria-current', String(b.dataset.code === lang()));
     }
@@ -244,6 +246,14 @@ export function openMenu(api) {
     b.setAttribute('aria-current', String(L.i === api.current()));
     b.addEventListener('click', () => { closeMenu(); api.goSite(L.i); });
     strip.appendChild(b);
+  }
+
+  // the hidden room of each world, at the foot of its card: a shut door with the stars it wants, or an open one
+  for (const o of api.secrets?.list || []) {
+    const card = levels.querySelector(`.world[data-world="${o.world}"]`); if (!card) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'door'; b.dataset.secret = o.w; b.disabled = o.stars < 3; b.classList.toggle('done', o.done);
+    b.innerHTML = `<i aria-hidden="true">${[0, 1, 2].map((k) => `<span class="t${k < o.stars ? ' on' : ''}">★</span>`).join('')}</i>${o.stars < 3 ? '' : '<small></small>'}`; b.setAttribute('aria-current', String(o.here));
+    b.addEventListener('click', () => { closeMenu(); api.secrets.open(o.w); }); card.appendChild(b);
   }
 
   for (const o of api.own?.list || []) {

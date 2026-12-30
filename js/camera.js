@@ -163,7 +163,7 @@ export class Camera {
     const wide = 0.3 * (this.halfW || 10);
     const tx = focus.x + face * this.f.lead + (m ? Math.max(-wide, Math.min(wide, (m.x - focus.x) * 0.4)) : 0);
     const rise = m ? m.y - focus.y : 0, up = Math.sign(rise) * Math.min(3, Math.max(0, Math.abs(rise) - 3) * 0.5);     // a floor away, not a jump away
-    const ty = Math.max(focus.y + yOff + up, want.floor);
+    const ty = want.aim ?? Math.max(focus.y + yOff + up, want.floor);          // (`aim`: a shot that holds still, up and down)
     this.x += (tx - this.x) * Math.min(1, 3.2 * dt);
     this.y += (ty - this.y) * Math.min(1, 2.6 * dt);
 

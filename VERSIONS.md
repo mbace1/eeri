@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v24.2 — A hidden room behind every world
+
+- **Three stars open a door.** Whoever has all three star runs of a world finds a paper door at the top of the steps. Behind it is that world's hidden room.
+- **Two great pale pictures to colour in.** He weighs next to nothing in there, and whatever he floats past gets its colour back, with a note going up the scale. The last few tiles wave to him. When a picture is whole it dances, and pays thirty bolts.
+- **Twelve pictures.** Digger and house, duck and boat, pig and tractor, mushroom and owl, rocket and moon, dumper and crane.
+- **Nothing can go wrong in there.** The flag at the end brings him back to the very spot he left.
+- **On the map** every world has its door, with the stars it still wants. Once open, he can walk in from there.
+- Tests: `test/secret.cjs`, where all twelve are coloured in by a boy who jumps for them.
+
 ## v24.1 — A star run in every level
 
 - **For whoever wants something hard.** In the second quiet place of every level lies a big blue button with a star on it. Jump on it, and six steps fold out over his head for a little while. At the end of them is the level's star.
