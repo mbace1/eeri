@@ -10,16 +10,16 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=127';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=127';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=127';
-import { grass, grassTop } from './paper.js?v=127';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=127';
+import { PAL, mix } from './palette.js?v=128';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=128';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=128';
+import { grass, grassTop } from './paper.js?v=128';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=128';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=127';
-import { ROOMS, LAB } from './rooms.js?v=127';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=127';
-import { TUBES } from './bath-kinds.js?v=127';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=128';
+import { ROOMS, LAB } from './rooms.js?v=128';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=128';
+import { TUBES } from './bath-kinds.js?v=128';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -284,7 +284,7 @@ export class Level {
     // the read of that is that no two adjacent layers are quite the same
     // tone. Alternate rows step a little toward ink; the tongues between
     // rows, which were invisible between two identical bands, now show.
-    const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? ['#8fa355', '#b98d52', '#7d9450', '#a67c46'][cy % 4] : soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
+    const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? ['#8fa355', '#b98d52', '#7d9450', '#a67c46'][cy % 4] : soft0 && cy >= STRATA.length ? mix(strata(3 - cy % 2), PAL.CLOUD, 0.16) : cy >= STRATA.length ? mix(strata(3 - cy % 2), PAL.CLOUD, this.world === 'nightshift' ? 0.1 : 0.2) : strata(cy));
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[2], PAL.INK, 0.3) }),
@@ -326,7 +326,7 @@ export class Level {
     const SECTION = ['packed', 'gritty', 'strata', 'topsoil'];
     // what stands above the ground in the wood and on the farm is felt, like the trees and
     // the hills: the layered card, one row on another, was a stack of dark green stripes
-    const section = (cy) => (soft0 && cy >= SECTION.length ? 'felt' : cy < 4 ? stuffOf(this.world, 3 - cy) : SECTION[SECTION.length - 1]);
+    const section = (cy) => (soft0 && cy >= SECTION.length ? 'felt' : stuffOf(this.world, cy < 4 ? 3 - cy : cy % 2));
     const dirtMats = new Map();
     const dirtMat = (c, mat = 'flute') => {
       const k = c + '|' + mat;
@@ -420,10 +420,11 @@ export class Level {
       if (k < ALL.length - 1) sheet(group, this.world, k, b.c, both(runs, runsAt(k < 3 ? b.y0 - 1 : -1)), () => b.y0 + 0.12, (x) => b.y0 - hang(this.world, k, x), 0.842 - k * 0.0002);
     });
 
-    // …and in the forest what stands above the road is the same layers, piled higher. (Everywhere
-    // else it is a stack of cartons, taped up.)
-    if (this.world === 'grove') for (let cy = STRATA.length; cy < H; cy++) {
-      const runs = runsAt(cy).map(([a, b]) => [Math.max(0, a), Math.min(this.w, b)]), k = cy % 2;
+    // …and what stands above the road is the same layers, piled higher.
+    // (A step or two is a box he gets up on. A cliff is earth, in every world.)
+    const tall = (c, cy) => { if (this.world === 'grove') return true; let t = cy; while (this.map[H - 2 - t]?.[c] === '#') t++; return t - STRATA.length >= 2; };
+    for (let cy = STRATA.length; cy < H; cy++) {
+      const runs = runsAt(cy).filter(([a, b]) => tall(Math.floor((Math.max(0, a) + b) / 2), cy)).map(([a, b]) => [Math.max(0, a), Math.min(this.w, b)]), k = cy % 2;
       if (!runs.length) continue;
       printOn(group, this.world, k, tone(cy), runs, () => cy + 1, () => cy, 0.826);
       if (cy > STRATA.length) sheet(group, this.world, k, tone(cy), both(runs, runsAt(cy - 1)), () => cy + 0.12, (x) => cy - hang(this.world, k, x), 0.842);
@@ -494,7 +495,7 @@ export class Level {
         if (ch === ' ' || ch === 'B' || ch === 'K' || ch === 'F' || ch === 'L' || ch === 'W') { c++; continue; }
         let e = c;
         // a tunnel's floor has air over it and the earth beside it has not
-        const open = (k) => r > 0 && this.map[r - 1][k] === ' ';
+        const open = (k) => r > 0 && ' BKF'.includes(this.map[r - 1][k]);   // (the grass goes on under what can be dug away)
         const cut = this.def.tunnels.length && ch === '#';
         while (e + 1 < this.w && this.map[r][e + 1] === ch && (!cut || open(e + 1) === open(c))) e++;
         const cy = H - 1 - r;
@@ -504,7 +505,7 @@ export class Level {
           // table used the topsoil section squeezed into one tile, which came
           // out as a stack of dark ribs. In a set made of card, the thing you
           // step up onto is a cardboard box, with its tape on.
-          const carton = cy >= STRATA.length && this.world !== 'grove';
+          const carton = cy >= STRATA.length && !tall(Math.floor(cx), cy);
           box(w, 1, 1.6, carton ? dirtMat(mix(tone(cy), PAL.CLOUD, this.world === 'nightshift' ? 0.06 : 0.2), 'card')
             : dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
           if (carton && w >= 3) box(0.52, 1, 1.612, mat.tape, cx, cy + 0.5, 0);
@@ -518,7 +519,7 @@ export class Level {
           // played; without the shadow it was a 0.14 hairline on a flat wall.
           // nothing grows at the bottom of a tunnel
           if (cut && cy === 0 && open(c)) box(w, 0.12, 1.68, mat.top, cx, cy + 0.95, 0);
-          else if (r === 0 || this.map[r - 1][c] === ' ') {
+          else if (r === 0 || ' BKF'.includes(this.map[r - 1][c])) {
             // …and past both ends of the level, as far as the earth goes
             const gl = cy === 3 && c === 0 ? -20 : c, gr = cy === 3 && e === this.w - 1 ? this.w + 20 : e + 1, gw = gr - gl, gx = (gl + gr) / 2;
             box(gw, 0.14, 1.66, mat.lip, gx, cy + 0.94, 0);

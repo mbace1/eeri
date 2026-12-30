@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=127';
-import { craftMat, craftBox, snugBox } from './craft.js?v=127';
+import { PAL, mix } from './palette.js?v=128';
+import { craftMat, craftBox, snugBox } from './craft.js?v=128';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
@@ -112,54 +112,30 @@ export function buildBankModel(rows = 3, width = 5) {
   return { root, nodes };
 }
 
-// ---- the sheet: mangled aluminium, flattened a pass at a time ------------
-// The same "read the change" rule as the bank, in a different material: a
-// half-flattened sheet is not a shorter bank — the buckled rows go DOWN
-// under the drum, and what is left keeps its jagged, torn edges rather than
-// just getting shorter and tidier.
+// ---- the tin: big cans in a stack, pressed flat a row at a time ------------
+// It was mangled plate, and to a six-year-old that is a grey block. Everybody knows what a
+// can is, and what happens to one under a roller. A row that has been pressed does not leave:
+// it lies on top as a row of flat lids, so the change is there to be read.
+const CANS = ['#e2574c', '#f3b93a', '#3fa7e0', '#5fae57', '#f08a4c', '#8f6fc4'];
 export function buildSheetModel(rows = 3, width = 5) {
-  const root = new THREE.Group();
-  const nodes = {};
-  const M = (c) => craftMat(c, 'balsa');
-
+  const root = new THREE.Group(), nodes = {}, tin = craftMat('#cfd8dc', 'balsa'), label = craftMat('#ffffff', 'card'), band = craftMat('#fff3d6', 'card'), dark = craftMat('#8d9aa3', 'balsa');
+  const q = new THREE.Object3D(), col = new THREE.Color();
   for (let s = 0; s < rows; s++) {
-    const h = rows - s;                       // passes still owed
-    const g = new THREE.Group(); g.name = `state${s}`;
-    for (let r = 0; r < h; r++) {
-      const t = h === 1 ? 1 : r / (h - 1);
-      const panelC = mix(PAL.STEEL[0], PAL.STEEL[2], 0.2 + t * 0.5);
-      const plate = new THREE.Mesh(snugBox(width, 1, 1.5), M(panelC));
-      plate.position.set(width / 2, r + 0.5, 0);
-      // the buckle: every panel kinks at a slightly different angle, which
-      // is what reads as MANGLED rather than as a tidy stacked slab
-      plate.rotation.z = (((r * 7) % 5) - 2) * 0.035;
-      g.add(plate);
-    }
-    if (s === 0) {
-      // untouched: the sheet still carries its own rivet line and a hazard
-      // stripe, the site's own danger language
-      const top = new THREE.Mesh(snugBox(width, 0.1, 1.56), M(PAL.STEEL[3]));
-      top.position.set(width / 2, h - 0.02, 0); g.add(top);
-      for (let i = 0; i < Math.ceil(width / 0.7); i++) {
-        const st = new THREE.Mesh(snugBox(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
-        st.position.set(0.35 + i * 0.7, h + 0.02, 0);
-        g.add(st);
-      }
-    } else {
-      // flattened: a duller, drum-pressed top — no stripe left to warn with
-      const top = new THREE.Mesh(snugBox(width, 0.08, 1.5), M(PAL.STEEL[1]));
-      top.position.set(width / 2, h - 0.01, 0); g.add(top);
-    }
-    // torn scrap curling off the leading edge — the tell that this is metal
-    // being bent, not earth being dug
-    for (let i = 0; i < 3 + s; i++) {
-      const a = (i * 2.39) % 1, b = (i * 0.77) % 1;
-      const curl = new THREE.Mesh(snugBox(0.4 + b * 0.3, 0.05, 0.22),
-        M(mix(PAL.STEEL[0], PAL.STEEL[2], b)));
-      curl.position.set(a * width, h + 0.05 + b * 0.15, (b - 0.5) * 1.5);
-      curl.rotation.set(a * 3, b * 4, 0.6 + a * 0.8);
-      g.add(curl);
-    }
+    const h = rows - s, g = new THREE.Group(); g.name = `state${s}`;
+    const at = []; for (let r = 0; r < h; r++) for (let c = 0; c < width; c++) for (const z of [-0.42, 0.42]) at.push([c + 0.5, r, z, (c * 2 + r * 3 + (z > 0 ? 0 : 1)) % CANS.length, ((c * 5 + r * 3) % 7 - 3) * 0.12]);
+    // …and what has been pressed already: flat, on top, every which way
+    const flat = []; for (let c = 0; s && c < width; c++) for (const z of [-0.42, 0.42]) flat.push([c + 0.5, h, z, (c * 2 + (rows - s) * 3 + (z > 0 ? 0 : 1)) % CANS.length, c]);
+    const many = (list, geo, m, y, k = 1, dyed = false) => {
+      if (!list.length) return; const o = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach(([x, r, z, c, turn], i) => { q.position.set(x, r + y, z); q.rotation.set(0, turn, 0); q.scale.set(1, k, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); if (dyed) o.setColorAt(i, col.set(CANS[c])); });
+      o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o);
+    };
+    many(at, new THREE.CylinderGeometry(0.455, 0.455, 0.8, 26, 1, true), label, 0.5, 1, true);
+    many(at, new THREE.CylinderGeometry(0.462, 0.462, 0.2, 26, 1, true), band, 0.5);
+    for (const y of [0.05, 0.94]) many(at, new THREE.CylinderGeometry(0.47, 0.47, 0.1, 26), tin, y);
+    many(at.filter((o) => o[1] === h - 1), new THREE.CylinderGeometry(0.4, 0.4, 0.02, 26), dark, 0.995);
+    many(flat, new THREE.CylinderGeometry(0.56, 0.56, 0.07, 26), label, 0.03, 1, true);
+    many(flat, new THREE.CylinderGeometry(0.4, 0.4, 0.03, 26), tin, 0.08);
     root.add(g); nodes[`state${s}`] = g;
   }
   return { root, nodes };

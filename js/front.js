@@ -7,11 +7,11 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=127';
-import { grassOver, grassTop } from './paper.js?v=127';
-import { mix } from './palette.js?v=127';
-import { BOX, SHEET } from './life.js?v=127';
-import { RESIDENTS } from './farm-cast.js?v=127';
+import { cutMat, craftMat } from './craft.js?v=128';
+import { grassOver, grassTop } from './paper.js?v=128';
+import { mix } from './palette.js?v=128';
+import { BOX, SHEET } from './life.js?v=128';
+import { RESIDENTS } from './farm-cast.js?v=128';
 
 // …and a few off the small animals' sheet (js/life.js), a loop at the top of each
 const sky = (name, h) => [...BOX[name], h, [0.5], 'life', SHEET];
@@ -48,11 +48,11 @@ export function frontRow(scene, world, z, n0 = 0, w = 205) {
   const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]), lean = [], stage = [], folk = paint(world, ['residents']), wood = craftMat(night ? '#5a5570' : '#b98a55', 'balsa');
   const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
   for (let x = [24, 20, 28][n0 % 3], i = n0; x < w + 6; x += 17 + q(i) * 9, i++) {
-    const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4; };
+    const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); const past = Math.max(0, Math.abs(t) - half + 1.6); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4 - past * past * 0.62; }, out = half + 2.6;
     // the hill they stand on, for a screen tall enough to see it: three sheets of felt
     soils.forEach((m, n) => {
-      const s = new THREE.Shape(), e = half - n * 0.35, X = (k) => -e + e * 2 * k / 40, y = (t) => rise(t * half / e) - n * 0.42 - (n ? Math.sin(t * 1.7 + n * 2 + i) * 0.09 : 0);
-      s.moveTo(-e, -4); for (let k = 0; k <= 40; k++) s.lineTo(X(k), y(X(k))); s.lineTo(e, -4); s.closePath();
+      const s = new THREE.Shape(), e = out - n * 0.35, X = (k) => -e + e * 2 * k / 60, y = (t) => rise(t * out / e) - n * 0.42 - (n ? Math.sin(t * 1.7 + n * 2 + i) * 0.09 : 0);
+      s.moveTo(-e, -16); for (let k = 0; k <= 60; k++) s.lineTo(X(k), y(X(k))); s.lineTo(e, -16); s.closePath();
       const o = new THREE.Mesh(new THREE.ShapeGeometry(s), m); o.position.z = 0.04 + n * 0.012; one.add(o);
     });
     const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f); lean.push({ f, x, s: { a: 0, v: 0 } });
@@ -61,7 +61,7 @@ export function frontRow(scene, world, z, n0 = 0, w = 205) {
       const names = FOLKS[world] || FOLKS.groundworks, box = RESIDENTS[names[i % names.length]], tall = 1.75, pup = new THREE.Group(), m = plane(box, [2048, 1280], tall * box[2] / box[3], folk), stick = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 3), wood); m.renderOrder = 5.7; stick.position.set(0, -1.4, -0.01); stick.renderOrder = 5.6;
       for (const o of [m, stick]) { o.userData.k = 1; o.userData.noShadow = true; } pup.add(stick, m); pup.position.set((i % 2 ? -1 : 1) * 2.05, -2.4, -0.06); pup.visible = false; one.add(pup); stage.push({ pup, x, k: 0, v: 0, hop: 0, hv: 0, t: i * 1.7, face: 1, px: pup.position.x });
     }
-    const grass = grassOver(world, 0.15 - half, half - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
+    const grass = grassOver(world, 0.15 - out, out - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
     one.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; if (!o.userData.k) o.renderOrder = 5.9; } });
     one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4 + 12 * AHEAD; g.add(one);          // …wherever on the screen it has got to
   }

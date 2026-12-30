@@ -8,18 +8,18 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=127';
-import { PAL, mix } from './palette.js?v=127';
-import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=127';
-import { getLayerTexture, manifestData } from './assets.js?v=127';
-import { LAYER_RECTS } from './layers.js?v=127';
-import { FolkPuppet } from './folk-cast.js?v=127';
-import { piece, HERS } from './farm-cast.js?v=127';
-import { paperRow } from './distance.js?v=127';
-import { COLOUR } from './stage.js?v=127';
-import { sheet, printOn, hang as cutEdge } from './crust.js?v=127';
-import { groundPalette } from './ground.js?v=127';
-import { grass } from './paper.js?v=127';
+import { LINE } from './levelid.js?v=128';
+import { PAL, mix } from './palette.js?v=128';
+import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=128';
+import { getLayerTexture, manifestData } from './assets.js?v=128';
+import { LAYER_RECTS } from './layers.js?v=128';
+import { FolkPuppet } from './folk-cast.js?v=128';
+import { piece, HERS } from './farm-cast.js?v=128';
+import { paperRow } from './distance.js?v=128';
+import { COLOUR } from './stage.js?v=128';
+import { sheet, printOn, hang as cutEdge } from './crust.js?v=128';
+import { groundPalette } from './ground.js?v=128';
+import { grass } from './paper.js?v=128';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
@@ -110,7 +110,7 @@ class Journey {
     grow('spruceTop', JOIN - 1.6, 8.4, 2.6, 2.4); grow('birchTop', JOIN + 2.4, 8, 3, 2.42); grow('bush0', JOIN - 4.6, 6.9, 2.4, 3.1); grow('bush1', JOIN + 5.6, 5.6, 2.2, 3.3); grow('spruceTop', JOIN + 0.6, 5.2, 2.2, 2.46);
     // what each world is known by goes by behind the line, and the next one's station is where he gets off
     const marks = this.markMat = cutMat('map'), show = (name, w, x, z) => { const m = stand(marks, MARKS, name, w); m.position.set(x, 3.86, z); this.land.add(m); return m; };
-    show(OF[from].mark, 11, 14, -2.6); show('go', 1.9, JOIN - 15, -1.4); show(OF[to].mark, 11, JOIN + 19, -2.6); this.stop = 74.8; show('station', 12, this.stop - 4.6, -2.4); show('stop', 1.9, this.stop + 10.6, -1.4);
+    show(OF[from].mark, 11, 14, -2.6); show('go', 1.9, JOIN - 15, -1.4); show(OF[to].mark, 11, JOIN + 19, -2.6); this.stop = 74.8; this.plate(show('station', 12, this.stop - 4.6, -2.4)); show('stop', 1.9, this.stop + 10.6, -1.4);
 
     // THE TRAIN stands still and the land goes by
     const paint = this.paint = cutMat('train'), T = this.train = new THREE.Group(); T.position.y = RAIL; s.add(T); this.wheels = [];
@@ -162,6 +162,15 @@ class Journey {
       });
     }));
     await Promise.all(jobs); this.place();
+  }
+
+  /** the station's board: the number of the world he gets off at, between two hex bolts */
+  plate(house) {
+    const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 104; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#c23a36'; g.font = '900 104px system-ui, sans-serif'; g.fillText(LINE.indexOf(this.to) + 1, 256, 58);
+    for (const x of [134, 378]) { g.fillStyle = '#e9a21f'; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + cos(k * PI / 3) * 34, 52 + sin(k * PI / 3) * 34); g.fill(); g.fillStyle = '#efe0c2'; g.beginPath(); g.arc(x, 52, 14, 0, PI * 2); g.fill(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; this.textures.push(t);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 0.79), new THREE.MeshBasicMaterial({ map: t, transparent: true })); m.position.set(0.045, 4.71, 0.02); m.renderOrder = house.renderOrder + 1; house.add(m);
   }
 
   // THE LINE: a station for each world, what is behind him lit, and an engine on the way

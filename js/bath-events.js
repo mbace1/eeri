@@ -1,12 +1,12 @@
 // EERI: bath time in the Pipes, off the wash sheet (art PR #39). The data is js/bath-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=127';
-import { piece } from './farm-cast.js?v=127';
-import { Drops } from './world2-events.js?v=127';
-import { GROUND } from './parts.js?v=127';
-import { WASH, BUBBLE } from './bath-parts.js?v=127';
-import { PAL } from './palette.js?v=127';
-import { POOLS, SPRAY, MILLS, LIFTS } from './bath-kinds.js?v=127';
+import { craftMat, craftBox } from './craft.js?v=128';
+import { piece } from './farm-cast.js?v=128';
+import { Drops } from './world2-events.js?v=128';
+import { GROUND } from './parts.js?v=128';
+import { WASH, BUBBLE } from './bath-parts.js?v=128';
+import { PAL } from './palette.js?v=128';
+import { POOLS, SPRAY, MILLS, LIFTS } from './bath-kinds.js?v=128';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0, sheet = 'bath') => { const o = piece(sheet, n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

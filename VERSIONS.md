@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v24.3 — Nothing left looking half made
+
+- **No drawn faces on the trucks.** Every cab had two dots and a smile on its windscreen. It is glass now, with a shine across it and a wiper.
+- **Cliffs are made of earth.** A tall one was bare cardboard with a strip of tape in every world but the forest. They are all cut card, layer on layer. A low step is still a box.
+- **The roller has cans to press.** The grey block of tin is a stack of big coloured cans, and a pressed row stays on top as flat lids.
+- **The station has its sign:** the number of the world he gets off at.
+- **On an upright phone** "GOLDEN BOLT!" and the others are on a card that fits, and the hills at the front are round all the way down.
+- The grass goes on under anything that can be dug away.
+
 ## v24.2 — A hidden room behind every world
 
 - **Three stars open a door.** Whoever has all three star runs of a world finds a paper door at the top of the steps. Behind it is that world's hidden room.

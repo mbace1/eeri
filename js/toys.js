@@ -8,13 +8,13 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=127';
-import { craftMat, snugBox } from './craft.js?v=127';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=127';
-import { buildExcavatorModel } from './excavator.js?v=127';
-import { buildCraneModel } from './crane.js?v=127';
-import { buildFlattenerModel } from './flattener.js?v=127';
-import { pair, chair, treads } from './wheels.js?v=127';
+import { PAL } from './palette.js?v=128';
+import { craftMat, snugBox } from './craft.js?v=128';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=128';
+import { buildExcavatorModel } from './excavator.js?v=128';
+import { buildCraneModel } from './crane.js?v=128';
+import { buildFlattenerModel } from './flattener.js?v=128';
+import { pair, chair, treads } from './wheels.js?v=128';
 
 const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);
@@ -78,9 +78,11 @@ export function cab(b, n, { back, front, sill, top, c, roof = c, wide = 1, glass
   const Z = wide / 2;
   for (const z of [-Z, Z]) { bar(b, [back, sill[0]], [back + 0.06, top], post, 0.13, c, z); bar(b, [front, sill[1]], [front - 0.16, top], post, 0.13, c, z); }
   const s = new THREE.Shape(), a = back - 0.12, e = front + 0.04, h = 0.24; s.moveTo(a, top); s.lineTo(e, top); s.quadraticCurveTo(e + 0.04, top + h, e - 0.2, top + h); s.lineTo(a + 0.2, top + h); s.quadraticCurveTo(a - 0.04, top + h, a, top); solid(b, s, wide + 0.24, roof);
-  const pane = new THREE.Group(); pane.position.set(front, glass, 0); pane.rotation.z = 0.08; b.add(pane); put(pane, new THREE.BoxGeometry(0.05, 0.62, wide - 0.18), CREAM);
-  for (const z of [-0.19, 0.19]) put(pane, new THREE.SphereGeometry(0.07, 14, 10), '#2b2a30', 0.03, 0.08, z).scale.set(0.5, 1.5, 1);
-  put(pane, new THREE.TorusGeometry(0.12, 0.02, 8, 18, Math.PI), '#2b2a30', 0.035, -0.1, 0).rotation.set(0, Math.PI / 2, Math.PI, 'YXZ');
+  // the windscreen: glass in a frame, a shine across it and a wiper (never a face)
+  const pane = new THREE.Group(), G = wide - 0.18, side = Math.PI / 2; pane.position.set(front, glass, 0); pane.rotation.z = 0.08; b.add(pane);
+  put(pane, new THREE.BoxGeometry(0.045, 0.62, G), c); put(pane, new THREE.BoxGeometry(0.05, 0.5, G - 0.12), '#a9d9ea', 0.006);
+  for (const [z, w] of [[0.1, 0.13], [-0.09, 0.05]]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.46), new THREE.MeshBasicMaterial({ color: '#f4fcff', transparent: true, opacity: 0.8 })); o.rotation.set(0, side, 0.4, 'YXZ'); o.position.set(0.034, 0, z); o.userData.noShadow = true; pane.add(o); }
+  put(pane, new THREE.BoxGeometry(0.02, 0.34, 0.03), '#2b2a30', 0.045, -0.1, -0.12).rotation.x = -0.7;
   const mid = (a + e) / 2; can(b, 0.2, 0.09, base, mid, top + h + 0.04);
   put(b, new THREE.CapsuleGeometry(0.14, 0.12, 8, 18), new THREE.MeshLambertMaterial({ color: LAMP, emissive: LAMP, emissiveIntensity: 0.45 }), mid, top + h + 0.18);
   if (!n) return;
