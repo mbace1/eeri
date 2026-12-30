@@ -8,17 +8,22 @@
 //
 // The bed is a worksite: an engine that RISES when he is driving, because the machine is the loudest thing in the game
 // and silence while it moves reads as broken.
-import { KIT } from './audio-kit.js?v=130';
-import { Music, file } from './music.js?v=130';
+import { KIT } from './audio-kit.js?v=131';
+import { Music, file } from './music.js?v=131';
 
 // five notes that are right over any of the tunes, in the key of each: what a row of bolts climbs up
 const LEVEL = 0.8, WAS = 0.38;      // the master; and the old synth kit against it, which was tuned for 0.3
 const KEY = { groundworks: 0, pipeworks: 2, farm: -3, grove: 5, nightshift: 0, yard: -5 }, FIVE = [0, 2, 4, 7, 9];
 
+// Measured, not guessed: the loudest 120 ms of each sound, against the middle one. What is heard most often was also the
+// loudest (a thunk, a new friend, a clap), and his own feet were not there at all. The kit itself is not touched.
+const TRIM = { thunk: 0.75, friend: 0.68, clap: 0.7, crow: 0.62, toot: 0.8, horn: 0.8, boing: 0.72, neigh: 0.7, 'folk-moth': 0.62, 'folk-crab': 0.75, bleat: 0.78, moose: 0.82, clank: 0.85, splat: 0.85, engine: 0.78, step: 1.5, toss: 1.15, jump: 1.15, 'folk-drip': 1.3 };
+const FREE = new Set(['bolt', 'step', 'jump', 'jump2']);      // a run of bolts is a tune: every note counts
+
 export class AudioKit {
   constructor() {
     this.ctx = null; this.on = true;
-    this._idle = null; this._idleGain = null; this._idleOsc = null; this.box = null; this.world = 'groundworks'; this.count = {}; this.music = new Music(this);
+    this._idle = null; this._idleGain = null; this._idleOsc = null; this.box = null; this.world = 'groundworks'; this.count = {}; this.near = {}; this.music = new Music(this);
   }
 
   ensure() {
@@ -62,8 +67,11 @@ export class AudioKit {
   _hit(name, { rate = 1, gain = 1, wild = 0.03, wait = 0 } = {}) {
     if (!this.on) return true;
     const k = KIT[name]; if (!k || !this.ensure() || !this.box) return false;
-    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(); s.buffer = this.box.data; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * 2 * wild);
-    g.gain.value = k[2] * gain; s.connect(g); g.connect(this.sfx); s.start(c.currentTime + wait, this.box.lead + 0.2 + k[0], k[1]); this.count[name] = (this.count[name] || 0) + 1; return true;
+    const c = this.ctx; this.count[name] = (this.count[name] || 0) + 1;
+    // a row coming down is a ripple and not a wall: two of the same at once are one, and the next ones stand back
+    if (!FREE.has(name)) { const q = this.near[name] ||= { at: -9, n: 0 }, t = c.currentTime + wait, gap = Math.max(0, t - q.at); if (gap < 0.04) return true; q.n = Math.max(0, q.n - gap * 3) + 1; q.at = t; gain *= Math.max(0.45, 1 / (1 + 0.22 * (q.n - 1))); }
+    const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.box.data; s.playbackRate.value = rate * (1 + (Math.random() - 0.5) * 2 * wild);
+    g.gain.value = k[2] * (TRIM[name] ?? 1) * gain; s.connect(g); g.connect(this.sfx); s.start(c.currentTime + wait, this.box.lead + 0.2 + k[0], k[1]); return true;
   }
 
   _blip(freq, dur, type = 'square', peak = 0.25, slide = 0) {
@@ -95,7 +103,8 @@ export class AudioKit {
 
   // ---- the events ---------------------------------------------------------
   jump() { if (this._hit(Math.random() < 0.5 ? 'jump' : 'jump2')) return; this._blip(340, 0.16, 'square', 0.16, 2.0); }
-  land() { if (this._hit('land')) return; this._noise(0.1, 0.16, 420, 1.2); }
+  /** k 0…1: off a step, or from the top of something */
+  land(k = 0.5) { if (this._hit('land', { gain: 0.6 + k * 0.9, rate: 1.12 - k * 0.3 })) { if (k > 0.75) this._hit('thunk', { gain: 0.35, rate: 0.9 }); return; } this._noise(0.1, 0.16, 420, 1.2); }
   bolt(n) { if (this._hit('bolt', { rate: this._up(n), wild: 0 })) return; this._blip(660 * Math.pow(1.06, Math.min(n, 12)), 0.1, 'triangle', 0.2, 1.5); }
   mount() { if (this._hit('mount')) return; this._blip(180, 0.2, 'sawtooth', 0.2, 2.2); this._noise(0.18, 0.12, 700); }
   // the stomp: a flat metal thock, then the bounce going up after it
@@ -149,6 +158,10 @@ export class AudioKit {
   yip(k = 0) { if (this._hit('yip')) return; [0, 1].forEach((i) => setTimeout(() => this._blip(620 + k * 90 + i * 180, 0.08, 'triangle', 0.13, 1.35), i * 95)); }
   boing() { if (this._hit('boing')) return; this._blip(170, 0.11, 'sine', 0.16, 1.7); }
   dismount() { if (this._hit('dismount')) return; this._blip(300, 0.16, 'square', 0.15, 0.6); }
+  /** wood on wood, a knuckle on a door, a small bell: three that were asked for and never there */
+  thock(k = 1) { if (!this._hit('step', { gain: 3 * k, rate: 0.8 })) this._noise(0.06, 0.16 * k, 500, 2); }
+  knock() { this._hit('snap', { gain: 0.7, rate: 0.8 }); }
+  chime() { if (!this._hit('bolt', { rate: this._up(5), wild: 0 })) this._blip(784, 0.3, 'triangle', 0.2); this._hit('bolt', { rate: this._up(7), wild: 0, wait: 0.12 }); this._hit('bolt', { rate: this._up(10), wild: 0, wait: 0.24 }); }
   boom() { if (this._hit('boom')) return; this._noise(0.14, 0.09, 260, 3); }          // hydraulics working
   clank() { if (this._hit('clank')) return; this._noise(0.12, 0.2, 1500, 4); this._blip(210, 0.12, 'square', 0.12, 0.8); }  // chains take the load
   thunk() { if (this._hit('thunk')) return; this._noise(0.26, 0.3, 150, 1); this._blip(70, 0.34, 'sine', 0.24, 0.6); }      // the span seats
@@ -164,7 +177,7 @@ export class AudioKit {
     if (!this.on || !this.ctx) return;
     if (!this._idle) {
       if (!aboard || !this.box) return;
-      const [at, long, loud] = KIT.engine, c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t0 = this.box.lead + 0.2 + at; this._loud = loud;
+      const [at, long, loud] = KIT.engine, c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t0 = this.box.lead + 0.2 + at; this._loud = loud * TRIM.engine;
       s.buffer = this.box.data; s.loop = true; s.loopStart = t0 + 0.2; s.loopEnd = t0 + 0.2 + (long - 0.5); g.gain.value = 0; s.connect(g); g.connect(this.sfx); s.start(0, t0 + 0.2); this._idle = s; this._idleGain = g;
     }
     const t = this.ctx.currentTime; this._idle.playbackRate.setTargetAtTime(0.8 + load * 0.75, t, 0.15); this._idleGain.gain.setTargetAtTime(aboard ? this._loud * (0.45 + load * 0.55) : 0, t, aboard ? 0.15 : 0.25);

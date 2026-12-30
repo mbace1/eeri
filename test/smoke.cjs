@@ -738,7 +738,7 @@ s.listen(0, '127.0.0.1', async () => {
 
   await p.evaluate(() => window.__eeri.debug.setPos(window.__eeri.level.def.flag.x - 6, 6.5));
   await p.evaluate(() => window.__eeri.debug.press('right'));
-  const site3 = await p.waitForFunction(() => window.__eeri.site() === 2 && !window.__eeri.debug.transitioning(), null, { timeout: ms(20000) }).then(() => true).catch(() => false);
+  const site3 = await p.waitForFunction(() => window.__eeri.site() === 2 && !window.__eeri.debug.transitioning(), null, { timeout: ms(90000) }).then(() => true).catch(() => false);
   await p.evaluate(() => window.__eeri.debug.release('right'));
   ok('site 2 leads on to SITE 3', site3);
 

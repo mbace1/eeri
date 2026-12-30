@@ -12,11 +12,11 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=130';
-import { craftMat, craftBox, snugBox } from './craft.js?v=130';
-import { sheet, printOn, hang, stuffOf } from './crust.js?v=130';
-import { groundPalette } from './ground.js?v=130';
-import { grass, grassTop } from './paper.js?v=130';
+import { PAL, mix } from './palette.js?v=131';
+import { craftMat, craftBox, snugBox } from './craft.js?v=131';
+import { sheet, printOn, hang, stuffOf } from './crust.js?v=131';
+import { groundPalette } from './ground.js?v=131';
+import { grass, grassTop } from './paper.js?v=131';
 
 /** THE HEAP: the ground's own cards, piled up, in the colours of the world it is in. The top
  *  one is turf until the first bite; after that it is a fresh cut with the spill at its foot. */

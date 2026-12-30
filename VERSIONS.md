@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v24.6 — feel and sound
+
+- **Every sound is about as loud as the next.** A few (the big thunk, a new friend, clapping, the cock crow and the horn) were two or three times as loud as the rest, and footsteps were almost gone.
+- **When a lot falls at once it does not get loud.** Two of the same sound in the same moment are one, and the ones right after it are quieter.
+- **A landing sounds like how far he fell**, from a small tap to a proper thump.
+- Three sounds that were asked for but had never been made (a wooden knock, a tap on something solid, a chime) are there now.
+
 ## v24.5 — smoother running
 
 - **Only what is near the picture is got ready for it** (`js/near.js`). A level is about four thousand parts and he sees a few hundred, but all of them were worked out again for every frame. In 2-3 the list is an eighth of what it was. The picture is the same to the pixel, and `test/near.cjs` draws the same moment both ways, all through a level, to prove it.
