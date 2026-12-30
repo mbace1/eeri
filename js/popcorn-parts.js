@@ -1,16 +1,16 @@
 // EERI: THE POPCORN MACHINE. Data only: node imports this to prove the rooms (see js/world2-parts.js for what an
 // `event` may carry). What stands in the set is js/popcorn-events.js.
-import { GROUND, H } from './parts.js?v=124';
+import { GROUND, H } from './parts.js?v=125';
 
 // A BIG RED BUTTON AT x, AND A HOLE FROM c0 TO c1. Three jumps on the button and the hole is full of
 // popcorn, up to the brim, and popcorn throws whoever jumps on it. He who falls in first need do nothing:
 // it goes on popping, and up he comes on top of it.
 export const CORN = { jumps: 3, bed: 1, up: [14.5, 9.5] };
-export const popcorn = (x, c0, c1) => ({
+export const popcorn = (x, c0, c1, how) => ({
   kind: 'popcorn', x, c0, c1, tunnel: { c0, c1, h: 3 },
   stamp: (g) => { for (let cy = 1; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
   event: {
-    type: 'Popcorn', x, c0, c1, sky: [x - 3, c1], busy: { x: (x - 3 + c1) / 2, r: (c1 - x + 3) / 2 + 1.5, clear: true },
+    type: 'Popcorn', how, x, c0, c1, sky: [x - 3, c1], busy: { x: (x - 3 + c1) / 2, r: (c1 - x + 3) / 2 + 1.5, clear: true },
     asks: [x, ...Array.from({ length: Math.ceil((c1 - c0) / 6) }, (_, k) => Math.min(c1, c0 + 2 + k * 6))],
     finished: (g) => { for (let c = c0; c <= c1; c++) g[H - 1 - (GROUND - 1)][c] = 'L'; },
     reaches: (cy, c) => c >= c0 && c <= c1 && cy >= GROUND && cy <= GROUND + 5,

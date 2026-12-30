@@ -5,8 +5,8 @@
 // `crosses(obstacle)` (true if it is the way over that one),
 // `reaches(cy, col)` (true if it throws him past there) and
 // `check(room, solidAt, note)`.
-import { GROUND, H, WALL_CHAR } from './parts.js?v=124';
-import { spout } from './world2-parts.js?v=124';
+import { GROUND, H, WALL_CHAR } from './parts.js?v=125';
+import { spout } from './world2-parts.js?v=125';
 
 // A hole with a half-cut tree on the near lip. It groans when he comes, falls
 // across, and is the bridge. Any width: nobody is asked to jump the wide ones.
@@ -34,16 +34,16 @@ export const timber = (c0, c1, near = 7, sticks = false) => ({
 
 // TREES IN THE WAY, for the machine to cut. Each is a wall five high until the saw
 // has been through it, and then it lies down out of the way behind the path.
-export const stand = (...xs) => ({
+export const stand = (...at) => { const xs = at.filter((x) => typeof x === 'number'), how = at.find((x) => typeof x === 'string'); return ({
   kind: 'stand', xs,
   stamp: (g) => { for (const x of xs) for (let cy = GROUND; cy < GROUND + 5; cy++) g[H - 1 - cy][x] = WALL_CHAR; },
   obstacle: { at: xs[0], kind: 'step', size: 5, clears: 'fell' },
   event: {
-    type: 'stand', xs, asks: xs, busy: { x: (xs[0] + xs[xs.length - 1]) / 2, r: (xs[xs.length - 1] - xs[0]) / 2 + 5 },
+    type: 'stand', xs, how, asks: xs, busy: { x: (xs[0] + xs[xs.length - 1]) / 2, r: (xs[xs.length - 1] - xs[0]) / 2 + 5 },
     finished: (g) => { for (const x of xs) for (let cy = GROUND; cy < GROUND + 5; cy++) g[H - 1 - cy][x] = ' '; },
     check: (r, solidAt, note) => { for (const x of xs) if (!solidAt(x, GROUND - 1)) note(`the tree at x=${x} grows out of nothing`); },
   },
-});
+}); };
 
 // THE CHIPPER. Logs go in at the top, and what comes out of the funnel is a
 // fountain of chips strong enough to stand on. The burst lid's own rules
@@ -70,10 +70,10 @@ export const lorry = (x0, x1) => ({
 // A row of thin trees behind the walking line. Run past the first and they come
 // down one after another at his heels. Stop, and the rest wait for him. Nobody is
 // ever stopped by one.
-export const topple = (x, n, gap = 2.2, tall = 4.2) => ({
+export const topple = (x, n, gap = 2.2, tall = 4.2, how) => ({
   kind: 'topple', x, n, gap,
   event: {
-    type: 'topple', x, n, gap, tall,
+    type: 'topple', x, n, gap, tall, how,
     asks: [0, 0.5, 1].map((k) => x + k * (n - 1) * gap),
     busy: { x: x + (n - 1) * gap / 2 + 2, r: (n - 1) * gap / 2 + 5 },
     check: (r, solidAt, note) => {
@@ -85,10 +85,10 @@ export const topple = (x, n, gap = 2.2, tall = 4.2) => ({
 // A board on a log, and a tree beyond it (`tall`) that lands on the far end.
 // Whoever is on the board, or in the air over it, goes up to the deck whose top is `top`, at x=`to`. Afterwards
 // the tree is hauled back up, so there is always another go.
-export const catapult = (x, to, top, tall = 6) => ({
+export const catapult = (x, to, top, tall = 6, how) => ({
   kind: 'catapult', x, to, top,
   event: {
-    type: 'catapult', x, to, top, tall,
+    type: 'catapult', x, to, top, tall, how,
     asks: [x + 1, to],
     busy: { x: x + 5, r: 9 },
     reaches: (cy, c) => c >= x && c <= to && cy >= GROUND && cy <= top + 3,
@@ -111,7 +111,7 @@ export const cliff = (c0, c1, h) => ({
 
 // A big green treetop to go up through. It rustles, leaves come down, and
 // somebody who lives in it leaves in a hurry.
-export const crown = (x, y, r = 1.9) => ({
+export const crown = (x, y, r = 1.9, how) => ({
   kind: 'crown', x, y, r,
-  event: { type: 'crown', x, y, r, asks: [x], busy: { x, r: r + 1 } },
+  event: { type: 'crown', x, y, r, how, asks: [x], busy: { x, r: r + 1 } },
 });

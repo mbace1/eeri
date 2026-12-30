@@ -18,27 +18,27 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { marble } from './marble-parts.js?v=124';
-import { hill, boltHill, indoors } from './land-parts.js?v=124';
-import { cart } from './cart-parts.js?v=124';
-import { bridge as road } from './site-parts.js?v=124';
-import { flume, boltFlume } from './flume-parts.js?v=124';
-import { fireworks, boltWork } from './firework-parts.js?v=124';
-import { zip, boltZip } from './zip-parts.js?v=124';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=124';
-import { rest, again } from './rest-parts.js?v=124';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=124';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=124';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=124';
+import { marble } from './marble-parts.js?v=125';
+import { hill, boltHill, indoors } from './land-parts.js?v=125';
+import { cart } from './cart-parts.js?v=125';
+import { bridge as road } from './site-parts.js?v=125';
+import { flume, boltFlume } from './flume-parts.js?v=125';
+import { fireworks, boltWork } from './firework-parts.js?v=125';
+import { zip, boltZip } from './zip-parts.js?v=125';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=125';
+import { rest, again } from './rest-parts.js?v=125';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=125';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=125';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=125';
 import {
   ground, turn, tower, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, dominoes, ladder, loose, GROUND,
-} from './parts.js?v=124';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=124';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=124';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=124';
+} from './parts.js?v=125';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=125';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=125';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=125';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -242,18 +242,18 @@ export const WORLD34_ROOMS = [
       topple(190, 6, 2.1), boltRun(5, 190, 203), pit(206, 208), boltArc(5, 205, 209, 2),
 
       // 7 · THE FELLER ── trees to cut, and the giant
-      checkpoint(212), machine('skidder', 218, [214, 238]), crates(222.5, 3), boltRun(5, 214, 220),
-      stand(227, 231, 235), boltRun(5, 228, 230), timber(240, 248, 9, 'saw'), boltRun(5, 239, 249),
+      checkpoint(212), machine('skidder', 218, [214, 238], 'scissors'), crates(222.5, 3), boltRun(5, 214, 220),
+      stand(227, 231, 235, 'tulip'), boltRun(5, 228, 230), timber(240, 248, 9, 'saw'), boltRun(5, 239, 249),
 
       // ── A BREATH ──
       ...again(251, 'owl', 1), hare(254, 284),
 
       // 8 · THROUGH THE WOOD ── on the moose
-      moose(290, 323), hill(...KNOLL), boltHill(KNOLL, 298, 311), pit(317, 318), boltArc(6, 316, 319, 1),
+      moose(290, 323, 'caterpillar'), hill(...KNOLL), boltHill(KNOLL, 298, 311), pit(317, 318), boltArc(6, 316, 319, 1),
 
       // 9 · UP WITH THE TREES ── stand on the red end
       checkpoint(325.6), catapult(329, 337.5, 10, 3.7), boltsAt(8, [331]), boltsAt(11, [333]), ledge(335, 346, 9), boltRun(11, 336, 344), golden(12, [345]), pile(341, 344), boltRun(5, 340, 346),
-      bear(351), boltCol(351, 6, 9),
+      bear(351, 'frog'), boltCol(351, 6, 9),
 
       // ── THE MARBLE RUN ──
       ...marble(357, 'owl', 'nut'),
@@ -285,9 +285,9 @@ export const WORLD34_ROOMS = [
       ground(), startAt(4.5),
       boltRun(5, 6, 12),
 
-      badger(8.6),
+      badger(8.6, 'mole'),
       // 1 · UP ── the red end of the board is the end to stand on
-      catapult(13, 21.5, 10, 3.7),
+      catapult(13, 21.5, 10, 3.7, 'mallet'),
       boltsAt(6, [14]), boltsAt(8, [15]), boltsAt(10, [16]), boltsAt(11, [17]), boltsAt(12, [18, 19]),
       ledge(19, 30, 9),
       boltRun(11, 20, 28),
@@ -296,7 +296,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 23, 31), boltRun(6, 24, 30),
 
       // 2 · HIGHER ── the same again, to the top of the wood
-      catapult(34, 42.5, 12, 5.4),
+      catapult(34, 42.5, 12, 5.4, 'mallet'),
       boltsAt(8, [35]), boltsAt(11, [36]), boltsAt(13, [37]), boltsAt(14, [38, 39]),
       ledge(40, 44, 11), ledge(47, 50, 11),
       boltRun(13, 41, 47),
@@ -308,12 +308,12 @@ export const WORLD34_ROOMS = [
       machine('cherrypicker', 53.5, [51, 64], 'squeeze'),
       ledge(55, 59, 9),
       boltRun(11, 55, 58),
-      crown(62.5, 10.5, 2),
+      crown(62.5, 10.5, 2, 'blossom'),
       boltCol(62, 8, 11), boltCol(63, 9, 11),
       cliff(66, 70, 7),
 
       // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
-      topple(72, 4, 1.9, 3.6),
+      topple(72, 4, 1.9, 3.6, 'toadstool'),
       boltRun(6, 72, 81),
       timber(82, 88, 5.6),
       boltRun(6, 82, 87),
@@ -325,7 +325,7 @@ export const WORLD34_ROOMS = [
       // ── A BREATH ── nothing to do here but look about (js/rest-parts.js)
       ...rest(98, 'hedgehog', 3), fox(100.5, 109.6, 121),
 
-      lorry(127, 146), boltRun(7, 132, 143), crown(133.5, 8.6, 1.9), crown(141, 8.6, 1.9),
+      lorry(127, 146), boltRun(7, 132, 143), crown(133.5, 8.6, 1.9, 'blossom'), crown(141, 8.6, 1.9, 'blossom'),
       golden(8, [137]),
 
       // 6 · THE SAWMILL ── the belt goes to the saw, so mind it; the chipper blows
@@ -345,10 +345,10 @@ export const WORLD34_ROOMS = [
       crates(217, 3), boltsAt(5, [218, 219]), checkpoint(219.8), turn(222),
 
       // 8 · AT HIS HEELS
-      topple(225, 6, 2, 3.6), boltRun(5, 225, 236), snapper(241.5), boltCol(241, 7, 10),
+      topple(225, 6, 2, 3.6, 'toadstool'), boltRun(5, 225, 236), snapper(241.5), boltCol(241, 7, 10),
 
       // 9 · THE BIG LOG RIDE ── what the mill has the water for
-      checkpoint(244.6), flume(249, 292, 9), boltFlume(249, 292, 9, 253, 263), boltFlume(249, 292, 9, 264, 278),
+      checkpoint(244.6), flume(249, 292, 9, 'acorn'), boltFlume(249, 292, 9, 253, 263), boltFlume(249, 292, 9, 264, 278),
 
       // ── A BREATH ──
       ...again(296, 'beaver', 3),
@@ -357,7 +357,7 @@ export const WORLD34_ROOMS = [
       checkpoint(322), machine('cranetruck', 329, [325, 339]), road(341, 'logs'), boltRun(5, 342, 354), boltRun(6, 345, 349),
 
       // 11 · THE TOP OF THE WOOD ── the big tree on the board, along the top, and home by the wire
-      catapult(361, 369.5, 12, 5.4), boltsAt(9, [362]), boltsAt(12, [364]), ledge(367, 376, 11), boltRun(13, 367, 375), golden(14, [374]),
+      catapult(361, 369.5, 12, 5.4, 'mallet'), boltsAt(9, [362]), boltsAt(12, [364]), ledge(367, 376, 11), boltRun(13, 367, 375), golden(14, [374]),
       zip(376.6, 12, 396, GROUND), boltZip(376.6, 12, 396, GROUND, 380, 393, 2), hopper(381, 385), pile(388, 391),
       flagAt(400, true),
       exitAt(404.6, 7),
@@ -540,7 +540,7 @@ export const WORLD34_ROOMS = [
       golden(11, [151]),
 
       // 6 · THE CLOCK ── up on one of its hands, a bell at the top, and off over the shelf
-      checkpoint(163.4), clock(169.5),
+      checkpoint(163.4), clock(169.5, 'wheel'),
       ledge(174, 180, 9), boltRun(11, 174, 179), ledge(182, 184, 6), boltRun(8, 182, 184), roller(176, 181),
 
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
@@ -604,14 +604,14 @@ export const WORLD34_ROOMS = [
       lights({ cut: 15.6, eyes: [27.3] }),
       boltRun(5, 19, 28), boltRun(6, 19, 22),
       pile(23, 26),
-      button(29, [0, 40]),
+      button(29, [0, 40], { how: 'bell' }),
       belt(32, 37, GROUND - 1, 1),
       boltRun(5, 32, 37), boltRun(6, 32, 37),
       crates(40.4, 3),
 
       // 2 · RUN ── up on the block is the one that starts it
       mound(44, 47, 2),
-      button(45, [40, 62], { cy: 6, chase: true }),
+      button(45, [40, 62], { cy: 6, chase: true, how: 'bell' }),
       checkpoint(51.6),
       boltCol(46, 8, 8),
       boltRun(5, 48, 51), boltRun(6, 48, 51),
@@ -619,7 +619,7 @@ export const WORLD34_ROOMS = [
       boltArc(5, 52, 56, 2),
       crates(58.6, 3),                          // a roller stood here and stopped him, with the dark at his heels
       boltRun(5, 57, 61), boltRun(6, 57, 61),
-      button(65, [0, 74]),
+      button(65, [0, 74], { how: 'bell' }),
 
       // 3 · THE CLIMB ── three of them asleep, each higher than the last, and at
       // the top the last lamp of all, which brings back every other
@@ -643,7 +643,7 @@ export const WORLD34_ROOMS = [
       hill(...PARADE), boltHill(PARADE, 144, 153),
 
       // 5 · THE MOON ── the last ride home, slowly, over all the roofs, and stars to touch on the way
-      moon(163, 194),
+      moon(163, 194, 'bed'),
 
       // ═══ THE SECOND HALF ═══
       checkpoint(196.8), crates(199, 3), turn(202.4), snapper(205.6), crates(208.6, 4), boltsAt(5, [204, 205, 206]),
@@ -658,10 +658,10 @@ export const WORLD34_ROOMS = [
       ...again(270, 'mole', 1),
 
       // 8 · THE BUNS, AND A SONG
-      kiosk(312), boltRun(5, 308, 316), boltsAt(6, [311, 312]), lanterns([[318, 6], [320.2, 6.5], [322.4, 7], [324.6, 6.5], [326.8, 7], [329, 7.5], [331.2, 7]], 0, 'bells'), crates(335, 3),
+      kiosk(312, 'icecream'), boltRun(5, 308, 316), boltsAt(6, [311, 312]), lanterns([[318, 6], [320.2, 6.5], [322.4, 7], [324.6, 6.5], [326.8, 7], [329, 7.5], [331.2, 7]], 0, 'bells'), crates(335, 3),
 
       // 9 · THE BIGGEST FIREWORKS OF ALL
-      checkpoint(338.6), fireworks(343, 8, 5), boltWork(343, 8, 5, 3), golden(10, [370]),
+      checkpoint(338.6), fireworks(343, 8, 5, 'presents'), boltWork(343, 8, 5, 3), golden(10, [370]),
       flagAt(390, true),
       exitAt(394.6, 7),
 

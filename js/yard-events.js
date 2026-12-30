@@ -1,13 +1,14 @@
 // EERI: who lives in the farm's third level (data: js/yard-parts.js). A horse to ride, a dog
 // that fetches the ball, a rooster, and a cow, a goat and a duck who want a barn.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { Puppet, piece } from './farm-cast.js?v=124';
-import { Piglets, Fluff, bit } from './farm-events.js?v=124';
-import { buildLamp } from './light.js?v=124';
-import { Moose } from './forest-events.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { PALS } from './farm-kinds.js?v=124';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { Puppet, piece } from './farm-cast.js?v=125';
+import { Piglets, Fluff, bit } from './farm-events.js?v=125';
+import { buildLamp } from './light.js?v=125';
+import { Moose } from './forest-events.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { MOUNTS } from './harvest-kinds.js?v=125';
+import { PALS } from './farm-kinds.js?v=125';
 
 const M = (c, k = 'timber') => craftMat(c, k);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const o = craftBox(w, h, d, m); o.position.set(x, y, z); o.rotation.z = r; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -15,9 +16,9 @@ const at = (g, n, w, x, y, z) => { const o = piece('farm_cast2', n, w, 0.5, 0.5)
 
 // ---- the horse ---------------------------------------------------------------------------
 export class Horse extends Moose {
-  get seatY() { return 1.98; }
+  get seatY() { return this.def.how ? 2.2 : 1.98; }
   car(level, g) {
-    this.p = new Puppet('horse'); this.p.g.position.z = 0.3; g.add(this.p.g); this.flag = new THREE.Group(); this.nod = 0;
+    this.p = this.def.how ? MOUNTS[this.def.how]() : new Puppet('horse'); this.p.g.position.z = 0.3; g.add(this.p.g); this.flag = new THREE.Group(); this.nod = 0;
   }
   stop(scene) {
     super.stop(scene); const g = this.tyres, x = 0.4; for (const o of [...g.children]) g.remove(o);
@@ -31,7 +32,7 @@ export class Horse extends Moose {
       return { x: fx, bar, t: 9 };
     });
   }
-  greet(w) { w.audio.neigh(); this.p.talk = 0.9; this.p.squash(5); }
+  greet(w) { if (this.p.voice) this.p.voice.hit(w.audio); else w.audio.neigh(); this.p.talk = 0.9; this.p.squash(5); }
   drive(p, dt, input) {
     // it takes a fence by itself, a stride before; a press only takes it higher
     if (this.state === 'ride' && !this.air) for (const b of this.bars) if (b.x - this.x > 0.4 && b.x - this.x < 0.4 + this.v * 0.17) { this.buf = 0.1; this.v = Math.max(this.v, 7.8); b.t = 0; }

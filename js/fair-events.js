@@ -2,12 +2,13 @@
 // throws him up on the hayloft, and a balloon that carries him home over the hills. And the hay
 // lift, which is js/hoist.js in the farm's own clothes.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { piece } from './farm-cast.js?v=124';
-import { Catapult } from './world3-events.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { BALLOON } from './fair-parts.js?v=124';
-import { PAL, mix } from './palette.js?v=124';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { piece } from './farm-cast.js?v=125';
+import { Catapult } from './world3-events.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { HEAVY } from './harvest-kinds.js?v=125';
+import { BALLOON } from './fair-parts.js?v=125';
+import { PAL, mix } from './palette.js?v=125';
 
 const { sin, cos, PI, max, min, abs, hypot, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v));
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece('fair', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };
@@ -25,7 +26,7 @@ export class Seesaw extends Catapult {
     const sx = this.sx = d.x + LONG - 0.95, top = this.beamY = HIGH + 3.6;
     put(scene, 'beam', 2.7, sx + 0.55, top + 0.1, -0.5); for (const k of [-1, 1]) { const s = craftBox(0.045, 14, 0.045, craftMat(PAL.CLOUD)); s.position.set(sx + 0.55 + k * 1.08, top + 7.2, -0.56); s.userData.noShadow = true; scene.add(s); }
     this.wheel = put(scene, 'pulley', 1.24, sx + 0.6, top - 0.3, -0.4);
-    this.sacks = new THREE.Group(); this.sacks.position.set(sx, HIGH, -0.1); scene.add(this.sacks); put(this.sacks, 'sacks', 2.1, 0, 0, 0, 0.5, 1);
+    this.sacks = new THREE.Group(); this.sacks.position.set(sx, HIGH, -0.1); scene.add(this.sacks); if (d.how) HEAVY[d.how](this.sacks, LAND); else put(this.sacks, 'sacks', 2.1, 0, 0, 0, 0.5, 1);
     this.rope = put(scene, 'rope', 0.13, sx, top - 0.3, -0.36, 0.5, 0, 1); this.end = put(scene, 'rope', 0.13, sx + 1.2, top - 0.3, -0.42, 0.5, 0, 1);
     this.pose(0);
   }

@@ -11,10 +11,10 @@
 //   pumpkins  the loader: out they roll, and every bounce is a drum
 // JOB is what is standing in the way (js/pieces.js asks it what to show); GEAR is what the machine wears.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=124';
-import { starShape } from './night-kinds.js?v=124';
-import { cushion } from './farm-kinds.js?v=124';
-import { buildLamp } from './light.js?v=124';
+import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=125';
+import { starShape } from './night-kinds.js?v=125';
+import { cushion } from './farm-kinds.js?v=125';
+import { buildLamp } from './light.js?v=125';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const see = (c, o) => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
@@ -122,6 +122,14 @@ export const POND = { cone: ['#fffdf6', '#fff3dc', '#fffdf6', '#f7e6c8', '#ecd6b
 // ---- what the machine wears -------------------------------------------------------------------
 // `P` is the machine, `w` what it can make happen, and `job` is given to it once the level is built
 export const GEAR = {
+  // for flowers as tall as trees: scissors
+  scissors(P, w) {
+    const n = P.n, steel = M('#d5dbe0'), dk = M('#a9b2ba'), red = M('#e2503f'), pin = M('#ffc22e'); bare(n.bucket); for (const o of n.bucket.children) o.visible = false; const g = group(n.bucket), S = { k: 0, t: 0, snips: 0 }; rod(g, [0, 0], [-0.55, -0.55], 0.12, M('#34713f')); const at = group(g, -0.7, -0.75, 0.15); void w;
+    const half = [1, -1].map((s) => { const q = group(at, 0, 0, s * 0.07), b = new THREE.Shape(); b.moveTo(-0.15, -s * 0.16); b.lineTo(1.75, s * 0.02); b.quadraticCurveTo(1.7, s * 0.2, 1.3, s * 0.25); b.lineTo(-0.1, s * 0.22); b.closePath(); put(q, new THREE.Mesh(new THREE.ExtrudeGeometry(b, { depth: 0.07, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 }), s > 0 ? steel : dk)); rod(q, [-0.05, 0], [-0.55, -s * 0.24], 0.09, red); const o = ring(q, 0.3, 0.09, -0.86, -s * 0.34, 0.03, red); o.scale.x = 1.2; return { q, s }; });
+    flat(cyl(at, 0.14, 0.14, 0.4, 0, 0, 0.03, pin));
+    return { step(dt) { const h = min(dt, 0.04), on = P.sawing; S.t += h * (on ? 9 : 0); const want = on ? 0.32 + 0.3 * cos(S.t) : 0.2; S.k += (want - S.k) * min(1, h * 16); half.forEach(({ q, s }) => { q.rotation.z = s * S.k; }); const a = n.boom.rotation.z + n.stick.rotation.z + n.bucket.rotation.z; g.rotation.z = -a; g.position.set(0, 0, 0);
+      const up = at.getWorldPosition(at.userData.w ||= new THREE.Vector3()).y, d = Math.max(0, 4.62 - up); g.position.set(d * Math.sin(a), d * cos(a), 0); }, hit() {}, debug: () => ({ how: 'scissors', y: at.getWorldPosition(new THREE.Vector3()).y }) };
+  },
   // a rolling pin where the drum was, and a cook's hat on the roof
   pin(P, w) {
     const drum = P.suit?.drum || P.S?.drum, r = drum.userData.r, wood = M('#e0ae6c', 'balsa'), dk = M('#b9803f', 'balsa'), red = M('#d8432f'); drum.children.forEach((o) => { o.visible = false; });

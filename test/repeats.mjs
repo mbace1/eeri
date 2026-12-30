@@ -15,8 +15,8 @@ all.forEach((room, i) => { for (const q of room.parts.flat(3)) {
 } });
 const twice = [...seen].filter(([, at]) => at.size > 1).sort((a, b) => b[1].size - a[1].size), left = twice.reduce((s, [, at]) => s + at.size - 1, 0);
 if (process.argv[2]) for (const [k, at] of twice) console.log(`  ${at.size}×  ${k}  (levels ${[...at].map((i) => i + 1).join(', ')})`);
-const LEFT = 22;      // how many still come back unchanged. A new one is a new kind, or it does not go in
-const DONE = ['crane truck', 'marble', 'dominoes', 'cart', 'cherrypicker', 'excavator', 'crane', 'pump', 'loader', 'floodlight', 'lanterns', 'bulbs', 'hens', 'sheep', 'hay', 'dog', 'blast', 'mud', 'sprinkler', 'bubble', 'millwheel', 'whale', 'pipe', 'wave', 'washer', 'runaway', 'flattener']; let bad = 0; const ok = (n, c, more = '') => { if (!c) bad++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}${c ? '' : `  → ${more}`}`); };
+const LEFT = 0;      // how many still come back unchanged. A new one is a new kind, or it does not go in
+const DONE = ['crane truck', 'marble', 'dominoes', 'cart', 'cherrypicker', 'excavator', 'crane', 'pump', 'loader', 'floodlight', 'lanterns', 'bulbs', 'hens', 'sheep', 'hay', 'dog', 'blast', 'mud', 'sprinkler', 'bubble', 'millwheel', 'whale', 'pipe', 'wave', 'washer', 'runaway', 'flattener', 'bear', 'moose', 'badger', 'skidder', 'stand', 'topple', 'catapult', 'crown', 'flume', 'button', 'kiosk', 'fireworks', 'clock', 'moon', 'bales', 'swing', 'wheat', 'popcorn', 'seesaw', 'well', 'horse', 'mixer']; let bad = 0; const ok = (n, c, more = '') => { if (!c) bad++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}${c ? '' : `  → ${more}`}`); };
 for (const d of DONE) ok(`${d}: another kind every time`, !twice.some(([k]) => k.startsWith(d)), twice.map(([k]) => k).join());
 ok(`no new repeats: ${left}, and it may be ${LEFT}`, left === LEFT, left < LEFT ? `it is ${left} now: write that in LEFT` : left);
 console.log(`\n${1 + DONE.length - bad} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

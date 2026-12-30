@@ -1,9 +1,10 @@
 // EERI: the popcorn machine (js/popcorn-parts.js has the places and what it is for).
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { arrowCard } from './gizmos.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { CORN } from './popcorn-parts.js?v=124';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { arrowCard } from './gizmos.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { VENDS } from './harvest-kinds.js?v=125';
+import { CORN } from './popcorn-parts.js?v=125';
 
 const { sin, cos, PI, max, min, abs, random, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a), G = GROUND, Z = -1.75;
 const them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.userData.noShadow = true; return o; };
@@ -25,6 +26,7 @@ export class Popcorn {
     const red = craftMat('#e2503f'), cream = craftMat('#fff3da'), gold = craftMat('#f6c445'), steel = craftMat('#9aa6b2'), wood = craftMat('#c98a4b', 'balsa');
     const block = (o, w, h, d, px, py, pz, m) => { const q = craftBox(w, h, d, m); q.position.set(px, py, pz); q.castShadow = q.receiveShadow = true; o.add(q); return q; };
     const cyl = (o, r0, r1, h, px, py, pz, m, seg = 28) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg), m); q.position.set(px, py, pz); q.castShadow = true; o.add(q); return q; };
+    const K = this.kind = VENDS[def.how], seed = K ? () => K.geo() : kernel, hues = K ? K.colors : COLORS; if (K) K.build(this, g, G, x); else {
     // the cart: stripes, two wheels, a glass box, a roof with a bobble
     for (let i = 0; i < 6; i++) block(g, 0.6, 1.5, 1.5, -1.5 + i * 0.6, G + 1.35, 0, i % 2 ? cream : red);
     block(g, 3.8, 0.18, 1.7, 0, G + 2.16, 0, gold); block(g, 3.8, 0.18, 1.7, 0, G + 0.56, 0, gold);
@@ -38,18 +40,18 @@ export class Popcorn {
     const roof = this.roof = new THREE.Group(); roof.position.y = 2.1; box.add(roof);
     for (let i = 0; i < 6; i++) { const s = new THREE.Shape(), a = -1.98 + i * 0.66, b = a + 0.66; s.moveTo(a, 0.1); s.absarc((a + b) / 2, 0.1, 0.33, PI, 2 * PI, false); s.lineTo(b * 0.42, 1.05); s.lineTo(a * 0.42, 1.05); s.closePath(); const q = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 1.7, bevelEnabled: false, curveSegments: 10 }), i % 2 ? cream : red); q.position.z = -0.8; q.castShadow = true; roof.add(q); }
     cyl(roof, 0.95, 0.95, 0.14, 0, 1.1, 0, gold).scale.z = 0.8; const bob = new THREE.Mesh(kernel(), craftMat('#fff6dc')); bob.scale.setScalar(0.62); bob.position.y = 1.62; bob.castShadow = true; roof.add(bob);
-    const spout = block(box, 1.5, 0.34, 0.8, 2.1, 0.62, 0.1, gold); spout.rotation.z = -0.32; this.mouth = [x + 2.85, G + 2.62];
+    const spout = block(box, 1.5, 0.34, 0.8, 2.1, 0.62, 0.1, gold); spout.rotation.z = -0.32; this.mouth = [x + 2.85, G + 2.62]; }
     // the button on the path
     const b = this.button = new THREE.Group(); b.position.set(x, G, -0.7); scene.add(b); cyl(b, 0.98, 1.08, 0.24, 0, 0.12, 0, cream, 32); this.cap = cyl(b, 0.78, 0.78, 0.5, 0, 0.42, 0, red, 32);
     this.arrow = arrowCard(1.0, '#ff8a1c', '#7a3a0c'); this.arrow.rotation.z = PI; scene.add(this.arrow);
     // the popcorn itself: what lies at the front and on top of the heap, a card behind it, and what is in the air
-    const many = (n, cast) => { const m = new THREE.InstancedMesh(kernel(), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#6b5a3a', emissiveIntensity: 0.35 }), n), c = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(COLORS[(i * 7 + (i >> 2)) % COLORS.length])); m.castShadow = cast; m.frustumCulled = false; scene.add(m); return m; };
+    const many = (n, cast) => { const m = new THREE.InstancedMesh(seed(), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#6b5a3a', emissiveIntensity: 0.35 }), n), c = new THREE.Color(); for (let i = 0; i < n; i++) m.setColorAt(i, c.set(hues[(i * 5 + (i >> 2)) % hues.length])); m.castShadow = cast; m.frustumCulled = false; scene.add(m); return m; };
     const W = this.x1 - this.x0, cols = floor(W / 0.44), rows = 7; this.bits = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) this.bits.push({ x: this.x0 + (c + 0.5) * W / cols + rnd(-0.07, 0.07), y: CORN.bed + 0.16 + r * 0.42 + rnd(-0.06, 0.06), z: 0.72 + rnd(-0.08, 0.08), s: rnd(0.27, 0.35), a: rnd(0, 6), g: 0 });
     this.skin = []; for (const z of [0.5, 0, -0.5, -1.0]) for (let c = 0; c < cols; c++) this.skin.push({ x: this.x0 + (c + 0.5 + (z ? 0.25 : -0.2)) * W / (cols + 0.5), z: z + rnd(-0.1, 0.1), s: rnd(0.28, 0.38), a: rnd(0, 6), h: rnd(-0.12, 0.02), d: 0, v: 0 });
     this.front = many(this.bits.length, false); this.top_ = many(this.skin.length, false); this.air = many(60, true);
     this.fly = Array.from({ length: 60 }, () => ({ t: 9, life: 1, x: 0, y: -9, z: 0, vx: 0, vy: 0, a: 0, s: 0.3 })); this.n = 0;
-    this.back = quiet(craftBox(W, 1, 1.6, craftMat('#f3d58e'))); this.back.position.set(this.mid, 0, -0.35); scene.add(this.back); this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(); this.lay(true); this.wing(0);
+    this.back = quiet(craftBox(W, 1, 1.6, craftMat(K ? K.back : '#f3d58e'))); this.back.position.set(this.mid, 0, -0.35); scene.add(this.back); this.M = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(); this.lay(true); this.wing(0);
   }
 
   top() { return this.y; }
@@ -87,7 +89,7 @@ export class Popcorn {
     // popping: out of the machine, over, and in
     if (this.pop > 0) {
       this.pop -= dt; this.shake = max(this.shake, 0.8);
-      if ((this.beat = (this.beat || 0) - dt) < 0) { this.beat = still ? 0.12 : 0.045; const [mx, my] = this.mouth, to = rnd(this.x0 + 1, this.x1 - 1), T = rnd(0.7, 1), y1 = this.y; this.shoot(mx, my, (to - mx) / T, (y1 - my + 11 * T * T) / T, T, rnd(-0.6, 0.5)); if (!still) this.shoot(this.x + rnd(-1.3, 1.3), G + 3, rnd(-1.5, 1.5), rnd(3, 6), 0.4, Z); w.audio._blip(rnd(420, 980), 0.05, 'triangle', 0.13, 1.7); }
+      if ((this.beat = (this.beat || 0) - dt) < 0) { this.beat = still ? 0.12 : 0.045; const [mx, my] = this.mouth, to = rnd(this.x0 + 1, this.x1 - 1), T = rnd(0.7, 1), y1 = this.y; this.shoot(mx, my, (to - mx) / T, (y1 - my + 11 * T * T) / T, T, rnd(-0.6, 0.5)); if (!still) this.shoot(this.x + rnd(-1.3, 1.3), G + 3, rnd(-1.5, 1.5), rnd(3, 6), 0.4, Z); if (this.kind) this.kind.pop(w.audio); else w.audio._blip(rnd(420, 980), 0.05, 'triangle', 0.13, 1.7); }
     }
     const to = this.jumps / CORN.jumps; if (this.pop < 0.45 && this.k < to) { this.k = min(to, this.k + dt * 0.55); if (this.k >= 1 && !this.full) { this.full = true; w.audio.found(); w.gift?.(5); if (!still) for (let i = 0; i < 26; i++) this.shoot(rnd(this.x0 + 0.5, this.x1 - 0.5), G, rnd(-2, 2), rnd(6, 13), 1.3, rnd(-0.6, 0.6)); } }
     this.y = CORN.bed + (G - CORN.bed) * this.k; let stir = this.k !== this.was || this.bits.some((b) => b.g > 0 && b.g < 1); this.was = this.k;
@@ -105,7 +107,7 @@ export class Popcorn {
     if (stir) this.lay(false);
     // the machine shakes while it works, and breathes when somebody is near
     this.shake *= Math.exp(-dt * 2.2); const s = still ? 0 : this.shake, T = this.t; this.box.rotation.z = sin(T * 37) * 0.022 * s; this.box.position.y = G + 2.25 + abs(sin(T * 29)) * 0.07 * s; this.roof.position.y = 2.1 + abs(sin(T * 23)) * 0.2 * s; if (s > 0.05 || this.hot) this.heap.forEach((q, i) => { q.position.y = q.userData.y + abs(sin(T * (13 + i % 5) + i)) * 0.5 * s; }); this.hot = s > 0.05; this.pot.rotation.z = sin(T * 21) * 0.3 * s + (still ? 0 : sin(T * 1.8) * 0.04);
-    this.v += (-this.by * 260 - this.v * 15) * h; this.by = clamp(this.by + this.v * h, -0.3, 0.08); this.cap.position.y = 0.42 + this.by;
+    if (this.kind) this.kind.dial.rotation.z = T * 5 * (s > 0.05 ? 1 : 0); this.v += (-this.by * 260 - this.v * 15) * h; this.by = clamp(this.by + this.v * h, -0.3, 0.08); this.cap.position.y = 0.42 + this.by;
     const a = this.arrow; a.visible = foot && this.jumps < CORN.jumps && abs(w.x - this.x) < 12; a.position.set(this.x, G + 2.4 + (still ? 0 : abs(sin(T * 3.4)) * 0.3), 0.4); void cos;
   }
 

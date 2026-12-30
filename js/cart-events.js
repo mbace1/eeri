@@ -2,13 +2,13 @@
 // Walk into it and he is in. It goes by itself; right is faster, left is slower, and
 // jump is a hop. A crest taken fast throws it in the air. Nothing on the way can hurt.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=124';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { pair } from './wheels.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { Drops } from './world2-events.js?v=124';
-import { piece } from './farm-cast.js?v=124';
-import { KIND } from './cart-kinds.js?v=124';
+import { mix, PAL } from './palette.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { pair } from './wheels.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { Drops } from './world2-events.js?v=125';
+import { piece } from './farm-cast.js?v=125';
+import { KIND } from './cart-kinds.js?v=125';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);
@@ -37,7 +37,7 @@ export class Cart {
     this.def = def; this.level = level; this.t = 0; this.rides = 0; this.dust = 0; this.rattle = 0;
     const g = this.group = new THREE.Group(); g.name = 'cart'; scene.add(g);
     const body = this.body = new THREE.Group(); g.add(body); this.wheels = [];
-    this.kind = null; if (def.how) this.kind = KIND[def.how](this, g, body, scene, level); else if (def.ring) this.ring(scene, body); else this.car(level, g, body);
+    this.kind = null; if (KIND[def.how]) this.kind = KIND[def.how](this, g, body, scene, level); else if (def.ring) this.ring(scene, body); else this.car(level, g, body);
     this.feel = { cruise: CRUISE, fast: FAST, slow: SLOW, hop: HOP, ...this.kind?.feel };
     this.stop(scene, def.ring ? '#fff6e4' : (LOOKS[level.world] || LOOKS.groundworks)[1]);
     this.home();

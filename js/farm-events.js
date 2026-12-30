@@ -1,10 +1,11 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=124';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { FLOCK, BACKS } from './farm-kinds.js?v=124';
+import { ROUND } from './harvest-kinds.js?v=125';
+import { mix, PAL } from './palette.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { FLOCK, BACKS } from './farm-kinds.js?v=125';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -136,9 +137,9 @@ export class Bales {
   constructor(scene, level, def) {
     this.def = def; this.level = level; this.done = 0; this.pushed = false; const side = M('#dba63a'), g = new THREE.Group(); scene.add(g);
     this.list = [def.x1, def.x2].map((x, k) => {
-      const b = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.7, 40, 1, true), side); c.rotation.x = Math.PI / 2; b.add(c);
+      const b = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 1.7, 40, 1, true), side); c.rotation.x = Math.PI / 2; if (def.how) ROUND[def.how](b, R, k); else { b.add(c);
       for (const z of [0.86, -0.86]) b.add(Object.assign(piece('farm_kit', 'bale', R * 2.08), { }).translateZ(z));
-      for (const z of [-0.35, 0.35]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.01, 0.035, 6, 40), M('#c94f3d', 'balsa')); t.position.z = z; b.add(t); }
+      for (const z of [-0.35, 0.35]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R + 0.01, 0.035, 6, 40), M('#c94f3d', 'balsa')); t.position.z = z; b.add(t); } }
       const hold = new THREE.Group(); hold.position.set(x, GROUND + R, -0.1); hold.add(b); scene.add(hold); c.castShadow = true;
       return { b, g: hold, x, y: GROUND + R, v: 0, vy: 0, slot: k ? def.c1 + 1 - 1.75 : def.c0 + 1.75, state: 'on' };
     });

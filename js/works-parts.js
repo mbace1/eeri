@@ -1,7 +1,7 @@
 // EERI: what there is to play with on the farm, and what works at the sawmill. Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the set is
 // js/works-events.js. None of it can hurt him.
-import { GROUND, H } from './parts.js?v=124';
+import { GROUND, H } from './parts.js?v=125';
 
 const flat = (what, a, b, y, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, y - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 const dig = (g, cy0, cy1, c0, c1, ch = ' ') => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
@@ -26,7 +26,7 @@ export const hay = (x, cy = GROUND, springs = false, how) => ({
 // moment, low enough to hop into, and it keeps him till he hops out. Missing it costs nothing:
 // he is put back on the lip.
 export const SWING = { r: 4.3, turn: 4.6, low: 0.1 };
-export const swing = (c0, wide = 6) => {
+export const swing = (c0, wide = 6, how) => {
   const c1 = c0 + wide - 1, x = c0 + wide / 2, a = Math.asin((wide / 2 + 0.08) / SWING.r);      // it hangs over either lip
   return {
     kind: 'swing', c0, c1,
@@ -35,7 +35,7 @@ export const swing = (c0, wide = 6) => {
     obstacle: { at: c0, kind: 'gap', size: wide, clears: null },
     blocksMachine: true,
     event: {
-      type: 'Swing', c0, c1, x, a, asks: [x], busy: { x, r: wide / 2 + 3 },
+      type: 'Swing', how, c0, c1, x, a, asks: [x], busy: { x, r: wide / 2 + 3 },
       finished: (g) => dig(g, GROUND - 1, GROUND - 1, c0, c1, 'G'),
       crosses: (o) => o.at === c0,
       reaches: (y, c) => c >= c0 - 1 && c <= c1 + 1 && y >= GROUND && y <= GROUND + 4,
@@ -50,13 +50,13 @@ export const swing = (c0, wide = 6) => {
 // THE WELL. Stand still in the bucket and it winds him down into the cellar, where somebody
 // keeps the good things; hay at the far end throws him out again. Run over it and it is a floor.
 export const WELL = { deep: 3, wide: 2 };
-export const well = (c0, c1) => ({
+export const well = (c0, c1, how) => ({
   kind: 'well', c0, c1,
   stamp: (g) => { dig(g, 1, 2, c0, c1); dig(g, 3, 3, c0, c0 + WELL.wide - 1); dig(g, 3, 3, c1 - 2, c1); },
   tunnel: { c0, c1, h: 2 },
   blocksMachine: true,
   event: {
-    type: 'Well', c0, c1, x: c0 + WELL.wide / 2, asks: [c0 + 1], busy: { x: (c0 + c1 + 1) / 2, r: (c1 - c0) / 2 + 2 },
+    type: 'Well', how, c0, c1, x: c0 + WELL.wide / 2, asks: [c0 + 1], busy: { x: (c0 + c1 + 1) / 2, r: (c1 - c0) / 2 + 2 },
     finished: (g) => dig(g, 3, 3, c0, c0 + WELL.wide - 1, 'L'),
     reaches: (y, c) => c >= c0 && c <= c1 && y >= 1 && y <= GROUND + 2,
     check: (r, solidAt, note) => {

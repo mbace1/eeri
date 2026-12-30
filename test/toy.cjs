@@ -91,7 +91,7 @@ const errs = [];
       const wait = (ms) => new Promise((r) => setTimeout(r, ms)), P = window.__eeri.player, was = navigator.getGamepads, x0 = P.x;
       const pad = { connected: true, id: 'test pad', axes: [1, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
       navigator.getGamepads = () => [pad]; for (let k = 0; k < 40 && P.x < x0 + 0.8; k++) await wait(150);
-      const went = P.x - x0; navigator.getGamepads = () => []; await wait(1500); const x1 = P.x; await wait(1000); navigator.getGamepads = was; return { went, after: P.x - x1 };
+      const went = P.x - x0; navigator.getGamepads = () => []; await wait(1500); for (let k = 0; k < 40 && Math.abs(P.vx) > 0.01; k++) await wait(150); const x1 = P.x; await wait(1000); navigator.getGamepads = was; return { went, after: P.x - x1 };
     });
     ok('a controller that drops out lets go of him', ran.went > 0.7 && Math.abs(ran.after) < 0.05, JSON.stringify(ran));
     await tap(p, 'menu');

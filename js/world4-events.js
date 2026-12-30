@@ -14,11 +14,12 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=124';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { BEDS, STRINGS } from './night-kinds.js?v=124';
-import { buildLamp } from './light.js?v=124';
-import { arrowCard } from './gizmos.js?v=124';
+import { PAL, mix } from './palette.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { BUTTONS } from './late-kinds.js?v=125';
+import { BEDS, STRINGS } from './night-kinds.js?v=125';
+import { buildLamp } from './light.js?v=125';
+import { arrowCard } from './gizmos.js?v=125';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -259,12 +260,13 @@ export class Button {
   constructor(scene, level, def) {
     this.level = level; this.def = def; this.x = def.c + 1; this.down = false; this.k = 0; this.t = 0;
     const g = this.group = new THREE.Group(), yel = M(PAL.MACHINE), ink = M(PAL.INK), dk = M(PAL.STEEL[3]);
+    if (def.how) this.kind = BUTTONS[def.how](this, g); else {
     add(g, 2.3, 0.3, 1.6, yel, 0, 0.15);
     for (let n = 0; n < 5; n++) add(g, 0.2, 0.28, 0.04, ink, -0.92 + n * 0.46, 0.15, 0.81, -0.45);
     add(g, 1.75, 0.16, 1.3, dk, 0, 0.36);
     this.red = new THREE.MeshLambertMaterial({ color: '#f0392b', emissive: '#e02a1c', emissiveIntensity: 0.55 });
     const cap = this.cap = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.84, 0.62, 28), this.red); cap.position.y = 0.7; g.add(cap);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 28), flat('#ffb9a8')); rim.rotation.x = Math.PI / 2; rim.position.y = 0.31; cap.add(rim);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.05, 8, 28), flat('#ffb9a8')); rim.rotation.x = Math.PI / 2; rim.position.y = 0.31; cap.add(rim); }
     // what it does, on a post: a bolt of lightning. And what to do with it.
     add(g, 0.12, 2.9, 0.12, yel, 1.5, 1.45, -0.5); const box = add(g, 1.05, 1.25, 0.22, dk, 1.5, 3, -0.5); add(g, 1.2, 0.12, 0.3, yel, 1.5, 3.66, -0.5); box.name = 'button:sign';
     const z = new THREE.Shape(); [[0.1, 0.46], [-0.26, -0.06], [-0.02, -0.06], [-0.1, -0.46], [0.26, 0.1], [0.02, 0.1]].forEach(([x, y], n) => (n ? z.lineTo(x, y) : z.moveTo(x, y)));
@@ -286,13 +288,13 @@ export class Button {
       if (!on && Math.max(w.x, w.other ? w.other.x : -1e9) < this.x + 3.2) return;
       this.down = true; this.t = 0; this.level.clearRow(this.def.c, this.def.c + 1, this.def.cy);
       if (on) w.player.bounce();
-      w.audio.stomp(); w.audio.thunk(); w.shake(1.1); w.magic.nudge(this.x, 9, 1); w.paper(this.x, top + 0.6, 60, 0.9);
+      if (this.kind) this.kind.ding(w.audio, this.def.c); else w.audio.stomp(); w.audio.thunk(); w.shake(1.1); w.magic.nudge(this.x, 9, 1); w.paper(this.x, top + 0.6, 60, 0.9);
       const l = w.site.events.find((e) => e instanceof Lights);
       l?.back(w, this.def.to); if (this.def.chase) l?.run(w, this.def.to[1]);
       this.zap.material.color.set('#ffd23c'); this.arrow.visible = false; this.red.emissiveIntensity = 0.18;
     }
     this.k += (1 - this.k) * Math.min(1, dt * 14);
-    this.cap.scale.y = 1 - this.k * 0.72; this.cap.position.y = 0.7 - this.k * 0.2;
+    if (this.kind) this.kind.step(this.k, dt, w.reduced); else { this.cap.scale.y = 1 - this.k * 0.72; this.cap.position.y = 0.7 - this.k * 0.2; }
     this.glow.material.opacity = 0.3 * Math.max(0, 1 - this.t * 1.5);
   }
 

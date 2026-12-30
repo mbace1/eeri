@@ -2,13 +2,14 @@
 // js/works-parts.js: hay that throws him higher every time, a tyre to swing over a hole in,
 // a well with a cellar under it; and the machines that work at the sawmill.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { piece, part } from './farm-cast.js?v=124';
-import { Fluff, bit } from './farm-events.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { SPRINGY } from './farm-kinds.js?v=124';
-import { HAY, SWING, WELL } from './works-parts.js?v=124';
-import { PAL } from './palette.js?v=124';
+import { HANGS, DOWN as DOWNS } from './harvest-kinds.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { piece, part } from './farm-cast.js?v=125';
+import { Fluff, bit } from './farm-events.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { SPRINGY } from './farm-kinds.js?v=125';
+import { HAY, SWING, WELL } from './works-parts.js?v=125';
+import { PAL } from './palette.js?v=125';
 
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('works2', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };
 const { sin, cos, PI, max, min, abs } = Math;
@@ -52,12 +53,13 @@ export class Swing {
   constructor(scene, level, def) {
     this.def = def; this.level = level; this.px = def.x; this.py = GROUND - SWING.low + SWING.r; this.t = 0; this.a = -def.a; this.on = false; this.rides = 0; this.cool = 0;
     // the branch hangs from the flies, as everything up there does
-    const up = this.py + (SEAT - KNOT) * U, still = new THREE.Group(); still.position.set(this.px, up, 0); scene.add(still);
-    put(still, part('works2', 'tyre', 'tyreBranch', [0, 0, 496, 222]), TYRE, 0, 0, -0.42, 0.5, NAIL / 222);
+    const K = HANGS[def.how], up = this.py + (K ? 0 : (SEAT - KNOT) * U), still = new THREE.Group(); still.position.set(this.px, up, 0); scene.add(still);
+    if (!K) put(still, part('works2', 'tyre', 'tyreBranch', [0, 0, 496, 222]), TYRE, 0, 0, -0.42, 0.5, NAIL / 222);
     for (const x of ROPES) { const s = craftBox(0.045, 14, 0.045, craftMat(PAL.CLOUD)); s.position.set((x - 248) * U, 7.2, -0.6); s.userData.noShadow = true; still.add(s); }
     // each rope turns round its own nail: four lengths of the same twist, end to end
+    this.group = new THREE.Group(); scene.add(this.group); if (K) { this.kind = K(still, this.group, SWING.r); this.ropes = this.kind.ropes; this.place(); return; }
     this.ropes = ROPES.map((x) => { const r = new THREE.Group(); r.position.set((x - 248) * U, 0, -0.5); still.add(r); for (let k = 0; k < 4; k++) put(r, part('works2', 'tyre', `tyreRope${x}`, [x - 19, 230, 38, 145]), 38 * U, 0, -k * SWING.r / 4, 0, 0.5, 0).scale.y = SWING.r / 4 / (145 * U) * 1.01; return r; });
-    this.group = new THREE.Group(); scene.add(this.group); put(this.group, part('works2', 'tyre', 'tyreRing', [0, 408, 496, 490]), TYRE, 0, 0, -0.46, 0.5, (SEAT - 408) / 490);
+    put(this.group, part('works2', 'tyre', 'tyreRing', [0, 408, 496, 490]), TYRE, 0, 0, -0.46, 0.5, (SEAT - 408) / 490);
     this.place();
   }
 
@@ -86,10 +88,10 @@ export class Swing {
   update(dt, w) {
     const p = w.player; this.t += dt; this.cool -= dt;
     // out and back, and a rest at either end
-    this.a = -this.def.a * sin(PI / 2 * max(-1, min(1, 1.35 * cos(this.t * PI * 2 / SWING.turn)))); this.place();
+    this.a = -this.def.a * sin(PI / 2 * max(-1, min(1, 1.35 * cos(this.t * PI * 2 / SWING.turn)))); this.place(); this.kind?.step(this.t, this.on, w.reduced);
     if (this.on) { if (p.cart !== this) this.on = false; else if (this.rt > 0) this.seat(p); return; }
     if (w.mode === 'foot' && this.cool <= 0 && !p.cart && !p.climbing && !p.grounded && abs(p.x - this.x) < 0.9 && p.y > this.y - 0.7 && p.y < this.y + 1.4) {
-      this.on = true; this.rides++; this.rt = 0; this.lx = this.x; this.from = [p.x - this.x, p.y - this.y]; p.cart = this; w.audio.clank(); w.audio.found(1);
+      this.on = true; this.rides++; this.rt = 0; this.lx = this.x; this.from = [p.x - this.x, p.y - this.y]; p.cart = this; if (this.kind) this.kind.got(w.audio); else w.audio.clank(); w.audio.found(1);
     }
   }
 
@@ -101,10 +103,10 @@ const DOWN = 1, FAST = 2.4;
 export class Well {
   constructor(scene, level, def) {
     this.def = def; this.x = def.x; this.y = GROUND; this.vy = 0; this.hw = WELL.wide / 2 - 0.02; this.scoops = true; this.go = 0; this.still = 0; this.ready = true; this.trips = 0;
-    const house = put(scene, 'wellHouse', 3.9, this.x, GROUND - 0.06, -1.15, 0.5, 1); house.renderOrder = -1;
-    this.roof = GROUND + 4; this.crank = put(scene, 'crank', 1.15, this.x + 1.62, GROUND + 3.57, -1.05, 0.08, 0.2);
+    const K = DOWNS[def.how]; if (!K) { const house = put(scene, 'wellHouse', 3.9, this.x, GROUND - 0.06, -1.15, 0.5, 1); house.renderOrder = -1; }
+    this.roof = GROUND + 4; if (!K) this.crank = put(scene, 'crank', 1.15, this.x + 1.62, GROUND + 3.57, -1.05, 0.08, 0.2);
     this.rope = craftBox(0.11, 1, 0.08, craftMat('#cda064', 'flutecoarse')); scene.add(this.rope);
-    const g = this.group = new THREE.Group(); scene.add(g); put(g, 'bucket', 1.98, 0, -0.1, -0.5, 0.5, 0.97);
+    const g = this.group = new THREE.Group(); scene.add(g); if (K) { this.kind = K(scene, g, this.x, GROUND, this.roof, WELL.wide); this.crank = this.kind.crank; this.place(); level.platforms.push(this); return; } put(g, 'bucket', 1.98, 0, -0.1, -0.5, 0.5, 0.97);
     const M = (c) => craftMat(c, 'balsa'), floor = craftBox(1.94, 0.16, 1.2, M('#c98a4a')); floor.position.y = -0.08; g.add(floor); const lip = craftBox(1.96, 0.24, 0.1, M('#d6453a')); lip.position.set(0, -0.09, 0.64); g.add(lip);
     this.place(); level.platforms.push(this);
   }
@@ -114,7 +116,7 @@ export class Well {
   overlaps(x, hw) { return abs(x - this.x) < this.hw + hw * 0.3; }
 
   update(dt, w) {
-    const p = w.player, y = this.y, on = p.carrier === this, low = this.y < GROUND - 0.5;
+    this.kind?.step(this.tt = (this.tt || 0) + dt, w.reduced); const p = w.player, y = this.y, on = p.carrier === this, low = this.y < GROUND - 0.5;
     if (!on) this.ready = true;                                       // he has been off it: it may take him again
     this.still = on && abs(p.vx) < 0.8 ? this.still + dt : 0;
     if (!this.go && this.ready && this.still > 0.55) { this.go = low ? 1 : -1; this.ready = false; this.trips++; w.audio.clank(); }
@@ -122,7 +124,7 @@ export class Well {
     else if (!this.go && low && !on && p.y >= GROUND - 0.05 && !(w.other?.y < GROUND - 0.05) && (this.idle = (this.idle || 0) + dt) > 1.2) { this.go = 1; }
     if (on || p.y < GROUND - 0.05) this.idle = 0;
     if (this.go) {
-      this.y += this.go * FAST * dt; if ((this.tick = (this.tick || 0) + dt) > 0.4) { this.tick = 0; w.audio.squeak(); }
+      this.y += this.go * FAST * dt; if ((this.tick = (this.tick || 0) + dt) > 0.4) { this.tick = 0; if (this.kind) this.kind.hum(w.audio); else w.audio.squeak(); }
       if (this.go < 0 ? this.y <= DOWN : this.y >= GROUND) { this.y = this.go < 0 ? DOWN : GROUND; this.go = 0; w.audio.land(); if (on) w.shake(0.15); }
     }
     this.vy = dt > 0 ? (this.y - y) / dt : 0; this.place();

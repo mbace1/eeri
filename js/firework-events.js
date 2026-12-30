@@ -1,11 +1,12 @@
 // EERI: fireworks out of cut paper. The data is js/firework-parts.js. Nothing flashes: they open, hang there
 // and come down, and the light they give comes and goes slowly.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { buildLamp } from './light.js?v=124';
-import { arrowCard } from './gizmos.js?v=124';
-import { GROUND } from './parts.js?v=124';
-import { TUBE, tubes } from './firework-parts.js?v=124';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { buildLamp } from './light.js?v=125';
+import { arrowCard } from './gizmos.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { ROCKETS, SHAPES } from './late-kinds.js?v=125';
+import { TUBE, tubes } from './firework-parts.js?v=125';
 
 const { sin, cos, PI, max, min, abs, random } = Math, them = (w) => [w.player, w.other].filter(Boolean);
 const COL = [['#ff6f5e', '#ffd84a'], ['#ffd84a', '#fff6dc'], ['#4fd0c0', '#b8fff0'], ['#ff9ac4', '#fff0f6'], ['#7fb2ff', '#ffe27a']], NOTE = [0, 4, 7, 12, 16, 19, 24];
@@ -14,7 +15,7 @@ const lit = (c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSid
 // one paper flower: strips of card that shoot out of the middle, hang, and drop
 const PETALS = 34, strip = (() => { const s = new THREE.Shape(); s.moveTo(-0.05, 0); s.quadraticCurveTo(-0.2, 0.62, 0, 1); s.quadraticCurveTo(0.2, 0.62, 0.05, 0); s.closePath(); return new THREE.ShapeGeometry(s, 5); })();
 /** where strip `k` goes: a ring of long ones, a ring of short ones; or a star */
-const aim = (k, star) => { const out = k < 20, a = out ? k / 20 * PI * 2 : (k - 20) / 14 * PI * 2 + 0.12, r = star ? (out ? 0.55 + 0.45 * abs(cos(a * 2.5)) ** 1.6 : 0.4) : out ? 1 : 0.56; return [sin(a) * r, cos(a) * r, a, out ? 1 : 0.7]; };
+const aim = (k, star) => { const out = k < 20, a = out ? k / 20 * PI * 2 : (k - 20) / 14 * PI * 2 + 0.12, S = SHAPES[star]; if (S) { const [x, y] = S(a, out); return [x * 1.35, y * 1.35, Math.atan2(x, y), out ? 0.62 : 0.4]; } const r = star ? (out ? 0.55 + 0.45 * abs(cos(a * 2.5)) ** 1.6 : 0.4) : out ? 1 : 0.56; return [sin(a) * r, cos(a) * r, a, out ? 1 : 0.7]; };
 class Flower {
   constructor(scene, [a, b], z) {
     this.m = [0, 1].map((k) => { const q = new THREE.InstancedMesh(strip, lit(k ? b : a), k ? 14 : 20); q.frustumCulled = false; q.visible = false; q.position.z = z; q.userData.noShadow = true; scene.add(q); return q; }); this.t = 9; this.o = new THREE.Object3D();
@@ -33,7 +34,7 @@ export class Fireworks {
     Object.assign(this, { def, x: def.x, t: 0, shots: 0, best: 0, finale: -1, finales: 0, was: new Map(), k: 0 }); const g = this.group = new THREE.Group(); scene.add(g); this.cy = GROUND + TUBE.h;
     const wood = craftMat('#d9a866', 'balsa'), pale = craftMat('#fff3da'), ink = craftMat('#3a3f66'), r = TUBE.hw - 0.1;
     this.list = tubes(def).map((x, k) => {
-      const [a, b] = COL[k % 5], o = new THREE.Group(); o.position.set(x, GROUND, -0.35); g.add(o); const box = craftBox(1.7, 0.26, 1.1, wood); box.position.y = 0.13; o.add(box);
+      const [a, b] = COL[k % 5], o = new THREE.Group(); o.position.set(x, GROUND, -0.35); g.add(o); if (def.how) return { x, o, ...ROCKETS[def.how].build(scene, o, k, TUBE.h, TUBE.hw - 0.06, a, b, new THREE.Mesh(strip, lit('#fff1d2'))), ft: 9, sq: 0, v: 0, on: false, k: 0 }; const box = craftBox(1.7, 0.26, 1.1, wood); box.position.y = 0.13; o.add(box);
       const tube = new THREE.Group(); o.add(tube); const cyl = (R, h, y, m) => { const q = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 26), m); q.position.y = y; q.castShadow = true; tube.add(q); return q; };
       const m = craftMat(a), n = 5, hh = (TUBE.h - 0.36) / n; for (let q = 0; q < n; q++) cyl(r + (q % 2) * 0.012, hh, 0.26 + (q + 0.5) * hh, q % 2 ? pale : m); cyl(r + 0.1, 0.1, TUBE.h - 0.05, ink);
       const st = new THREE.Shape(); for (let q = 0; q < 10; q++) { const R = q % 2 ? 0.17 : 0.38, u = q * PI / 5; st[q ? 'lineTo' : 'moveTo'](sin(u) * R, cos(u) * R); } st.closePath(); const s = new THREE.Mesh(new THREE.ExtrudeGeometry(st, { depth: 0.05, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color: '#ffd84a', emissive: '#ffb52e', emissiveIntensity: 0.25 })); s.position.set(0, 0.86, r + 0.02); tube.add(s);
@@ -65,7 +66,7 @@ export class Fireworks {
     }
     for (const q of this.list) {
       q.v += (-190 * q.sq - 9 * q.v) * h; q.sq = max(-0.3, min(0.25, q.sq + q.v * h)); q.tube.scale.set(1 - q.sq * 0.5, 1 + q.sq, 1 - q.sq * 0.5); q.k += ((q.on ? 1 : 0) - q.k) * min(1, 6 * h); q.s.material.emissiveIntensity = 0.25 + q.k * 0.75; q.s.rotation.z = still ? 0 : sin(this.t * 1.6 + q.x) * 0.12;
-      if (q.ft < 5) { q.ft += dt; const u = q.ft / 0.62, y = this.cy + 0.4 + (1 - (1 - min(1, u)) ** 2) * 6.6; q.f.visible = u < 1; q.f.position.set(q.x + 0.9 * u, y, -0.9 - 4 * min(1, u)); q.f.rotation.z = -0.1; q.tail.scale.y = 1.3 + (still ? 0 : random() * 0.7); if (u >= 1) { q.ft = 9; this.bang(w, q.x + 0.9, y, 2.9, this.list.indexOf(q)); } }
+      if (q.ft < 5) { q.ft += dt; const u = q.ft / 0.62, y = this.cy + 0.4 + (1 - (1 - min(1, u)) ** 2) * 6.6; q.f.visible = u < 1; q.f.position.set(q.x + 0.9 * u, y, -0.9 - 4 * min(1, u)); q.f.rotation.z = -0.1; q.tail.scale.y = 1.3 + (still ? 0 : random() * 0.7); if (u >= 1) { q.ft = 9; { const i = this.list.indexOf(q); this.bang(w, q.x + 0.9, y, 2.9, i, ROCKETS[this.def.how]?.shape(i)); } } }
     }
     // all of them: the whole sky, one after another
     if (this.finale >= 0) {

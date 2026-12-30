@@ -7,12 +7,13 @@
 // The field is worth something on foot as well: it is taller than he is, it parts for
 // him, and it closes behind.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=124';
-import { craftMat, craftBox } from './craft.js?v=124';
-import { Truck } from './picker.js?v=124';
-import { Puppet } from './farm-cast.js?v=124';
-import { Fluff, bit } from './farm-events.js?v=124';
-import { GROUND } from './parts.js?v=124';
+import { arrowCard } from './gizmos.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=125';
+import { Truck } from './picker.js?v=125';
+import { Puppet } from './farm-cast.js?v=125';
+import { Fluff, bit } from './farm-events.js?v=125';
+import { FIELDS } from './harvest-kinds.js?v=125';
+import { GROUND } from './parts.js?v=125';
 
 const ROWS = GROUND, POUR = 0.8, REEL = 2.4;
 export class Combine extends Truck {
@@ -35,11 +36,11 @@ export class Combine extends Truck {
 }
 
 // one stalk, one tile tall: a stem, a leaf, and an ear of fat grains
-function stalkGeo(ear = true) {
+function stalkGeo(ear = true, how) {
   const P = [], C = [], N = [], c = new THREE.Color(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), z = new THREE.Vector3(0, 0, 1);
   const add = (g, col, x, y, turn, sx, sy, sz) => { g = g.index ? g.toNonIndexed() : g; g.applyMatrix4(m.compose(new THREE.Vector3(x, y, 0), q.setFromAxisAngle(z, turn), new THREE.Vector3(sx, sy, sz))); g.computeVertexNormals(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); c.set(col); for (let i = 0; i < g.attributes.position.count; i++) C.push(c.r, c.g, c.b); };
-  add(new THREE.CylinderGeometry(1, 1.2, 1, 5, 1, true), '#b98f35', 0, ear ? 0.4 : 0.5, 0, 0.022, ear ? 0.8 : 1, 0.022);
-  if (ear) {
+  if (how) FIELDS[how].geo(add, ear); else add(new THREE.CylinderGeometry(1, 1.2, 1, 5, 1, true), '#b98f35', 0, ear ? 0.4 : 0.5, 0, 0.022, ear ? 0.8 : 1, 0.022);
+  if (ear && !how) {
     add(new THREE.CircleGeometry(1, 8), '#a9a344', 0.1, 0.36, 0.95, 0.15, 0.026, 1);
     for (let k = 0; k < 4; k++) for (const s of [-1, 1]) add(new THREE.OctahedronGeometry(1, 1), k % 2 ? '#f7cf5a' : '#eeb93c', s * 0.05, 0.74 + k * 0.056, s * -0.42, 0.045, 0.052, 0.07);
     add(new THREE.OctahedronGeometry(1, 1), '#ffe08a', 0, 0.975, 0, 0.04, 0.052, 0.06);
@@ -53,12 +54,12 @@ export class Harvest {
     const g = this.group = new THREE.Group(); g.name = 'harvest'; scene.add(g); this.reap = def.c0 !== undefined;
     // ---- the field
     const S = this.stalks = [], rnd = (k) => { const v = Math.sin(k * 91.7 + def.w0) * 4375.5; return v - Math.floor(v); };
-    [[-0.95, 2.5, 0.27], [-0.5, 2.25, 0.29], [0.72, 0.85, 0.6]].forEach(([z, h, step], r) => { for (let x = def.w0 + r * 0.13, k = r * 500; x < def.w1 + 1; x += step, k++) S.push({ x: x + (rnd(k) - 0.5) * 0.2, z: z + (rnd(k + 7) - 0.5) * 0.22, h: h * (0.88 + rnd(k + 3) * 0.2), a: 0, v: 0, p: rnd(k + 1) * 6, c: -1 }); });
+    const F = this.kind = FIELDS[def.how]; (F?.rows || [[-0.95, 2.5, 0.27], [-0.5, 2.25, 0.29], [0.72, 0.85, 0.6]]).forEach(([z, h, step], r) => { for (let x = def.w0 + r * 0.13, k = r * 500; x < def.w1 + 1; x += step, k++) S.push({ x: x + (rnd(k) - 0.5) * 0.2, z: z + (rnd(k + 7) - 0.5) * 0.22, h: h * (0.88 + rnd(k + 3) * 0.2), a: 0, v: 0, p: rnd(k + 1) * 6, c: -1 }); });
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    this.mesh = new THREE.InstancedMesh(stalkGeo(), mat, S.length); this.mesh.frustumCulled = false; this.mesh.castShadow = false; this.mesh.userData.noShadow = true; g.add(this.mesh);
-    const stub = new THREE.InstancedMesh(stalkGeo(false), mat, S.length), m = this.m = new THREE.Matrix4(), tint = new THREE.Color(); stub.frustumCulled = false; stub.userData.noShadow = true; g.add(stub);
+    this.mesh = new THREE.InstancedMesh(stalkGeo(true, def.how), mat, S.length); this.mesh.frustumCulled = false; this.mesh.castShadow = false; this.mesh.userData.noShadow = true; g.add(this.mesh);
+    const stub = new THREE.InstancedMesh(stalkGeo(false, def.how), mat, S.length), m = this.m = new THREE.Matrix4(), tint = new THREE.Color(); stub.frustumCulled = false; stub.userData.noShadow = true; g.add(stub);
     S.forEach((s, k) => { stub.setMatrixAt(k, m.makeScale(1.7, 0.2 + rnd(k) * 0.12, 1.7).setPosition(s.x, GROUND, s.z)); this.mesh.setColorAt(k, tint.setScalar(s.z < -0.7 ? 0.8 : 0.92 + rnd(k + 9) * 0.12)); this.lay(k, s); });
-    this.straw = new Fluff(scene, bit(new THREE.PlaneGeometry(0.36, 0.06), ['#f7cf5a', '#e0a733', '#fff0b0']), 60);
+    this.straw = new Fluff(scene, bit(new THREE.PlaneGeometry(0.36, 0.06), F?.bits || ['#f7cf5a', '#e0a733', '#fff0b0']), 60);
     if (this.reap) this.bin(g, def);
   }
 
@@ -90,8 +91,8 @@ export class Harvest {
   }
 
   lay(k, s) {
-    const c = Math.cos(s.a), n = Math.sin(s.a), e = this.m.elements, h = s.h; let x = s.x, y = GROUND, q = h, w = 1.25;
-    if (s.c >= 0) { const u = Math.min(1, s.c / 0.34); q = h * (1 - u); w = 1.25 * (1 - u); x -= u * 0.5; y += Math.sin(u * 2.6) * 0.5; }
+    const c = Math.cos(s.a), n = Math.sin(s.a), e = this.m.elements, h = s.h; const wide = this.kind ? h * this.kind.wide : 1.25; let x = s.x, y = GROUND, q = h, w = wide;
+    if (s.c >= 0) { const u = Math.min(1, s.c / 0.34); q = h * (1 - u); w = wide * (1 - u); x -= u * 0.5; y += Math.sin(u * 2.6) * 0.5; }
     e[0] = c * w; e[1] = n * w; e[2] = 0; e[3] = 0; e[4] = -n * q; e[5] = c * q; e[6] = 0; e[7] = 0; e[8] = 0; e[9] = 0; e[10] = w; e[11] = 0; e[12] = x; e[13] = y; e[14] = s.z; e[15] = 1; this.mesh.setMatrixAt(k, this.m);
   }
 

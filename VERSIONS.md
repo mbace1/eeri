@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v24.0 — Nothing in the game comes back unchanged
+
+- The last of them: the woods, the night, the farm and the yard. The first of each stays as he knows it; after it somebody else does it, and he can do the same things with them.
+  - **3-2, sunflowers** for the wheat, **a giant pumpkin** on the seesaw, and **a gumball machine** that fills a pit of balls to jump in. **3-3, an ostrich** instead of the horse, **a nest with two chicks** instead of the tyre, **a honey pot** under a beehive instead of the well, and **two cheeses** that roll into the hole.
+  - **4-2, garden scissors** and three tulips for the felling machine, **a caterpillar** to ride, **a frog** to be thrown by. **4-3, a mole**, mallets, blossom with butterflies in it, toadstools that tip in a row, and **an acorn** down into a heap of leaves instead of the log ride.
+  - **5-2, a big wheel** where the clock stood. **5-3, hotel bells** for the plungers, **an ice cream cart**, **presents** that let off hearts, stars and butterflies, and **a flying bed** with sheep to count instead of the moon.
+  - **6-2, stones instead of concrete:** a tub on the truck, a bunker to fill it, and they jump when he runs over them.
+- Tests: `test/woodkinds.cjs`, `test/laterkinds.cjs`. Unchanged repeats left: **none** (they were 22), and `test/repeats.mjs` keeps it so.
+- `test/toy.cjs`: after a controller drops out it waits until he has stopped, however slow the machine is, and then he must stay where he is.
+
 ## v23.9 — Nothing twice in World 1 or the Pipes
 
 - The first of each stays as he knows it. In the levels after it somebody else does it, and he can do the same things with them:

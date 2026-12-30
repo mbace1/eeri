@@ -1,6 +1,6 @@
 // EERI: THE LOG RIDE. Data only: node imports this to prove the rooms (see js/world2-parts.js for what an
 // `event` may carry). What stands in the set is js/flume-events.js, and it drives as the car does.
-import { GROUND, H } from './parts.js?v=124';
+import { GROUND, H } from './parts.js?v=125';
 
 // A HOLLOW LOG IN A WOODEN CHANNEL FULL OF WATER. He walks into it at `x`: up the chain, `high` above the
 // ground, along the top with a dip in it, and down, and the splash is at the bottom. He gets out at `end`.
@@ -11,10 +11,10 @@ export const flumeAt = (d, x) => {
   const up = ease((x - a) / (b - a)), down = ease((x - c) / (e - c)), u = (x - b) / (c - b), dip = u > 0 && u < 1 ? sin(u * PI * 2 - PI / 2) * 0.5 + 0.5 : 0;
   return GROUND + FLUME.low + d.high * (up - down) - dip * min(2.2, d.high * 0.3);
 };
-export const flume = (x, end, high = 7) => ({
+export const flume = (x, end, high = 7, how) => ({
   kind: 'flume', x, end,
   event: {
-    type: 'Flume', x, end, high, sky: [x - 1, end], busy: { x: (x + end) / 2, r: (end - x) / 2 + 2, clear: true },
+    type: 'Flume', how, x, end, high, sky: [x - 1, end], busy: { x: (x + end) / 2, r: (end - x) / 2 + 2, clear: true },
     asks: Array.from({ length: Math.ceil((end - x) / 9) }, (_, k) => x + k * 9),
     reaches: (cy, c) => c >= x && c <= end && Math.abs(cy + 0.5 - flumeAt({ x, end, high }, c + 0.5) - 1.2) < 2.2,
     check: (r, solidAt, note) => {

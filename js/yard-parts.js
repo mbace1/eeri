@@ -1,12 +1,12 @@
 // EERI: the farm's third level, its own parts. Data only: node imports this to prove the
 // room. What stands in the set is js/yard-events.js, and the machine is js/baler.js.
-import { GROUND, H } from './parts.js?v=124';
-import { cart } from './cart-parts.js?v=124';
+import { GROUND, H } from './parts.js?v=125';
+import { cart } from './cart-parts.js?v=125';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 
 // THE HORSE carries him, as the moose does in the wood, and it jumps the fences by itself.
-export const horse = (x, end, ...fences) => { const c = cart(x, end); return { ...c, kind: 'horse', fences, event: { ...c.event, type: 'Horse', fences } }; };
+export const horse = (x, end, ...at) => { const fences = at.filter((f) => typeof f === 'number'), how = at.find((f) => typeof f === 'string'), c = cart(x, end); return { ...c, kind: 'horse', fences, event: { ...c.event, type: 'Horse', fences, ...(how && { how }) } }; };
 
 // THE DOG goes where he goes, and it fetches the ball.
 export const dog = (x, how) => ({ kind: 'dog', x, event: { type: 'Dog', x, how, asks: [x], busy: { x, r: 2 }, check: (r, solidAt, note) => flat(`the dog at x=${x}`, x - 1, x + 1, solidAt, note) } });

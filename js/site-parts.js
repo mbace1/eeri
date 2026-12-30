@@ -1,6 +1,6 @@
 // EERI: WHAT THE CONSTRUCTION YARD IS MADE OF. Data only: node imports this to prove the
 // rooms. What it looks like, and what it does, is js/mixer.js.
-import { H, GROUND } from './parts.js?v=124';
+import { H, GROUND } from './parts.js?v=125';
 
 const flat = (what, c0, c1, solidAt, note) => { for (let c = c0; c <= c1; c++) if (!solidAt(c, GROUND - 1) || solidAt(c, GROUND)) return note(`${what} wants flat ground under it, and x=${c} is not`); };
 
@@ -8,13 +8,13 @@ const flat = (what, c0, c1, solidAt, note) => { for (let c = c0; c <= c1; c++) i
 // nobody jumps it. The mixer truck stands under the silo and is filled, drives to the hole,
 // and pours, a row at a time. What it pours stays soft for a while, and he can leave his
 // footprints in it.
-export const road = (silo, c0, c1) => ({
+export const road = (silo, c0, c1, how) => ({
   kind: 'road', silo, c0, c1,
   stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
   pit: { c0, c1, backX: c0 - 2 }, blocksMachine: true,
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'pour' },
   event: {
-    type: 'Road', silo, c0, c1, asks: [silo, c0], busy: { x: (silo + c1) / 2, r: (c1 - silo) / 2 + 3 },
+    type: 'Road', how, silo, c0, c1, asks: [silo, c0], busy: { x: (silo + c1) / 2, r: (c1 - silo) / 2 + 3 },
     finished: (g) => { for (let c = c0; c <= c1; c++) for (let cy = 0; cy < GROUND; cy++) g[H - 1 - cy][c] = 'G'; },
     check: (r, solidAt, note) => {
       flat('the silo', silo - 4, c0 - 1, solidAt, note); flat('the far side of the road', c1 + 1, c1 + 3, solidAt, note);

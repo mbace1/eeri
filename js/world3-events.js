@@ -7,12 +7,13 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=124';
-import { buildFriend } from './friends.js?v=124';
-import { PAL, mix } from './palette.js?v=124';
-import { craftMat, craftBox, cutMat } from './craft.js?v=124';
-import { piece, leafage } from './farm-cast.js?v=124';
-import { buildLogLorry } from './toys.js?v=124';
+import { LORRY } from './world3-parts.js?v=125';
+import { buildFriend } from './friends.js?v=125';
+import { PAL, mix } from './palette.js?v=125';
+import { TALL, HEADS } from './wood-kinds.js?v=125';
+import { craftMat, craftBox, cutMat } from './craft.js?v=125';
+import { piece, leafage } from './farm-cast.js?v=125';
+import { buildLogLorry } from './toys.js?v=125';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -120,7 +121,7 @@ export class Stand {
   constructor(scene, level, def) {
     this.def = def; this.level = level;
     this.list = def.xs.map((c, k) => {
-      const h = 5.2 + (k % 2) * 0.5, g = tree(h, 0.36, 1.25 + (k % 2) * 0.15); g.position.set(c + 0.5, 4, -0.1); scene.add(g);
+      const h = 5.2 + (k % 2) * 0.5, g = def.how ? TALL[def.how](h, k) : tree(h, 0.36, 1.25 + (k % 2) * 0.15); g.position.set(c + 0.5, 4, -0.1); scene.add(g);
       const s = new THREE.Group(); s.position.set(c + 0.5, 4, -0.1); s.visible = false; scene.add(s); rod(s, 0.44, 0.38, 0.22, M(PAL.EARTH[1]), 0, 0.11); rod(s, 0.33, 0.33, 0.03, M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), 0, 0.235);
       return { c, x: c + 0.5, h, g, s, a: 0, v: 0, cut: false };
     });
@@ -241,7 +242,7 @@ export class Topple {
   constructor(scene, level, def) {
     this.def = def; this.list = []; this.hit = false;
     for (let k = 0; k < def.n; k++) {
-      const h = def.tall + (k % 3) * 0.35 + k * 0.08, g = tree(h, 0.2 + (k % 2) * 0.03, 0.95 + (k % 3) * 0.1);
+      const h = def.tall + (k % 3) * 0.35 + k * 0.08, g = def.how ? TALL[def.how](h, k) : tree(h, 0.2 + (k % 2) * 0.03, 0.95 + (k % 3) * 0.1);
       g.position.set(def.x + k * def.gap, 4, k % 2 ? -1.3 : -0.85); scene.add(g);
       this.list.push({ g, h, a: 0, v: 0, t: 0, go: false, down: false });
     }
@@ -300,7 +301,7 @@ export class Catapult {
     const log = rod(scene, 0.5, 0.5, 1.4, M(PAL.EARTH[1]), def.x + BL / 2, 4.1, -0.25); log.rotation.x = FLAT;
     rod(scene, 0.4, 0.4, 0.06, M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), def.x + BL / 2, 4.1, 0.46).rotation.x = FLAT;
     rod(scene, 0.2, 0.2, 0.08, M(PAL.EARTH[2]), def.x + BL / 2, 4.1, 0.47).rotation.x = FLAT;
-    const g = this.group = tree(def.tall, 0.3, def.tall * 0.09 + 0.7, -1);
+    const g = this.group = def.how ? TALL[def.how](def.tall) : tree(def.tall, 0.3, def.tall * 0.09 + 0.7, -1);
     this.base = def.x + BL + def.tall - 0.4; g.position.set(this.base, 4, -1.1); scene.add(g);
     const s = this.strings = new THREE.Group(); g.add(s); s.visible = false;
     for (const y of [def.tall / 2, def.tall]) add(s, 0.035, 14, 0.035, M(PAL.CLOUD), 0, y + 7, 0.3);
@@ -386,8 +387,8 @@ export class Crown {
     const floor = level.groundTop(def.x, def.y), h = def.y - floor;
     this.trunk = new THREE.Group(); this.trunk.position.set(def.x, floor, -2); scene.add(this.trunk);
     const w = piece('trees', 'wood', 0.95, 0.5, 1, h); this.trunk.add(w);
-    this.leaves = leafage(g, def.r);
-    const b = this.bird = new THREE.Group(); b.visible = false; scene.add(b);
+    const K = HEADS[def.how]; this.leaves = K ? K.leaves(g, def.r) : leafage(g, def.r);
+    const b = this.bird = new THREE.Group(); b.visible = false; scene.add(b); if (K) { this.flock = K.flock(b); this.wings = []; return; }
     const red = M(PAL.HAZARD, 'felt'), body = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 10), red); body.scale.set(1.25, 0.95, 0.9); b.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), red); head.position.set(0.3, 0.2, 0); b.add(head);
     const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 8), M(PAL.MACHINE)); beak.position.set(0.53, 0.18, 0); beak.rotation.z = -FLAT; b.add(beak);
@@ -404,7 +405,7 @@ export class Crown {
     if (inside && speed < 40) {
       this.shake = Math.max(this.shake, Math.min(1, speed / 3));
       if (speed > 0.6 && (this.drip -= dt) < 0) { this.drip = 0.28; w.dust('leaf', w.x + (Math.random() - 0.5) * d.r, w.y + 1 + Math.random(), 1); w.audio.land(); }
-      if (this.fly < 0) { this.fly = 0; w.dust('leaf', d.x, d.y + 0.5, 1.6); w.audio.hoot ? w.audio.hoot() : w.audio.friend(); this.bird.visible = true; }
+      if (this.fly < 0) { this.fly = 0; w.dust('leaf', d.x, d.y + 0.5, 1.6); if (this.flock) [880, 1175, 1319, 1568].forEach((f, k) => setTimeout(() => w.audio._blip(f, 0.18, 'sine', 0.07, 1.02), k * 80)); else w.audio.hoot ? w.audio.hoot() : w.audio.friend(); this.bird.visible = true; }
     }
     this.shake *= Math.exp(-2.6 * dt);
     if (!w.reduced) for (const { one, x, y, k } of this.leaves) {
@@ -415,6 +416,7 @@ export class Crown {
       const t = this.fly += dt, b = this.bird;
       b.position.set(d.x + t * 3.4, d.y + 0.6 + t * 1.5 + Math.sin(t * 5) * 0.28, 0.9); b.rotation.z = 0.28;
       b.scale.setScalar(Math.min(1.25, t * 6));
+      if (this.flock) { b.rotation.z = 0; for (const q of this.flock) { q.g.position.x += Math.cos(t * 2 + q.k * 2) * dt * 0.8; q.g.position.y += Math.sin(t * 3.1 + q.k * 1.7) * dt * 1.1; q.g.rotation.z = Math.sin(t * 2 + q.k) * 0.4; for (const o of q.w) o.q.rotation.y = o.s * (0.35 + Math.sin(t * 17 + q.k) * 0.75); } }
       for (const { w: wing, s } of this.wings) wing.rotation.x = Math.sin(t * 26) * 0.95 * s;
       if (t > 5) b.visible = false;
     }

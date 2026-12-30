@@ -1,7 +1,7 @@
 // EERI: World 5's own parts (the farm). Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the
 // set is js/farm-events.js, and the animals are js/farm-cast.js.
-import { GROUND, H } from './parts.js?v=124';
+import { GROUND, H } from './parts.js?v=125';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 
@@ -33,13 +33,13 @@ export const piglets = (xs, sty) => ({
 // TWO GREAT BALES AND A HOLE. One push: the first rolls into the second, the second
 // into the hole, the first in after it, and that is the bridge. `c0…c1` is seven wide,
 // so nobody jumps it, and the bales are twice his height, so nobody misses them.
-export const bales = (x1, x2, c0, c1) => ({
+export const bales = (x1, x2, c0, c1, how) => ({
   kind: 'bales', c0, c1,
   stamp: (g) => { for (let cy = 0; cy < GROUND; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ' '; },
   pit: { c0, c1, backX: c0 - 2 }, blocksMachine: true,
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: null, tree: true },
   event: {
-    type: 'Bales', x1, x2, c0, c1, asks: [x1 - 2, c0], busy: { x: (x1 + c1) / 2, r: (c1 - x1) / 2 + 3 },
+    type: 'Bales', how, x1, x2, c0, c1, asks: [x1 - 2, c0], busy: { x: (x1 + c1) / 2, r: (c1 - x1) / 2 + 3 },
     finished: (g) => { for (let c = c0; c <= c1; c++) g[H - 1 - (GROUND - 1)][c] = 'G'; },
     crosses: (o) => !!o.tree && o.at === c0,
     check: (r, solidAt, note) => {
@@ -70,4 +70,4 @@ export const harvest = (w0, w1, c0, c1) => ({
 });
 
 // WHEAT on its own, with nothing to do in it but run through and be hidden.
-export const wheat = (w0, w1) => ({ kind: 'wheat', w0, w1, event: { type: 'Harvest', w0, w1, asks: [], busy: null, check: (r, solidAt, note) => flat('the wheat', w0, w1, solidAt, note) } });
+export const wheat = (w0, w1, how) => ({ kind: 'wheat', w0, w1, event: { type: 'Harvest', w0, w1, how, asks: [], busy: null, check: (r, solidAt, note) => flat('the wheat', w0, w1, solidAt, note) } });

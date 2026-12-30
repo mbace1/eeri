@@ -1,10 +1,11 @@
 // EERI: who lives in the forest, and what they do. The data is js/forest-parts.js,
 // the puppets are js/farm-cast.js, cut from the approved sheets.
 import * as THREE from 'three';
-import { Cart } from './cart-events.js?v=124';
-import { Puppet, piece } from './farm-cast.js?v=124';
-import { Fluff, bit } from './farm-events.js?v=124';
-import { GROUND } from './parts.js?v=124';
+import { Cart } from './cart-events.js?v=125';
+import { Puppet, piece } from './farm-cast.js?v=125';
+import { Fluff, bit } from './farm-events.js?v=125';
+import { GROUND } from './parts.js?v=125';
+import { TOYS, molehill } from './wood-kinds.js?v=125';
 
 const rnd = (a, b) => a + Math.random() * (b - a), near = (v, to, by) => (v < to ? Math.min(to, v + by) : Math.max(to, v - by));
 const leaves = (scene, n = 16) => new Fluff(scene, bit(new THREE.CircleGeometry(0.13, 6).scale(1, 0.5, 1), ['#5fae3f', '#8cc152', '#d98a2e']), n);
@@ -13,9 +14,9 @@ const bush = (scene, x, y, w, z, k = 1) => { const b = piece('trees', `bush${k}`
 
 // ---- the moose: the forest's own way over the hills -----------------------------------
 export class Moose extends Cart {
-  get seatY() { return 1.8; }
+  get seatY() { return this.def.how ? 1.02 : 1.8; }
   car(level, g) {
-    this.p = new Puppet('moose'); this.p.g.position.z = 0.34; g.add(this.p.g);
+    this.p = this.def.how ? TOYS[this.def.how]() : new Puppet('moose'); this.p.g.position.z = 0.34; g.add(this.p.g);
     this.flag = new THREE.Group(); this.nod = 0;
   }
   // it stops by itself: there are blueberries
@@ -27,7 +28,7 @@ export class Moose extends Cart {
     this.puff = leaves(scene);
   }
   roll(w) { w.audio._noise(0.07, 0.09, 170, 1.5); if (!w.reduced) this.sv += 1.5; this.puff.puff(this.x - 0.9, this.y + 0.1, 1, 0.5); }
-  greet(w) { w.audio.moose(); this.p.talk = 0.9; this.p.squash(5); }
+  greet(w) { if (this.p.voice) this.p.voice.hit(w.audio); else w.audio.moose(); this.p.talk = 0.9; this.p.squash(5); }
   out(p) { super.out(p); this.p.talk = 0.8; }
   update(dt, w) {
     const far = this.state !== 'ride' && Math.abs(w.player.x - this.x) > 40, was = this.air; super.update(dt, w); this.puff.update(dt); if (far) return;
@@ -45,8 +46,8 @@ const UP = 17.5;                                                                
 export class Bear {
   constructor(scene, level, def) {
     this.x = def.x; this.t = 0; this.bounced = 0; this.was = 99; this.awake = 0; this.zz = 0;
-    this.p = new Puppet('bear'); this.p.g.position.set(def.x, GROUND - 0.06, -0.3); scene.add(this.p.g); this.top = GROUND + 1.62;
-    this.p.head.position.y -= 0.36; this.p.head.position.x += 0.1; this.puff = leaves(scene, 20);
+    this.p = def.how ? TOYS[def.how]() : new Puppet('bear'); this.p.g.position.set(def.x, GROUND - 0.06, -0.3); scene.add(this.p.g); this.top = GROUND + 1.62;
+    if (!def.how) { this.p.head.position.y -= 0.36; this.p.head.position.x += 0.1; } this.puff = leaves(scene, 20);
   }
   update(dt, w) {
     this.puff.update(dt); if (Math.abs(w.x - this.x) > 30) return; this.t += dt;
@@ -54,10 +55,10 @@ export class Bear {
     if (this.who && this.who !== p) this.was = p.y; this.who = p;        // the other child: where THEY were
     if (over && p.vy <= 0 && this.was >= this.top - 0.06 && p.y <= this.top + 0.04) {
       p.y = this.top; p.vy = UP; p.cutJump = false; p.justBounced = true; p.grounded = false; p.kid?.actor?.flung();
-      this.p.squash(9); this.p.talk = 0.8; this.awake = 2.6; this.bounced++; this.puff.puff(this.x, this.top, 8); w.audio.boing(); w.audio.growl(); w.shake(0.3);
+      this.p.squash(9); this.p.talk = 0.8; this.awake = 2.6; this.bounced++; this.puff.puff(this.x, this.top, 8); w.audio.boing(); if (this.p.voice) this.p.voice.hit(w.audio); else w.audio.growl(); w.shake(0.3);
     }
     this.was = p.y; this.awake -= dt;
-    const up = this.awake > 0, T = this.t, still = w.reduced, q = this.p; if (!up && !still && Math.floor(T / 3.1) !== this.zz) { this.zz = Math.floor(T / 3.1); if (Math.abs(w.x - this.x) < 9) w.audio.snore(); }
+    const up = this.awake > 0, T = this.t, still = w.reduced, q = this.p; if (!up && !still && Math.floor(T / 3.1) !== this.zz) { this.zz = Math.floor(T / 3.1); if (Math.abs(w.x - this.x) < 9) { if (this.p.voice) this.p.voice.nap(w.audio); else w.audio.snore(); } }
     q.update(dt, { nod: up ? -0.12 : 0.2, still, asleep: !up });
     // lying down: legs out in front and behind, and the whole of it goes up and down
     q.legs.forEach((l, k) => { l.rotation.z = (k % 2 ? 1 : -1) * (1.38 - (k > 1 ? 0.08 : 0)); });
@@ -68,7 +69,7 @@ export class Bear {
 
 // ---- things that go along the ground by themselves -------------------------------------
 class Runner {
-  constructor(scene, level, kind, x, z, size = 1) { this.level = level; this.p = new Puppet(kind, size); this.x = x; this.h = 0; this.vh = 0; this.dir = 1; this.turn = 1; this.p.g.position.z = z; scene.add(this.p.g); }
+  constructor(scene, level, kind, x, z, size = 1) { this.level = level; this.p = kind.g ? kind : new Puppet(kind, size); this.x = x; this.h = 0; this.vh = 0; this.dir = 1; this.turn = 1; this.p.g.position.z = z; scene.add(this.p.g); }
   floor(x = this.x) { return Math.max(GROUND, this.level.groundTop(x, 40)); }
   hop(v) { if (this.h <= 0) { this.vh = v; this.p.squash(-2.5); } }
   place(dt, opts, spin = 0) {
@@ -152,18 +153,18 @@ export class Squirrel extends Runner {
 
 export class Badger extends Runner {
   constructor(scene, level, def) {
-    super(scene, level, 'badger', def.x, -0.42); this.t = 0; this.met = 0; this.up = 0; this.dir = -1;
-    this.heap = piece('forest_cast', 'badgerGift', 1.5, 0.5, 0.95); this.heap.position.set(def.x + 1.35, GROUND, -0.25); scene.add(this.heap);
+    super(scene, level, def.how ? TOYS[def.how]() : 'badger', def.x, -0.42); this.t = 0; this.met = 0; this.up = 0; this.dir = -1;
+    if (def.how) this.heap = molehill(scene, def.x, GROUND); else { this.heap = piece('forest_cast', 'badgerGift', 1.5, 0.5, 0.95); this.heap.position.set(def.x + 1.35, GROUND, -0.25); scene.add(this.heap); }
     this.soil = new Fluff(scene, bit(new THREE.CircleGeometry(0.11, 5), ['#7a4b2c', '#94603a', '#5d3821']), 24);
   }
   update(dt, w) {
     this.soil.update(dt); if (Math.abs(w.x - this.x) > 30) return; this.t += dt; const d = Math.abs(w.x - this.x), still = w.reduced, digs = d > 3 || w.y > GROUND + 4;
     this.up = near(this.up, digs ? 0 : 1, dt * 4);
-    if (digs && !still && this.t % 0.34 < dt && d < 14) this.soil.puff(this.x + 0.95, GROUND + 0.3, 2, 0.8);
-    if (!digs && !this.hi) { this.hi = true; this.met++; this.p.talk = 1.1; this.hop(5); w.audio.growl(); w.audio.found(1); this.soil.puff(this.x + 0.6, GROUND + 0.6, 10); } else if (d > 8) this.hi = false;
+    if (digs && !still && this.t % 0.34 < dt && d < 14) this.soil.puff(this.x + (this.heap.isGroup && this.p.voice ? 0 : 0.95), GROUND + 0.3, 2, 0.8);
+    if (!digs && !this.hi) { this.hi = true; this.met++; this.p.talk = 1.1; if (this.p.voice) this.p.voice.hit(w.audio); else { this.hop(5); w.audio.growl(); } w.audio.found(1); this.soil.puff(this.x + 0.6, GROUND + 0.6, 10); } else if (d > 8) this.hi = false;
     this.dir = digs ? 1 : w.x > this.x ? 1 : -1;
-    this.place(dt, { walk: 0, nod: digs ? 0.55 : -0.05, still }, digs && !still ? -0.2 + Math.sin(this.t * 18) * 0.02 : 0);
-    if (digs && !still) { const a = Math.sin(this.t * 18); this.p.legs[1].rotation.z = 0.5 + a * 0.5; this.p.legs[3].rotation.z = 0.5 - a * 0.5; }
+    this.place(dt, { walk: 0, nod: digs ? 0.55 : -0.05, still }, digs && !still && !this.p.voice ? -0.2 + Math.sin(this.t * 18) * 0.02 : 0);
+    if (digs && !still && !this.p.voice) { const a = Math.sin(this.t * 18); this.p.legs[1].rotation.z = 0.5 + a * 0.5; this.p.legs[3].rotation.z = 0.5 - a * 0.5; }
   }
   debug() { return { type: 'Badger', x: this.x, met: this.met }; }
 }
