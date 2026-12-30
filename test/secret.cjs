@@ -39,7 +39,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const inside = (p) => p.waitForFunction(() => __eeri.debug.siteEvents().some((e) => e.constructor.name === 'Picture') && !__eeri.debug.transitioning(), null, { timeout: 60000, polling: 100 }).then(() => true, () => false);
   if (on('shut')) jobs.push(async () => {
     const p = await open(0, SAVE({ lv: { 0: { b: 9, g: [], f: [], done: false, star: true }, 1: { b: 9, g: [], f: [], done: false, star: true } } }), false);
-    const o = await p.evaluate(`(() => { ${pre} const S = () => T('Starrun'), d = S().def; at(d.x, 6.2); play([], 60, () => S().state !== 'wait'); play([], 70); const e = S().list[5]; at(e.x, e.y + 0.3); play([], 60, () => S().got); play([], 60); const r = { got: S().got, door: S().debug().door }; D().hidden?.(0, 9); return { ...r, site: D().site() }; })()`);
+    const o = await p.evaluate(`(() => { ${pre} const S = () => T('Starrun'), d = S().def; at(d.x, 6.2); play([], 60, () => S().state !== 'wait'); play([], 70); const e = S().list[5]; at(e.x, e.y + 0.3); play([], 60, () => S().got); play([], 60); const r = { got: S().got, door: S().debug().door }; D().hidden?.(0, 9); return { ...r, site: __eeri.site() }; })()`);
     ok('two stars and there is no door', o.got === 1 && o.door[2] === 0, o); ok('…nor another way in', o.site === 0, o); await shut(p);
   });
   if (on('door')) jobs.push(async () => {
@@ -48,7 +48,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     ok('the third star opens the door', o.got === 1 && o.door[2] > 0.9 && o.state === 'won', o); await shoot(p, 'door');
     await p.evaluate(`(() => { ${pre} play([${"T('Starrun').side"} > 0 ? 'right' : 'left'], 60, () => D().transitioning()); })()`); ok('he walks in', await inside(p));
     ok('the address is still the level he came from', await p.evaluate(() => location.hash) === '#eeri-1-2', await p.evaluate(() => location.hash));
-    await p.evaluate(`(() => { ${pre} at(56); play(['right'], 200, () => P().x > 61); })()`); const back = await p.waitForFunction(() => __eeri.debug.site() === 1 && !__eeri.debug.transitioning(), null, { timeout: 60000, polling: 100 }).then(() => true, () => false);
+    await p.evaluate(`(() => { ${pre} at(56); play(['right'], 200, () => P().x > 61); })()`); const back = await p.waitForFunction(() => __eeri.site() === 1 && !__eeri.debug.transitioning(), null, { timeout: 60000, polling: 100 }).then(() => true, () => false);
     const q = await p.evaluate(`({ x: __eeri.player.x, y: __eeri.player.y, rule: __eeri.player.rule })`); ok('the flag brings him back to the very spot', back && Math.abs(q.x - (o.x - 2)) < 1.5 && q.y < 5 && !q.rule, { q, o }); await shut(p);
   });
   if (on('map')) jobs.push(async () => {
