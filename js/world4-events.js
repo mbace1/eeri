@@ -14,10 +14,11 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=121';
-import { craftMat, craftBox } from './craft.js?v=121';
-import { buildLamp } from './light.js?v=121';
-import { arrowCard } from './gizmos.js?v=121';
+import { PAL, mix } from './palette.js?v=122';
+import { craftMat, craftBox } from './craft.js?v=122';
+import { BEDS, STRINGS } from './night-kinds.js?v=122';
+import { buildLamp } from './light.js?v=122';
+import { arrowCard } from './gizmos.js?v=122';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -318,7 +319,8 @@ export class Bulbs {
       for (const d of [-1, 1]) add(scene, 0.16, s.y - 4, 0.16, post, s.x + d * s.r * 0.38, 4 + (s.y - 4) / 2, -0.85);
       const n = 4;
       STAR.forEach(([x, y], i) => { const [u, v] = STAR[(i + 1) % 8]; for (let q = 0; q < n; q++) put(s.x + (x + (u - x) * q / n) * s.r, s.y + (y + (v - y) * q / n) * s.r, -0.45, 0.15, '#fff0c0'); });
-    } else {
+    } else if (def.how) this.kind = this.list = STRINGS[def.how](scene, def, level);      // js/night-kinds.js
+    else {
       const w = def.c1 - def.c0, n = Math.max(3, Math.round(w / 1.6)), y = (x) => def.y - Math.sin(((x - def.c0) / w * 2 % 1) * Math.PI) * 0.55;
       for (let q = 0; q <= n; q++) { const x = def.c0 + q * w / n; put(x, y(x) - 0.3, -0.05, 0.2, PAINT[q % 5]); }
       for (let q = 0; q < n * 2; q++) { const x = def.c0 + q * w / n / 2, u = x + w / n / 2, d = y(u) - y(x); add(scene, Math.hypot(u - x, d) + 0.03, 0.05, 0.05, wire, (x + u) / 2, (y(x) + y(u)) / 2 + 0.03, -0.05, Math.atan2(d, u - x)); }
@@ -339,7 +341,8 @@ export class Bulbs {
         if (this.def.sign) { w.audio.friend(); w.shake(0.8); }
       }
     }
-    for (const q of this.list) {
+    if (this.kind) for (const q of this.list) q.step(dt, w);
+    else for (const q of this.list) {
       if (!q.on || q.k >= 1 && q.pop <= 0) continue;
       q.k = Math.min(1, q.k + dt * (w.reduced ? 2 : 6)); q.pop = Math.max(0, q.pop - dt * 3);
       q.glass.color.set(mix('#4b4a58', q.c, q.k)); q.glow.visible = true; q.glow.material.opacity = 0.34 * q.k; q.g.scale.setScalar(1 + (w.reduced ? 0 : Math.sin(q.pop * Math.PI) * 0.5));
@@ -359,6 +362,7 @@ export class Garden {
     this.level = level; this.def = def; this.t = 0;
     const green = M(PAL.GREEN_DK, 'card'), lime = M(PAL.GREEN, 'felt'), pot = M(PAL.HAZARD), rim = M(mix(PAL.HAZARD, PAL.CLOUD, 0.25)), ink = flat(EYE);
     this.list = def.heads.map(([c, top], i) => {
+      if (def.how) { const f = BEDS[def.how](scene, c + 1, def.foot, top - def.foot, i); return { c, top, x: c + 1, tall: top - def.foot, k: 0, v: 0, up: 0, awake: false, ...f }; }      // js/night-kinds.js
       const x = c + 1, tall = top - def.foot, g = new THREE.Group(); g.position.set(x, def.foot, -0.35); scene.add(g);
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.46, 0.8, 18), pot); p.position.y = 0.4; g.add(p);
       const r = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.2, 18), rim); r.position.y = 0.8; g.add(r);
@@ -388,6 +392,7 @@ export class Garden {
   height(f, up) { return f.tall * (0.62 + 0.38 * up); }
 
   lay(f) {
+    if (f.show) { f.show(f, this.height(f, f.up), this.t); return; }
     const u = f.up, o = Math.max(0, Math.min(1, u)), y = this.height(f, u), still = 1 - o;
     f.stem.scale.y = Math.max(0.1, y - 0.75 - 0.55 * o - 0.1); f.head.position.set(-0.42 * still, y - 0.08 * o, 0.1);
     f.head.rotation.z = still * (1.15 + Math.sin(this.t * 1.5 + f.x) * 0.05) - f.k * 0.5 * still;       // it lifts its head as the light warms it
@@ -406,7 +411,7 @@ export class Garden {
         const b = this.bud(f), lit = truck && w.riding ? truck.lights(b.x, b.y) : 0;
         f.k = Math.max(0, Math.min(1, f.k + (lit > 0.15 ? dt / NEED : -dt * 0.7)));
         if (f.k >= 1) {
-          f.awake = true; f.v = w.reduced ? 0 : 3; for (let cy = this.def.climb ? this.def.foot : f.top - 1; cy < f.top; cy++) this.level.fillRow(f.c, f.c + 1, cy, this.def.climb ? 'L' : 'G');
+          f.awake = true; truck?.kit?.woke?.(f); f.v = w.reduced ? 0 : 3; for (let cy = this.def.climb ? this.def.foot : f.top - 1; cy < f.top; cy++) this.level.fillRow(f.c, f.c + 1, cy, this.def.climb ? 'L' : 'G');
           w.audio.bolt(3 + i * 3); w.audio.friend(); w.shake(0.5); w.paper(f.x, f.top, 70, 1);
         }
       } else if (f.up !== 1 || f.v) {

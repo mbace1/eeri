@@ -1,5 +1,16 @@
 # EERI — versions
 
+## v23.7 — No loader, light truck, lantern or string of bulbs twice
+
+- **5-1** has the first of each, and keeps it. In **5-2**, **5-3** and **3-1** they come back as something else, and play the way he knows:
+  - **5-2, fallen stars** for the loader: every scoop throws ten back up, and together they make one big star in the sky.
+  - **3-1, pumpkins** for the farm's loader: out they roll, every bounce is a drum, and they come to rest in a row.
+  - **5-2, a jar of fireflies** instead of the lamp. They fly where it points, the mushrooms in the hole open up into tables, and some of the fireflies stay with them.
+  - **5-3, a star projector:** a tortoise, a cat and a giraffe drawn in stars. Shine on one, and its lines appear and a cloud to stand on.
+  - **5-2, umbrellas** instead of the singing lanterns: each opens under him when he lands on it. **5-3, brass bells:** they swing and ring.
+  - **5-2, neon signs** instead of bulbs: a moon, a cup, a fish, a house and more. **5-3, paper lanterns** with a candle in, which let go and rise.
+- Tests: `test/nightkinds.cjs`. Unchanged repeats left: 42 (they were 50).
+
 ## v23.6 — No digger, wrecking ball or pump twice
 
 - **The digger, the wrecking ball and the pump** came back in the second halves of the levels and did the same job again. The first of each (**1-1**, **1-3**, **2-1**) is the one he knows. Everywhere else it is the same drive and the same ▼, and another machine:

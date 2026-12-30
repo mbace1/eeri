@@ -7,9 +7,13 @@
 //   pins    a bowling ball, and the wall is ten pins. The second time the chain lets go of it
 //   fish    the tank is made of glass, and the water had fish in it. They move in
 //   cone    the pond is milk, and there is a cornet on the tank
+//   stars   the loader: they have fallen down in a heap. Out of the scoop they go back up, and make a picture
+//   pumpkins  the loader: out they roll, and every bounce is a drum
 // JOB is what is standing in the way (js/pieces.js asks it what to show); GEAR is what the machine wears.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=121';
+import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=122';
+import { starShape } from './night-kinds.js?v=122';
+import { buildLamp } from './light.js?v=122';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const see = (c, o) => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
@@ -65,6 +69,17 @@ export const JOB = {
       for (let k = 0; k < 130; k++) { const u = (k * 0.618) % 1, v = (k * 0.7549 + r * 0.3) % 1, top = r === rows - 1 && k % 3 === 0; list.push({ r, c: k * 7 + r, x: 0.05 + u * (W - 0.1), y: top ? r + 0.86 + v * 0.12 : r + 0.02 + v * 0.95, z: top ? rnd(-0.6, 0.6) : 0.5 + rnd(0, 0.16), a: rnd(0, 6.3), rx: top ? -1.2 : rnd(-0.5, 0.2), ry: rnd(-0.5, 0.5), s: rnd(0.95, 1.35), vx: 0, vy: 0, va: 0, on: 'still' }); }
     }
     const mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), mesh = many(root, leafGeo(), mat, list, LEAF);
+    return { root, nodes: {}, list, mesh, plain: true, show(dug) { core.forEach((f, r) => { f.visible = r < rows - dug; }); } };
+  },
+  stars(rows, W) {
+    const root = new THREE.Group(), core = [], list = [], per = W * 2; for (let r = 0; r < rows; r++) { core.push(block(root, W - 0.6, 0.94, 0.7, W / 2, r + 0.47, -0.25, M('#4b5196', 'felt'))); for (let k = 0; k < per; k++) list.push({ r, c: k + r, x: 0.42 + (k % W) * (W - 0.84) / (W - 1) + (k < W ? 0 : 0.2) * (r % 2 ? -1 : 1), y: r + (k < W ? 0.3 : 0.74), z: 0.3 + (k % 3) * 0.13, a: k * 1.3 + r, ry: (k % 5 - 2) * 0.12, s: 1, vx: 0, vy: 0, vz: 0, va: 0, on: 'still' }); }
+    const geo = new THREE.ExtrudeGeometry(starShape(0.5, 0.56), { depth: 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2 }); geo.center(); const mesh = many(root, geo, new THREE.MeshLambertMaterial({ emissive: '#a07a28', emissiveIntensity: 0.75 }), list, ['#ffd84a', '#ffc21f', '#ffe88a', '#ffb347']);
+    return { root, nodes: {}, list, mesh, plain: true, show(dug) { core.forEach((f, r) => { f.visible = r < rows - dug; }); } };
+  },
+  pumpkins(rows, W) {
+    const root = new THREE.Group(), core = [], list = [], geo = whole((g, dye) => { for (let k = 0; k < 9; k++) { const a = k * PI * 2 / 9; ball(g, 0.3, cos(a) * 0.24, 0, sin(a) * 0.24, dye).scale.set(0.86, 1.12, 0.86); } cyl(g, 0.05, 0.09, 0.24, 0.02, 0.4, 0, M('#5f8f3a')); const l = ball(g, 0.14, 0.17, 0.35, 0.05, M('#6fa544')); l.scale.set(1.3, 0.18, 0.8); });
+    for (let r = 0; r < rows; r++) { core.push(block(root, W - 0.8, 0.8, 0.6, W / 2, r + 0.42, -0.35, M('#b06a2a', 'felt'))); for (let k = 0; k < W + 1; k++) { const s = [1.02, 0.86, 0.95, 0.8, 0.98][(k + r * 2) % 5]; list.push({ r, c: k + r * 3, x: 0.5 + k * (W - 1) / W, y: r + 0.42 * s, z: 0.12 + (k % 2) * 0.32, a: (k % 3 - 1) * 0.22, ry: k, s, vx: 0, vy: 0, vz: 0, va: 0, on: 'still' }); } }
+    const mesh = many(root, geo, new THREE.MeshLambertMaterial({ vertexColors: true }), list, ['#f08a28', '#f5a33a', '#e2701f', '#e9c04e', '#f0922c', '#d9d9a0']);
     return { root, nodes: {}, list, mesh, plain: true, show(dug) { core.forEach((f, r) => { f.visible = r < rows - dug; }); } };
   },
   duck(rows, W) {
@@ -189,6 +204,42 @@ export const GEAR = {
         loose.position.set(J.at[0] + r.x, J.at[1] + r.y, r.z); loose.rotation.z = r.a;
       },
       debug: () => ({ hits: S.hits, down: S.knock, loose: !!S.roll }) };
+  },
+
+  stars(P, w) {
+    const S = { up: 0, end: 0, lit: 0 }, scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+    return { S,
+      bite() { const J = this.job; if (!J) return; const row = max(-1, ...J.list.filter((p) => p.on === 'still').map((p) => p.r)); let k = 0; for (const p of J.list) if (p.r === row) Object.assign(p, { on: 'scoop', t: -(k++) * 0.09, i: S.up++, from: [p.x, p.y, p.z] }); w.audio._noise(0.2, 0.12, 2600, 1.5); },
+      step(dt) {
+        const J = this.job, h = min(dt, 0.04); if (!J) return; const N = J.list.length, W = J.at && J.W || (J.W = max(...J.list.map((p) => p.x)) + 0.42); if (!J.glow) { J.glow = buildLamp(THREE, { x: W / 2, y: 6.4, r: 5.5, colour: '#ffd87a', i: 0, z: -2.6 }); J.root.parent.add(J.glow); } let busy = false;
+        for (const p of J.list) {
+          if (p.on === 'still') { p.s = 1 + (w.reduced ? 0 : 0.06 * sin(P.t * 2.6 + p.x * 3 + p.y * 5)); continue; } busy = true; p.t += h;
+          // one big star, and its outline is made of them
+          const e = p.i / N * 10, j = floor(e), q = e - j, at = (m) => { const a = m * PI / 5, d = m % 2 ? 1.15 : 2.5; return [W / 2 + sin(a) * d, 6.3 + cos(a) * d]; }, A = at(j), B = at(j + 1), X = A[0] + (B[0] - A[0]) * q, Y = A[1] + (B[1] - A[1]) * q;
+          const k = clamp(p.t / 1.0, 0, 1), u = ease(k); p.x = p.from[0] + (X - p.from[0]) * u + sin(k * PI) * -1.6 * P.face; p.y = p.from[1] + (Y - p.from[1]) * (1 - (1 - k) ** 2); p.z = p.from[2] + (-2.2 - p.from[2]) * u; p.a = p.a + (1 - k) * 9 * h; p.ry *= 0.95; p.s = 1 - 0.32 * u + (k >= 1 ? 0.12 * sin(P.t * 2.5 + p.i) + max(0, 0.5 - (p.t - 1)) : 0) + S.end * 0.5;
+          if (k >= 1 && !p.told) { p.told = true; S.lit++; const f = 523 * 2 ** (scale[(p.i % 10)] / 12); w.audio._blip(f, 0.32, 'sine', 0.13, 1); if (S.lit === N) { S.end = 1; [523, 659, 784, 1047, 1319, 1568].forEach((g, i) => setTimeout(() => w.audio._blip(g, 0.6, 'triangle', 0.15, 1), i * 80)); w.paper(J.at[0] + W / 2, J.at[1] + 6.3, 120, 1.3); } }
+        }
+        S.end = max(0, S.end - h * 1.2); J.glow.material.opacity = 0.3 * S.lit / N + S.end * 0.3; if (busy || !w.reduced) J.mesh.lay();
+      },
+      debug: () => ({ up: S.up, lit: S.lit }) };
+  },
+
+  pumpkins(P, w) {
+    const S = { out: 0, drums: 0, rest: 0 };
+    return { S,
+      bite() { const J = this.job; if (!J) return; const row = max(-1, ...J.list.filter((p) => p.on === 'still').map((p) => p.r)); let k = 0; for (const p of J.list) if (p.r === row) { Object.assign(p, { on: 'wait', t: -(k++) * 0.07, vx: P.face * rnd(2.5, 8), vy: rnd(5, 9), vz: rnd(-3.2, -2), n: S.out++ }); } w.audio.toss(); },
+      step(dt) {
+        const J = this.job, h = min(dt, 0.03); if (!J) return; let busy = false;
+        for (const p of J.list) {
+          if (p.on === 'still' || p.on === 'rest') continue; busy = true; p.t += h; if (p.on === 'wait') { if (p.t > 0) p.on = 'fly'; continue; } const low = 0.4 * p.s;
+          p.vy -= 24 * h; p.x += p.vx * h; p.y += p.vy * h; p.z += p.vz * h; p.a -= p.vx * h / low; if (p.z < -1.75) { p.z = -1.75; p.vz *= -0.2; }
+          if (p.y < low) { p.y = low; if (p.vy < -2.2) { p.vy *= -0.5; p.vx *= 0.82; S.drums++; const f = 230 - 110 * (p.s - 0.8) / 0.22; w.audio._blip(f, 0.16, 'sine', 0.24 * min(1, -p.vy + 0.5), 0.62); w.audio._noise(0.03, 0.05, 900, 2); w.dust?.('dust', J.at[0] + p.x, J.at[1] + 0.1, 0.3); } else { p.vy = 0; p.vx *= 1 - 1.6 * h; } }
+          // on the ground they shove each other along, and it ends when all of them have a place
+          if (!p.vy) { for (const q of J.list) if (q !== p && q.on !== 'still' && abs(q.y - p.y) < 0.4 && abs(q.z - p.z) < 0.6) { const d = p.x - q.x, m = 0.5 * (p.s + q.s) * 0.95; if (abs(d) < m) p.vx += (d < 0 ? -1 : 1) * (m - abs(d)) * 26 * h * 3; } if (abs(p.vx) < 0.12) { p.still = (p.still || 0) + h; if (p.still > 0.3) { p.on = 'rest'; S.rest++; } } else p.still = 0; if (p.t > 9) { p.on = 'rest'; S.rest++; } }
+        }
+        if (busy) J.mesh.lay();
+      },
+      debug: () => ({ out: S.out, drums: S.drums, rest: S.rest }) };
   },
 
   fish(P, w) {

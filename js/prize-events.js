@@ -1,18 +1,18 @@
 // EERI: THE PRIZE MACHINE. Bolts are money here. He jumps on the big button, fifty of them go in, it
 // rattles, and a capsule comes out with something to wear in it (js/costumes.js). The data and the
 // price are js/costume-parts.js; what he has is kept in js/save.js.
-import { written } from './back.js?v=121';
+import { written } from './back.js?v=122';
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=121';
-import { arrowCard } from './gizmos.js?v=121';
-import { GROUND } from './parts.js?v=121';
-import { PAL } from './palette.js?v=121';
-import { Fluff, bit } from './farm-events.js?v=121';
-import { bubble } from './rest-events.js?v=121';
-import { costumeName } from './lang.js?v=121';
-import { save } from './save.js?v=121';
-import { getTexture } from './assets.js?v=121';
-import { PRICE, COSTUMES, BUTTON, next } from './costume-parts.js?v=121';
+import { craftMat, craftBox } from './craft.js?v=122';
+import { arrowCard } from './gizmos.js?v=122';
+import { GROUND } from './parts.js?v=122';
+import { PAL } from './palette.js?v=122';
+import { Fluff, bit } from './farm-events.js?v=122';
+import { bubble } from './rest-events.js?v=122';
+import { costumeName } from './lang.js?v=122';
+import { save } from './save.js?v=122';
+import { getTexture } from './assets.js?v=122';
+import { PRICE, COSTUMES, BUTTON, next } from './costume-parts.js?v=122';
 
 const { sin, cos, PI, max, min, abs, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const quiet = (o) => { o.userData.noShadow = true; return o; };

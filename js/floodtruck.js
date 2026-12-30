@@ -7,8 +7,9 @@
 // Near something that is asleep the lamp leans toward it by itself, a little. A
 // child who is roughly right is right.
 import * as THREE from 'three';
-import { mix } from './palette.js?v=121';
-import { Truck } from './picker.js?v=121';
+import { mix } from './palette.js?v=122';
+import { Truck } from './picker.js?v=122';
+import { LAMPS } from './night-kinds.js?v=122';
 
 export const BEAM = { up: 1.05, down: -1.12, speed: 0.95, wide: 0.15, long: 17 };
 export class FloodTruck extends Truck {
@@ -45,6 +46,8 @@ export class FloodTruck extends Truck {
     return d > BEAM.long - 1 ? 0 : Math.max(0, 1 - a / (BEAM.wide + r / Math.max(d, 2)));
   }
 
+  dress(how, w) { this.how = how; this.kit = LAMPS[how](this, w); }      // js/night-kinds.js
+  debug() { return this.kit?.debug() ?? null; }
   doze() {}
   update(dt, controls) {
     this.t += dt; this.manned = !!controls && 'boomUp' in controls;
@@ -62,7 +65,8 @@ export class FloodTruck extends Truck {
     this.glass.color.set(mix('#8d8a80', '#fff6d8', this.on));
     this.animate(dt, this.vx, 0.4, 1.3);
     const l = this.lamp();
-    this.beamMat.uniforms.uOn.value = this.on; this.beam.visible = this.on > 0.02;
+    this.beamMat.uniforms.uOn.value = this.on * (this.kit?.beam ?? 1); this.beam.visible = this.on > 0.02;
     this.beam.position.set(l.x, l.y, 0.95); this.beam.rotation.z = this.aim;
+    this.kit?.step(dt);
   }
 }

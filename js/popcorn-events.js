@@ -1,9 +1,9 @@
 // EERI: the popcorn machine (js/popcorn-parts.js has the places and what it is for).
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=121';
-import { arrowCard } from './gizmos.js?v=121';
-import { GROUND } from './parts.js?v=121';
-import { CORN } from './popcorn-parts.js?v=121';
+import { craftMat, craftBox } from './craft.js?v=122';
+import { arrowCard } from './gizmos.js?v=122';
+import { GROUND } from './parts.js?v=122';
+import { CORN } from './popcorn-parts.js?v=122';
 
 const { sin, cos, PI, max, min, abs, random, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a), G = GROUND, Z = -1.75;
 const them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.userData.noShadow = true; return o; };

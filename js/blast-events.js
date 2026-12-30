@@ -1,9 +1,9 @@
 // EERI: the old block comes down. The data is js/blast-parts.js. All of it falls behind him, and none of it hurts.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=121';
-import { arrowCard } from './gizmos.js?v=121';
-import { GROUND } from './parts.js?v=121';
-import { BLAST, rubble } from './blast-parts.js?v=121';
+import { craftMat, craftBox } from './craft.js?v=122';
+import { arrowCard } from './gizmos.js?v=122';
+import { GROUND } from './parts.js?v=122';
+import { BLAST, rubble } from './blast-parts.js?v=122';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a), G = GROUND, soft = (u) => u * u * (3 - 2 * u);
 const them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.userData.noShadow = true; return o; };

@@ -1,7 +1,7 @@
 // EERI: a night out, in the night shift. Data only: node imports this to prove the rooms (see
 // js/world2-parts.js for what an `event` may carry). What stands in the set is js/night-events.js.
 // None of it can hurt him, and there is ground under all of it.
-import { GROUND, H } from './parts.js?v=121';
+import { GROUND, H } from './parts.js?v=122';
 
 const row = (g, cy, c0, c1) => { for (let c = c0; c <= c1; c++) if (g[H - 1 - cy]?.[c] === ' ') g[H - 1 - cy][c] = 'L'; };
 const air = (what, c0, c1, cy0, cy1, solidAt, note) => { for (let c = Math.floor(c0); c <= c1; c++) for (let cy = cy0; cy <= cy1; cy++) if (solidAt(c, cy)) return note(`${what} runs into something at (${c}, ${cy})`); };
@@ -10,10 +10,10 @@ const flat = (what, c0, c1, solidAt, note) => { for (let c = Math.floor(c0); c <
 // PAPER LANTERNS ON STRINGS, [x, how high its lid is] each. Each one he lands on lights up and sings
 // the next note of the oldest tune about a star there is, from note `from` on.
 export const LANTERN = { hw: 0.82, tall: 1.5 };
-export const lanterns = (list, from = 0) => ({
+export const lanterns = (list, from = 0, how) => ({
   kind: 'lanterns', list,
   event: {
-    type: 'Lanterns', list, from, sky: [list[0][0], list.at(-1)[0]], asks: list.filter((q, k) => k % 3 === 0).map(([x]) => x), busy: { x: (list[0][0] + list.at(-1)[0]) / 2, r: (list.at(-1)[0] - list[0][0]) / 2 + 1 },
+    type: 'Lanterns', list, from, how, sky: [list[0][0], list.at(-1)[0]], asks: list.filter((q, k) => k % 3 === 0).map(([x]) => x), busy: { x: (list[0][0] + list.at(-1)[0]) / 2, r: (list.at(-1)[0] - list[0][0]) / 2 + 1 },
     finished: (g) => { for (const [x, cy] of list) row(g, Math.floor(cy) - 1, Math.floor(x - 0.45), Math.floor(x + 0.45)); },
     check: (r, solidAt, note) => { for (const [x, cy] of list) air(`the lantern at x=${x}`, x - LANTERN.hw, x + LANTERN.hw, Math.floor(cy) - 2, Math.ceil(cy) + 1, solidAt, note); },
   },

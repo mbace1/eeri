@@ -1,11 +1,12 @@
 // EERI: a night out, off the night sheet (art PR #39): lanterns that sing, a clock that lifts him, a moon
 // to ride and a kiosk with buns. The data is js/night-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox, cutMat } from './craft.js?v=121';
-import { buildLamp } from './light.js?v=121';
-import { piece } from './farm-cast.js?v=121';
-import { GROUND } from './parts.js?v=121';
-import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=121';
+import { craftMat, craftBox, cutMat } from './craft.js?v=122';
+import { buildLamp } from './light.js?v=122';
+import { piece } from './farm-cast.js?v=122';
+import { GROUND } from './parts.js?v=122';
+import { HUNG } from './night-kinds.js?v=122';
+import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=122';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece('nightout', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };
@@ -14,6 +15,7 @@ const quiet = (o) => { o.userData.noShadow = true; return o; };
 const deck = (x, y, hw) => ({ x, y, hw, vx: 0, vy: 0, top() { return this.y; }, overlaps(px, phw) { return abs(px - this.x) < this.hw + phw; } });
 /** the oldest tune about a star there is, note by note */
 const TUNE = [0, 0, 7, 7, 9, 9, 7, 5, 5, 4, 4, 2, 2, 0], sing = (a, k) => { const f = 392 * 2 ** (TUNE[k % 14] / 12); a._blip(f, k % 7 === 6 ? 0.9 : 0.5, 'triangle', 0.2, 0.995); a._blip(f * 2, 0.3, 'sine', 0.05, 0.99); };
+const note = (a, { sing: s, root, bell }, k) => { const f = root * 2 ** (s[k % s.length] / 12); if (bell) { a._blip(f, 1.5, 'sine', 0.24, 0.998); a._blip(f * 2.76, 0.7, 'sine', 0.08, 0.998); a._blip(f * 5.4, 0.18, 'triangle', 0.05, 1); } else { a._blip(f, 0.45, 'triangle', 0.2, 0.995); a._blip(f * 3, 0.12, 'sine', 0.06, 1); } };
 const halo = (g, x, y, r, colour, i, z) => { const o = buildLamp(THREE, { x, y, r, colour, i, z }); o.visible = false; g.add(o); return o; };
 
 // ---- the lanterns -----------------------------------------------------------------------
@@ -23,9 +25,11 @@ export class Lanterns {
   constructor(scene, level, def) {
     this.def = def; this.n = def.from; this.lit = 0; this.t = 0; const geo = folds(), wood = craftMat('#e2c08a', 'balsa'), cord = craftMat('#efe0c0'), lid = new THREE.CylinderGeometry(LANTERN.hw - 0.06, LANTERN.hw - 0.02, 0.15, 24), foot = new THREE.CylinderGeometry(0.32, 0.26, 0.12, 18), knob = new THREE.SphereGeometry(0.09, 10, 8);
     this.list = def.list.map(([x, cy], k) => {
-      const d = deck(x, cy, LANTERN.hw); level.platforms.push(d); const g = new THREE.Group(); scene.add(g); const c = PAPER[k % 5], full = new THREE.Color(c), dull = new THREE.Color(c).lerp(new THREE.Color('#2c3160'), 0.5), paper = new THREE.MeshLambertMaterial({ color: dull, emissive: c, emissiveIntensity: 0.04 });
+      const d = deck(x, cy, LANTERN.hw); level.platforms.push(d); const g = new THREE.Group(); scene.add(g); const string = () => { const up = quiet(craftBox(0.03, 13, 0.03, craftMat('#7c86b8'))); up.position.set(0, 6.4, -0.62); g.add(up); };
+      if (def.how) { string(); return { d, g, cy, kind: HUNG[def.how](g, k), on: false, k: 0, off: 0, v: 0, tip: 0, tv: 0, seed: k * 1.7, had: [] }; }      // js/night-kinds.js
+      const c = PAPER[k % 5], full = new THREE.Color(c), dull = new THREE.Color(c).lerp(new THREE.Color('#2c3160'), 0.5), paper = new THREE.MeshLambertMaterial({ color: dull, emissive: c, emissiveIntensity: 0.04 });
       const body = new THREE.Mesh(geo, paper), top = new THREE.Mesh(lid, wood), end = new THREE.Mesh(foot, wood), bob = new THREE.Mesh(knob, craftMat(c, 'felt')); top.position.y = -0.075; end.position.y = -1.32; bob.position.y = -1.62; g.add(body, top, end, bob);
-      const s = quiet(craftBox(0.04, 0.24, 0.04, cord)); s.position.y = -1.48; g.add(s); const up = quiet(craftBox(0.03, 13, 0.03, craftMat('#7c86b8'))); up.position.set(0, 6.4, -0.62); g.add(up);
+      const s = quiet(craftBox(0.04, 0.24, 0.04, cord)); s.position.y = -1.48; g.add(s); string();
       return { d, g, paper, full, dull, cy, glow: halo(g, 0, -0.7, 4.2, c, 0.3, -0.7), on: false, k: 0, off: 0, v: 0, tip: 0, tv: 0, seed: k * 1.7, had: [] };
     });
   }
@@ -35,12 +39,12 @@ export class Lanterns {
     for (const q of this.list) {
       them(w).forEach((p, i) => {
         const on = p.carrier === q.d; if (on && !q.had[i]) {
-          q.v = -2.6; if (!w.reduced) q.tv += (p.x - q.d.x) * -1.6 - p.vx * 0.12; sing(w.audio, this.n++); w.magic.burst(q.d.x, q.cy - 0.6, q.on ? 5 : 12, 0.5);
-          if (!q.on) { q.on = true; q.glow.visible = true; if (++this.lit === this.list.length) { w.audio.found(3); w.paper?.(q.d.x, q.cy + 1, 70, 1); } }
+          q.v = -2.6; if (!w.reduced) q.tv += (p.x - q.d.x) * -1.6 - p.vx * 0.12; if (q.kind) { q.kind.land(w.audio, Math.sign(p.vx) || 1); note(w.audio, q.kind, this.n++); } else sing(w.audio, this.n++); w.magic.burst(q.d.x, q.cy - 0.6, q.on ? 5 : 12, 0.5);
+          if (!q.on) { q.on = true; if (q.glow) q.glow.visible = true; if (++this.lit === this.list.length) { w.audio.found(3); w.paper?.(q.d.x, q.cy + 1, 70, 1); } }
         } q.had[i] = on;
       });
       q.v += (-120 * q.off - 9 * q.v) * h; q.off = clamp(q.off + q.v * h, -0.3, 0.12); q.d.y = q.cy + q.off; q.tv += (-40 * q.tip - 3 * q.tv) * h; q.tip += q.tv * h;
-      q.k += ((q.on ? 1 : 0) - q.k) * min(1, dt * 5); q.paper.color.lerpColors(q.dull, q.full, q.k); q.paper.emissiveIntensity = 0.04 + q.k * (0.52 + (w.reduced ? 0 : sin(this.t * 3 + q.seed) * 0.06)); q.glow.material.opacity = q.k * 0.3;
+      q.k += ((q.on ? 1 : 0) - q.k) * min(1, dt * 5); if (q.kind) q.kind.step(q, h, w, this.t); else { q.paper.color.lerpColors(q.dull, q.full, q.k); q.paper.emissiveIntensity = 0.04 + q.k * (0.52 + (w.reduced ? 0 : sin(this.t * 3 + q.seed) * 0.06)); q.glow.material.opacity = q.k * 0.3; }
       q.g.position.set(q.d.x, q.d.y, 0); q.g.rotation.z = q.tip * 0.16 + (w.reduced ? 0 : sin(this.t * 0.9 + q.seed) * 0.015);
     }
   }

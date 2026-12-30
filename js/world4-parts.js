@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H } from './parts.js?v=121';
+import { GROUND, H } from './parts.js?v=122';
 
 const row = (g, cy, c0, c1, ch) => { for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 
@@ -31,9 +31,9 @@ export const button = (c, to = [0, 1e3], { cy = GROUND, chase = false } = {}) =>
 
 // A string of bulbs that come on as he goes by. When the last one is lit the
 // lamps over `to` come on too. `up`: only for somebody who is at least that high.
-export const bulbs = (c0, c1, y, to = null, up = 0) => ({
+export const bulbs = (c0, c1, y, to = null, up = 0, how) => ({
   kind: 'bulbs', c0, c1,
-  event: { type: 'Bulbs', c0, c1, y, to, up, asks: [c0, c1] },
+  event: { type: 'Bulbs', c0, c1, y, to, up, how, asks: [c0, c1] },
 });
 
 // The last ones: the gold bolt off the counter, big as a house, in bulbs.
@@ -43,13 +43,13 @@ export const sign = (x, y, r, at, to = null) => ({ kind: 'sign', x, event: { typ
 // hanging its head in the dark. Shine on it and it wakes, grows, opens, and its
 // face is somewhere to stand. `heads`: [left column, the height it holds him at].
 // With `h` they climb a cliff at c0, and he cannot run by underneath; without, c0 to c1 is a hole they fill.
-export const garden = (c0, c1, heads, h = 0) => ({
+export const garden = (c0, c1, heads, h = 0, how) => ({
   kind: 'garden', c0, c1, h, heads,
   stamp: (g) => { for (let cy = h ? GROUND : 0; cy < (h ? GROUND + h : GROUND); cy++) row(g, cy, c0, c1, h ? '#' : ' '); },
   ...(h ? {} : { pit: { c0, c1, backX: c0 - 3 }, blocksMachine: true }),
   obstacle: { at: c0, kind: h ? 'step' : 'gap', size: h || c1 - c0 + 1, clears: 'shine', heads: heads.length },
   event: {
-    type: 'Garden', heads, climb: !!h, foot: h ? GROUND : 0, asks: heads.map(([c]) => c + 1), busy: { x: (heads[0][0] + c1) / 2, r: (c1 - heads[0][0]) / 2 + 3 },
+    type: 'Garden', heads, how, climb: !!h, foot: h ? GROUND : 0, asks: heads.map(([c]) => c + 1), busy: { x: (heads[0][0] + c1) / 2, r: (c1 - heads[0][0]) / 2 + 3 },
     finished: (g) => { for (const [c, top] of heads) for (let cy = h ? GROUND : top - 1; cy < top; cy++) row(g, cy, c, c + 1, h ? 'L' : 'G'); },
     check: (room, solidAt, note) => {
       // from the lip, head to head, to the far side: no more than he can jump
