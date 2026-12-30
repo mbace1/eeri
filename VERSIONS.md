@@ -1,5 +1,13 @@
 # EERI — versions
 
+## v24.7 — a walk through all eighteen
+
+Every level looked at in pictures from start to finish, and what still looked unfinished put right:
+
+- The mud the pigs (3-3) and the ducks (2-1) sit in is a hole full of mud, in layers. It was a flat brown box.
+- The sea ends inside its own edge in 2-1, 2-2 and 2-3. A square corner of it stuck out underneath.
+- The giant tree's cut walls are wood, with bark at the edges and grain up the middle.
+
 ## v24.6 — feel and sound
 
 - **Every sound is about as loud as the next.** A few (the big thunk, a new friend, clapping, the cock crow and the horn) were two or three times as loud as the rest, and footsteps were almost gone.

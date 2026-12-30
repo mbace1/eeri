@@ -8,10 +8,10 @@
 // Same rule as the floodlight: close to a lump, the cannon leans toward it by
 // itself, a little. A child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=131';
-import { craftMat } from './craft.js?v=131';
-import { Truck } from './picker.js?v=131';
-import { Drops } from './world2-events.js?v=131';
+import { PAL, mix } from './palette.js?v=132';
+import { craftMat } from './craft.js?v=132';
+import { Truck } from './picker.js?v=132';
+import { Drops } from './world2-events.js?v=132';
 
 export const HOSE = { up: 0.85, down: -0.8, speed: 0.95, long: 15.5, fall: 0.022 };
 const PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;
@@ -170,8 +170,9 @@ export class Ducks {
     });
     // the pool: thick and brown until the last of them is washed, and then it is a pond
     this.pool = [[0.9, 3.5, '#8d6a48', FOAM], [0.94, 3.4, '#6b4a2f', LIGHT], [1.0, 2.8, '#5c3e27', BLUE], [1.04, 1.9, '#4b3220', DEEP]].map(([z, y, a, b], n) => {
-      const s = new THREE.Shape(), x0 = def.c0, x1 = def.c1 + 1, N = Math.round((x1 - x0) / 1.05), w = (x1 - x0) / N;
-      s.moveTo(x0, -1); s.lineTo(x0, y); for (let q = 0; q < N; q++) s.quadraticCurveTo(x0 + (q + 0.5) * w, y + (n % 2 ? -0.2 : 0.2), x0 + (q + 1) * w, y); s.lineTo(x1, -1); s.closePath();
+      const inn = [0, 0.1, 0.5, 1][n], deep = [3.5, 3.1, 2.1, 1][n], s = new THREE.Shape(), x0 = def.c0 + inn, x1 = def.c1 + 1 - inn, N = Math.round((x1 - x0) / 1.05), w = (x1 - x0) / N;
+      // a bowl of it, scooped out of the ground (it was a flat brown box that hung below the picture)
+      s.moveTo(x0, y); for (let q = 0; q < N; q++) s.quadraticCurveTo(x0 + (q + 0.5) * w, y + (n % 2 ? -0.2 : 0.2), x0 + (q + 1) * w, y); for (let q = 48; q >= 0; q--) { const u = q / 48; s.lineTo(x0 + (x1 - x0) * u, y - deep * (Math.sin(Math.PI * u) ** 0.13) * (1 + 0.04 * Math.sin(u * 19 + n))); } s.closePath();
       const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 5), new THREE.MeshLambertMaterial({ color: a, emissive: a, emissiveIntensity: 0.15, side: THREE.DoubleSide })); m.position.z = z - 0.06; scene.add(m);
       const back = n ? null : m.clone(); if (back) { back.position.set(0, 0.12, -1.3); scene.add(back); }
       return { m, a: new THREE.Color(a), b: new THREE.Color(b) };

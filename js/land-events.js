@@ -1,15 +1,15 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=131';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=131';
-import { carpenter } from './carpenter.js?v=131';
-import { grassOver, grassTop } from './paper.js?v=131';
-import { groundPalette } from './ground.js?v=131';
-import { sheet, printOn, hang } from './crust.js?v=131';
-import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=131';
-import { arrowCard } from './gizmos.js?v=131';
-import { rise, DOOR } from './land-parts.js?v=131';
-import { GROUND, H } from './parts.js?v=131';
+import { PAL, mix } from './palette.js?v=132';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=132';
+import { carpenter } from './carpenter.js?v=132';
+import { grassOver, grassTop } from './paper.js?v=132';
+import { groundPalette } from './ground.js?v=132';
+import { sheet, printOn, hang } from './crust.js?v=132';
+import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=132';
+import { arrowCard } from './gizmos.js?v=132';
+import { rise, DOOR } from './land-parts.js?v=132';
+import { GROUND, H } from './parts.js?v=132';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -315,6 +315,12 @@ export class Indoors {
       const part = (y0, y1) => y1 > y0 && add(g, 1, y1 - y0, 1.8, side, c + 0.5, (y0 + y1) / 2, 0);
       if (door === null) part(GROUND, top); else { part(GROUND, door); part(door + DOOR, top); }
     });
+    // a tree that is cut open shows its wood: pale inside the bark, with the grain running up it
+    if (K.bark) [[c0, way[0]], [c1, way[1]]].forEach(([c, door], q) => (door === null ? [[GROUND, top]] : [[GROUND, door], [door + DOOR, top]]).forEach(([y0, y1]) => {
+      if (y1 - y0 < 0.4) return;
+      const wave = (x, wide, y, k) => x + wide + 0.05 * Math.sin(y * 1.7 + k * 2 + q), strip = (x, wide, col, z, k) => { const o = new THREE.Shape(), n = Math.ceil((y1 - y0) * 3); o.moveTo(wave(x, -wide, y0, k), y0); for (let i = 1; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; o.lineTo(wave(x, -wide, y, k), y); } for (let i = n; i >= 0; i--) { const y = y0 + (y1 - y0) * i / n; o.lineTo(wave(x, wide, y, k + 0.6), y); } o.closePath(); slab(g, o, 0.03, M(col, 'felt'), z); };
+      strip(c + 0.5, 0.33, '#c08a58', 0.91, 0); for (const [k, x] of [0.32, 0.5, 0.69].entries()) strip(c + x, 0.028, '#8f5f3a', 0.945, k);
+    }));
     if (tex) { K.inside(C, g, s); K.roof(C, g, s); C.done(g); } else { K.inside(g, s); K.roof(g, s); }
     // a floor to it, wherever there is ground under the grass
     if (!K.bark) { let from = null; for (let c = c0; c <= c1 + 1; c++) { const on = c <= c1 && level.solidCell(c, GROUND - 1) && !/[CcT]/.test(level.map[H - GROUND][c]); if (on && from === null) from = c; if (!on && from !== null) { floorOf(g, from, c, K.floor || '#c98f56'); from = null; } } }
