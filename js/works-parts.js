@@ -1,7 +1,7 @@
 // EERI: what there is to play with on the farm, and what works at the sawmill. Data only: node imports this to prove the
 // rooms (see js/world2-parts.js for what an `event` may carry). What stands in the set is
 // js/works-events.js. None of it can hurt him.
-import { GROUND, H } from './parts.js?v=122';
+import { GROUND, H } from './parts.js?v=123';
 
 const flat = (what, a, b, y, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, y - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 const dig = (g, cy0, cy1, c0, c1, ch = ' ') => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
@@ -10,10 +10,10 @@ const dig = (g, cy0, cy1, c0, c1, ch = ' ') => { for (let cy = cy0; cy <= cy1; c
 // each time: 4 tiles, then 6, then 8. Off it, and it starts again. `cy` is its floor. One that
 // `springs` throws whoever walks into it too: it is the way out of a hole.
 export const HAY = { top: 1.2, up: [14.5, 17.5, 20.5], hw: 1.4 };
-export const hay = (x, cy = GROUND, springs = false) => ({
+export const hay = (x, cy = GROUND, springs = false, how) => ({
   kind: 'hay', x, cy,
   event: {
-    type: 'Hay', x, cy, springs, asks: [x], busy: { x, r: 2.6 },
+    type: 'Hay', x, cy, springs, how, asks: [x], busy: { x, r: 2.6 },
     reaches: (y, c) => Math.abs(c + 0.5 - x) <= 4 && y >= cy && y <= cy + 9,
     check: (r, solidAt, note) => {
       flat(`the hay at x=${x}`, x - 1, x + 1, cy, solidAt, note);

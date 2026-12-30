@@ -11,9 +11,9 @@
 //   pumpkins  the loader: out they roll, and every bounce is a drum
 // JOB is what is standing in the way (js/pieces.js asks it what to show); GEAR is what the machine wears.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=122';
-import { starShape } from './night-kinds.js?v=122';
-import { buildLamp } from './light.js?v=122';
+import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=123';
+import { starShape } from './night-kinds.js?v=123';
+import { buildLamp } from './light.js?v=123';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const see = (c, o) => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });

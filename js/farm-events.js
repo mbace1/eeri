@@ -1,9 +1,10 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=122';
-import { craftMat, craftBox } from './craft.js?v=122';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=122';
-import { GROUND } from './parts.js?v=122';
+import { mix, PAL } from './palette.js?v=123';
+import { craftMat, craftBox } from './craft.js?v=123';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=123';
+import { GROUND } from './parts.js?v=123';
+import { FLOCK, BACKS } from './farm-kinds.js?v=123';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -26,7 +27,8 @@ const UP = 17.5;               // as a tarp (js/kid.js)
 export class Sheep {
   constructor(scene, level, def) {
     this.def = def; this.x = def.x; this.dir = 1; this.wait = 1; this.bounced = 0; this.was = 99;
-    this.p = new Puppet('sheep'); this.p.g.position.set(this.x, GROUND, -0.3); scene.add(this.p.g); this.top = GROUND + 1.72;
+    const K = this.kind = def.how ? BACKS[def.how](scene) : null;      // js/farm-kinds.js
+    this.p = K ? K.p : new Puppet('sheep'); this.p.g.position.set(this.x, GROUND, -0.3); scene.add(this.p.g); this.top = GROUND + (K?.top ?? 1.72); K?.set?.(this.x);
     this.wool = new Fluff(scene, () => piece('farm_cast', 'wool', 0.3), 14);
   }
   update(dt, w) {
@@ -34,30 +36,32 @@ export class Sheep {
     const p = w.player, near = w.mode === 'foot' && Math.abs(p.x - this.x) < 1.25, on = near && p.vy <= 0 && this.was >= this.top - 0.06 && p.y <= this.top + 0.04;
     if (on) {
       p.y = this.top; p.vy = UP; p.cutJump = false; p.justBounced = true; p.grounded = false; p.kid?.actor?.flung();
-      this.p.squash(9); this.p.talk = 1; this.bounced++; this.wait = 1.4; this.wool.puff(this.x, this.top, 5); w.audio.boing(); w.audio.baa(); w.shake(0.25);
+      this.p.squash(9); this.p.talk = 1; this.bounced++; this.wait = 1.4; w.audio.boing(); w.shake(0.25); if (this.kind) this.kind.hit(w, this.x); else { this.wool.puff(this.x, this.top, 5); w.audio.baa(); }
     }
     this.was = p.y; this.wool.update(dt);
     // up and down its bit of grass, with a rest at each end, and it stands still for whoever is about to land on it
     let walk = 0; const over = near && p.y > GROUND + 0.4;
-    if ((this.wait -= dt) <= 0 && !over && !w.reduced) {
+    if ((this.wait -= dt) <= 0 && !over && !w.reduced && !this.kind?.asleep) {
       walk = 1.1; this.x += this.dir * walk * dt;
       if (this.x > this.def.c1 || this.x < this.def.c0) { this.x = Math.max(this.def.c0, Math.min(this.def.c1, this.x)); this.dir *= -1; this.wait = rnd(1.4, 3); }
     }
     this.p.g.position.x = this.x; this.p.g.scale.x += (this.dir - this.p.g.scale.x) * Math.min(1, dt * 10);
-    this.p.update(dt, { walk, nod: this.wait > 0.6 && !over ? 0.42 : 0, still: w.reduced });
+    this.p.update(dt, { walk, nod: this.kind?.asleep ? 0.12 : this.wait > 0.6 && !over ? 0.42 : 0, still: w.reduced, asleep: this.kind?.asleep });
+    this.kind?.step(dt, w);
   }
-  debug() { return { type: 'Sheep', x: this.x, top: this.top, bounced: this.bounced }; }
+  debug() { return { type: 'Sheep', x: this.x, top: this.top, bounced: this.bounced, ...this.kind?.debug() }; }
 }
 
 // ---- hens ----------------------------------------------------------------------------
 export class Hens {
   constructor(scene, level, def) {
-    this.level = level; this.eggs = 0;
+    this.level = level; this.eggs = 0; if (def.how) { this.kind = FLOCK[def.how](scene, level, def); return; }      // js/farm-kinds.js
     this.list = def.xs.map((x, k) => { const p = new Puppet('hen', 0.92 + (k % 3) * 0.08); p.g.position.set(x, GROUND, k % 2 ? 0.55 : -0.45); scene.add(p.g); return { p, x, home: x, y: 0, vy: 0, vx: 0, dir: k % 2 ? -1 : 1, t: 0, calm: 0, peck: Math.random() * 5 }; });
     this.fluff = new Fluff(scene, bit(new THREE.CircleGeometry(0.12, 6).scale(1, 0.45, 1), ['#e8812c', '#b5532e', '#f2a83c']), 18);
     this.egg = piece('farm_cast', 'egg', 0.34); this.egg.visible = false; scene.add(this.egg); this.et = 9;
   }
   update(dt, w) {
+    if (this.kind) { this.kind.update(dt, w); return; }
     const ride = w.mode === 'riding' && w.exc, X = ride ? w.exc.x : w.x;
     for (const h of this.list) {
       h.calm -= dt; h.peck += dt;
@@ -76,7 +80,7 @@ export class Hens {
     this.fluff.update(dt); this.et += dt;
     if (this.et < 3) { const e = this.egg; e.vx *= Math.exp(-dt * 1.2); e.position.x += e.vx * dt; e.rotation.z -= e.vx * dt * 5; e.position.y = GROUND + 0.2 + Math.abs(Math.sin(this.et * 9)) * 0.35 * Math.exp(-this.et * 3); e.scale.setScalar(this.et > 2.6 ? (3 - this.et) / 0.4 : 1); } else this.egg.visible = false;
   }
-  debug() { return { type: 'Hens', at: this.list.map((h) => h.x), eggs: this.eggs }; }
+  debug() { if (this.kind) return { type: 'Hens', at: this.kind.at(), ...this.kind.debug() }; return { type: 'Hens', at: this.list.map((h) => h.x), eggs: this.eggs }; }
 }
 
 // ---- three lost piglets, and where they live ---------------------------------------------

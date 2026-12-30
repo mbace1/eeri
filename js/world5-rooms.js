@@ -3,20 +3,20 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { marble } from './marble-parts.js?v=122';
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=122';
-import { hill, boltHill, indoors } from './land-parts.js?v=122';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=122';
-import { cart } from './cart-parts.js?v=122';
-import { rest, again, athome } from './rest-parts.js?v=122';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=122';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=122';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=122';
-import { popcorn } from './popcorn-parts.js?v=122';
-import { cliff } from './world3-parts.js?v=122';
-import { ducks } from './world2-parts.js?v=122';
-import { zip, boltZip } from './zip-parts.js?v=122';
-import { hay, swing, well, prop } from './works-parts.js?v=122';
+import { marble } from './marble-parts.js?v=123';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=123';
+import { hill, boltHill, indoors } from './land-parts.js?v=123';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=123';
+import { cart } from './cart-parts.js?v=123';
+import { rest, again, athome } from './rest-parts.js?v=123';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=123';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=123';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=123';
+import { popcorn } from './popcorn-parts.js?v=123';
+import { cliff } from './world3-parts.js?v=123';
+import { ducks } from './world2-parts.js?v=123';
+import { zip, boltZip } from './zip-parts.js?v=123';
+import { hay, swing, well, prop } from './works-parts.js?v=123';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -129,7 +129,7 @@ export const WORLD5_ROOMS = [
       ground(), startAt(4.5),
 
       // ── 1 · THE WHEAT ── taller than he is, and somebody is in there
-      wheat(8, 19), boltRun(5, 9, 18), hens(13, 16, 18),
+      wheat(8, 19), boltRun(5, 9, 18), hens(13, 16, 18, 'ducks'),
 
       // ── 2 · THE SEESAW ── flour sacks on the far end, and up he goes
       seesaw(24, 32.5, 10),
@@ -140,7 +140,7 @@ export const WORLD5_ROOMS = [
       // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
       checkpoint(60),
       prop(61.4, 'signTractor'), machine('combine', 63.5, [60.5, 97]),
-      harvest(68, 92, 99, 105), hens(73, 79, 87),
+      harvest(68, 92, 99, 105), hens(73, 79, 87, 'ducks'),
       boltRun(5, 70, 77), boltRun(5, 86, 92),
       boltRun(5, 99, 103), snapper(108.5), boltCol(108, 7, 10),      // somebody left the picnic here
 
@@ -149,21 +149,21 @@ export const WORLD5_ROOMS = [
 
       // ── 4 · THE FENCE ── one push, all the way home
       cart(130.6, 162, { how: 'hens' }), dominoes(149, 9, 'rise'), boltRun(5, 149, 158),
-      sheep(167, 166, 168.5), boltCol(167, 7, 9), 
+      sheep(167, 166, 168.5, 'cow'), boltCol(167, 7, 9), 
       crates(173, 4), boltRun(5, 170, 172),
 
       // ── 5 · THE WELL ── stand still in the bucket. There is a cellar down there
-      prop(178.4, 'signDrop'), well(180, 192), boltRun(1, 184, 189), boltRun(2, 184, 189), hay(191.5, 1, true), boltCol(191, 4, 6),
+      prop(178.4, 'signDrop'), well(180, 192), boltRun(1, 184, 189), boltRun(2, 184, 189), hay(191.5, 1, true, 'jack'), boltCol(191, 4, 6),
 
       // ── 6 · HOME BY BALLOON ── up on the hay lift, or straight into the basket. Nothing to do up there but look, and hold the flame
       checkpoint(193.6), hoist(195, 196, GROUND, 8, 4), ledge(197, 200, 8), boltRun(9, 197, 200),
       hill(...FAR), balloon(204, 229), boltSky(207, 223, 8.6, 1.9, 9), golden(13, [217]),
 
       // ═══ THE SECOND HALF ═══
-      checkpoint(232.5), dog(233.6), turn(236),
+      checkpoint(232.5), dog(233.6, 'goat'), turn(236),
 
       // ── 7 · THE BARN ── up the ladder and through the hayloft, or in among the hens
-      indoors('barn', 239, 256, 14), hens(244, 247, 252), ladder(241, 4, 8), ledge(242, 253, 8), robot(244, 250, 'hopper', 9), boltRun(9, 243, 253), golden(12, [252]), boltRun(5, 246, 252),
+      indoors('barn', 239, 256, 14), hens(244, 247, 252, 'ducks'), ladder(241, 4, 8), ledge(242, 253, 8), robot(244, 250, 'hopper', 9), boltRun(9, 243, 253), golden(12, [252]), boltRun(5, 246, 252),
 
       // ── 8 · THE POND ── it has run over, and it is in the way
       checkpoint(260), machine('pump', 268, [262, 280], 'cone'), crates(275, 4), boltRun(5, 263, 272),
@@ -176,7 +176,7 @@ export const WORLD5_ROOMS = [
       ...again(325, 'farmgirl', 0),
 
       // ── 10 · THE LONG RIDE HOME ── over the downs, and over every fence
-      horse(364, 397, 371, 391.5), boltRun(5, 366, 369), hill(...LAST), boltHill(LAST, 374, 388), boltRun(6, 394, 394), hens(394, 399),
+      horse(364, 397, 371, 391.5), boltRun(5, 366, 369), hill(...LAST), boltHill(LAST, 374, 388), boltRun(6, 394, 394), hens(394, 399, 'ducks'),
       flagAt(404),
 
       shot(4, 23, { z: 39, y: 3.6, lead: 3 }),
@@ -200,7 +200,7 @@ export const WORLD5_ROOMS = [
       ground(), startAt(4.5),
 
       // ── 1 · GOOD MORNING ── somebody is up already, and somebody wants to play
-      rooster(8.5, GROUND + 2), dog(14), robot(17, 19), boltRun(5, 7, 18), boltArc(6, 10, 14, 1),
+      rooster(8.5, GROUND + 2), dog(14, 'board'), robot(17, 19), boltRun(5, 7, 18), boltArc(6, 10, 14, 1),
 
       // ── 2 · THE HORSE ── over the hills and over the fences
       horse(21, 57, 28, 50.7),
@@ -221,31 +221,31 @@ export const WORLD5_ROOMS = [
       pile(134, 137),
       // ── 4 · THE OLD BARN ── up over a sheep, and out at the top
       indoors('barn', 139, 156, 14, { way: [GROUND, 10], up: 146.5 }),
-      sheep(143, 141.5, 144.5), boltCol(143, 7, 10), ladder(146, 4, 9), ledge(147, 155, 9), boltRun(10, 147, 154), boltRun(5, 147, 154), boltRun(6, 147, 154),
-      robot(149, 154, 'hopper', 10), hens(148, 151),
+      sheep(143, 141.5, 144.5, 'pig'), boltCol(143, 7, 10), ladder(146, 4, 9), ledge(147, 155, 9), boltRun(10, 147, 154), boltRun(5, 147, 154), boltRun(6, 147, 154),
+      robot(149, 154, 'hopper', 10), hens(148, 151, 'chicks'),
       hill(...LAWN), boltHill(LAWN, 158, 163),
 
       // ═══ THE SECOND HALF ═══
       checkpoint(169), hopper(170, 174), boltRun(5, 172, 174), turn(178),
 
       // ── 5 · THE TYRE ── and then the washer. There is something under all that mud
-      swing(182), boltArc(6, 182, 187, 1), hens(191, 193),
+      swing(182), boltArc(6, 182, 187, 1), hens(191, 193, 'chicks'),
       machine('washer', 200, [195, 204]), boltRun(5, 193, 204),
       ducks(206, 212, [[207, 5], [210, 5]]), boltRun(7, 207, 211), snapper(218),
 
       // ── 6 · THE LOFT ── up over a sheep, and the boards go
-      checkpoint(222), sheep(226, 224.5, 227.5), boltCol(226, 7, 10),
+      checkpoint(222), sheep(226, 224.5, 227.5, 'pig'), boltCol(226, 7, 10),
       ledge(229, 235, 9), boltRun(10, 229, 235), loose(236, 241, 9), boltRun(10, 236, 241), ledge(242, 245, 9), golden(12, [244]), pile(233, 236),
 
       // ── A BREATH ──
       ...again(250, 'grandma', 1),
 
       // ── 7 · THE CELLAR ── down in the bucket again, and out over the hay
-      well(290, 302), boltRun(1, 294, 299), boltRun(2, 294, 299), hay(301.5, 1, true), boltCol(301, 4, 6),
+      well(290, 302), boltRun(1, 294, 299), boltRun(2, 294, 299), hay(301.5, 1, true, 'pillows'), boltCol(301, 4, 6),
       bales(309, 314, 318, 324), boltRun(6, 317, 325),
 
       // ── 8 · FASTER ── the horse knows the way home
-      checkpoint(329), horse(332, 362, 339, 353.7), hill(...PADDOCK), boltHill(PADDOCK, 342, 349), pit(354, 356), boltArc(5, 353, 357, 2), hens(363, 365),
+      checkpoint(329), horse(332, 362, 339, 353.7), hill(...PADDOCK), boltHill(PADDOCK, 342, 349), pit(354, 356), boltArc(5, 353, 357, 2), hens(363, 365, 'chicks'),
 
       // ── 9 · THE NEW BARN ── red, and big enough for all of them
       herd([['cow', 60], ['goat', 286], ['duck', 328]], 371),

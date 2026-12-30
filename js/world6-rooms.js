@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=122';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=122';
-import { hill, boltHill } from './land-parts.js?v=122';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=122';
-import { blast } from './blast-parts.js?v=122';
-import { rest, again } from './rest-parts.js?v=122';
-import { cart } from './cart-parts.js?v=122';
-import { zip, boltZip } from './zip-parts.js?v=122';
-import { road, bridge, house } from './site-parts.js?v=122';
+import { marble } from './marble-parts.js?v=123';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=123';
+import { hill, boltHill } from './land-parts.js?v=123';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=123';
+import { blast } from './blast-parts.js?v=123';
+import { rest, again } from './rest-parts.js?v=123';
+import { cart } from './cart-parts.js?v=123';
+import { zip, boltZip } from './zip-parts.js?v=123';
+import { road, bridge, house } from './site-parts.js?v=123';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -108,7 +108,7 @@ export const WORLD6_ROOMS = [
       ...again(268, 'mole', 1),
 
       // ── 6 · THE OLD BLOCK ── a higher one was never knocked down
-      blast(309, 315), golden(10, [324]), crates(330, 4), boltRun(5, 306, 308),
+      blast(309, 315, 'chimney'), golden(10, [324]), crates(330, 4), boltRun(5, 306, 308),
 
       // ── 7 · THE LAST STEEL ──
       checkpoint(333), puffer(336), ledge(338, 341, 6), ledge(343, 346, 8), loose(348, 352, 8), ledge(354, 357, 8), boltRun(8, 338, 341), boltRun(10, 343, 357), boltCol(336, 5, 9), robot(339, 353, 'skitter'), boltRun(5, 338, 354),
@@ -163,7 +163,7 @@ export const WORLD6_ROOMS = [
       ...again(255, 'paint', 1),
 
       // ── 6 · THE LAST OLD BLOCK ──
-      blast(296, 302), golden(10, [311]), crates(317, 5), boltRun(5, 292, 294),
+      blast(296, 302, 'castle'), golden(10, [311]), crates(317, 5), boltRun(5, 292, 294),
 
       // ── 7 · THE TOP ── the lift, the longest boards of all, and the last wire home
       checkpoint(321), hoist(325, 326, GROUND, 10, 4), ledge(327, 331, 10), loose(333, 338, 10), ledge(340, 345, 10), boltRun(12, 327, 345), boltRun(5, 340, 345), hopper(347, 351),

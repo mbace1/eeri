@@ -1,5 +1,15 @@
 # EERI — versions
 
+## v23.8 — No hens, sheep, hay, dog or tower block twice
+
+- **3-1** and **6-1** keep the ones he knows. In the levels after them somebody else does it, and he can do the same things with them:
+  - **3-2, ducks** instead of hens: he comes, and they all fly up, once round and down again. **3-3, chicks:** they roll up into balls of fluff and roll away.
+  - **3-2, a cow** to bounce on, and her bell rings. **3-3, a big pig** asleep in a nightcap: its bubble bursts, and it sleeps on.
+  - **3-2, a jack-in-the-box** in the cellar instead of the hay: a rooster on a spring, further out every time. **3-3, three pillows** full of feathers.
+  - **3-2, a goat** that comes along and heads his ball back up in the air. **3-3, a hen on a skateboard** who fetches it.
+  - **6-2, a chimney**, still smoking, instead of the tower block: it topples a ring at a time. **6-3, a bouncy castle:** he jumps the plug out, and it sighs and lies down.
+- Tests: `test/farmkinds.cjs`. Unchanged repeats left: 32 (they were 42).
+
 ## v23.7 — No loader, light truck, lantern or string of bulbs twice
 
 - **5-1** has the first of each, and keeps it. In **5-2**, **5-3** and **3-1** they come back as something else, and play the way he knows:

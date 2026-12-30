@@ -1,9 +1,9 @@
 // EERI: THE FARM'S PUPPETS. Felt animals cut from the approved sheets, joined with
 // brass pins: a body, a head on a pin, legs that swing, a tail that wags.
 // The rectangles come from art-src/tools/build-farm-cast.py; pins are read off the art.
-import { airy, bend } from './breeze.js?v=122';
+import { airy, bend } from './breeze.js?v=123';
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=122';
+import { cutMat, craftMat } from './craft.js?v=123';
 
 export const CAST = {
   egg: [591, 718, 118, 144], henBody: [8, 517, 232, 193], henHead: [707, 8, 190, 207], henLeg: [335, 718, 82, 144], henTail: [425, 718, 158, 144], henTalk: [8, 302, 196, 207], henWink: [212, 302, 193, 204],
@@ -148,7 +148,7 @@ export class Puppet {
     const S = K.sheet || 'farm_cast', pin = (p, w, px, py, x, y, z, h = 0) => { const o = piece(S, kind + p, w * W, px, py, h * W); o.position.set(x * W, y * W, z); it.add(o); return o; };
     const [lw, lx, ly, at, y, lh = 0] = K.legs, leg = (x, k, up, z) => (K.hind && !k ? pin('Hind', K.hind[0], K.hind[1], K.hind[2], x, y + up, z, K.hind[3]) : pin('Leg', lw, lx, ly, x, y + up, z, lh));
     this.legs = [...at.map((x, k) => leg(x + 0.05, k, 0.02, -0.16)), ...at.map((x, k) => leg(x - (K.sheet ? 0 : 0.03), k, 0, 0.1))];
-    this.tail = pin('Tail', ...K.tail.slice(1), -0.06); pin('Body', 1, 0.5, 0.5, 0, 0, 0); if (K.extra) pin('Gift', ...K.extra);
+    this.tail = pin('Tail', ...K.tail.slice(1), -0.06); pin('Body', 1, 0.5, 0.5, 0, 0, 0); if (K.extra) this.gift = pin('Gift', ...K.extra);
     const [, w, px, py, x, yy] = K.head; this.head = new THREE.Group(); this.head.position.set(x * W, yy * W, 0.14); it.add(this.head);
     this.faces = ['Head', 'Wink', 'Talk'].map((f) => { const o = piece(S, kind + f, w * W, px, py); this.head.add(o); return o; });
     this.s = 1; this.v = 0; this.talk = 0; this.t = Math.random() * 9; this.face(0);

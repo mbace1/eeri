@@ -2,12 +2,13 @@
 // js/works-parts.js: hay that throws him higher every time, a tyre to swing over a hole in,
 // a well with a cellar under it; and the machines that work at the sawmill.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=122';
-import { piece, part } from './farm-cast.js?v=122';
-import { Fluff, bit } from './farm-events.js?v=122';
-import { GROUND } from './parts.js?v=122';
-import { HAY, SWING, WELL } from './works-parts.js?v=122';
-import { PAL } from './palette.js?v=122';
+import { craftMat, craftBox } from './craft.js?v=123';
+import { piece, part } from './farm-cast.js?v=123';
+import { Fluff, bit } from './farm-events.js?v=123';
+import { GROUND } from './parts.js?v=123';
+import { SPRINGY } from './farm-kinds.js?v=123';
+import { HAY, SWING, WELL } from './works-parts.js?v=123';
+import { PAL } from './palette.js?v=123';
 
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('works2', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };
 const { sin, cos, PI, max, min, abs } = Math;
@@ -17,6 +18,7 @@ export class Hay {
   constructor(scene, level, def) {
     this.def = def; this.x = def.x; this.top = def.cy + HAY.top; this.run = 0; this.best = 0; this.bounced = 0; this.t = 9; this.was = 99;
     const g = this.group = new THREE.Group(); g.position.set(def.x, def.cy, -0.28); scene.add(g);
+    if (def.how) { this.kind = SPRINGY[def.how](g, scene, def, HAY.top); return; }      // js/farm-kinds.js
     this.pose = { rest: put(g, 'hayRest', 3.3, 0, -0.04, 0, 0.5, 1), flat: put(g, 'hayFlat', 3.6, 0, -0.04, 0, 0.5, 1), high: put(g, 'hayHigh', 3.1, 0, -0.04, 0, 0.5, 1) };
     this.straw = new Fluff(scene, bit(new THREE.PlaneGeometry(0.34, 0.06), ['#f0c04a', '#d9982c', '#ffe08a']), 18, def.cy); this.show('rest');
   }
@@ -30,16 +32,16 @@ export class Hay {
     if (on) {
       if (this.by !== p) this.run = 0; this.by = p;          // with two of them, each has their own three
       p.y = this.top; p.vy = HAY.up[min(this.run, 2)]; p.cutJump = false; p.justBounced = true; p.grounded = false; p.kid?.actor?.flung();
-      this.run++; this.best = max(this.best, this.run); this.bounced++; this.t = 0; this.straw.puff(this.x, this.top, 4 + min(this.run, 3) * 3, 1 + min(this.run, 3) * 0.2); w.audio.boing(); w.shake(0.2);
+      this.run++; this.best = max(this.best, this.run); this.bounced++; this.t = 0; if (this.kind) this.kind.hit(min(this.run, 3), w); else this.straw.puff(this.x, this.top, 4 + min(this.run, 3) * 3, 1 + min(this.run, 3) * 0.2); w.audio.boing(); w.shake(0.2);
       if (this.run === 3) w.audio.found();
     }
-    this.was = p.y; this.straw.update(dt); this.t += dt;
+    this.was = p.y; this.t += dt; if (this.kind) { this.kind.step(dt, w, near && this.t > 0.42); return; } this.straw.update(dt);
     this.show(this.t < 0.13 ? 'flat' : this.t < 0.42 ? 'high' : 'rest');
     // it breathes a little when he comes by, so that it looks like something to jump on
     const k = !w.reduced && near && this.t > 0.42 ? sin(performance.now() / 160) * 0.03 : 0; this.group.scale.set(1 - k, 1 + k, 1);
   }
 
-  debug() { return { type: 'Hay', x: this.x, top: this.top, bounced: this.bounced, best: this.best }; }
+  debug() { return { type: 'Hay', x: this.x, top: this.top, bounced: this.bounced, best: this.best, ...this.kind?.debug() }; }
 }
 
 // ---- the tyre -------------------------------------------------------------------------
