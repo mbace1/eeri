@@ -16,7 +16,7 @@ srv.listen(0, async () => {
     await p.evaluate(() => own()); await p.waitForTimeout(400);      // the frame that is on its way lands first
     const r = await p.evaluate(() => { const D = __eeri.debug, out = [], W = 392; D.invincible(true); play(3);
       const see = (x, n) => { D.setPos(x, 4.05, true); play(n); out.push({ x, at: D.camera().x, ...D.near().compare() }); };
-      for (let x = 10; x < W - 6; x += 21) see(x, 9); for (const x of [30, 340, 120, 260, 60, 380, 200]) see(x, 5);      // what goes with him is measured again within four frames
+      for (let x = 10; x < W - 6; x += 21) see(x, 9); for (const x of [30, 340, 120, 260, 60, 380, 200]) see(x, 5);      // what goes with him is measured again within a few frames
       return out; });
     ok(`${slug}: he really was in all those places`, new Set(r.map((q) => Math.round(q.at / 4))).size > 12, r.map((q) => q.at));
     const bad = r.filter((q) => q.n > 6); ok(`${slug}: nothing is missing from ${r.length} pictures`, !bad.length, bad.slice(0, 5)); if (process.env.SAY) console.log(r.map((q) => [q.x, q.short, q.whole].join(' ')).join(' | ')); const s = r.reduce((a, q) => a + q.short, 0) / r.reduce((a, q) => a + q.whole, 0);

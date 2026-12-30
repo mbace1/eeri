@@ -8,12 +8,13 @@
 // thing that comes this way is back on the list before it is in the picture.
 //
 //   · how far a thing reaches is measured from its real shape, and again every second or so
-//   · every part's place is looked at in turns, all of them within four frames: one that has gone somewhere is measured there and then
+//   · every part's place is looked at every frame: one that has gone somewhere is measured there and then (in turns, a drop of
+//     water that is used again somewhere else was three frames late)
 //   · never left out: anything with a light in it (the shaders would be made again), and anything that says it must not
 //     be culled, because its shape is not where its parts are
 import * as THREE from 'three';
 
-const BOX = new THREE.Box3(), ONE = new THREE.Box3(), V = new THREE.Vector3(), MARGIN = 7, TURNS = 4;
+const BOX = new THREE.Box3(), ONE = new THREE.Box3(), V = new THREE.Vector3(), MARGIN = 7, TURNS = 1;
 
 class Entry {
   constructor(o) { this.o = o; this.measure(); }
