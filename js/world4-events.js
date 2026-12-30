@@ -14,12 +14,12 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=128';
-import { craftMat, craftBox } from './craft.js?v=128';
-import { BUTTONS } from './late-kinds.js?v=128';
-import { BEDS, STRINGS } from './night-kinds.js?v=128';
-import { buildLamp } from './light.js?v=128';
-import { arrowCard } from './gizmos.js?v=128';
+import { PAL, mix } from './palette.js?v=129';
+import { craftMat, craftBox } from './craft.js?v=129';
+import { BUTTONS } from './late-kinds.js?v=129';
+import { BEDS, STRINGS } from './night-kinds.js?v=129';
+import { buildLamp } from './light.js?v=129';
+import { arrowCard } from './gizmos.js?v=129';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -67,19 +67,23 @@ export class Lights {
     ];
 
     // THE TAPE on every edge he can stand on, and red at the lip of a hole
-    const at = [], hue = [], quad = (x0, y0, x1, y1, c) => {
-      at.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0);
+    // (laid on the first frame: the hills are put up after this is, and over a hill it goes with him)
+    const geo = new THREE.BufferGeometry();
+    this.lay = () => { this.lay = null;
+    const at = [], hue = [], quad = (x0, y0, x1, y1, c, up = 0, z = 0) => {
+      at.push(x0, y0, z, x1, y0 + up, z, x1, y1 + up, z, x0, y0, z, x1, y1 + up, z, x0, y1, z);
       for (let k = 0; k < 6; k++) hue.push(...c);
     };
     const pale = [1, 0.86, 0.4], red = [1, 0.34, 0.24], tape = (c, cy) => c >= 0 && c < level.w && '#=GFCc'.includes(level.map[17 - cy][c]);
     for (let cy = 0; cy < 17; cy++) for (let c = 0; c < level.w; c++) {
       if (!tape(c, cy) || ' ' !== level.map[16 - cy][c] && level.map[16 - cy][c] !== 'L' && level.map[16 - cy][c] !== 'H') continue;
-      const y = cy + 1;
+      const y = cy + 1, hill = (level.hills || []).find((h) => c + 0.5 > h.def.x0 && c + 0.5 < h.def.x1 && h.top(c + 0.5) > y - 0.01);
+      if (hill) { const a = hill.top(c + 0.12), b = hill.top(c + 0.88); quad(c + 0.12, a - 0.17, c + 0.88, a - 0.05, pale, b - a, 0.14); continue; }
       quad(c + 0.12, y - 0.17, c + 0.88, y - 0.05, pale);
       for (const s of [-1, 1]) if (c + s >= 0 && c + s < level.w && level.map[17 - cy][c + s] === ' ' && level.map[17][c + s] === ' ') { const x = c + 0.5 + s * 0.42; quad(x - 0.08, y - 0.75, x + 0.08, y - 0.2, red); }
     }
-    const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); geo.setAttribute('hue', new THREE.Float32BufferAttribute(hue, 3));
+    };
     const mat = shader(u, 'gl_FragColor = vec4( vHue, 0.95 * ( 1.0 - lit() ) );');
     mat.vertexShader = 'attribute vec3 hue; varying vec3 vHue;\n' + AT.replace('vAt = p.xy;', 'vAt = p.xy; vHue = hue;'); mat.fragmentShader = 'varying vec3 vHue;\n' + mat.fragmentShader;
     this.tape = new THREE.Mesh(geo, mat); this.tape.position.z = 0.93; this.tape.renderOrder = 2.6; this.tape.userData.staged = true; this.tape.frustumCulled = false; this.tape.visible = false;
@@ -192,6 +196,7 @@ export class Lights {
   }
 
   update(dt, w) {
+    this.lay?.();
     if (!this.set) this.borrow(w);
     this.t += dt;
     if (!this.cut && this.def.cut !== null && w.x > this.def.cut) this.off(w);

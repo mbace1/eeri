@@ -4,13 +4,13 @@
 // the picture of it already hangs. Two presses a bale, three bales, and there are steps.
 // Nothing can be put in the wrong place, and nothing can be dropped on anybody.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=128';
-import { arrowCard } from './gizmos.js?v=128';
-import { piece } from './farm-cast.js?v=128';
-import { Truck } from './picker.js?v=128';
-import { Fluff, bit } from './farm-events.js?v=128';
-import { STACK } from './yard-parts.js?v=128';
-import { GROUND } from './parts.js?v=128';
+import { craftMat, craftBox } from './craft.js?v=129';
+import { arrowCard } from './gizmos.js?v=129';
+import { piece } from './farm-cast.js?v=129';
+import { Truck } from './picker.js?v=129';
+import { Fluff, bit } from './farm-events.js?v=129';
+import { STACK } from './yard-parts.js?v=129';
+import { GROUND } from './parts.js?v=129';
 
 const REACH = 3.1, R = 1, HANG = 1.42;                    // where the claw hangs, how big a bale is, how far under the claw its middle is
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -59,12 +59,7 @@ export class Stack {
     for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, o = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.24, 4, 10), m); o.position.set(Math.cos(a) * 0.93, Math.sin(a) * 0.93, 0.5); o.rotation.z = a; gh.add(o); }
     const back = new THREE.Mesh(new THREE.CircleGeometry(0.9, 32), new THREE.MeshBasicMaterial({ color: '#f6c94f', transparent: true, opacity: 0.35, depthWrite: false })); back.position.z = 0.45; gh.add(back);
     const ar = this.arrow = arrowCard(0.9, '#ffffff', '#3f7fd0'); ar.rotation.z = Math.PI; gh.add(ar);
-    // the wall: stone, laid by hand, with a board along the top of it
-    const g = new THREE.Group(); scene.add(g); const tone = ['#b9b2a6', '#a49c90', '#c9c2b4', '#958d82', '#b0a48f'].map((c) => craftMat(c, 'card'));
-    for (let r = 0; r < STACK.high * 2; r++) for (let x = w0 - (r % 2) * 0.35, k = 0; x < w0 + 5 - 0.05; k++) {
-      const w = 0.8 + ((k * 5 + r * 3) % 4) * 0.17, a = Math.max(w0, x), b = Math.min(w0 + 5, x + w); x += w; if (b - a < 0.18) continue;
-      const o = craftBox(b - a - 0.05, 0.45, 0.18, tone[(k * 3 + r * 2) % 5]); o.position.set((a + b) / 2, G + r * 0.5 + 0.25, 0.84 + ((k + r) % 3) * 0.02); o.castShadow = o.receiveShadow = true; g.add(o);
-    }
+    // (the wall under it is the cliff's own cut card: js/level.js)
     this.straw = new Fluff(scene, bit(new THREE.PlaneGeometry(0.34, 0.06), ['#f1c75c', '#dba63a', '#c98f33']), 40);
   }
   get cleared() { return this.done === 3; }

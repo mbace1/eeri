@@ -1,15 +1,15 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=128';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=128';
-import { carpenter } from './carpenter.js?v=128';
-import { grassOver, grassTop } from './paper.js?v=128';
-import { groundPalette } from './ground.js?v=128';
-import { sheet, printOn, hang } from './crust.js?v=128';
-import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=128';
-import { arrowCard } from './gizmos.js?v=128';
-import { rise, DOOR } from './land-parts.js?v=128';
-import { GROUND, H } from './parts.js?v=128';
+import { PAL, mix } from './palette.js?v=129';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=129';
+import { carpenter } from './carpenter.js?v=129';
+import { grassOver, grassTop } from './paper.js?v=129';
+import { groundPalette } from './ground.js?v=129';
+import { sheet, printOn, hang } from './crust.js?v=129';
+import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=129';
+import { arrowCard } from './gizmos.js?v=129';
+import { rise, DOOR } from './land-parts.js?v=129';
+import { GROUND, H } from './parts.js?v=129';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -49,6 +49,12 @@ export class Hill {
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
     for (let k = n; k >= 0; k--) lip.lineTo(X(k), at(X(k)) - 0.14);
     lip.closePath(); slab(g, lip, 1.68, M(sand ? '#f3cd80' : grassTop(level.world), 'felt'), -0.84);
+    // where it stops dead, what you see is the end of a pile of card: the same cut the ground has
+    if (!sand) for (const [x, s] of [[x0, 1], [x1, -1]]) {
+      const t = h(x) - 0.12; if (t < 0.5) continue;
+      const card = mix(earth[3], PAL.CLOUD, night ? 0.1 : s > 0 ? 0.42 : 0.2), end = (w, c, X, z) => { const b = new THREE.Shape(); b.moveTo(X - w / 2, GROUND); b.lineTo(X + w / 2, GROUND); b.lineTo(X + w / 2, GROUND + t); b.lineTo(X - w / 2, GROUND + t); slab(g, b, 0.02, M(c, 'flutecoarse'), z); };
+      end(0.36, card, x + s * 0.18, 0.9); end(0.05, mix(earth[1], PAL.INK, 0.35), x + s * 0.38, 0.901);
+    }
     if (!sand) g.add(grassOver(level.world, x0, x1, at, 0.93));
   }
 

@@ -23,9 +23,9 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { BACK, CARD } from './back.js?v=128';
-import { LANES } from './distance.js?v=128';
-import { blow } from './breeze.js?v=128';
+import { BACK, CARD } from './back.js?v=129';
+import { LANES } from './distance.js?v=129';
+import { blow } from './breeze.js?v=129';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -200,10 +200,10 @@ const SHEET = {
 // brighten: the yard's girders were blue in front of blue, and are painted red lead now.
 export const COLOUR = {
   groundworks: { near: [1.7, 0], mid: [1.55, 0, '#ffe3b0'], far: [1.35, 0.06, '#ffb56e'], skyline: [1.1, 0.26, '#ff9f8a'], sky: '#8fd2f6' },
-  pipeworks:   { near: [1.75, 0],  mid: [1.7, 0, '#fff0cf'], far: [1.4, 0.06, '#ffc49a'], skyline: [1.2, 0.3, '#d9c8ff'], sky: '#8fd6f4' },
+  pipeworks:   { near: [1.75, 0],  mid: [1.7, 0, '#fff0cf'], far: [1.25, 0.3, '#ffd9bd'], skyline: [1.2, 0.3, '#d9c8ff'], sky: '#8fd6f4' },
   grove:       { near: [1.4, 0], mid: [1.45, 0], far: [1.4, 0.08], skyline: [1.3, 0.18], sky: '#a6e2cf' },
   farm:        { near: [1.12, 0], mid: [1.1, 0.02], far: [1.08, 0.08], skyline: [1.05, 0.18], sky: '#8fd0f2' },
-  yard:        { near: [1.12, 0], mid: [1.12, 0], far: [0.25, 0.05, [2.1, 1.12, 0.72]], skyline: [0.7, 0.3, [1.35, 1.0, 1.12]], sky: '#b4e2fa' },
+  yard:        { near: [1.12, 0], mid: [1.12, 0], far: [0.25, 0.3, [1.95, 1.18, 0.86]], skyline: [0.7, 0.3, [1.35, 1.0, 1.12]], sky: '#b4e2fa' },
   nightshift:  { near: [1.35, 0.06],  mid: [1.4, 0.1], far: [1.3, 0.2], skyline: [1.2, 0.34], sky: '#4546a0' },
 };
 

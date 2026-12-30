@@ -269,7 +269,7 @@ srv.listen(0, '127.0.0.1', async () => {
       })(),
     ]);
     }
-    for (const set of [['eeri-2-1', 'eeri-2-2', 'eeri-2-3'], ['eeri-3-1', 'eeri-3-2', 'eeri-3-3'], ['eeri-4-1', 'eeri-4-2', 'eeri-4-3']]) {
+    for (const set of [['eeri-2-1', 'eeri-2-2', 'eeri-2-3'], ['eeri-3-1', 'eeri-3-2', 'eeri-3-3'], ['eeri-4-1', 'eeri-4-2', 'eeri-4-3'], ['eeri-farm-1', 'eeri-farm-2', 'eeri-farm-3'], ['eeri-6-1', 'eeri-6-2', 'eeri-6-3']]) {
       if (!process.argv[2] || set[0].startsWith(process.argv[2])) await Promise.all(set.map(awake));
     }
   } catch (e) { ok('the run itself', false, e.message); }

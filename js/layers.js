@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=128';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=129';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=128';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=128';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=128';
-import { getLayerTexture } from './assets.js?v=128';
-import { buildGroundworksDressing } from './world1-dressing.js?v=128';
-import { buildPipeworksDressing } from './world2-dressing.js?v=128';
-import { craftMat, craftBox } from './craft.js?v=128';
-import { placeScenery } from './scenery.js?v=128';
-import { Street, crowded } from './street.js?v=128';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=128';
-import { applyMood, buildLamp, flicker } from './light.js?v=128';
-import { hangings } from './paper.js?v=128';
-import { AHEAD, frontRow, overhead } from './front.js?v=128';
-import { stepBack } from './quiet.js?v=128';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=129';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=129';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=129';
+import { getLayerTexture } from './assets.js?v=129';
+import { buildGroundworksDressing } from './world1-dressing.js?v=129';
+import { buildPipeworksDressing } from './world2-dressing.js?v=129';
+import { craftMat, craftBox } from './craft.js?v=129';
+import { placeScenery } from './scenery.js?v=129';
+import { Street, crowded } from './street.js?v=129';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=129';
+import { applyMood, buildLamp, flicker } from './light.js?v=129';
+import { hangings } from './paper.js?v=129';
+import { AHEAD, frontRow, overhead } from './front.js?v=129';
+import { stepBack } from './quiet.js?v=129';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -613,8 +613,10 @@ function backgroundEvents(scene, world) {
     stack.position.y = 1.7; g.add(stack);
     const wheel = new THREE.Mesh(new THREE.CircleGeometry(0.5, 10), M(T(PAL.MACHINE_DK, LAYER_TINT.FAR)));
     wheel.position.set(0, 3.6, 0.01); g.add(wheel);
-    const puff = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
-      M(T(PAL.CLOUD, LAYER_TINT.FAR), { transparent: true, opacity: 0 }));
+    // (steam has no edge: a clean circle hung over the pipes like a lens)
+    const c2 = document.createElement('canvas'), q = c2.getContext('2d'); c2.width = c2.height = 96;
+    for (const [x, y, r] of [[48, 40, 34], [32, 58, 28], [64, 60, 28]]) { const f = q.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, 'rgba(255,255,255,0.85)'); f.addColorStop(0.5, 'rgba(255,255,255,0.4)'); f.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = f; q.fillRect(0, 0, 96, 96); }
+    const puff = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), M('#ffffff', { transparent: true, opacity: 0, map: new THREE.CanvasTexture(c2), depthWrite: false }));
     puff.position.set(0, 4.3, 0.02); puff.scale.setScalar(0.2); puff.renderOrder = LAYER_Z.FAR + 0.25; g.add(puff);
     g.position.set(46, 3.2, LAYER_Z.FAR + 0.25);
     scene.add(g);

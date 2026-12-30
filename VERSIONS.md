@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v24.4 — clearer at a glance
+
+- The pipes at the back of World 2 and the scaffolding at the back of the yard are paler and hazier, so what he plays on stands out in front of them. The hard white disc that drifted through World 2 is soft steam now.
+- The heaps he digs (1-1, 5-1) are made of the ground's own layered card with grass on top, in the colours of their own world, and each bite leaves a fresh cut. In 5-1 it was a daytime orange block in the middle of the night.
+- The picture signs beside the machines are photographed again from the game as it looks now, and the tulip machine in 4-2 has its own picture: it was showing the cherry trees.
+- In the dark of 5-2 the glowing tape goes up and over the hills with him. It ran straight across the front of them.
+- Hills that end in a wall show a proper cut edge (1-3, 2-3), and the grey stone patch by the windmill hill in 3-3 is gone.
+- `test/readable.cjs` looks at the farm and the yard as well.
+
 ## v24.3 — Nothing left looking half made
 
 - **No drawn faces on the trucks.** Every cab had two dots and a smile on its windscreen. It is glass now, with a shine across it and a wiper.
