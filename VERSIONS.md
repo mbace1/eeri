@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v24.5 — smoother running
+
+- **Only what is near the picture is got ready for it** (`js/near.js`). A level is about four thousand parts and he sees a few hundred, but all of them were worked out again for every frame. In 2-3 the list is an eighth of what it was. The picture is the same to the pixel, and `test/near.cjs` draws the same moment both ways, all through a level, to prove it.
+- The button prompts no longer make the page lay itself out on every frame.
+- In the yard, the concrete mixer (6-1) and the crane truck (6-2) have a picture sign like the other machines: their silo and their gap are just out of sight from the cab.
+- At the harvester (3-2) the pointer shows the first of the corn, not the middle of the field.
+
 ## v24.4 — clearer at a glance
 
 - The pipes at the back of World 2 and the scaffolding at the back of the yard are paler and hazier, so what he plays on stands out in front of them. The hard white disc that drifted through World 2 is soft steam now.

@@ -18,8 +18,8 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { BACK } from './back.js?v=129';
-import { GLYPHS } from './glyphs.js?v=129';
+import { BACK } from './back.js?v=130';
+import { GLYPHS } from './glyphs.js?v=130';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -179,7 +179,9 @@ export class Cue {
     ndc.set(at.x, at.y, 0).project(camera); if (BACK.on) ndc.x *= -1;
     const wx = stage.left + (ndc.x + 1) / 2 * stage.width;
     const wy = stage.top + (1 - ndc.y) / 2 * stage.height;
-    const w = el.offsetWidth, h = el.offsetHeight, m = 10;
+    // how big it is: asked when it says something new, and now and then (asking makes the page lay itself out)
+    const says = el.textContent; if (says !== this.says || ++this.age > 20 || !this.big?.[0]) { this.big = [el.offsetWidth, el.offsetHeight]; this.says = says; this.age = 0; }
+    const [w, h] = this.big, m = 10;
     const lo = stage.left + w / 2 + m, hi = stage.right - w / 2 - m;
     let x = Math.max(lo, Math.min(hi, wx));
     // clear of the HUD at the top, and never down over the pad

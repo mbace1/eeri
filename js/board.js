@@ -9,19 +9,19 @@
 //
 // When the job is done the board gets a green tick, because he will walk past.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=129';
-import { craftBox, craftMat } from './craft.js?v=129';
-import { pinned } from './work-kinds.js?v=129';
+import { PAL } from './palette.js?v=130';
+import { craftBox, craftMat } from './craft.js?v=130';
+import { pinned } from './work-kinds.js?v=130';
 
 // which picture in the strip: by the level's place in the run, and by the machine where a level has two such jobs
-const PHOTO = { 3: 0, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4, scissors: 5 };
+const PHOTO = { 3: 0, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4, scissors: 5, '15mixer': 6, '16cranetruck': 7 };
 const STRIP = new URL('../assets/2d/job_photos_v4.webp', import.meta.url).href;
 let strip = null;
 const H = 6.9;       // how high the picture hangs, in tiles over the floor
 
 // `side`: how far along from the machine it stands, toward the job
-export function buildBoard(group, i, machineX, jobX, side = 1.5, how = null) {
-  if (!(i in PHOTO)) return null;
+export function buildBoard(group, i, machineX, jobX, side = 1.5, how = null, kind = '') {
+  const pic = PHOTO[how] ?? PHOTO[how ? i : i + kind] ?? PHOTO[i]; if (pic === undefined) return null;
   const g = new THREE.Group();
   g.name = 'job-board';
   const dir = Math.sign(jobX - machineX) || 1;
@@ -40,7 +40,7 @@ export function buildBoard(group, i, machineX, jobX, side = 1.5, how = null) {
 
   strip ||= new THREE.TextureLoader().load(STRIP, (t) => { t.colorSpace = THREE.SRGBColorSpace; });
   const geo = new THREE.PlaneGeometry(2.44, 1.83), uv = geo.attributes.uv;
-  for (let k = 0; k < uv.count; k++) uv.setX(k, ((PHOTO[how] ?? PHOTO[i]) + uv.getX(k)) / 6);
+  for (let k = 0; k < uv.count; k++) uv.setX(k, (pic + uv.getX(k)) / 8);
   // …and what another kind of machine works on is not in the strip: a small one is pinned up instead
   const own = how && pinned(how); if (own) { own.position.set(0, H, 0.09); own.traverse((o) => { o.castShadow = false; }); g.add(own); flat(geo, new THREE.MeshBasicMaterial({ color: '#bfe3f2' }), 0, H, 0.06); }
   else flat(geo, new THREE.MeshBasicMaterial({ map: strip }), 0, H, 0.06);

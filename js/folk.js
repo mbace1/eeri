@@ -7,8 +7,8 @@
 // nobody is ever flattened: land on one and he bounces you, goes off for a while with
 // his eyes shut, and is back when you have gone on.
 import * as THREE from 'three';
-import { Robot } from './robots.js?v=129';
-import { FolkPuppet } from './folk-cast.js?v=129';
+import { Robot } from './robots.js?v=130';
+import { FolkPuppet } from './folk-cast.js?v=130';
 
 const WHO = {
   groundworks: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'paint' },

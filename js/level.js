@@ -10,16 +10,16 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=129';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=129';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=129';
-import { grass, grassTop } from './paper.js?v=129';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=129';
+import { PAL, mix } from './palette.js?v=130';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=130';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=130';
+import { grass, grassTop } from './paper.js?v=130';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=130';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=129';
-import { ROOMS, LAB } from './rooms.js?v=129';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=129';
-import { TUBES } from './bath-kinds.js?v=129';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=130';
+import { ROOMS, LAB } from './rooms.js?v=130';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=130';
+import { TUBES } from './bath-kinds.js?v=130';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
