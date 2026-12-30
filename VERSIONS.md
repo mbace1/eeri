@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v24.1 — A star run in every level
+
+- **For whoever wants something hard.** In the second quiet place of every level lies a big blue button with a star on it. Jump on it, and six steps fold out over his head for a little while. At the end of them is the level's star.
+- **Nobody has to.** The road is as easy as it was. Whoever falls off lands on the grass, and may try again as often as he likes.
+- **Eighteen, and no two the same.** Planks at the building site, swim rings in the pipes, pies on the farm, leaves in the woods, clouds at night, tyres in the yard. They stay put, fall away under him, go up and down, go to and fro, take turns, or go round.
+- **The star stays his.** Ten bolts for the purse the first time, and a blue star beside the level on the map. After that it is a pale one, worth two.
+- Ade can stamp on the button, ride the steps and take the star.
+- Tests: `test/stars.cjs`, where a boy who can jump climbs all eighteen.
+
 ## v24.0 — Nothing in the game comes back unchanged
 
 - The last of them: the woods, the night, the farm and the yard. The first of each stays as he knows it; after it somebody else does it, and he can do the same things with them.

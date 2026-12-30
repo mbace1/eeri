@@ -1,6 +1,6 @@
 // EERI: things to throw at, in any world. Data only: node imports this to prove
 // the rooms (see js/world2-parts.js for what an `event` may carry).
-import { GROUND } from './parts.js?v=125';
+import { GROUND } from './parts.js?v=126';
 
 // A SAUCEPAN LID on a string at (gx, gy), and a net full of bolts over the way
 // on. The ball is in his pocket and finds the lid by itself (js/ball.js). `c0…c1`

@@ -23,9 +23,9 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { PLAYS } from './music.js?v=125';
-import { HAMMER } from './maker.js?v=125';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=125';
+import { PLAYS } from './music.js?v=126';
+import { HAMMER } from './maker.js?v=126';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=126';
 
 const CSS = `
 #menu {
@@ -89,6 +89,7 @@ const CSS = `
 #menuLevels small { font: 800 10px/1.1 system-ui, sans-serif; letter-spacing: 0; overflow-wrap: anywhere; }
 #menuLevels i { display: flex; gap: 2px; align-items: center; font: 900 13px/1 system-ui, sans-serif; }
 #menuLevels .s { color: #2b211833; } #menuLevels .s.on { color: #b36b00; }
+#menuLevels .t { color: #2b211833; margin-left: 3px; } #menuLevels .t.on { color: #1f6fb8; }
 #menuLevels .p { width: 11px; height: 10px; border-radius: 3px; border: 2px solid #2b211844; box-sizing: border-box; }
 #menuLevels .p.on { background: #46b7a8; border-color: #14100c; }
 #menuLevels .d { font-size: 11px; line-height: 1; filter: grayscale(1); opacity: 0.22; } #menuLevels .d.on { filter: none; opacity: 1; }
@@ -216,7 +217,7 @@ export function openMenu(api) {
     for (const b of el.querySelectorAll('[data-s]')) { const on = api.sound?.is(b.dataset.s) ?? true; b.textContent = `${b.dataset.s === 'music' ? '♫' : '🔔'} ${t('m_' + b.dataset.s)}`; b.setAttribute('aria-pressed', String(on)); }
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
-      if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3${L.done ? ` — 🐾 ${L.pups.length}/3` : ''}`); }
+      if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ★ ${L.star ? 1 : 0}/1 — ${t('friends')} ${L.friends.length}/3${L.done ? ` — 🐾 ${L.pups.length}/3` : ''}`); }
     }
     for (const b of el.querySelectorAll('#menuLangs button')) {
       b.setAttribute('aria-current', String(b.dataset.code === lang()));
@@ -237,7 +238,7 @@ export function openMenu(api) {
     const b = document.createElement('button');
     b.type = 'button';
     const pips = (cls, on, ch) => [0, 1, 2].map((k) => `<span class="${cls}${on.includes(k) ? ' on' : ''}">${ch}</span>`).join('');
-    b.innerHTML = `<b>${L.label}</b><small></small><i aria-hidden="true">${pips('s', L.gold, '✦')}</i><i aria-hidden="true">${pips('p', L.friends, '')}</i>${L.done ? `<i aria-hidden="true">${pips('d', L.pups, '🐾')}</i>` : ''}`;      // the puppies are behind the set, and he can only get there once he has been to the end
+    b.innerHTML = `<b>${L.label}</b><small></small><i aria-hidden="true">${pips('s', L.gold, '✦')}<span class="t${L.star ? ' on' : ''}">★</span></i><i aria-hidden="true">${pips('p', L.friends, '')}</i>${L.done ? `<i aria-hidden="true">${pips('d', L.pups, '🐾')}</i>` : ''}`;      // the puppies are behind the set, and he can only get there once he has been to the end
     b.dataset.i = L.i;
     b.classList.toggle('done', L.done);
     b.setAttribute('aria-current', String(L.i === api.current()));

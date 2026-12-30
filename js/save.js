@@ -9,8 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { GIFT, COSTUMES } from './costume-parts.js?v=125';
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=125';
+import { GIFT, COSTUMES } from './costume-parts.js?v=126';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=126';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
@@ -37,6 +37,7 @@ export const save = {
   gold: (i, n) => add(i, 'g', n),
   friend: (i, n) => add(i, 'f', n),
   pup: (i, n) => add(i, 'p', n),
+  star(i) { const r = room(i); if (!r.star) { r.star = true; write(); } },
   done(i) { const r = room(i); if (!r.done) { r.done = true; write(); } },
   finish() { s.ended = true; s.at = 0; write(); },
   plan(w) { s.plans = list(s.plans); if (!s.plans.includes(w)) { s.plans.push(w); write(); } },
@@ -48,7 +49,7 @@ export const save = {
   won(k) { s.extra = list(s.extra); if (!s.extra.includes(k)) { s.extra.push(k); write(); } },
   extra: (k) => list(s.extra).includes(k),
   keep(k, code) { s.own = list(s.own); s.own[k] = code; write(); },
-  level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), seen: !!s.lv[i] }; },
+  level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), star: !!r.star, seen: !!s.lv[i] }; },
   /** golden bolts found across one world: what its building is made of */
   worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },
   /** the two switches in the menu, on until he says otherwise */

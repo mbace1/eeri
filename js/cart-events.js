@@ -2,13 +2,13 @@
 // Walk into it and he is in. It goes by itself; right is faster, left is slower, and
 // jump is a hop. A crest taken fast throws it in the air. Nothing on the way can hurt.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=125';
-import { craftMat, craftBox } from './craft.js?v=125';
-import { pair } from './wheels.js?v=125';
-import { GROUND } from './parts.js?v=125';
-import { Drops } from './world2-events.js?v=125';
-import { piece } from './farm-cast.js?v=125';
-import { KIND } from './cart-kinds.js?v=125';
+import { mix, PAL } from './palette.js?v=126';
+import { craftMat, craftBox } from './craft.js?v=126';
+import { pair } from './wheels.js?v=126';
+import { GROUND } from './parts.js?v=126';
+import { Drops } from './world2-events.js?v=126';
+import { piece } from './farm-cast.js?v=126';
+import { KIND } from './cart-kinds.js?v=126';
 
 const CRUISE = 8.2, FAST = 11.5, SLOW = 3.2, PULL = 11, G = 26, HOP = 10.6, WHEEL = 0.33, AXLE = 0.72, SEAT_Y = 0.2;
 const M = (c, k = 'card', o) => craftMat(c, k, o);

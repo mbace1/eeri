@@ -1,6 +1,6 @@
 // EERI: FIREWORKS, in the night shift. Data only: node imports this to prove the rooms (see
 // js/world2-parts.js for what an `event` may carry). What stands in the set is js/firework-events.js.
-import { GROUND, H } from './parts.js?v=125';
+import { GROUND, H } from './parts.js?v=126';
 
 // A ROW OF BIG CARDBOARD TUBES from `x` on, `n` of them, `gap` apart. He lands on one and it goes off: up he
 // goes, a paper flower opens in the sky, and the next tube is where he comes down. All of them: all at once.

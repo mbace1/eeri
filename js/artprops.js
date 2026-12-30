@@ -40,7 +40,7 @@
 // The z each lane sits at is NOT here. `layers.js` owns `LAYER_Z` and hands
 // it in, because a second copy of those numbers is a second thing to keep in
 // step, and this repo has written down what that costs.
-import { airy, bend } from './air.js?v=125';
+import { airy, bend } from './air.js?v=126';
 
 export const ART = {
   // World 1 — groundworks. Approved flat side views, black backing keyed

@@ -2,15 +2,15 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { marble } from './marble-parts.js?v=125';
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=125';
-import { hill, boltHill } from './land-parts.js?v=125';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=125';
-import { blast } from './blast-parts.js?v=125';
-import { rest, again } from './rest-parts.js?v=125';
-import { cart } from './cart-parts.js?v=125';
-import { zip, boltZip } from './zip-parts.js?v=125';
-import { road, bridge, house } from './site-parts.js?v=125';
+import { marble } from './marble-parts.js?v=126';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp, turn, bank, brickWall, hopper, girderBeam } from './parts.js?v=126';
+import { hill, boltHill } from './land-parts.js?v=126';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=126';
+import { blast } from './blast-parts.js?v=126';
+import { rest, again } from './rest-parts.js?v=126';
+import { cart } from './cart-parts.js?v=126';
+import { zip, boltZip } from './zip-parts.js?v=126';
+import { road, bridge, house } from './site-parts.js?v=126';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -55,7 +55,7 @@ export const WORLD6_ROOMS = [
       checkpoint(250), machine('cranetruck', 257, [252.5, 267]), bridge(269, 'crooked'), boltRun(5, 260, 266), boltRun(5, 270, 282), hopper(287, 291), boltRun(5, 286, 292),
 
       // ── A BREATH ──
-      ...again(293, 'forklift', 0),
+      ...again(293, 'forklift', 0, 'tyres', 'spin'),
 
       // ── 6 · THE TOP DECK ── up in the lift, along the belt, and home by the wire
       hoist(332, 333, GROUND, 9, 4), ledge(334, 339, 9), belt(340, 346, 9, 1), ledge(347, 350, 9), boltRun(11, 334, 350), golden(12, [349]), boltRun(5, 335, 349), thrower(353, 350, 356),
@@ -105,7 +105,7 @@ export const WORLD6_ROOMS = [
       checkpoint(224), machine('mixer', 230, [226, 250.5], 'gravel'), road(240, 252, 258, 'gravel'), boltRun(5, 232, 239), boltRun(5, 252, 258), pile(262, 265),
 
       // ── A BREATH ──
-      ...again(268, 'mole', 1),
+      ...again(268, 'mole', 1, 'tyres', 'lift'),
 
       // ── 6 · THE OLD BLOCK ── a higher one was never knocked down
       blast(309, 315, 'chimney'), golden(10, [324]), crates(330, 4), boltRun(5, 306, 308),
@@ -160,7 +160,7 @@ export const WORLD6_ROOMS = [
       checkpoint(224), machine('crane', 230, [225, 246], 'pins'), boltRun(5, 225, 236), brickWall(238, 241, 4), boltRun(5, 242, 246), pile(249, 252),
 
       // ── A BREATH ──
-      ...again(255, 'paint', 1),
+      ...again(255, 'paint', 1, 'tyres', 'beat'),
 
       // ── 6 · THE LAST OLD BLOCK ──
       blast(296, 302, 'castle'), golden(10, [311]), crates(317, 5), boltRun(5, 292, 294),

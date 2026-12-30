@@ -5,9 +5,9 @@
 //   TOWERS  wheel      a big wheel instead of the clock, and a star to ring at the top
 //   FLIERS  bed        his own bed instead of the moon, and sheep to count on the way
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=125';
-import { buildLamp } from './light.js?v=125';
-import { starShape } from './night-kinds.js?v=125';
+import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=126';
+import { buildLamp } from './light.js?v=126';
+import { starShape } from './night-kinds.js?v=126';
 
 const { sin, cos, PI, min, abs } = Math, calm = (o) => { o.traverse((q) => { q.userData.noShadow = true; q.castShadow = false; }); return o; };
 const glow = (c, i) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: i }), halo = (g, x, y, r, colour, i, z) => { const o = buildLamp(THREE, { x, y, r, colour, i, z }); g.add(o); return o; };

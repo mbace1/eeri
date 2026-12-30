@@ -8,8 +8,8 @@
 //   RIDES  duck, tub          what the wave brings him
 //   TUBES  glass, snake, fish what is round a pipe, and he can be seen going through
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=125';
-import { cushion } from './farm-kinds.js?v=125';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=126';
+import { cushion } from './farm-kinds.js?v=126';
 
 const { sin, cos, PI, max, min, abs, sign } = Math, still = (o) => { o.traverse((q) => { q.userData.noShadow = true; q.castShadow = false; }); return o; };
 const soft = (g, x, y, z, sx, sy, sz, m) => { const o = put(g, new THREE.Mesh(cushion(), m), x, y, z); o.scale.set(sx, sy, sz); return o; };

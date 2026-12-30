@@ -3,7 +3,7 @@
 // puffs: card and felt all of them, and all with the same button eyes, so a child who has met one
 // knows the next. What they DO is js/foe-events.js; this is only what they are made of.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=126';
 
 const { sin, cos, PI, max, min, abs, pow, atan2 } = Math;
 const quiet = (o) => { o.userData.noShadow = true; return o; };

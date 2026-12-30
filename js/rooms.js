@@ -27,26 +27,26 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { marble } from './marble-parts.js?v=125';
-import { hill, boltHill, indoors } from './land-parts.js?v=125';
-import { cart } from './cart-parts.js?v=125';
-import { zip, boltZip } from './zip-parts.js?v=125';
-import { rest, again } from './rest-parts.js?v=125';
+import { marble } from './marble-parts.js?v=126';
+import { hill, boltHill, indoors } from './land-parts.js?v=126';
+import { cart } from './cart-parts.js?v=126';
+import { zip, boltZip } from './zip-parts.js?v=126';
+import { rest, again } from './rest-parts.js?v=126';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, turn, GROUND,
-} from './parts.js?v=125';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=125';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=125';
-import { raise, beam, boltBeam } from './raise-parts.js?v=125';
-import { harbour } from './harbour-parts.js?v=125';
-import { whale } from './whale-parts.js?v=125';
-import { cliff } from './world3-parts.js?v=125';
-import { bridge } from './site-parts.js?v=125';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=125';
+} from './parts.js?v=126';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=126';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=126';
+import { raise, beam, boltBeam } from './raise-parts.js?v=126';
+import { harbour } from './harbour-parts.js?v=126';
+import { whale } from './whale-parts.js?v=126';
+import { cliff } from './world3-parts.js?v=126';
+import { bridge } from './site-parts.js?v=126';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=126';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -158,7 +158,7 @@ export const ROOMS = [
       pit(264, 266), boltArc(5, 263, 267, 2),
 
       // ── A BREATH ──
-      ...again(272, 'paint', 3),
+      ...again(272, 'paint', 3, 'planks', 'still'),
 
       // ── 10 · THE FLOOR GOES, AGAIN ── he knows this one, and it is longer
       tunnel(300, 318), lid(303, 307, true), boltRun(1, 306, 317), tunnel(319, 322, 3), tarp(319, 322, 0),
@@ -280,7 +280,7 @@ export const ROOMS = [
       hopper(314, 318), crates(322, 3),
 
       // ── A BREATH ──
-      ...again(333, 'mixer', 3),
+      ...again(333, 'mixer', 3, 'planks', 'drop'),
 
       // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
       ...marble(360, 'mole'),
@@ -391,7 +391,7 @@ export const ROOMS = [
       dominoes(260, 9, 'flip'), boltRun(5, 260, 272), pile(275, 278),
 
       // ── A BREATH ──
-      ...again(282, 'paint', 0),
+      ...again(282, 'paint', 0, 'planks', 'lift'),
 
       // ── 8 · THE TOP, THE OTHER ONE ── up on the steel, up again, and down the last mountain
       tarp(322, 324, GROUND - 1), boltCol(323, 6, 8),
@@ -496,7 +496,7 @@ export const ROOMS = [
       bank(256, 259, 3), tower(262, 266), boltRun(6, 261, 267),
 
       // ── A BREATH ──
-      ...again(271, 'drip', 3),
+      ...again(271, 'drip', 3, 'rings', 'slide'),
 
       // ── 9 · THE WHALE ── on to her back, and over the lake. Every hop on it, and she blows (js/whale-parts.js)
       whale(299, 320), boltRun(5, 303, 309), boltRun(8, 304, 316), boltRun(5, 311, 317), golden(10, [310]),
@@ -613,7 +613,7 @@ export const ROOMS = [
       wave(291.5, 293.5, 306, false, 'duck'), boltRun(5, 291, 295), boltRun(6, 297, 305), crates(300, 4),
 
       // ── A BREATH ──
-      ...again(309, 'frog', 3),
+      ...again(309, 'frog', 3, 'rings', 'beat'),
 
       // ── 10 · TWO LIDS UP, AND THE WIRE DOWN ── over all the ponds at once
       spout(338.5, 8), boltCol(338, 6, 9), ledge(340, 346, 7), robot(341, 343, 'hopper', 8), spout(344.5, 12, 8), boltCol(344, 10, 13),
@@ -725,7 +725,7 @@ export const ROOMS = [
       flooded(257, 262), boltRun(5, 257, 262), thrower(269.5, 266, 272),
 
       // ── A BREATH ──
-      ...again(275, 'mixer', 3),
+      ...again(275, 'mixer', 3, 'rings', 'spin'),
 
       // ── 9 · THE WHALE KNOWS THE WAY ── a longer swim (js/whale-parts.js)
       whale(303, 328, 'sub'), boltRun(8, 308, 324),

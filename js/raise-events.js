@@ -1,16 +1,16 @@
 // EERI: something to build (art PR #39): half a house that he nails together while the crane lets the
 // pieces down, and girders on the crane's chain that tip under his boots. The data is js/raise-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=125';
-import { carpenter } from './carpenter.js?v=125';
-import { buildLamp } from './light.js?v=125';
-import { arrowCard } from './gizmos.js?v=125';
-import { piece } from './farm-cast.js?v=125';
-import { Fluff, bit } from './farm-events.js?v=125';
-import { Person } from './family.js?v=125';
-import { GROUND } from './parts.js?v=125';
-import { PAL } from './palette.js?v=125';
-import { RAISE, nails, BEAM, beamAt } from './raise-parts.js?v=125';
+import { craftMat, craftBox } from './craft.js?v=126';
+import { carpenter } from './carpenter.js?v=126';
+import { buildLamp } from './light.js?v=126';
+import { arrowCard } from './gizmos.js?v=126';
+import { piece } from './farm-cast.js?v=126';
+import { Fluff, bit } from './farm-events.js?v=126';
+import { Person } from './family.js?v=126';
+import { GROUND } from './parts.js?v=126';
+import { PAL } from './palette.js?v=126';
+import { RAISE, nails, BEAM, beamAt } from './raise-parts.js?v=126';
 
 const { sin, cos, tan, atan, PI, max, min, abs, hypot, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('raise', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };

@@ -8,9 +8,9 @@
 // mercy frames. Nothing here kills.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=125';
-import { craftMat, craftBox } from './craft.js?v=125';
-import { CLOCK } from './parts.js?v=125';
+import { PAL } from './palette.js?v=126';
+import { craftMat, craftBox } from './craft.js?v=126';
+import { CLOCK } from './parts.js?v=126';
 
 // black/yellow chevrons — the one danger language, readable in greyscale
 function chevronTexture() {

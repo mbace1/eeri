@@ -8,9 +8,9 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=125';
-import { craftMat, craftBox } from './craft.js?v=125';
-import { RIDES } from './bath-kinds.js?v=125';
+import { PAL } from './palette.js?v=126';
+import { craftMat, craftBox } from './craft.js?v=126';
+import { RIDES } from './bath-kinds.js?v=126';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

@@ -249,6 +249,7 @@ NODE_PATH=$(npm root -g) node test/farmkinds.cjs   # who takes the place of the 
 NODE_PATH=$(npm root -g) node test/bathkinds.cjs   # World 1's and the Pipes' other kinds, and 3-3's bubble cannon (pools|spray|lifts|sea|rides|tubes|dough|tyre|soap)
 NODE_PATH=$(npm root -g) node test/woodkinds.cjs   # the forest's other kinds (tulips|caterpillar|frog|mole|mallet|blossom|toadstools|acorn)
 NODE_PATH=$(npm root -g) node test/laterkinds.cjs  # the night's, the farm's and the yard's other kinds (bell|icecream|presents|wheel|bed|cheese|nest|sunflowers|gumballs|pumpkin|honey|ostrich|gravel)
+NODE_PATH=$(npm root -g) node test/stars.cjs       # the star runs, all eighteen climbed for real, and Ade (0..17|rules|two)
 NODE_PATH=$(npm root -g) node test/popcorn.cjs      # the popcorn machine in 3-1 and 3-2: filling, falling in first, and with Ade (trip|fall|two)
 NODE_PATH=$(npm root -g) node test/flume.cjs        # the log ride in 4-1 and 4-3: up, over, the splash, out, again, and with Ade (trip|two)
 NODE_PATH=$(npm root -g) node test/fireworks.cjs    # the fireworks in 5-1 and 5-3: walking by, one after another, all at once, and Ade (trip|two)
