@@ -11,9 +11,10 @@
 //   pumpkins  the loader: out they roll, and every bounce is a drum
 // JOB is what is standing in the way (js/pieces.js asks it what to show); GEAR is what the machine wears.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=123';
-import { starShape } from './night-kinds.js?v=123';
-import { buildLamp } from './light.js?v=123';
+import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=124';
+import { starShape } from './night-kinds.js?v=124';
+import { cushion } from './farm-kinds.js?v=124';
+import { buildLamp } from './light.js?v=124';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const see = (c, o) => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
@@ -53,6 +54,19 @@ const LEAF = ['#e8672c', '#f2a93b', '#d8432f', '#f6c84c', '#b9542a', '#cf8b2e'];
 const leafGeo = () => { const s = new THREE.Shape(); s.moveTo(0, -0.2); s.quadraticCurveTo(0.17, -0.06, 0.12, 0.06); s.quadraticCurveTo(0.1, 0.15, 0, 0.24); s.quadraticCurveTo(-0.1, 0.15, -0.12, 0.06); s.quadraticCurveTo(-0.17, -0.06, 0, -0.2); const g = new THREE.ShapeGeometry(s, 5), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, abs(p.getX(i)) * 0.5); g.computeVertexNormals(); return g; };
 
 export const JOB = {
+  // the roller: a heap of dough. It gives, and swells, and in the end there are biscuits in it
+  pin(rows, W) {
+    const root = new THREE.Group(), core = [], S = { h: rows, v: 0, want: rows, t: 0, out: 0 }, pale = M('#ffe9b8', 'felt'), dk = M('#f3cf8e', 'felt');
+    const big = group(root, W / 2, 0, 0); for (let r = 0; r < rows; r++) { const o = put(big, new THREE.Mesh(cushion(), r % 2 ? dk : pale), (r % 2 ? 0.12 : -0.08), r + 0.5, 0); o.scale.set(W / 2 + 0.05, 0.62, 0.78); core.push(o); }
+    const flour = many(root, new THREE.CircleGeometry(0.07, 7), new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }), Array.from({ length: 40 }, (_, k) => ({ x: 0.3 + (k * 0.618 % 1) * (W - 0.6), y: 0.2 + (k * 0.7549 % 1) * (rows - 0.4), z: 0.82, a: k, s: 0.6 + (k % 4) * 0.25 })));
+    const cuts = Array.from({ length: W }, (_, k) => { const g = group(root, k + 0.5, 0, 0.1), ic = M(['#ff8fb0', '#7fc4ea', '#ffffff', '#9fd58a'][k % 4], 'felt'), s = k % 3 === 1 ? starShape(0.42) : new THREE.Shape(); if (k % 3 === 0) s.absarc(0, 0, 0.36, 0, PI * 2); if (k % 3 === 2) { s.moveTo(0, -0.38); s.bezierCurveTo(-0.7, 0.1, -0.35, 0.55, 0, 0.2); s.bezierCurveTo(0.35, 0.55, 0.7, 0.1, 0, -0.38); } for (const [m, z, q] of [[M('#e0a55e', 'felt'), 0, 1], [ic, 0.1, 0.78]]) { const o = put(g, new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }), m), 0, 0, z); o.scale.set(q, q, 1); } g.visible = false; return { g, y: 0, v: 0, a: 0 }; });
+    return { root, nodes: {}, S, plain: true, show() {},
+      press(left) { S.want = max(0.07, left); S.v -= 3; if (!left) S.out = 0.001; },
+      step(dt) {
+        const h = min(dt, 0.03); S.t += h; S.v += ((S.want - S.h) * 90 - S.v * 9) * h; S.h = max(0.05, S.h + S.v * h); const k = S.h / rows; big.scale.set(1 + (1 - k) * 0.05 - S.v * 0.004, k, 1 + (1 - k) * 0.12); flour.visible = S.want > 1.5; flour.scale.y = k;
+        if (S.out) { S.out += h; cuts.forEach((c, i) => { const go = S.out - 0.25 - i * 0.09; if (go < 0) return; if (!c.g.visible) { c.g.visible = true; c.v = 7.5; c.g.position.z = -0.75 - (i % 2) * 0.12; } c.v -= 22 * h; c.y += c.v * h; if (c.y < 0.42) { c.y = 0.42; c.v = c.v < -1.5 ? -c.v * 0.42 : 0; } c.a += (c.v ? h * 6 : -c.a * h * 8); c.g.position.y = c.y; c.g.rotation.y = c.v ? c.a : 0; c.g.rotation.z = sin(S.t * 2 + i) * 0.06; }); }
+      }, debug: () => ({ high: +S.h.toFixed(2), biscuits: cuts.filter((c) => c.g.visible).length }) };
+  },
   magnet(rows, W) {
     const root = new THREE.Group(), list = [], core = [];
     for (let r = 0; r < rows; r++) {
@@ -108,6 +122,13 @@ export const POND = { cone: ['#fffdf6', '#fff3dc', '#fffdf6', '#f7e6c8', '#ecd6b
 // ---- what the machine wears -------------------------------------------------------------------
 // `P` is the machine, `w` what it can make happen, and `job` is given to it once the level is built
 export const GEAR = {
+  // a rolling pin where the drum was, and a cook's hat on the roof
+  pin(P, w) {
+    const drum = P.suit?.drum || P.S?.drum, r = drum.userData.r, wood = M('#e0ae6c', 'balsa'), dk = M('#b9803f', 'balsa'), red = M('#d8432f'); drum.children.forEach((o) => { o.visible = false; });
+    flat(cyl(drum, r, r, 1.36, 0, 0, 0, wood, 30)); for (const s of [-1, 1]) { flat(cyl(drum, r * 0.7, r * 0.7, 0.05, 0, 0, s * 0.69, dk)); flat(cyl(drum, 0.17, 0.17, 0.3, 0, 0, s * 0.82, red)); ball(drum, 0.2, 0, 0, s * 0.98, red); for (let k = 0; k < 5; k++) { const a = k * PI * 0.4; ball(drum, 0.09, cos(a) * r * 0.84, sin(a) * r * 0.84, s * 0.68, M('#fff6e2', 'felt')).scale.z = 0.4; } } for (let k = 0; k < 8; k++) block(drum, 0.05, 0.03, 1.2, cos(k * PI / 4) * r, sin(k * PI / 4) * r, 0, dk, k * PI / 4 + PI / 2);
+    const hat = group(P.n.house, 0.02, 2.62, 0), white = M('#ffffff', 'felt'); cyl(hat, 0.46, 0.42, 0.36, 0, 0.1, 0, white, 28); const puff = group(hat, 0, 0.3, 0); for (let k = 0; k < 6; k++) ball(puff, 0.3, cos(k * PI / 3) * 0.32, 0.14, sin(k * PI / 3) * 0.32, white); ball(puff, 0.4, 0, 0.26, 0, white); let a = 0, v = 0, was = 0; void w;
+    return { hat, step(dt) { const h = min(dt, 0.03); v += (-a * 70 - v * 5 - (P.vx - was) * 12) * h; was = P.vx; a += v * h; puff.rotation.z = clamp(a, -0.4, 0.4); }, hit() {}, debug: () => ({ how: 'pin' }) };
+  },
   magnet(P, w) {
     const n = P.n, S = { sway: 0, v: 0, was: 0, wait: 0, held: 0, let: 0 }; bare(n.bucket); const g = group(n.bucket), arm = group(g), red = M('#dd3a33'), grey = M('#4a4b52'), tip = M('#e9ecef');
     cyl(arm, 0.17, 0.17, 0.34, 0, -0.12, 0, grey); const bow = put(arm, new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.2, 14, 30, PI), red), 0, -0.74, 0); bow.scale.z = 1.25;

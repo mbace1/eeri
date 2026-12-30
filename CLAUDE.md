@@ -246,6 +246,7 @@ NODE_PATH=$(npm root -g) node test/liftkinds.cjs    # the cherry pickers that ar
 NODE_PATH=$(npm root -g) node test/workkinds.cjs    # the diggers, wrecking balls and pumps that are another kind: the job, what is left, and Ade (plain|magnet|leaves|duck|pins|fish|cone|two)
 NODE_PATH=$(npm root -g) node test/nightkinds.cjs   # the loaders, light trucks, things to land on and strings of lights that are another kind (loader|lamp|strings|lights)
 NODE_PATH=$(npm root -g) node test/farmkinds.cjs   # who takes the place of the hens, sheep, hay and dog in 3-2 and 3-3 (flock|backs|springs|pals)
+NODE_PATH=$(npm root -g) node test/bathkinds.cjs   # World 1's and the Pipes' other kinds, and 3-3's bubble cannon (pools|spray|lifts|sea|rides|tubes|dough|tyre|soap)
 NODE_PATH=$(npm root -g) node test/popcorn.cjs      # the popcorn machine in 3-1 and 3-2: filling, falling in first, and with Ade (trip|fall|two)
 NODE_PATH=$(npm root -g) node test/flume.cjs        # the log ride in 4-1 and 4-3: up, over, the splash, out, again, and with Ade (trip|two)
 NODE_PATH=$(npm root -g) node test/fireworks.cjs    # the fireworks in 5-1 and 5-3: walking by, one after another, all at once, and Ade (trip|two)

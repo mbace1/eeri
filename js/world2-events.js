@@ -8,8 +8,9 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=123';
-import { craftMat, craftBox } from './craft.js?v=123';
+import { PAL } from './palette.js?v=124';
+import { craftMat, craftBox } from './craft.js?v=124';
+import { RIDES } from './bath-kinds.js?v=124';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -271,37 +272,43 @@ export class Spout {
 
 // ---- the wave ---------------------------------------------------------------------------
 const LONG = 15, BACK = 2.5, BEHIND = -1.5;
+const TOYS = Object.fromEntries(Object.entries(RIDES).map(([k, K]) => [k, class extends Raft {
+  dress(g) { K.dress(g, this); }
+  place(dt) { this.t += dt; this.group.position.set(this.x, this.y, this.group.position.z); K.step(this); }
+}]));      // js/bath-kinds.js
 export class Wave {
   constructor(scene, level, def) {
+    const K = this.kind = RIDES[def.how] || null, [SOAP, SEA] = K?.water || [FOAM, BLUE];
     this.level = level; this.def = def; this.state = 'wait'; this.t = 0; this.f = def.x0; this.v = 0; this.k = 0; this.rides = 0; this.runs = 0; this.noise = 0;
     this.big = 1; this.deck = 0.98;
     this.pipe = mouth(scene, def.x0, 5.05, -1.25, 0.85, -0.45);
     add(scene, 0.35, 1, 0.5, M(PAL.MACHINE_DK), def.x0 - 0.5, 4.4, -1.3);
     if (def.tank) this.tank(scene, def.x0 - 2.6);
-    this.raft = new Raft(scene, def.x0, 4); this.raft.group.visible = false;
+    this.raft = new (TOYS[def.how] || Raft)(scene, def.x0, 4); this.raft.group.visible = false;
     const g = this.sea = new THREE.Group(); g.visible = false; scene.add(g);
     // the tail stretches back to where it came from; the crest is its own piece of card
     const tail = this.tail = new THREE.Group(); g.add(tail);
     const lie = (h, d) => (k) => h * Math.min(1, 0.25 + k * 1.1) + d;
-    cut(tail, sheet(-LONG, 0, -0.04, 1, 0.12, lie(0.92, 0.1)), FOAM, 0.76); cut(tail, sheet(-LONG, 0, -0.04, 1, 0.12, lie(0.92, 0)), BLUE[0], 0.8);
-    cut(tail, sheet(-LONG, 0, -0.04, 1.25, 0.1, lie(0.5, 0.08)), FOAM, 0.84); cut(tail, sheet(-LONG, 0, -0.04, 1.25, 0.1, lie(0.5, 0)), BLUE[1], 0.88);
-    cut(tail, sheet(-LONG, 0, -0.04, 1.5, 0.08, lie(0.2, 0)), BLUE[2], 0.92);
-    this.crest = [[1.14, FOAM, 0.78], [1, BLUE[0], 0.82], [0.66, FOAM, 0.86], [0.6, BLUE[1], 0.9], [0.32, BLUE[2], 0.94]].map(([k, c, z]) => {
+    cut(tail, sheet(-LONG, 0, -0.04, 1, 0.12, lie(0.92, 0.1)), SOAP, 0.76); cut(tail, sheet(-LONG, 0, -0.04, 1, 0.12, lie(0.92, 0)), SEA[0], 0.8);
+    cut(tail, sheet(-LONG, 0, -0.04, 1.25, 0.1, lie(0.5, 0.08)), SOAP, 0.84); cut(tail, sheet(-LONG, 0, -0.04, 1.25, 0.1, lie(0.5, 0)), SEA[1], 0.88);
+    cut(tail, sheet(-LONG, 0, -0.04, 1.5, 0.08, lie(0.2, 0)), SEA[2], 0.92);
+    this.crest = [[1.14, SOAP, 0.78], [1, SEA[0], 0.82], [0.66, SOAP, 0.86], [0.6, SEA[1], 0.9], [0.32, SEA[2], 0.94]].map(([k, c, z]) => {
       const s = new THREE.Shape(); s.moveTo(-1.4, -0.04); s.lineTo(-1.4, 0.92 * k); s.quadraticCurveTo(-0.5, 1.02 * k, 0.05, 1.5 * k);
       s.quadraticCurveTo(0.75, 1.95 * k, 1.15 * k, 1.3 * k); s.quadraticCurveTo(1.25 * k, 0.95 * k, 0.86 * k, 0.92 * k); s.quadraticCurveTo(0.95 * k, 1.3 * k, 0.62 * k, 1.2 * k);
       s.quadraticCurveTo(0.4 * k, 0.7 * k, 1 * k, -0.04); s.closePath(); return cut(g, s, c, z);
     });
     // what is still coming out of the pipe: a bow of card, out of the mouth and down
     this.jet = new THREE.Group(); this.jet.position.set(def.x0, 5.05, -0.95); this.jet.visible = false; scene.add(this.jet);
-    for (const [k, c, z] of [[1, FOAM, 0], [0.72, BLUE[0], 0.06], [0.36, BLUE[1], 0.12]]) {
+    for (const [k, c, z] of [[1, SOAP, 0], [0.72, SEA[0], 0.06], [0.36, SEA[1], 0.12]]) {
       const s = new THREE.Shape(), a = 0.78 * k; s.moveTo(0, a); s.quadraticCurveTo(2.2, a + 0.15, 3 + a, -1.05); s.lineTo(2.6 - a, -1.05); s.quadraticCurveTo(1.3, -a, 0, -a); s.closePath(); cut(this.jet, s, c, z);
     }
-    this.drops = new Drops(scene, 4, 46);
+    this.drops = new Drops(scene, 4, 46); this.crowd = K ? K.crowd(g) : [];
   }
 
   // the tower the big one comes out of
   tank(scene, x) {
     const g = new THREE.Group(), leg = M(PAL.STEEL[0]), band = M(PAL.MACHINE);
+    if (this.kind?.tower) { this.kind.tower(g); g.position.set(x, 4, -3.2); scene.add(g); this.tower = g; return; }
     for (const s of [-1.3, 1.3]) add(g, 0.26, 4.4, 0.26, leg, s, 2.2, 0, -s * 0.05);
     add(g, 3, 0.16, 0.16, leg, 0, 1.5, 0.05, 0.5); add(g, 3, 0.16, 0.16, leg, 0, 1.5, 0.08, -0.5);
     const c = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 2.8, 28), M(PAL.WATER_DK, 'felt')); c.position.y = 5.7; g.add(c);
@@ -363,7 +370,7 @@ export class Wave {
       if (over && !this.got) {
         this.got = true; this.rides++;
         if (p.y < r.y) { p.vy = 7.6 + this.deck * 1.9 + Math.max(0, 4 - p.y) * 3; p.climbing = p.cutJump = false; w.audio.jump(); p.kid.actor?.flung?.(); }
-        if (!w.reduced) this.drops.throw(p.x, 4.8, 12, 3, 7);
+        this.kind?.honk(w); if (!w.reduced) this.drops.throw(p.x, 4.8, 12, 3, 7);
       }
       r.carry(r.x - wasX, w, this.got);
     } else if (p.carrier === r) p.y = r.y;
@@ -375,6 +382,7 @@ export class Wave {
     if (this.state !== 'run' || p.carrier === r) this.sea.position.z = near(this.sea.position.z, 0, dt * 4);
     this.sea.position.x = this.f; this.sea.position.y = 4; this.sea.scale.y = Math.max(0.01, this.k * this.big * (w.reduced ? 1 : 1 + Math.sin(this.t * 9) * 0.04));
     this.tail.scale.x = Math.max(0.02, Math.min(1, (this.f - d.x0) / LONG));
+    this.crowd.forEach((q, k) => { q.visible = this.f + q.position.x > d.x0 - 0.5; q.position.y = 1 + (w.reduced ? 0 : Math.sin(this.t * 6 + k * 1.7) * 0.1); q.rotation.z = w.reduced ? 0 : Math.sin(this.t * 5 + k) * 0.14; });
     this.jet.visible = this.state === 'run' && this.f - d.x0 < LONG + 6;
     if (this.jet.visible) this.jet.scale.y = w.reduced ? 1 : 1 + Math.sin(this.t * 30) * 0.06;
   }

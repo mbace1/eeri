@@ -4,7 +4,7 @@
 // hidden friends and drawings), `finished(grid)` (floors it leaves behind),
 // `crosses(obstacle)` (true if it is the way over that one) and
 // `check(room, solidAt, note)`.
-import { GROUND, H, chasm, deep } from './parts.js?v=123';
+import { GROUND, H, chasm, deep } from './parts.js?v=124';
 
 const cut = (g, cy0, cy1, c0, c1, ch) => { for (let cy = cy0; cy <= cy1; cy++) for (let c = c0; c <= c1; c++) g[H - 1 - cy][c] = ch; };
 const mid = (a, b, r) => ({ x: (a + b + 1) / 2, r: (b - a) / 2 + r });
@@ -48,10 +48,10 @@ export const spout = (x, to, cy = GROUND) => ({
 // THE WAVE. Run past `at` and the big pipe at `x0` bursts behind him. The wave
 // comes along the floor with a door riding on it, picks him up, takes whatever
 // is in the way with it, and puts him down at `x1`.
-export const wave = (x0, at, x1, tank = false) => ({
+export const wave = (x0, at, x1, tank = false, how) => ({
   kind: 'wave', x0, at, x1,
   event: {
-    type: 'wave', x0, at, x1, tank, busy: { x: x0, r: 4 },
+    type: 'wave', x0, at, x1, tank, how, busy: { x: x0, r: 4 },
     asks: Array.from({ length: Math.ceil((x1 - at) / 8) }, (_, k) => at + k * 8),
     check: (r, solidAt, note) => {
       if (x0 > at - 1) note(`the wave at x=${x0} has to start behind him, not at ${at}`);
@@ -65,13 +65,13 @@ export const wave = (x0, at, x1, tank = false) => ({
 // BATH DUCKS, under so much mud that nobody knows they are ducks. A pool too wide
 // to jump, and the washer (js/washer.js) hoses them off from this side of it.
 // Clean, they come up, and their backs are the way over. `backs`: [left column, top].
-export const ducks = (c0, c1, backs) => ({
+export const ducks = (c0, c1, backs, how) => ({
   kind: 'ducks', c0, c1, backs,
   stamp: (g) => cut(g, 0, GROUND - 1, c0, c1, ' '),
   pit: { c0, c1, backX: c0 - 3 }, blocksMachine: true,
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'wash', heads: backs.length },
   event: {
-    type: 'Ducks', c0, c1, backs, asks: backs.map(([c]) => c + 1), busy: mid(c0, c1, 3),
+    type: 'Ducks', c0, c1, backs, how, asks: backs.map(([c]) => c + 1), busy: mid(c0, c1, 3),
     finished: (g) => { for (const [c, top] of backs) cut(g, top - 1, top - 1, c, c + 1, 'G'); },
     check: (room, solidAt, note) => {
       let x = c0, y = GROUND;

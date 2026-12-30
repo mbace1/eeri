@@ -21,9 +21,9 @@
 // Each one takes `update(dt, w)` where `w` is this frame: who is where, and the
 // three ways of making a noise. None of them knows about main.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=123';
-import { craftMat, craftBox, cutMat } from './craft.js?v=123';
-import { pieceGeo } from './farm-cast.js?v=123';
+import { PAL, mix } from './palette.js?v=124';
+import { craftMat, craftBox, cutMat } from './craft.js?v=124';
+import { pieceGeo } from './farm-cast.js?v=124';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -152,10 +152,19 @@ export class Lid {
 
 // ---- and what comes after him -----------------------------------------------
 const R = 0.86, ROLL = 5.1;
+// …or something else that has got away (`runaway(x, cy, pit, how)`)
+const ROLLS = {
+  tyre(g) {
+    const rub = M('#34343c', 'felt'), red = M('#e2503f'), cream = M('#fff1d2'), o = new THREE.Mesh(new THREE.TorusGeometry(R - 0.27, 0.27, 16, 40), rub); o.scale.z = 1.9; g.add(o);
+    for (let k = 0; k < 18; k++) { const a = k * Math.PI / 9; add(g, 0.1, 0.14, 0.92, rub, Math.cos(a) * (R - 0.03), Math.sin(a) * (R - 0.03), 0, a); }
+    const hub = (r, d, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), m); c.rotation.x = Math.PI / 2; g.add(c); }; hub(0.4, 0.7, red); hub(0.17, 0.78, cream); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 36), cream); w.position.z = s * 0.49; g.add(w); for (let k = 0; k < 5; k++) { const a = k * Math.PI * 0.4, b = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), cream); b.position.set(Math.cos(a) * 0.28, Math.sin(a) * 0.28, s * 0.36); g.add(b); } }
+  },
+};
 export class Drum {
   constructor(scene, def, lid) {
     this.def = def; this.lid = lid; this.state = 'wait'; this.t = 0; this.vx = 0; this.vy = 0;
     const g = this.group = new THREE.Group(), side = M(PAL.MACHINE), dk = M(PAL.MACHINE_DK), cord = M(PAL.HAZARD, 'card');
+    if (def.how) { ROLLS[def.how](g); g.visible = false; scene.add(g); return; }
     const disc = (r, d, m, z) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), m); c.rotation.x = Math.PI / 2; c.position.z = z; g.add(c); return c; };
     disc(R, 0.16, side, 0.6); disc(R, 0.16, side, -0.6); disc(R * 0.72, 1.1, cord, 0);
     disc(R * 0.34, 0.2, dk, 0.62); disc(R * 0.14, 0.24, M(PAL.DARK), 0.63);
@@ -368,13 +377,16 @@ export class Runaway extends Drum {
     if (p.y < floor + R && this.vy <= 0) {
       if (hole) return this.burst(w);
       p.y = floor + R;
-      if (this.vy < -6) { w.audio.thunk(); w.shake(1); w.dust('dirt', p.x, floor, 1.2); this.vy *= -0.3; } else this.vy = 0;
+      // a tyre does not roll, it hops: over his head, if he lets it
+      if (d.how) { this.vy = 10; this.sq = 1; if (Math.abs(p.x - w.x) < 14) w.audio.boing(); w.dust('dirt', p.x, floor, 0.6); }
+      else if (this.vy < -6) { w.audio.thunk(); w.shake(1); w.dust('dirt', p.x, floor, 1.2); this.vy *= -0.3; } else this.vy = 0;
       this.state = 'roll';
     }
     const want = w.x - p.x > 3.4 ? 8.6 : ROLL;
     this.vx += ((this.state === 'roll' ? want : 3.4) - this.vx) * Math.min(1, dt * 3);
     p.x += this.vx * dt; this.group.rotation.z -= this.vx * dt / R;
-    if (this.state === 'roll' && !hole && Math.random() < dt * 9) w.dust('dirt', p.x - 0.5, floor, 0.35);
+    if (this.sq > 0 && !w.reduced) { this.sq = Math.max(0, this.sq - dt * 5); this.group.scale.setScalar(1 + this.sq * 0.12); }
+    if (!d.how && this.state === 'roll' && !hole && Math.random() < dt * 9) w.dust('dirt', p.x - 0.5, floor, 0.35);
     if (!w.riding && Math.abs(p.x - w.x) < R + w.hw - 0.12 && w.y < p.y + R - 0.3 && w.y + 1.5 > p.y - R) {
       if (w.struck(p.x - Math.sign(this.vx || 1) * 2)) this.burst(w);
     }

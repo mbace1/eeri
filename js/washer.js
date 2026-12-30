@@ -8,10 +8,10 @@
 // Same rule as the floodlight: close to a lump, the cannon leans toward it by
 // itself, a little. A child who is roughly right is right.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=123';
-import { craftMat } from './craft.js?v=123';
-import { Truck } from './picker.js?v=123';
-import { Drops } from './world2-events.js?v=123';
+import { PAL, mix } from './palette.js?v=124';
+import { craftMat } from './craft.js?v=124';
+import { Truck } from './picker.js?v=124';
+import { Drops } from './world2-events.js?v=124';
 
 export const HOSE = { up: 0.85, down: -0.8, speed: 0.95, long: 15.5, fall: 0.022 };
 const PIV = [0.3, 2.86], NOSE = 1.15, STEPS = 20, WIDE = 0.34;
@@ -69,6 +69,20 @@ export class Washer extends Truck {
   }
 
   doze() {}
+  /** another kind of the same truck: `soap` blows bubbles, and they do the washing */
+  dress(how) {
+    this.how = how; const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.075, 12, 34), M('#ff8fc0')); ring.rotation.y = Math.PI / 2; ring.position.x = NOSE + 0.08; this.n.mast.add(ring);
+    const film = new THREE.Mesh(new THREE.CircleGeometry(0.47, 28), new THREE.MeshBasicMaterial({ color: '#d9f0ff', transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })); film.rotation.y = Math.PI / 2; film.position.x = NOSE + 0.08; this.n.mast.add(film);
+    this.n.level.material = new THREE.MeshBasicMaterial({ color: '#ff9cc4' }); this.jet.material.visible = false;
+    // the bubbles: one draw, each on its own way along the arc
+    const n = 34, geo = new THREE.SphereGeometry(1, 18, 12), mk = (o, side, s) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#6fa8d8', emissiveIntensity: 0.35, transparent: true, opacity: o, depthWrite: false, side }), n); m.frustumCulled = false; m.userData.noShadow = m.userData.staged = true; m.renderOrder = 2.7; m.s = s; return m; };
+    this.suds = [mk(0.42, THREE.FrontSide, 1), mk(0.9, THREE.FrontSide, 0.2)]; const c = new THREE.Color(); for (let k = 0; k < n; k++) this.suds[0].setColorAt(k, c.set(['#bfe6ff', '#ffc9e4', '#fff3b8', '#d2c4ff'][k % 4]));
+  }
+  bubbles(u0, end) {
+    const o = Washer.AT || (Washer.AT = new THREE.Object3D()), n = this.suds[0].count; for (const m of this.suds) { if (!m.parent) this.group.parent.add(m); m.visible = this.jet.visible; }
+    if (this.jet.visible) for (let k = 0; k < n; k++) { const q = (this.t * 0.95 + k * 0.618) % 1, p = this.arc(u0 + (end - u0) * q), r = (0.13 + (k * 7 % 5) * 0.05) * Math.min(1, 0.35 + q * 3), w = 0.1 + q * 0.42; p.x += Math.sin(k * 5.1) * 0.15; p.y += Math.sin(k * 2.4 + this.t * 3) * w; const z = 0.98 + Math.sin(k * 3.7) * 0.25; for (const m of this.suds) { const i = m.s < 1; o.position.set(p.x - (i ? r * 0.4 : 0), p.y + (i ? r * 0.42 : 0), z + (i ? r * 0.8 : 0)); o.scale.setScalar(r * m.s); o.updateMatrix(); m.setMatrixAt(k, o.matrix); } }
+    for (const m of this.suds) m.instanceMatrix.needsUpdate = true;
+  }
   update(dt, controls) {
     this.t += dt; this.manned = !!controls && 'boomUp' in controls;
     this.roll(dt, controls ? controls.drive : 0);
@@ -115,6 +129,7 @@ export class Washer extends Truck {
       const u = u0 + (end - u0) * k / STEPS, p = this.arc(u), sl = Math.tan(this.aim) - 2 * HOSE.fall * u, q = Math.hypot(1, sl), w = WIDE * (0.45 + 0.75 * Math.min(1, u / 7)) * this.on;
       at.setXYZ(k * 2, p.x - sl / q * w, p.y + w / q, 0.98); at.setXYZ(k * 2 + 1, p.x + sl / q * w, p.y - w / q, 0.98);
     }
+    if (this.suds) this.bubbles(u0, end);
     at.needsUpdate = true; const v = this.jet.material.uniforms; v.uT.value = this.t % 60; v.uL.value = end - u0;
     if (this.jet.visible && (this.tick -= dt) < 0) { this.tick = 0.03; const p = this.arc(end - 0.1); this.drops.throw(p.x, p.y, 1, -3.4 * c, 4.5); }
     this.drops?.update(dt);
@@ -166,6 +181,7 @@ export class Ducks {
   // who is under it all. js/farm-events.js has sheep
   get spots() { return LUMPS; }
   make(it, i) {
+    if (this.def.how) return this.pig(it, i);
     const suit = ['#ffc928', '#ff9ab0', '#8fd3f0'], ink = new THREE.MeshBasicMaterial({ color: PAL.INK }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' }), bill = M('#f2762a', 'felt');
     const ball = (g, r, sx, sy, sz, m, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 18), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o; };
     const c0 = suit[i % 3], coat = M(c0, 'felt'), wing = M(mix(c0, PAL.HAZARD, 0.28), 'felt');
@@ -181,6 +197,18 @@ export class Ducks {
     const up = ball(beak, 0.26, 1.35, 0.42, 1, bill, -0.12, 0.05), low = ball(beak, 0.22, 1.2, 0.36, 0.95, bill, -0.08, -0.06);
     const eye = new THREE.Group(); eye.position.set(-0.18, 0.5, 0.5); head.add(eye); ball(eye, 0.13, 1, 1.15, 0.5, ink, 0, 0); ball(eye, 0.045, 1, 1, 0.5, white, -0.035, 0.06, 0.06);
     const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 10), coat); tuft.position.set(0.1, 0.98, 0); tuft.rotation.z = -0.5; head.add(tuft);
+    return { head, low, eye, flap };
+  }
+
+  // a pig, on a farm: it likes the mud, and it likes this too
+  pig(it, i) {
+    const c = ['#ff9fb4', '#ffb3a0', '#f58fb0'][i % 3], coat = M(c, 'felt'), dk = M(mix(c, '#c2405f', 0.35), 'felt'), ink = new THREE.MeshBasicMaterial({ color: PAL.INK }), white = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+    const ball = (g, r, sx, sy, sz, m, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 26, 18), m); o.scale.set(sx, sy, sz); o.position.set(x, y, z); g.add(o); return o; };
+    ball(it, 1, 1.22, 0.86, 0.88, coat, 0.05, -0.66); for (let k = 0; k < 6; k++) block(it, 0.34, 0.14, 1.2, M(k % 2 ? PAL.CLOUD : '#3f9fd0', 'felt'), -0.85 + k * 0.34, -0.07, 0.1, 0.04);
+    const flap = new THREE.Group(); flap.position.set(1.22, -0.35, 0); it.add(flap); const curl = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.06, 8, 20, 5), dk); flap.add(curl); curl.position.x = 0.12;
+    const head = new THREE.Group(); head.position.set(-0.86, 0.3, -0.5); it.add(head); ball(head, 0.64, 1.02, 0.96, 0.95, coat, 0, 0.26); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 14), dk); e.scale.z = 0.45; e.position.set(s * 0.36, 0.84, 0.1); e.rotation.z = -s * 0.5; head.add(e); }
+    ball(head, 0.3, 1.05, 0.82, 0.55, dk, -0.16, 0.16, 0.58); for (const s of [-1, 1]) ball(head, 0.055, 0.8, 1.2, 0.5, ink, -0.16 + s * 0.11, 0.17, 0.75); const low = ball(head, 0.16, 1.2, 0.35, 0.5, dk, -0.16, -0.14, 0.54);
+    const eye = new THREE.Group(); eye.position.set(-0.1, 0.46, 0.55); head.add(eye); for (const s of [-1, 1]) { ball(eye, 0.095, 1, 1.15, 0.5, ink, s * 0.24, 0, 0); ball(eye, 0.034, 1, 1, 0.5, white, s * 0.24 - 0.03, 0.045, 0.05); }
     return { head, low, eye, flap };
   }
 
@@ -231,7 +259,7 @@ export class Ducks {
     this.pose(d, dt, w, on, t, still);
   }
 
-  voice(w, k = 1) { w.audio.squeak(k); }
+  voice(w, k = 1) { if (this.def.how) { w.audio._blip(190, 0.13, 'sawtooth', 0.09 * k, 1.5); setTimeout(() => w.audio._blip(230, 0.16, 'sawtooth', 0.08 * k, 0.7), 130); } else w.audio.squeak(k); }
   pose(d, dt, w, on, t, still) {
     const { head, low, eye, flap } = d.head;
     head.rotation.z = d.awake ? Math.sin(t * 1.3) * 0.05 * still : 0.16; head.position.y = 0.3 + (d.awake ? 0 : -0.12);

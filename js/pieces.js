@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=123';
-import { craftMat, craftBox, snugBox } from './craft.js?v=123';
+import { PAL, mix } from './palette.js?v=124';
+import { craftMat, craftBox, snugBox } from './craft.js?v=124';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
@@ -609,7 +609,7 @@ export class Sheet {
   constructor(scene, level, rect, asset) {
     this.level = level; this.rect = rect;
     this.dug = 0;
-    this.n = asset.nodes;
+    this.n = asset.nodes; this.kit = asset.press ? asset : null;      // js/work-kinds.js
     this.states = rect.rows;
     this.group = new THREE.Group();
     this.group.add(asset.root);
@@ -620,7 +620,7 @@ export class Sheet {
     this.spray = [];
     const geo = snugBox(0.1, 0.05, 0.1);
     for (let i = 0; i < 14; i++) {
-      const m = new THREE.Mesh(geo, craftMat(mix(PAL.MACHINE, PAL.STEEL[3], 0.4), 'balsa'));
+      const m = new THREE.Mesh(geo, craftMat(this.kit ? '#ffffff' : mix(PAL.MACHINE, PAL.STEEL[3], 0.4), 'balsa'));
       m.visible = false; m.life = 1;
       this.spray.push(m); scene.add(m);
     }
@@ -636,12 +636,14 @@ export class Sheet {
     }
   }
 
+  debug() { return this.kit?.debug() ?? null; }
+
   // one pass of the drum: the top row leaves the map, same fact as a dig
   flatten() {
     if (this.cleared) return false;
     const cy = this.rect.cy0 + this.remaining - 1;
     this.level.clearRow(this.rect.c0, this.rect.c1, cy);
-    this.dug++;
+    this.dug++; this.kit?.press(this.remaining);
     this.show();
     let n = 0;
     for (const p of this.spray) {
@@ -656,6 +658,7 @@ export class Sheet {
   }
 
   update(dt) {
+    this.kit?.step(dt);
     for (const p of this.spray) {
       if (p.life >= 1) { p.visible = false; continue; }
       p.life = Math.min(1, p.life + dt / 0.5);

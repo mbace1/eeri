@@ -13,19 +13,19 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=123';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=123';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=123';
-import { hill, boltHill, indoors } from './land-parts.js?v=123';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=123';
-import { toss } from './play-parts.js?v=123';
-import { zip, boltZip } from './zip-parts.js?v=123';
-import { bear, fox, badger } from './forest-parts.js?v=123';
-import { sheep, hens, wheat } from './farm-parts.js?v=123';
-import { dog } from './yard-parts.js?v=123';
-import { hay, swing, well } from './works-parts.js?v=123';
-import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=123';
-import { lanterns, clock, kiosk } from './night-parts.js?v=123';
+} from './parts.js?v=124';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=124';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=124';
+import { hill, boltHill, indoors } from './land-parts.js?v=124';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=124';
+import { toss } from './play-parts.js?v=124';
+import { zip, boltZip } from './zip-parts.js?v=124';
+import { bear, fox, badger } from './forest-parts.js?v=124';
+import { sheep, hens, wheat } from './farm-parts.js?v=124';
+import { dog } from './yard-parts.js?v=124';
+import { hay, swing, well } from './works-parts.js?v=124';
+import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=124';
+import { lanterns, clock, kiosk } from './night-parts.js?v=124';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -84,7 +84,7 @@ export const PIECES = {
   6: { id: 'crab', make: (s) => [robot(s + 1, s + 6, 'skitter'), boltArc(5, s + 1, s + 6, 2)] },
   1: { id: 'hoist', make: (s) => [hoist(s + 1, s + 2, GROUND, 9, 4), girderBeam(s + 3, s + 6, 9), boltRun(11, s + 3, s + 5), golden(12, [s + 6])] },
   2: { id: 'loose', make: (s) => [mound(s + 1, s + 1, 1), loose(s + 2, s + 6, 6), boltRun(8, s + 2, s + 6)] },
-  3: { id: 'pipe', make: (s) => [pipe({ c: s + 1, cy: GROUND }, { c: s + 6, cy: 9 }), girderBeam(s + 3, s + 6, 8), boltRun(10, s + 3, s + 5), golden(11, [s + 3])] },
+  3: { id: 'pipe', make: (s) => [pipe({ c: s + 1, cy: GROUND }, { c: s + 6, cy: 9 }, 'fish'), girderBeam(s + 3, s + 6, 8), boltRun(10, s + 3, s + 5), golden(11, [s + 3])] },
   9: { id: 'stones', make: (s) => [stone(s + 2, s + 1), stone(s + 5, s + 4), boltArc(5, s + 1, s + 4, 2), boltArc(5, s + 5, s + 7, 1)] },
   // UP, DOWN AND INSIDE (v18.2). A level does not have to be flat, and a house is
   // somewhere to go. The figures ran out too, so these are capitals

@@ -337,7 +337,7 @@ export const loose = (c0, c1, cy) => ({
 export const dominoes = (x, n, how, gap = 1.6) => ({ kind: 'dominoes', x, n, gap, how, dominoes: { x, n, gap, how } });
 // A cable drum parked on the end of a deck. Walk past under it and it follows
 // you along the floor to the hole at `pit`, and goes down it.
-export const runaway = (x, cy, pit) => ({ kind: 'runaway', x, cy, runaway: { x, cy, pit } });
+export const runaway = (x, cy, pit, how) => ({ kind: 'runaway', x, cy, how, runaway: { x, cy, pit, how } });
 // A gap too wide to jump, with a tower on the near lip that is only held up by
 // the bank in front of it. Dig the bank and the tower is the bridge.
 export const tower = (c0, c1) => ({
@@ -541,9 +541,9 @@ export const plank = (c0, c1, cy0) => ({
 // `a` and `b` are {c, cy} — the tile each mouth sits in. Travel is
 // two-way, because a one-way pipe is a trapdoor and this game does not take
 // things away from you.
-export const pipe = (a, b) => ({
+export const pipe = (a, b, how) => ({
   kind: 'pipe', a, b,
-  pipe: { a, b },
+  pipe: { a, b, how },
 });
 
 // ---- the verticality kit -------------------------------------------------

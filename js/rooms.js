@@ -27,26 +27,26 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { marble } from './marble-parts.js?v=123';
-import { hill, boltHill, indoors } from './land-parts.js?v=123';
-import { cart } from './cart-parts.js?v=123';
-import { zip, boltZip } from './zip-parts.js?v=123';
-import { rest, again } from './rest-parts.js?v=123';
+import { marble } from './marble-parts.js?v=124';
+import { hill, boltHill, indoors } from './land-parts.js?v=124';
+import { cart } from './cart-parts.js?v=124';
+import { zip, boltZip } from './zip-parts.js?v=124';
+import { rest, again } from './rest-parts.js?v=124';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, turn, GROUND,
-} from './parts.js?v=123';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=123';
-import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=123';
-import { raise, beam, boltBeam } from './raise-parts.js?v=123';
-import { harbour } from './harbour-parts.js?v=123';
-import { whale } from './whale-parts.js?v=123';
-import { cliff } from './world3-parts.js?v=123';
-import { bridge } from './site-parts.js?v=123';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=123';
+} from './parts.js?v=124';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=124';
+import { mud, carwash, bubble, sprinkler, millwheel } from './bath-parts.js?v=124';
+import { raise, beam, boltBeam } from './raise-parts.js?v=124';
+import { harbour } from './harbour-parts.js?v=124';
+import { whale } from './whale-parts.js?v=124';
+import { cliff } from './world3-parts.js?v=124';
+import { bridge } from './site-parts.js?v=124';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=124';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -229,7 +229,7 @@ export const ROOMS = [
       // ── 4 · ONE PUSH ── the flattener (DESIGN §8.4), and what is stood up
       // on the far side of the sheet: a dozen big boards on their ends. Drive
       // through, touch the first one, and watch it go all the way.
-      machine('flattener', 53, [44, 69]),
+      machine('flattener', 53, [44, 69], 'pin'),
       sheet(58, 63, 3),
       dominoes(67, 11, 'back'),
       boltRun(5, 64, 76),                 // only once the sheet is flat
@@ -327,7 +327,7 @@ export const ROOMS = [
 
       // ── 2 · RUN ── and here it comes. Through the boxes, over the hole,
       // and the hole is what stops it.
-      runaway(21.4, 6, 36),
+      runaway(21.4, 6, 36, 'tyre'),
       crates(29, 3),
       boltRun(5, 24, 34),
       boltRun(6, 24, 34),
@@ -503,7 +503,7 @@ export const ROOMS = [
       checkpoint(324),
 
       // ── 10 · MUD, AND A WASH ── and somebody who huffs and puffs
-      mud(328, 332), boltRun(5, 328, 332), carwash(339.5), puffer(350), boltRun(5, 346, 348),
+      mud(328, 332, 'foam'), boltRun(5, 328, 332), carwash(339.5), puffer(350), boltRun(5, 346, 348),
 
       // ── 11 · UP THE SPOUT ──
       spout(357, 8), boltCol(357, 6, 9), ledge(359, 365, 7), robot(360, 364, 'hopper', 8), boltRun(9, 359, 365), crates(366.5, 3),
@@ -601,7 +601,7 @@ export const ROOMS = [
       checkpoint(214), turn(218),
 
       // ── 7 · THE PIPE UP ── over the water by the pipe, or under it by the jump
-      pipe({ c: 222, cy: GROUND }, { c: 230, cy: 8 }), pond(225, 228), boltArc(5, 224, 229, 2),
+      pipe({ c: 222, cy: GROUND }, { c: 230, cy: 8 }, 'glass'), pond(225, 228), boltArc(5, 224, 229, 2),
       ledge(230, 236, 7), robot(232, 235, 'hopper', 8), loose(237, 241, 7), ledge(242, 244, 7), boltRun(9, 230, 244), boltRun(5, 231, 236), crates(240, 3),
 
       // ── 8 · THE CRANE TRUCK ── the river has taken the road, so it lays another
@@ -610,7 +610,7 @@ export const ROOMS = [
       bridge(267, 'float'), boltRun(5, 268, 280), pile(284, 287), boltRun(5, 284, 285),
 
       // ── 9 · HERE IT COMES ── along the floor, and he goes with it
-      wave(291.5, 293.5, 306), boltRun(5, 291, 295), boltRun(6, 297, 305), crates(300, 4),
+      wave(291.5, 293.5, 306, false, 'duck'), boltRun(5, 291, 295), boltRun(6, 297, 305), crates(300, 4),
 
       // ── A BREATH ──
       ...again(309, 'frog', 3),
@@ -654,7 +654,7 @@ export const ROOMS = [
       boltRun(5, 6, 13),
 
       // ── 1 · OVER ── a pipe to a deck, or the jump underneath it
-      pipe({ c: 14, cy: GROUND }, { c: 22, cy: 8 }),
+      pipe({ c: 14, cy: GROUND }, { c: 22, cy: 8 }, 'snake'),
       pond(17, 20),
       boltArc(5, 16, 21, 2),
       ledge(22, 26, 7),
@@ -683,7 +683,7 @@ export const ROOMS = [
       brickWall(56, 59, 4),
 
       // ── 4 · THE RIVER ── hold on
-      wave(62, 64.5, 86, true),
+      wave(62, 64.5, 86, true, 'tub'),
       boltRun(5, 61, 65),
       boltRun(6, 66, 86),
       hopper(67, 70),
@@ -707,10 +707,10 @@ export const ROOMS = [
 
       // ── 6 · TWO BUBBLES ── one takes him up to where the next one is, and that one to the star.
       // Underneath, the plain way: a puddle, and somebody yellow who hoses him down after it
-      bubble(168, 10.4, 1.4), boltCol(168, 7, 9), ledge(172, 178, 7), boltRun(9, 172, 173),
-      bubble(175.5, 13, 1.2, 8), ledge(180, 184, 10), boltRun(12, 181, 183), golden(14, [184]),
-      mud(173, 178), snapper(181.5), sprinkler(185.5),
-      millwheel(191.2),
+      bubble(168, 10.4, 1.4, GROUND, 'jelly'), boltCol(168, 7, 9), ledge(172, 178, 7), boltRun(9, 172, 173),
+      bubble(175.5, 13, 1.2, 8, 'jelly'), ledge(180, 184, 10), boltRun(12, 181, 183), golden(14, [184]),
+      mud(173, 178, 'paint'), snapper(181.5), sprinkler(185.5, 'elephant'),
+      millwheel(191.2, 'buckets'),
 
       // ═══ THE SECOND HALF ═══
       crates(195.6, 4), checkpoint(198), turn(202), hopper(200, 204),
@@ -728,7 +728,7 @@ export const ROOMS = [
       ...again(275, 'mixer', 3),
 
       // ── 9 · THE WHALE KNOWS THE WAY ── a longer swim (js/whale-parts.js)
-      whale(303, 328), boltRun(8, 308, 324),
+      whale(303, 328, 'sub'), boltRun(8, 308, 324),
       checkpoint(332), snapper(337),
 
       // (a third spout right at the wall: he who missed the first two is standing there)

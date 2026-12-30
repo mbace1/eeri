@@ -1,11 +1,12 @@
 // EERI: the whale, cut out of felt. The data is js/whale-parts.js; the lake is the harbour's.
 import * as THREE from 'three';
-import { craftMat } from './craft.js?v=123';
-import { arrowCard } from './gizmos.js?v=123';
-import { Drops, Raft, cut, FOAM, BLUE } from './world2-events.js?v=123';
-import { lake } from './harbour-events.js?v=123';
-import { GROUND } from './parts.js?v=123';
-import { WHALE } from './whale-parts.js?v=123';
+import { craftMat } from './craft.js?v=124';
+import { arrowCard } from './gizmos.js?v=124';
+import { Drops, Raft, cut, FOAM, BLUE } from './world2-events.js?v=124';
+import { lake } from './harbour-events.js?v=124';
+import { GROUND } from './parts.js?v=124';
+import { WHALE } from './whale-parts.js?v=124';
+import { SEA } from './bath-kinds.js?v=124';
 
 const { sin, max, min, abs, random, sign } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + random() * (b - a);
 const them = (w) => [w.player, w.other].filter(Boolean), W = WHALE.water, HIGH = 5.4;
@@ -42,10 +43,16 @@ class Her extends Raft {
   }
 }
 
+// …or it is somebody else (js/bath-kinds.js)
+const KIN = Object.fromEntries(Object.entries(SEA).map(([k, build]) => [k, class extends Her {
+  dress(g) { this.hw = WHALE.half; this.body = new THREE.Group(); g.add(this.body); this.side = 1; this.squash = 0; this.blink = 2; this.vx = 0; build(this.body, this); }
+  place(dt) { super.place(dt); this.tick?.(dt); }
+}]));
+
 export class Whale {
   constructor(scene, level, def) {
     const { c0, c1 } = def, x0 = c0, x1 = c1 + 1; Object.assign(this, { def, level, scene, t: 0, dir: 1, turn: 0, on: new Map(), rides: 0, blows: 0, tell: 0, jet: 9, splash: 0, far: 0 });
-    this.a = x0 + WHALE.half + 0.06; this.b = x1 - WHALE.half - 0.06; const her = this.raft = new Her(scene, this.a, GROUND); level.platforms.push(her);
+    this.a = x0 + WHALE.half + 0.06; this.b = x1 - WHALE.half - 0.06; const her = this.raft = new (KIN[def.how] || Her)(scene, this.a, GROUND); level.platforms.push(her);
     [this.water, this.sheets] = lake(scene, x0, x1); this.drops = new Drops(scene, W - 0.1, 48);
     // what she blows: the same card water as the pipes', and it opens at the top
     const c = this.col = new THREE.Group(); c.visible = false; scene.add(c);
@@ -77,7 +84,7 @@ export class Whale {
     const shore = this.dir < 0 ? this.a : this.b, to = swimmer ? swimmer.x : left ? r.x : aboard ? shore : over(p) ? p.x : p.x < d.c0 ? this.a : this.b, top = swimmer ? 9 : aboard ? WHALE.speed : 5;
     const want = clamp((clamp(to, this.a, this.b) - r.x) * 3, -top, top); r.vx += (want - r.vx) * min(1, dt * 3.2); const wasX = r.x; r.x = clamp(r.x + r.vx * dt, this.a, this.b);
     const home = (abs(r.x - this.a) < 0.3 || abs(r.x - this.b) < 0.3) && abs(r.vx) < 0.6; r.y = GROUND + (home || still ? 0 : sin(this.t * 2.4) * 0.05); r.group.rotation.z = still || home ? 0 : sin(this.t * 1.7) * 0.012;
-    if (foot) { if (aboard && !this.was) { this.rides++; w.audio._blip(196, 0.7, 'triangle', 0.13, 1.35); } r.carry(r.x - wasX, w, aboard && !home); }
+    if (foot) { if (aboard && !this.was) { this.rides++; if (d.how) { w.audio._blip(988, 0.9, 'sine', 0.14, 0.99); w.audio._blip(988, 0.9, 'sine', 0.06, 1.01); } else w.audio._blip(196, 0.7, 'triangle', 0.13, 1.35); } r.carry(r.x - wasX, w, aboard && !home); }
     this.with = !!o && (this.on.get(o) || (!!this.with && over(o) && !wading(o))); if (this.with) r.carry(r.x - wasX, w, !home, o);
     // she looks where she swims, tail and all
     const way = abs(r.vx) > 0.6 ? sign(r.vx) : aboard ? this.dir : r.side > 0 ? 1 : -1, sd = still ? way : clamp(r.side + way * dt * 5, -1, 1); r.side = abs(sd) < 0.12 ? way * 0.12 : sd;

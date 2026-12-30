@@ -1,5 +1,16 @@
 # EERI — versions
 
+## v23.9 — Nothing twice in World 1 or the Pipes
+
+- The first of each stays as he knows it. In the levels after it somebody else does it, and he can do the same things with them:
+  - **1-2, a rolling pin** for the roller, with a cook's hat on the roof: three passes over a heap of dough, and out jump biscuits. **1-3, a tyre** instead of the runaway cable drum: it hops, high enough to run under.
+  - **2-1, a pool of foam** at the second puddle. **2-3, a pool of paint:** he comes out blue, and leaves footprints until they dry.
+  - **2-3, two jellyfish** instead of the bubbles: he sits in the bell and up they go. **An elephant** instead of the sprinkler: it squirts, and pinwheels come up. **Three buckets** instead of the water wheel: each tips into the next.
+  - **2-2, a bath duck** on the second wave, with five small ones after it. **2-3, a bathtub** on a pink wave of bubble bath. **2-3, a yellow submarine** instead of the whale: she blows him up out of her hatch.
+  - **2-2, a glass pipe:** he can be seen going through it. **2-3, a snake:** the lump that goes along it is him.
+  - **3-3, a bubble cannon** instead of the washer, and under the mud there are pigs.
+- Tests: `test/bathkinds.cjs`. Unchanged repeats left: 22 (they were 32).
+
 ## v23.8 — No hens, sheep, hay, dog or tower block twice
 
 - **3-1** and **6-1** keep the ones he knows. In the levels after them somebody else does it, and he can do the same things with them:

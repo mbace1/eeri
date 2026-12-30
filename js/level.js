@@ -10,15 +10,16 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=123';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=123';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=123';
-import { grass, grassTop } from './paper.js?v=123';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=123';
+import { PAL, mix } from './palette.js?v=124';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=124';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=124';
+import { grass, grassTop } from './paper.js?v=124';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=124';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=123';
-import { ROOMS, LAB } from './rooms.js?v=123';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=123';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=124';
+import { ROOMS, LAB } from './rooms.js?v=124';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=124';
+import { TUBES } from './bath-kinds.js?v=124';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -43,6 +44,10 @@ const EPS = 0.001;
 // them exactly as it did.
 
 export class Level {
+  /** somebody goes in at mouth `from`: it shows on the way (0.55 s, as the trip) */
+  sendDown(from) { for (const o of this.tubes || []) if (o.q.a === from || o.q.b === from) { o.u = 0; o.back = o.q.b === from; } }
+  stepTubes(dt, still) { for (const o of this.tubes || []) { o.t += dt; if (o.u >= 0 && (o.u += dt / 0.55) > 1) o.u = -1; o.step(o.u < 0 ? -1 : o.back ? 1 - o.u : o.u, o.t, still ? 0 : 1); } }
+
   // `world` is the dressing key main.js already computes (`worldOf`), handed
   // in rather than derived here: a room does not know which world it is in —
   // that mapping is the campaign's — and guessing it from the level name
@@ -727,7 +732,9 @@ export class Level {
     // place in front of the wall, the way a ladder's rungs are. The read it
     // has to carry is "you can go in here", and at 32 px that is one thing:
     // a DARK opening inside a bright rim. Nothing else about it matters.
+    this.tubes = [];
     for (const q of this.def.pipes || []) {
+      if (q.how) { const at = (m) => new THREE.Vector3(m.c + 0.5, m.cy + 0.5, -0.9); this.tubes.push({ q, u: -1, t: q.a.c, ...TUBES[q.how](group, at(q.a), at(q.b)) }); }      // js/bath-kinds.js
       for (const m of [q.a, q.b]) {
         const x = m.c + 0.5, y = m.cy + 0.5;
         // BEHIND him. They stood in front, and at 2-3's crane that hid all of
