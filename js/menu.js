@@ -23,9 +23,9 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { PLAYS } from './music.js?v=133';
-import { HAMMER } from './maker.js?v=133';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=133';
+import { PLAYS } from './music.js?v=134';
+import { HAMMER } from './maker.js?v=134';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=134';
 
 const CSS = `
 #menu {
@@ -70,7 +70,8 @@ const CSS = `
 #menuDress { display: grid; gap: 8px; } #menuDress:empty { display: none; }
 #menuDress .rack { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 #menuDress .rack > * { min-height: 0; aspect-ratio: 1; padding: 0; display: grid; place-items: center; background: #fff6e0; overflow: hidden; }
-#menuDress .rack canvas { width: 92%; height: 92%; }
+#menuDress .rack canvas { width: 92%; height: 92%; } #menuDress .rack svg { width: 66%; height: 66%; }
+#menuDress .rack > * { position: relative; } #menuDress .rack button[aria-pressed="true"]:has(canvas)::after { content: '✕'; position: absolute; top: 3px; right: 3px; width: 19px; height: 19px; border-radius: 50%; background: #d8402a; color: #fff; font: 900 12px/19px system-ui, sans-serif; }
 #menuDress .rack span { border: 3px dashed #6b5846; border-radius: 12px; background: none; color: #8d765f; font: 900 22px/1 system-ui, sans-serif; box-sizing: border-box; }
 #menuDress .rack button[aria-pressed="true"], #menuDress .who button[aria-pressed="true"] { background: #ffb01f; }
 #menuDress .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -196,6 +197,11 @@ export function openMenu(api) {
     const D = api.dress, own = D.own(), on = D.on(who), img = await D.img(); if (!el || !rack.isConnected) return; rack.innerHTML = '';
     if (D.two()) { const w = document.createElement('div'); w.className = 'who'; for (const [k, n] of ['Eeri', 'Ade'].entries()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.who = k; b.setAttribute('aria-pressed', String(k === who)); b.addEventListener('click', () => { who = k; hang(`[data-who="${k}"]`); }); w.appendChild(b); } rack.appendChild(w); }
     const grid = document.createElement('div'); grid.className = 'rack'; rack.appendChild(grid);
+    if (own.length) {                                             // …and as he is: the first place on the rack
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.dress = ''; b.setAttribute('aria-label', t('dressNone')); b.setAttribute('aria-pressed', String(!on));
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6V5a2 2 0 1 1 2-2M12 6 2 14q-1 2 1 2h18q2 0 1-2z" fill="none" stroke="#6b4a2f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener('click', () => { D.put(who, null); hang('[data-dress=""]'); }); grid.appendChild(b);
+    }
     for (const n of [...own, ...D.all.filter((q) => !own.includes(q))]) {
       if (!own.includes(n)) { const s = document.createElement('span'); s.textContent = '?'; s.setAttribute('aria-hidden', 'true'); grid.appendChild(s); continue; }
       const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b.dataset.dress = n; b.setAttribute('aria-label', costumeName(n)); b.setAttribute('aria-pressed', String(n === on)); c.width = c.height = 128; if (img) D.picture(c.getContext('2d'), img, n, 128); b.appendChild(c);

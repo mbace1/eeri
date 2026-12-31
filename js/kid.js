@@ -9,14 +9,14 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=133';
+import { PAL } from './palette.js?v=134';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=133';
-import { muddy } from './mud.js?v=133';
-import { Face } from './face.js?v=133';
-import { Wear } from './costumes.js?v=133';
-import { Actor } from './acting.js?v=133';
+import { outlineShell, rimLight } from './craft.js?v=134';
+import { muddy } from './mud.js?v=134';
+import { Face } from './face.js?v=134';
+import { Wear } from './costumes.js?v=134';
+import { Actor } from './acting.js?v=134';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -366,6 +366,8 @@ const BELT = 2.6, TARP_V = 17.5;
 // full tile of slack, and a jump that got shorter in water would break that
 // silently for every room the prover has already passed.
 const WADE = 0.55;
+// THE SLIDE: down on a hill, and he sits down and goes. It goes on along the flat until it runs out
+const SLIDE = { steep: 0.2, pull: 30, drag: 4.6, top: 9.2, off: 1.5 };
 
 export class Player {
   constructor(level, spawn, kid) {
@@ -404,7 +406,7 @@ export class Player {
   struck(fromX) {
     if (this.mercyT > 0) return false;
     if (this.kid?.wear?.bump(fromX > this.x === (this.kid.face > 0) ? -1 : 1)) { this.mercyT = 1.3; this.calm = false; return true; }      // the box takes it (js/costumes.js)
-    this.mercyT = 1.3; this.calm = false;
+    this.mercyT = 1.3; this.calm = false; this.slide = 0;
     this.vx = (this.x < fromX ? -1 : 1) * 7.5;
     this.vy = 7;
     this.justStruck = true;
@@ -494,6 +496,7 @@ export class Player {
       }
     }
 
+    const slid = this.sliding(dt, ax, input);
     // horizontal: accelerate hard, stop hard — tap = a step, hold = a run
     const against = ax * this.vx < 0;
     const ice = this.rule === 's' && this.grounded ? 0 : 1;       // he gets there, and then he goes on a bit
@@ -502,9 +505,11 @@ export class Player {
     // sharply as ever and simply cannot go as fast, which reads as heavy
     // water rather than as sluggish controls.
     const top = (this.grounded && this.level.waterAt(this.x, this.y)) ? RUN * WADE : RUN * (this.helped() ? HELP : 1);
-    if (ax !== 0) {
+    if (this.grounded && !slid) this.zoom = 0;                  // …what is left of a slide, while he is still in the air from it
+    const cap = Math.max(top, this.zoom || 0);
+    if (slid) { /* the hill does it */ } else if (ax !== 0) {
       this.vx += ax * acc * dt;
-      this.vx = Math.max(-top, Math.min(top, this.vx));
+      this.vx = Math.max(-cap, Math.min(cap, this.vx));
       this.kid.setFace(ax);
     } else if (this.vx) {
       const s = Math.sign(this.vx);
@@ -516,6 +521,7 @@ export class Player {
     if (input.take('jump') || input.take('up')) this.jumpBufT = BUFFER;
     else this.jumpBufT -= dt;
     if (this.jumpBufT > 0 && this.groundedT > 0) {
+      this.slide = 0;
       this.vy = JUMP_V; this.jumpBufT = 0; this.groundedT = 0; this.riseT = 0;
       this.justJumped = true;
       this.cutJump = true;            // his jump, so his to cut short
@@ -532,7 +538,7 @@ export class Player {
     const mx = this.level.moveX(this.box(), this.vx * dt);
     this.x = mx.x;
     this.blocked = false;
-    if (mx.hit && !this.hoistOver(ax)) { this.vx = 0; this.blocked = !!ax; }
+    if (mx.hit && !this.hoistOver(ax)) { this.vx = 0; this.slide = 0; this.blocked = !!ax; }
     const wasAt = this.y;                       // …for the platform pass
     let my = this.level.moveY(this.box(), this.vy * dt);
     // THE CORNER OF A CEILING. Clipping the last quarter tile of a deck with the
@@ -646,6 +652,29 @@ export class Player {
     this.updateVisual();
   }
 
+  /** which way the hill under him goes: up to the right is more than nothing */
+  slope() { const h = this.carrier; return h?.hill ? (h.top(this.x + 0.15) - h.top(this.x - 0.15)) / 0.3 : 0; }
+
+  /** Is he on the seat of his trousers? Then the hill says how fast, and he only says when it is over. */
+  sliding(dt, ax, input) {
+    const s = this.slope();
+    if (!this.slide) {
+      if (!input.down.down || !this.grounded || this.climbing || this.mercyT > 0.9 || Math.abs(s) < SLIDE.steep) return false;
+      this.slide = 1; this.slides = (this.slides || 0) + 1; this.vx = -Math.sign(s) * Math.max(2.6, this.vx * -Math.sign(s));
+    }
+    if (this.climbing || this.mercyT > 0.9) { this.slide = 0; return false; }
+    if (this.grounded) {
+      const d = Math.sign(this.vx) || -Math.sign(s) || 1; this.vx += (-s * SLIDE.pull - d * SLIDE.drag) * dt;
+      this.vx = Math.max(-SLIDE.top, Math.min(SLIDE.top, this.vx)); this.zoom = Math.abs(this.vx);
+      const flat = Math.abs(s) < SLIDE.steep;
+      // the other way, or no more push: up he gets
+      if (Math.abs(this.vx) < SLIDE.off && flat || flat && ax * d < 0 || this.level.waterAt(this.x, this.y)) { this.slide = 0; return false; }
+      // a hole: he hops it by himself, if he is fast enough, and otherwise he stops in time
+      if (flat && this.level.groundTop(this.x + d * 0.75, this.y + 0.2) < this.y - 1.5) { if (Math.abs(this.vx) > 5) this.jumpBufT = BUFFER; else { this.slide = 0; this.vx = 0; return false; } }
+    }
+    this.kid.setFace(Math.sign(this.vx) || this.kid.face); return true;
+  }
+
   // in the air, short of the far side of the hole that has had him twice
   helped() { return this.falls >= 2 && !this.grounded && this.x > this.fellAt - 4 && this.x < this.helpTo; }
 
@@ -681,11 +710,12 @@ export class Player {
     const wantZ = this.climbing ? 0.82 : (this.z0 || 0);
     this.visZ = (this.visZ ?? 0) + (wantZ - (this.visZ ?? 0)) * 0.35;
     k.group.position.set(this.x, this.y, this.visZ);
-    k.group.rotation.z = 0; if (k.mud) k.mud.value = this.mud || 0;
+    this.lie = this.slide ? (this.lie || 0) + (Math.atan(this.slope()) - (this.lie || 0)) * 0.25 : 0; k.group.rotation.z = this.lie; if (k.mud) k.mud.value = this.mud || 0;
     // mercy flicker — the one place the kid is allowed to disappear
     k.group.visible = this.mercyT <= 0 || this.calm || Math.floor(this.mercyT * 18) % 2 === 0;
     const speed = Math.abs(this.vx), A = k.actor;
     const state = this.climbing ? 'climb'
+      : this.slide ? 'slide'
       : !this.grounded ? 'air'
       : speed > 0.4 || this.blocked ? 'run' : 'idle';
     // ---- WHAT HE KNOWS. acting.js decides how it looks; this is only the
@@ -697,7 +727,7 @@ export class Player {
     const at = k.at || (k.at = {});
     Object.assign(at, {
       x: this.x, y: this.y, z: this.visZ, vx: this.vx, vy: this.vy, ax: this.ax || 0,
-      blocked: this.blocked, duck: this.ducks && this.grounded && !this.climbing,
+      blocked: this.blocked, duck: this.ducks && this.grounded && !this.climbing && !this.slide,
       wade: this.grounded && !!this.level.waterAt?.(this.x, this.y),
       edge: still && this.y - this.level.groundTop(ahead, this.y + 0.1) > 1.6,
       look: this.look || null, scare: still && this.scare, party: this.party,

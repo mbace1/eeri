@@ -2,12 +2,12 @@
 // meets is js/marble-events.js. In each of these something else rolls, he does something else to it, and it
 // ends another way. It always waits for him, nothing can go wrong, and he may walk past the lot.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=133';
-import { arrowCard } from './gizmos.js?v=133';
-import { piece } from './farm-cast.js?v=133';
-import { Fluff, bit } from './farm-events.js?v=133';
-import { GROUND as G } from './parts.js?v=133';
-import { ROLL, RUN } from './marble-parts.js?v=133';
+import { craftMat, craftBox } from './craft.js?v=134';
+import { arrowCard } from './gizmos.js?v=134';
+import { piece } from './farm-cast.js?v=134';
+import { Fluff, bit } from './farm-events.js?v=134';
+import { GROUND as G } from './parts.js?v=134';
+import { ROLL, RUN } from './marble-parts.js?v=134';
 
 const { sin, cos, PI, max, min, abs, hypot, atan2, exp, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), mix = (a, b, k) => a + (b - a) * k, them = (w) => [w.player, w.other].filter(Boolean);
 const Z = -1.35, BOX = RUN.box, HEAD = 1.5, DRUM = 3.05, PAINT = ['#ef6b57', '#f29a3f', '#f6c445', '#7dbb62', '#4aa7c9', '#8f7cc8'], NOTE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
@@ -58,11 +58,12 @@ const KIND = {
     const run = [[10.7, 6.5], [13.4, 6.0], [13.4, 5.2], [16.4, 4.7], [16.4, 3.9], [19.4, 3.5]].map(([x, y]) => [x, G + y]); for (const k of [0, 2, 4]) { const [a, b] = [run[k], run[k + 1]]; stick(g, a[0] - 0.2, a[1] - 0.6, b[0] + 0.1, b[1] - 0.6, 0.18, 1.4, Z, M(PAINT[k])); stick(g, a[0], a[1] - 0.47, b[0], b[1] - 0.47, 0.1, 1.1, Z, blue); stick(g, b[0] - 0.7, G, b[0] - 0.7, b[1] - 0.6, 0.2, 0.2, Z - 0.5, W); }
     const tub = group(g, BOX, G, Z); cyl(tub, 2.35, 2.0, 1.9, 0, 0.98, 0, gold, 34).scale.z = 0.5; for (const y of [0.45, 1.5]) { const q = cyl(tub, 2.35 - (1.7 - y) * 0.18, 2.31 - (1.7 - y) * 0.18, 0.2, 0, y, 0, S, 34); q.scale.z = 0.52; } const pond = wave(4.3, '#58c4ea'); pond.position.set(BOX, G + 2.05, Z + 0.1); pond.scale.y = 0.4; g.add(pond); const pond2 = wave(4.3, '#c9f2ea'); pond2.position.set(BOX + 0.2, G + 2.22, Z - 0.3); pond2.scale.y = 0.4; g.add(pond2);
     const spray = group(g, BOX, G + 1.9, Z - 0.5); for (const [c, w, z] of [['#c9f2ea', 1.5, 0], ['#58c4ea', 1.05, 0.05], ['#2f97c4', 0.5, 0.1]]) { const m = wave(w, c, 0.14); m.scale.y = -1; m.rotation.z = PI; m.position.z = z; const o = group(spray); o.add(m); m.scale.set(1, 1, 1); m.rotation.z = 0; m.position.y = 1; } spray.scale.y = 0.01; spray.visible = false;
-    const crab = e.friend = new Friend(g, BOX, G + 1.6, 'crab', 4.4, 3.2, 'water');
+    // the crab sits in the tub and looks over the edge. Up on a jet of water it seemed to float in the air (the owner)
+    const crab = e.friend = new Friend(g, BOX, G + 1.35, 'crab', 3.5, 0.75, 'water');
     // the duck
     const d = group(e.ball), y = M('#ffd23c', 'felt'); const body = ball(d, 0.62, 0, -0.08, 0, y); body.scale.set(1.15, 0.78, 0.85); const tail = ball(d, 0.26, -0.66, 0.2, 0, y); tail.scale.set(1, 0.8, 0.8); ball(d, 0.42, 0.34, 0.58, 0, y); const beak = ball(d, 0.2, 0.78, 0.52, 0, M('#f2803a', 'felt')); beak.scale.set(1.2, 0.5, 0.9); for (const s of [1]) { ball(d, 0.07, 0.5, 0.7, 0.36 * s, M('#2b2b33')); const wing = ball(d, 0.32, -0.1, 0.02, 0.44 * s, M('#f6b92c', 'felt')); wing.scale.set(1.15, 0.7, 0.4); }
     const splash = (x, yy, w, k = 1) => { e.drops.puff(e.x + x, yy, 14 * k, 1); w.audio.splash(k); };
-    e.rolls = false; e.home = [TOP[0], TOP[1] - 0.05]; e.live = (dt, t, still) => { const b = still ? 0 : sin(t * 2.6) * 0.06; d.rotation.z = e.legs ? sin(t * 9) * 0.12 : b; jet.visible = e.i === 1 && e.k < 1 ? !!e.legs : e.i === 0 ? false : jet.visible && !!e.legs; tap.rotation.y = e.i ? min(PI, tap.rotation.y + dt * 5) : 0; const lvl = e.i === 0 ? G + 1 : e.i === 1 ? mix(G + 1, FULL, e.k) : FULL; for (const m of sea) { m.position.y = lvl + m.userData.up + b * 0.6; m.userData.deepen.scale.y = max(0.05, lvl - G - 0.7); } folds.forEach((f, k) => { const s = 1 - e.sink * 0.72; f.position.y = 0.2 + k * 0.3 * s; f.scale.y = max(0.3, s); }); pond.position.x = BOX + sin(t * 1.6) * 0.1 * !still; spray.visible = !!crab.t; if (crab.t) { spray.scale.y = max(0.05, crab.up * 3.2 + 0.2); } };
+    e.rolls = false; e.home = [TOP[0], TOP[1] - 0.05]; e.live = (dt, t, still) => { const b = still ? 0 : sin(t * 2.6) * 0.06; d.rotation.z = e.legs ? sin(t * 9) * 0.12 : b; jet.visible = e.i === 1 && e.k < 1 ? !!e.legs : e.i === 0 ? false : jet.visible && !!e.legs; tap.rotation.y = e.i ? min(PI, tap.rotation.y + dt * 5) : 0; const lvl = e.i === 0 ? G + 1 : e.i === 1 ? mix(G + 1, FULL, e.k) : FULL; for (const m of sea) { m.position.y = lvl + m.userData.up + b * 0.6; m.userData.deepen.scale.y = max(0.05, lvl - G - 0.7); } folds.forEach((f, k) => { const s = 1 - e.sink * 0.72; f.position.y = 0.2 + k * 0.3 * s; f.scale.y = max(0.3, s); }); pond.position.x = BOX + sin(t * 1.6) * 0.1 * !still; spray.visible = !!crab.t; if (crab.t) { const k = max(0, 1 - crab.t / 1.6); spray.visible = k > 0; spray.scale.y = 0.05 + 3 * k * min(1, crab.t * 6); } };
     return [
       { go: [...way.slice(1).map((p, k) => [p, 0.34 - k * 0.02, k % 2 ? 0 : 0.25, (w) => w.audio._blip(NOTE[k + 1], 0.12, 'sine', 0.12, 1.3)]), [[IN, LOW], 0.4, 0.5, (w) => splash(IN, G + 1.6, w)]] },
       { at: (k) => [IN, mix(LOW, FULL, k) + 0.28], hum: (w, k) => { w.audio._blip(180 + k * 420, 0.1, 'sine', 0.12, 1.4); e.drops.puff(e.x + IN, mix(G + 1.2, FULL, k), 1, 0.5); }, go: [[run[0], 0.4, 0.5], ...run.slice(1).map((p, k) => [p, k % 2 ? 0.3 : 0.55, 0, (w) => (k % 2 ? splash(p[0], p[1], w, 0.5) : 0)]), [[BOX, G + 2.3], 0.6, 1.4, (w) => splash(BOX, G + 2.4, w)]] },

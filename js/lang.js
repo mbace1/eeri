@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v24.8';
+export const VERSION = 'v24.9';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -93,6 +93,7 @@ export const STRINGS = {
     // a key name is no help to a thumb or a pad, and the glyphs are
     // exactly what the on-screen buttons show.
     hFoot: '◀ ▶  RUN     Ⓐ  JUMP',
+    hSlide: '▼  SLIDE!', dressNone: 'NOTHING ON',
     hLadder: '▲  CLIMB!',
     hFlag: '▶  GOAL!',
     hFetchBack: '◀  WAKE IT UP!',
@@ -175,6 +176,7 @@ export const STRINGS = {
     // a key name is no help to a thumb or a pad, and the glyphs are
     // exactly what the on-screen buttons show.
     hFoot: '◀ ▶  JUOKSE     Ⓐ  HYPPÄÄ',
+    hSlide: '▼  LIU’U!', dressNone: 'ILMAN ASUA',
     hLadder: '▲  KIIPEÄ!',
     hFlag: '▶  MAALI!',
     hFetchBack: '◀  HERÄTÄ KONE!',
@@ -260,6 +262,7 @@ export const STRINGS = {
     // a key name is no help to a thumb or a pad, and the glyphs are
     // exactly what the on-screen buttons show.
     hFoot: '◀ ▶  はしる     Ⓐ  ジャンプ',
+    hSlide: '▼  すべろう！', dressNone: 'なにも きない',
     hLadder: '▲  のぼろう！',
     hFlag: '▶  ゴール！',
     hFetchBack: '◀  おこそう！',

@@ -10,16 +10,16 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=133';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=133';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=133';
-import { grass, grassTop } from './paper.js?v=133';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=133';
+import { PAL, mix } from './palette.js?v=134';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=134';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=134';
+import { grass, grassOver, grassTop } from './paper.js?v=134';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=134';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=133';
-import { ROOMS, LAB } from './rooms.js?v=133';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=133';
-import { TUBES } from './bath-kinds.js?v=133';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=134';
+import { ROOMS, LAB } from './rooms.js?v=134';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=134';
+import { TUBES } from './bath-kinds.js?v=134';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -694,10 +694,8 @@ export class Level {
           // craft material sitting slightly proud, flat and matte — never a
           // transparency and never a shader (ART_BRIEF §3.2, and WORLD2 §3).
           box(w, 1, 1.6, dirtMat(strata(cy), section(cy)), cx, cy + 0.5, 0);
-          const sheet = craftBox(w, 0.2, 1.5, craftMat(PAL.WATER, 'felt'));
-          sheet.position.set(cx, cy + 0.94, 0);
-          group.add(sheet);
-          put(shallow(w), cx, cy + 0.98, 0);
+group.add(grassOver(this.world, c, c + w, () => cy + 1, 0.93));      // the ground goes on, and the water lies on it
+          put(shallow(w), cx, cy + 1, 0);
         } else if (ch === 'T') {
           // it SAGS in the middle, because a flat one is a plank and reads as
           // somewhere to stand; the rest of what it says is gizmos.js's

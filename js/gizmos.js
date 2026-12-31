@@ -13,8 +13,8 @@
 //   waves ............... wet: teal you wade, blue you do not
 //   the ✦ from the counter, in gold: that is one of the three
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=133';
-import { craftMat, craftBox } from './craft.js?v=133';
+import { PAL, mix } from './palette.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=134';
 
 export const LADDER = '#ffd23c', LADDER_RUNG = '#fff3d0';
 
@@ -31,20 +31,19 @@ export function arrowCard(size = 1, color = '#ffffff', edge = PAL.INK) {
   return g;
 }
 
-/** Shallow water, c..e: two rows of small waves along the top of the puddle. */
+/** A PUDDLE to splash through. It was a strip of waves from edge to edge, and nobody who saw it thought he could walk on it
+ *  (the owner): now the ground goes on underneath, and the water lies ON it, with a rim, rings, and a few stones that stick up. */
 export function shallow(w) {
-  const g = new THREE.Group(), rows = [];
-  const cut = (color, z, y, step, high) => {
-    const s = new THREE.Shape(), n = Math.max(2, Math.round(w / step)), k = w / n;
-    s.moveTo(-w / 2, -0.24); s.lineTo(-w / 2, 0);
-    for (let q = 0; q < n; q++) s.quadraticCurveTo(-w / 2 + (q + 0.5) * k, high * 2, -w / 2 + (q + 1) * k, 0);
-    s.lineTo(w / 2, -0.24); s.closePath();
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 5), flat(color));
-    m.position.set(0, y, z); g.add(m); rows.push(m);
+  const g = new THREE.Group(), rings = [], TAU = Math.PI * 2;
+  const pool = (color, k, y, z0, z1) => {
+    const s = new THREE.Shape(), a = w / 2 - 0.3 - k, d = (z1 - z0) / 2 - k, n = 36;
+    for (let q = 0; q <= n; q++) { const u = q / n * TAU, e = 1 + 0.05 * Math.sin(u * 5 + 1) + 0.035 * Math.sin(u * 3); s[q ? 'lineTo' : 'moveTo'](Math.sign(Math.cos(u)) * Math.abs(Math.cos(u)) ** 0.6 * a * e, Math.sign(Math.sin(u)) * Math.abs(Math.sin(u)) ** 0.7 * d * e); }
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), flat(color)); m.rotation.x = -Math.PI / 2; m.position.set(0, y, (z0 + z1) / 2); g.add(m); return m;
   };
-  cut('#c9f2ea', -0.62, 0.10, 0.7, 0.10); cut(PAL.WATER, -0.56, 0.03, 0.7, 0.10);
-  cut('#c9f2ea', 0.812, 0.10, 0.62, 0.09); cut(mix(PAL.WATER, PAL.WATER_DK, 0.25), 0.826, 0.02, 0.62, 0.09);
-  return { g, live: (t) => rows.forEach((m, i) => { m.position.x = Math.sin(t * 1.5 + (i >> 1) * 2.4) * 0.08; }) };
+  pool('#f3fbfd', 0, 0.045, -2.5, 0.86); pool('#4fbdf0', 0.1, 0.06, -2.5, 0.86); pool('#86dafa', 0.42, 0.075, -2.5, 0.86);
+  for (let k = 0; k < Math.max(2, Math.round(w / 2)); k++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 30), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(-w / 2 + 1.2 + k * (w - 2.4) / Math.max(1, Math.round(w / 2) - 1), 0.09, -0.5 - (k % 2) * 0.7); g.add(m); rings.push(m); }
+  const stone = craftMat('#b9c4c8', 'card'); for (const [u, z, r] of [[0.16, 0.5, 0.15], [0.34, -1.5, 0.22], [0.63, 0.55, 0.12], [0.86, -1.1, 0.2]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 9), stone); o.scale.set(1.3, 0.75, 1); o.position.set((u - 0.5) * (w - 1), 0.07, z); o.castShadow = true; g.add(o); }
+  return { g, live: (t) => rings.forEach((m, i) => { const u = (t * 0.45 + i * 0.37) % 1, r = 0.1 + u * 0.42; m.scale.set(r * 1.5, r, 1); m.material.opacity = 0.85 * (1 - u); }) };
 }
 
 /** The trampoline: a red and white sheet on springs, and an arrow saying up. */

@@ -4,15 +4,15 @@
 // Nobody has to. Nothing on the road needs it, and nothing up there can hurt him.
 //
 // Data only: node imports this to prove the rooms. What it looks like is js/star-events.js.
-import { GROUND, H, REACH } from './parts.js?v=133';
+import { GROUND, H, REACH } from './parts.js?v=134';
 
 // how the steps go about it, and how long they stay
 export const MOVES = {
   still: { time: 20 },
-  drop: { time: 20, hold: 0.75, back: 2.4 },               // falls away under him, and is back before long
+  drop: { time: 26, hold: 1.3, back: 2.4 },               // falls away under him, and is back before long
   lift: { time: 22, up: 0.6, turn: 3.2 },                  // up and down, every other one the other way
   slide: { time: 22, side: 0.8, turn: 3.4 },               // to and fro
-  beat: { time: 24, turn: 3.6, on: 0.64 },                 // the odd ones and the even ones take turns
+  beat: { time: 36, turn: 5.6, on: 0.74, tell: 0.27 },     // the odd ones and the even ones take turns, and each says so in good time
   spin: { time: 24, r: 0.62, turn: 3.8 },                  // round and round
 };
 export const PRESENT = 10;                                 // bolts for the purse, the first time
@@ -32,8 +32,8 @@ export const stepAt = (d, k, t) => {
   if (d.move === 'spin') return [x + Math.cos(a + k * 2) * m.r, y + Math.sin(a + k * 2) * m.r];
   return [x, y];
 };
-/** is step `k` there to be stood on, on the beat? and how near it is to going, 0 to 1 */
-export const beatAt = (k, t) => { const { turn, on } = MOVES.beat, u = (t / turn + (k % 2 ? 0.5 : 0)) % 1; return [u < on, Math.max(0, (u - on + 0.14) / 0.14)]; };
+/** is step `k` there to be stood on, on the beat? how near it is to going, 0 to 1, and how near to coming back */
+export const beatAt = (k, t) => { const { turn, on, tell } = MOVES.beat, u = (t / turn + (k % 2 ? 0.5 : 0)) % 1; return [u < on, u < on ? Math.max(0, (u - on + tell) / tell) : 0, u < on ? 1 : (u - on) / (1 - on)]; };
 
 /** `look` is what the steps are made of (js/star-events.js), `move` is one of MOVES, `way` one of WAYS */
 export const starrun = (x, look, move, way) => {

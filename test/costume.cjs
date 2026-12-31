@@ -67,9 +67,11 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   if (on('menu')) {
     p = await open(2, SAVE({ dress: ['digger', 'cow', 'boat'], worn: ['cow', null] })); await p.setViewportSize({ width: 390, height: 780 });
     r = await p.evaluate(async () => { play(['menu'], 3); await new Promise((q) => setTimeout(q, 200)); const row = document.querySelector('[data-a="dress"]'); row.click(); await new Promise((q) => setTimeout(q, 600)); const all = [...document.querySelectorAll('#menuDress [data-dress]')], box = all[0]?.getBoundingClientRect(); return { row: row.textContent, n: all.map((q) => q.dataset.dress), on: all.filter((q) => q.getAttribute('aria-pressed') === 'true').map((q) => q.dataset.dress), empty: document.querySelectorAll('#menuDress span').length, w: box?.width, h: box?.height, who: !!document.querySelector('#menuDress .who') }; });
-    ok('the pause menu has his costumes, with room for the rest', r.n.join() === 'digger,cow,boat' && r.empty === COSTUMES.length - 3 && r.on.join() === 'cow' && r.row.includes('3/'), r); ok('…big enough to press, and nobody asks who when he is alone', r.w >= 44 && r.h >= 44 && !r.who, r);
+    ok('the pause menu has his costumes, with room for the rest', r.n.join() === ',digger,cow,boat' && r.empty === COSTUMES.length - 3 && r.on.join() === 'cow' && r.row.includes('3/'), r); ok('…big enough to press, and nobody asks who when he is alone', r.w >= 44 && r.h >= 44 && !r.who, r);
     r = await p.evaluate(async () => { const tap = async (n) => { document.querySelector(`[data-dress="${n}"]`).click(); await new Promise((q) => setTimeout(q, 300)); return W().name; }; return [await tap('boat'), S().worn[0], document.activeElement?.dataset.dress, await tap('boat'), S().worn[0]]; });
-    ok('a tap puts one on, another tap takes it off', r[0] === 'boat' && r[1] === 'boat' && r[2] === 'boat' && r[3] === null && r[4] === null, r); await shut(p);
+    ok('a tap puts one on, another tap takes it off', r[0] === 'boat' && r[1] === 'boat' && r[2] === 'boat' && r[3] === null && r[4] === null, r);
+    r = await p.evaluate(async () => { const tap = async (n) => { document.querySelector(`[data-dress="${n}"]`).click(); await new Promise((q) => setTimeout(q, 300)); return W().name; }; return [await tap('cow'), await tap(''), S().worn[0], await tap('')]; });
+    ok('…and so does the empty hanger', r[0] === 'cow' && r[1] === null && r[2] === null && r[3] === null, r); await shut(p);
   }
 
   if (on('ade')) {

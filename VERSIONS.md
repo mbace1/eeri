@@ -1,5 +1,17 @@
 # EERI — versions
 
+## v24.9 — down the hill on the seat of his trousers
+
+- **He slides.** Press down on a hill and he sits, and off he goes, quicker than he can run. Whoever is in the way is bowled over, a jump takes the speed along, and he hops a hole by himself. It ends by itself on the flat, or when he is told the other way. Ade does it too. `test/slide.cjs`.
+- **What hangs from the top hangs behind the set now.** In front of him it looked like something to reach, and it was pulled away when he tried. The lamps, the swing, the ladder, the hanging girder and the porthole are gone. The sun, the rainbow, the clouds, the flags and the leaves stay.
+- **The puddle in 2-1 is a puddle**: flat on the ground, with rings on it. It was a strip of waves.
+- **The girders the crane lays do not flicker** along their edges: two sheets of paint lay in the same place.
+- **A frog caught in the air comes down.** It used to stop up there, as it was.
+- The crab in 2-1 sits in the tub. It used to hang over it on a jet of water.
+- **The star steps that take turns** (2-2, 5-1 and the like) stay about twice as long, breathe three times before they go, and leave a pale ring that fills up until they are back. The ones that fall away wait longer too.
+- The other side of the set has a little of each thing's own colour.
+- The first hanger on the costume rack is empty: tap it and he has nothing on. What he wears has a cross on it.
+
 ## v24.8 — the old sounds are back
 
 - **The sounds from before the band are back, at their old level.** The recordings were made to sit beside the music, and without it they were too loud. A typical sound is less than half as loud to the ear as in v24.7. The recordings stay in the box, and one word in `js/audio.js` brings them back.

@@ -1,11 +1,11 @@
 // EERI: THE STAR RUN (js/star-parts.js has the places and what it is for).
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=133';
-import { Fluff, bit } from './farm-events.js?v=133';
-import { arrowCard } from './gizmos.js?v=133';
-import { starShape } from './night-kinds.js?v=133';
-import { GROUND } from './parts.js?v=133';
-import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=133';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=134';
+import { Fluff, bit } from './farm-events.js?v=134';
+import { arrowCard } from './gizmos.js?v=134';
+import { starShape } from './night-kinds.js?v=134';
+import { GROUND } from './parts.js?v=134';
+import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=134';
 
 const { sin, cos, PI, max, min, abs } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.traverse((q) => { q.castShadow = false; q.userData.noShadow = true; }); return o; };
 const thick = (r, d, m, k = 0.5) => new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(r, k), { depth: d, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 }).translate(0, 0, -d / 2), m), flat = (o) => { o.rotation.x = PI / 2; return o; };
@@ -32,6 +32,12 @@ class Door {
   update(dt, there, w, at) { this.u = clamp(this.u + (there ? 1 : -1) * dt * 3.5, 0, 1); const s = this.u + sin(this.u * PI) * 0.2; this.o.visible = this.u > 0.01; this.o.scale.set(s, s, s); this.o.position.y = this.y = at; const near = there && this.u >= 1; const was = this.open; this.open = clamp(this.open + (near ? 1 : -1) * dt * 1.6, 0, 1); if (!was && this.open) w.audio.found(2); this.leaf.rotation.y = -1.9 * this.open * (2 - this.open); if (this.open > 0.9 && !this.gone) for (const p of them(w)) if (abs(p.x - this.x) < 0.5 && abs(p.y - at) < 0.7) { this.gone = true; w.audio.mount(); return true; } return false; }
 }
 
+// where a step was and will be again: a pale ring, and it fills up until the step is back
+const D0 = (def, scene, x, y, hw, night) => {
+  if (def.move !== 'beat') return null; const g = group(scene, x, y - 0.2, -0.05), m = new THREE.MeshBasicMaterial({ color: night ? '#aeb8ff' : '#ffffff', transparent: true, opacity: 0.75, depthWrite: false }), pale = m.clone(); pale.opacity = 0.4;
+  g.rotation.x = 0.35; flat(put(g, new THREE.Mesh(new THREE.TorusGeometry(hw - 0.1, 0.05, 8, 40), m), 0, 0, 0)); g.userData.fill = flat(put(g, new THREE.Mesh(new THREE.CircleGeometry(hw - 0.16, 36), pale), 0, 0, 0)); pale.side = THREE.DoubleSide; g.visible = false; return quiet(g);
+};
+
 export class Starrun {
   constructor(scene, level, def) {
     Object.assign(this, { def, x: def.x, t: 0, left: 0, state: 'wait', cap: 0, cv: 0, got: 0, tries: 0, best: 0, fresh: null, had: new Map() }); const night = level.world === 'nightshift';
@@ -40,7 +46,7 @@ export class Starrun {
     this.arrow = arrowCard(0.8, '#ffb01f', '#7a4a0c'); this.arrow.rotation.z = PI; scene.add(this.arrow); const hw = HW[def.look];
     this.list = def.steps.map(([x, y], k) => {
       const o = group(scene, x, y, -0.05); LOOKS[def.look](o, hw, k); const string = quiet(block(o, 0.03, 13, 0.03, 0, 6.4, -0.6, M(night ? '#7c86b8' : '#fff8ea'))); o.visible = false;
-      const q = { k, o, string, x, y, vx: 0, vy: 0, u: 0, here: false, dip: 0, dv: 0, hold: 0, gone: 0, fall: 0, had: [], top() { return this.y; }, overlaps(px, phw) { return this.here && abs(px - this.x) < hw + phw * 0.6; } }; level.platforms.push(q); return q;
+      const q = { k, o, string, x, y, vx: 0, vy: 0, u: 0, here: false, dip: 0, dv: 0, hold: 0, gone: 0, fall: 0, had: [], ghost: D0(def, scene, x, y, hw, night), top() { return this.y; }, overlaps(px, phw) { return this.here && abs(px - this.x) < hw + phw * 0.6; } }; level.platforms.push(q); return q;
     });
     this.star = group(scene, def.star[0], def.star[1], 0); this.pale = new THREE.MeshLambertMaterial({ color: '#dfe6ee', transparent: true, opacity: 0.55 }); this.gold = lit('#ffcf3a', 0.55); this.body = put(this.star, thick(0.62, 0.16, this.gold), 0, 0, 0); this.star.visible = false;
     const out = def.steps.at(-1)[0] > def.steps.at(-2)[0] ? 1 : -1; this.side = out * hw * 0.72; this.door = new Door(scene, def.star[0] + this.side, def.star[1] - 1.25, gold);
@@ -66,12 +72,14 @@ export class Starrun {
       const riders = them(w).filter((p) => p.carrier === q), [x, y] = stepAt(D, q.k, still && D.move === 'spin' ? this.t * 0.8 : this.t), dx = x - q.x, base = y + q.dip;
       let show = this.state !== 'wait' && this.t > q.k * 0.12, warn = this.left < 2.5 && this.state === 'run' ? 1 : 0;
       const stay = this.state === 'won';                 // he has the star: nothing falls or goes away under him now
-      if (D.move === 'beat' && show && !stay) { const [is, near] = beatAt(q.k, this.t); show = is || this.t < 1.2; warn = max(warn, near); }
+      if (D.move === 'beat' && show && !stay) { const [is, near, back] = beatAt(q.k, this.t); show = is || this.t < 1.2; q.near = show ? near : 0; q.back = back; const n = Math.floor(q.near * 3 + 0.999); if (n > (q.n || 0) && riders.length) w.audio._blip([523, 440, 349][n - 1], 0.09, 'sine', 0.16, 1); q.n = n; } else q.near = 0;
       if (D.move === 'drop') { if ((riders.length && !stay) || q.hold) q.hold += dt; if (q.hold > m.hold && !q.gone) { q.gone = 1e-3; w.audio._blip(300, 0.2, 'triangle', 0.1, 0.5); } if (q.gone) { q.gone += dt; if (q.gone < 0.6) q.fall += dt * 9 * q.gone * 4; else show = false; if (q.gone > m.back) Object.assign(q, { gone: 0, hold: 0, fall: 0, u: 0 }); } warn = max(warn, q.hold / m.hold * 0.8); }
       q.u = clamp(q.u + (show ? 1 : -1) * dt * 5.5, 0, 1); q.here = show && q.u > 0.35 && !(q.gone > 0.12);
       them(w).forEach((p, i) => { const now = riders.includes(p); if (now && !q.had[i]) { q.dv = -2.2; const [type, long] = VOICE[D.look]; w.audio._blip(262 * 2 ** (UP[q.k] / 12), long, type, type === 'square' ? 0.06 : 0.17, 1); this.best = max(this.best, q.k + 1); this.run = max(this.run, q.k + 1); } q.had[i] = now; });
       q.dv += (-130 * q.dip - 10 * q.dv) * h; q.dip = clamp(q.dip + q.dv * h, -0.25, 0.1);
-      if (dx) for (const p of riders) p.x = w.level.moveX(p.box(), dx).x; q.x = x; q.y = base - q.fall; q.o.visible = q.u > 0.01; const s = q.u + sin(q.u * PI) * 0.22; q.o.scale.set(s, s, s); q.o.position.set(x + (warn > 0 && !still ? sin(T * 46 + q.k) * 0.045 * warn : 0), q.y, -0.05); q.string.visible = q.fall === 0; q.o.rotation.z = still ? 0 : sin(T * 1.3 + q.k) * 0.02;
+      if (dx) for (const p of riders) p.x = w.level.moveX(p.box(), dx).x; q.x = x; q.y = base - q.fall; q.o.visible = q.u > 0.01; if (q.ghost) { q.ghost.visible = D.move === 'beat' && on && !show && this.state === 'run' && this.t > 1.2; q.ghost.userData.fill.scale.setScalar(max(0.02, q.back || 0)); }
+      // it will be gone in a moment: three slow breaths, smaller each time
+      const s = (q.u + sin(q.u * PI) * 0.22) * (1 - 0.2 * (q.near || 0) - (still ? 0 : 0.14 * abs(sin((q.near || 0) * PI * 3)))); q.o.scale.set(s, s, s); q.o.position.set(x + (warn > 0 && !still ? sin(T * 46 + q.k) * 0.045 * warn : 0), q.y, -0.05); q.string.visible = q.fall === 0; q.o.rotation.z = still ? 0 : sin(T * 1.3 + q.k) * 0.02;
     }
     // the door, if there is one: it goes along with the last step
     if (on || this.door.u) { const end = this.list.at(-1); this.door.x = end.x + this.side; this.door.o.position.x = this.door.x; if (this.door.update(dt, on && this.left > 0.4 && end.u > 0.9 && !end.gone && !!w.hidden?.(), w, end.y)) w.through?.(this.x - 2); }

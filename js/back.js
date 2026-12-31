@@ -16,6 +16,8 @@ vec3 backOf( vec3 c, vec2 uv, vec2 size ) {
   float l = dot( c, vec3( 0.3, 0.59, 0.11 ) ), x = uv.x * size.x, w = fwidth( x );
   float rib = sin( x * 0.42 ) * ( 1.0 - smoothstep( 2.0, 6.0, w ) );
   float cut = clamp( ( abs( dFdx( l ) ) + abs( dFdy( l ) ) ) * 2.6, 0.0, 0.42 );      // where the picture has a line, the card has a dent
-  return vec3( 0.80, 0.57, 0.34 ) * ( 0.62 + 0.52 * l + 0.05 * rib - cut );
+  // every piece was cut from its own coloured card, and you can still tell: all one brown looked like a set nobody had painted
+  vec3 own = clamp( c / max( l, 0.14 ), 0.35, 1.75 );
+  return vec3( 0.86, 0.64, 0.42 ) * mix( vec3( 1.0 ), own, 0.55 ) * ( 0.62 + 0.52 * l + 0.05 * rib - cut );
 }
 `;

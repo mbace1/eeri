@@ -77,6 +77,8 @@ const CRASH = P({ drop: 0.16, wide: 0.07, lean: 44, nod: -20, as: 40, ao: 62, ae
 const SAFE = P({ drop: 0.08, wide: 0.05, lean: 14, nod: -4, as: 62, ao: 58, ae: 24, bs: 62, bo: 58, be: 24, fx: 0.1, gx: -0.09 });
 const SCARED = P({ yaw: 20, drop: 0.16, shift: -0.05, lean: -14, nod: 10, turn: 0, as: 100, ao: 14, ae: 74, ai: 30, bs: 92, bo: 14, be: 84, bi: 30, fx: 0.06, gx: -0.12 });
 const SEAT = P({ air: 1, drop: 0, lean: 6, nod: 0, turn: 10, as: 52, ao: 14, ae: 42, bs: 58, bo: 14, be: 42, lt: 84, lk: 62, mt: 76, mk: 66 });
+// on the seat of his trousers: leaning back, boots up in front, arms out
+const SLIDING = P({ air: 1, drop: 0.36, lean: -20, nod: 8, turn: 26, yaw: 10, as: 34, ao: 78, ae: 14, bs: 24, bo: 84, be: 14, lt: 96, lk: 18, mt: 82, mk: 26 });
 const REACH = P({ air: 1, lean: 12, nod: -18, as: 156, ao: 12, ae: 6, bs: 146, bo: 12, be: 10, lt: 92, lk: 84, mt: 10, mk: 46 });
 
 // ---- the acts -------------------------------------------------------------
@@ -217,6 +219,8 @@ export class Actor {
       const lv = at.lever ?? 0, go = at.drive ?? 0, buzz = this.still ? 0 : sin(t * 34) * 0.006;
       pose = { ...SEAT, drop: buzz * 2, lean: SEAT.lean + go * 9 - lv * 5, as: SEAT.as + go * 22, ae: SEAT.ae - go * 14, bs: SEAT.bs - lv * 24, be: SEAT.be + lv * 26,
         nod: lv < 0 ? 12 : lv > 0 ? -16 : 2 * sin(t * 1.3), turn: 10 + 14 * sin(t * 0.7), roll: go * 2 * sin(t * 9), lk: SEAT.lk + 10 * sin(t * 3), mk: SEAT.mk - 10 * sin(t * 3) };
+    } else if (state === 'slide') {
+      const z = t * 17, k = this.still ? 0 : clamp(speed / 9); pose = { ...SLIDING, ao: 78 + 14 * k * sin(z * 0.6), bo: 84 - 14 * k * sin(z * 0.6), lt: 96 + 7 * k * sin(z), mt: 82 - 7 * k * sin(z), lean: -20 - 8 * k };
     } else if (this.hurtT > 0) { pose = { ...OUCH }; pose.lt += 22 * sin(t * 26); pose.mt -= 22 * sin(t * 26); }
     else if (state === 'air' || state === 'dismount') {
       const u = clamp((at.vy ?? 0) / 6.5, -1, 1), [up, mid, down] = this.air, k = abs(u), o = u > 0 ? up : down;

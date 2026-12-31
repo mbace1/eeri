@@ -23,9 +23,9 @@
 // every other one is deliberately ignorant of that.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=133';
-import { craftMat, craftBox } from './craft.js?v=133';
-import { PLANK_DROP } from './parts.js?v=133';
+import { PAL, mix } from './palette.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=134';
+import { PLANK_DROP } from './parts.js?v=134';
 
 export function buildPlankModel(width = 6) {
   const root = new THREE.Group();

@@ -7,8 +7,8 @@
 // nobody is ever flattened: land on one and he bounces you, goes off for a while with
 // his eyes shut, and is back when you have gone on.
 import * as THREE from 'three';
-import { Robot } from './robots.js?v=133';
-import { FolkPuppet } from './folk-cast.js?v=133';
+import { Robot } from './robots.js?v=134';
+import { FolkPuppet } from './folk-cast.js?v=134';
 
 const WHO = {
   groundworks: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'paint' },
@@ -60,6 +60,8 @@ export class Folk extends Robot {
     const x0 = this.x, was = this.dead ? 'away' : this.state, ball = this.balled > 0.5;
     if (this.dead) {
       this.away -= dt;
+      // caught in the air, down he comes: he used to stay up there, as he was, till somebody had gone
+      if (this.kind === 'hopper') { this.hop = max(0, (this.hop || 0) - dt * 7); this.y = (this.deck !== null ? this.deck : this.level.groundTop(this.x, this.baseY + 1.2)) + this.hop; }
       if (this.away <= 0 && abs(target.x - this.x) > 3.4) { this.dead = false; this.v = 5; this.go(this.kind === 'bucket' ? 'sleep' : 'patrol'); }
     } else {
       super.update(dt, target, reduced);
@@ -95,6 +97,7 @@ export class Folk extends Robot {
     const face = (n, i = 1) => pup.look(n, wink ? i : 0), swing = (n, f, r) => { p[n].rotation.z = sin(step + f) * r * w * go; };
     const bob = abs(sin(step)) * 0.05 * w * go; pup.it.position.y += bob;
 
+    if (off) pup.it.rotation.z = sin(a * 8) * 0.13 * go;                              // …and his head goes round
     if (who === 'mole') {
       // `hop` is how far he is up out of the ground, and the ground hides the rest
       const up = off ? 0 : min(1, this.hop / 0.75); this.y -= this.hop; this.group.position.y = this.y; this.shadow.visible = false;
@@ -111,7 +114,7 @@ export class Folk extends Robot {
       const air = this.hop > 0.06; pup.show('lids', wink); pup.show('throat', false);
       if (this.state === 'crouch') { pup.show('throat', true); const q = min(1, this.t % 1.35 / 0.3); p.throat.scale.set(0.35 + q * 0.4, 0.3 + q * 0.5, 1); }
       for (const n of ['kick', 'farkick']) { pup.show(n, air); p[n].rotation.z = 0.35 + (this.hop < 0.5 ? 0 : 0.15); } pup.show('fold', !air);
-      p.front.rotation.z = p.farfront.rotation.z = air ? 0.7 : 0; pup.it.rotation.z = air ? 0.16 : 0;
+      p.front.rotation.z = p.farfront.rotation.z = air ? 0.7 : 0; pup.it.rotation.z = air ? 0.16 : off ? sin(a * 8) * 0.13 * go : 0;
     } else if (who === 'crab') {
       for (let i = 0; i < 6; i++) { const n = 'leg' + (i + 1), out = [0.75, 0.4, 0.1][i % 3] * (i < 3 ? 1 : -1); p[n].rotation.z = out + sin(step * 1.3 + i * 2.1) * 0.3 * w * go; }
       const snap = (a * 0.7 + this.c0) % 1; pup.look('claw', snap > 0.86 && snap < 0.93 ? 1 : 0); p.claw.rotation.z = 0.35 + sin(a * 2.4) * 0.14 * go; p.small.rotation.z = 2.6 + sin(a * 2.9) * 0.2 * go;

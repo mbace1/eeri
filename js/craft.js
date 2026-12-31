@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=133';
-import { PAL } from './palette.js?v=133';
+import { getTexture } from './assets.js?v=134';
+import { PAL } from './palette.js?v=134';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -139,7 +139,7 @@ export function craftMat(color, material = null, opts = {}) {
 // than the last: nobody can see it, and no face shares a plane with another.
 let cuts = 0;
 export function snugBox(w, h, d) {
-  const e = (cuts++ % 11) * 0.0011;
+  const e = (cuts++ % 53) * 0.00022;      // eleven sizes were too few: the first and the twelfth part of a girder shared a face, and it flickered
   return new THREE.BoxGeometry(w + e, h + e, d + e);
 }
 

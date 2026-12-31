@@ -18,8 +18,8 @@
 // is drawn as a button here and as itself in the Godot build, so both builds
 // read one table. Five spaces in a string separate two halves of a cue.
 
-import { BACK } from './back.js?v=133';
-import { GLYPHS } from './glyphs.js?v=133';
+import { BACK } from './back.js?v=134';
+import { GLYPHS } from './glyphs.js?v=134';
 
 const svg = (body) =>
   `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -69,6 +69,8 @@ const PIC = {
     <path d="M1 13h5M4 10l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2"/>`),
   // a star, up there
   star: () => svg('<path d="M12 2.200l2.900 6.300 6.900.800-5.100 4.700 1.400 6.800-6.100-3.400-6.100 3.400 1.400-6.800L2.200 9.300l6.900-.800z"/>'),
+  // somebody sitting down on a hill, going
+  slide: () => svg('<path d="M1 8Q9 9 14 16q3 5 9 6H1z" opacity="0.55"/><circle cx="9" cy="3.500" r="2.800"/><path d="M8.500 6.500 9 11l6 2.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 8l5 4M22 7v5h-5" fill="none" stroke="currentColor" stroke-width="2"/>'),
   // a horn, and what comes out of it
   horn: () => svg('<path d="M2 9.500h5L16 4v16l-9-5.500H2z"/><path d="M18.500 8.500q2.500 3.500 0 7M21 6q4 6 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   // a balloon, and up
@@ -84,6 +86,7 @@ const PIC = {
 const SHOW = {
   foot:      { pic: ['run', 'jump'] },
   ladder:    { pic: ['climb'], call: ['tU'] },
+  slide:     { pic: ['slide'], call: ['tD'], hold: true },
   flag:      { pic: ['flag'], call: ['tR'] },
   fetchBack: { pic: ['machine'], call: ['tL'] },
   fetchOn:   { pic: ['machine'], call: ['tR'] },

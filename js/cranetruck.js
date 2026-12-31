@@ -4,13 +4,13 @@
 // for one, brings it over his head and lays it down. Then he drives out on to it, over
 // nothing, and lays the next.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=133';
-import { craftMat, craftBox } from './craft.js?v=133';
-import { Truck } from './picker.js?v=133';
-import { Fluff, bit } from './farm-events.js?v=133';
-import { BRIDGE } from './site-parts.js?v=133';
-import { GROUND } from './parts.js?v=133';
-import { PIECE, Feel, under } from './spans.js?v=133';
+import { arrowCard } from './gizmos.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=134';
+import { Truck } from './picker.js?v=134';
+import { Fluff, bit } from './farm-events.js?v=134';
+import { BRIDGE } from './site-parts.js?v=134';
+import { GROUND } from './parts.js?v=134';
+import { PIECE, Feel, under } from './spans.js?v=134';
 
 const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }, between = (t, a, b) => ease((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
 export const THICK = 0.56, TILT = 0.24;
@@ -21,7 +21,7 @@ export function girder(long = BRIDGE.long) {
   const box = (a, h, d, m, x, y, z = 0, turn = 0) => { const o = craftBox(a, h, d, m); o.position.set(x, y, z); o.rotation.z = turn; o.castShadow = o.receiveShadow = true; g.add(o); };
   box(w, 0.13, 1.5, face, 0, -0.1); box(w, 0.07, 1.52, gold, 0, -0.035); box(w, 0.12, 1.5, face, 0, -THICK + 0.06); box(w - 0.2, 0.34, 1.0, deep, 0, -THICK / 2);
   const n = Math.round(long * 1.6), s = w / n; for (let i = 0; i < n; i++) for (const z of [0.58]) box(Math.hypot(s, 0.32), 0.085, 0.1, lit, -w / 2 + (i + 0.5) * s, -THICK / 2, z, (i % 2 ? -1 : 1) * Math.atan2(0.32, s));
-  for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) { box(0.24, THICK, 1.54, face, x, -THICK / 2); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 12), rivet); r.rotation.x = Math.PI / 2; r.position.set(x, -THICK / 2, 0.79); g.add(r); }
+  for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) { box(0.24, THICK + 0.05, 1.56, face, x, -THICK / 2); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 12), rivet); r.rotation.x = Math.PI / 2; r.position.set(x, -THICK / 2, 0.79); g.add(r); }
   return g;
 }
 

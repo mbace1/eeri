@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=133';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=134';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=133';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=133';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=133';
-import { getLayerTexture } from './assets.js?v=133';
-import { buildGroundworksDressing } from './world1-dressing.js?v=133';
-import { buildPipeworksDressing } from './world2-dressing.js?v=133';
-import { craftMat, craftBox } from './craft.js?v=133';
-import { placeScenery } from './scenery.js?v=133';
-import { Street, crowded } from './street.js?v=133';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=133';
-import { applyMood, buildLamp, flicker } from './light.js?v=133';
-import { hangings } from './paper.js?v=133';
-import { AHEAD, frontRow, overhead } from './front.js?v=133';
-import { stepBack } from './quiet.js?v=133';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=134';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=134';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=134';
+import { getLayerTexture } from './assets.js?v=134';
+import { buildGroundworksDressing } from './world1-dressing.js?v=134';
+import { buildPipeworksDressing } from './world2-dressing.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=134';
+import { placeScenery } from './scenery.js?v=134';
+import { Street, crowded } from './street.js?v=134';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=134';
+import { applyMood, buildLamp, flicker } from './light.js?v=134';
+import { hangings } from './paper.js?v=134';
+import { AHEAD, frontRow, overhead } from './front.js?v=134';
+import { stepBack } from './quiet.js?v=134';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -709,7 +709,7 @@ function backgroundEvents(scene, world) {
 // Paper things on strings, cropped by the top of the frame (js/paper.js). A hair in
 // front of the lane's own depth. The beams, pipes and boughs that used to be built
 // here were grey boxes three metres from the lens, and looked it.
-const FORE_OCC_Z = LAYER_Z.FORE + 0.7;
+const FORE_OCC_Z = LAYER_Z.FORE + 0.7, HANG_Z = -4.4;      // close to the lens; and where the toys hang, behind the near sheet
 
 // world = the level's theme; each named layer asks the asset seam for a
 // live PNG first and paints its placeholder if there is none.
@@ -775,20 +775,16 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   for (const o of [...scene.children]) if (!before.has(o)) deep.stand(o);
   // …and the near half of the same idea. Its meshes join `foreMeshes` so the
   // ladder fade below covers them without knowing they are new.
-  const fore = hangings(scene, world, FORE_OCC_Z);
+  const fore = hangings(scene, world, HANG_Z);
   // what stands and hangs close to the lens is laid again for every level, or three
   // levels running have the same barrier at the same place (js/front.js)
   let front = null, over = null;
   const strike = () => { for (const q of [front?.group, over?.group]) if (q) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); const k = foreMeshes.indexOf(o); if (k >= 0) foreMeshes.splice(k, 1); } }); } };
   const vary = (n, w = 0) => {
     strike(); w = Math.max(205, w);
-    front = frontRow(scene, world, FORE_OCC_Z, n, w); over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x), n, w);
-    over.group.traverse((o) => { if (o.isMesh) { o.userData.pulled = true; foreMeshes.push(o); } });
+    front = frontRow(scene, world, FORE_OCC_Z, n, w); over = overhead(scene, world, HANG_Z, fore?.group.children.map((o) => o.position.x), n, w);
   };
   vary(0);
-  if (fore) {
-    fore.group.traverse((o) => { if (o.isMesh) foreMeshes.push(o); });
-  }
   const dressing = world === 'groundworks' ? buildGroundworksDressing(scene)
     : world === 'pipeworks' ? buildPipeworksDressing(scene) : null;
 
@@ -876,11 +872,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       deep.look(x, dt);
       // a lit window on the horizon goes by with the horizon. (Not `deep.stand`: a power cut looks for its lamps in the scene itself.)
       for (const m of lamps) { const z = m.position.z, k = z < -26 ? FOLLOW.skyline : z < -18 ? FOLLOW.row : z < -12 ? FOLLOW.far : 0; if (k) { const at = m.userData.x0 ??= m.position.x; m.position.x = at + (x - at) * k; } }
-      front?.slide(x); over?.slide(x); for (const o of fore?.group.children || []) o.position.x = o.userData.x + (o.userData.x - x) * AHEAD * 0.6; },
-    fore: (k, high = k) => {
+      front?.slide(x); },
+    fore: (k) => {
       for (const m of foreMeshes) {
         m.material.transparent = true;
-        m.material.opacity += ((m.userData.pulled ? high : k) - m.material.opacity) * 0.14;       // what hangs on cords is pulled up instead (js/front.js)
+        m.material.opacity += (k - m.material.opacity) * 0.14;
       }
     },
     update: (dt, who, breeze) => {
