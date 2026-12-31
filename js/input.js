@@ -10,9 +10,9 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { BACK } from './back.js?v=132';
-import { art } from './glyphs.js?v=132';
-import { t } from './lang.js?v=132';
+import { BACK } from './back.js?v=133';
+import { art } from './glyphs.js?v=133';
+import { t } from './lang.js?v=133';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {

@@ -14,7 +14,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
 (async () => {
   const { slugOf } = await import(path.join(ROOT, 'js/levelid.js')), DONE = (...n) => SAVE({ lv: Object.fromEntries(n.map((i) => [i, { b: 90, g: [], f: [], done: true }])) });
   await new Promise((r) => srv.listen(0, r)); const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), errs = [];
-  const open = async (room, save, still, before, music = '&music') => {
+  const open = async (room, save, still, before, music = '&music&kit') => {
     const p = await (await b.newContext({ viewport: { width: 480, height: 270 }, ...(still ? { reducedMotion: 'reduce' } : {}) })).newPage(); p.on('pageerror', (e) => errs.push(`${room}: ${e.message}`));
     await p.addInitScript((save) => {
       if (save && !sessionStorage.put) { localStorage.eeriSave = save; sessionStorage.put = 1; }
@@ -37,6 +37,10 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   const own = async (p) => { await p.evaluate(() => window.own()); await p.waitForTimeout(200); };
   // how loud a part really is, over a quarter of a second, measured on the wire
   const HEAR = `window.hear = async (k) => { const K = D().kit, n = k ? K.music.now?.parts[k]?.g : K.master; if (!n) return -1; const a = K.ctx.createAnalyser(); a.fftSize = 8192; n.connect(a); let top = 0; const d = new Float32Array(8192); for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 120)); a.getFloatTimeDomainData(d); top = Math.max(top, Math.sqrt(d.reduce((s, v) => s + v * v, 0) / d.length)); } n.disconnect(a); return top; }`;
+
+  // the loudest twentieth of a second of one sound, as it leaves the game
+  const LOUD = `window.NAMES = ['jump', 'land', 'bolt', 'mount', 'stomp', 'horn', 'beep', 'clap', 'sigh', 'toot', 'chuff', 'found', 'friend', 'gong', 'toss', 'squeak', 'baa', 'cluck', 'gold', 'splash', 'hoot', 'oink', 'moo', 'neigh', 'bleat', 'quack', 'bark', 'crow', 'moose', 'snore', 'growl', 'yip', 'boing', 'dismount', 'thock', 'knock', 'chime', 'boom', 'clank', 'thunk', 'warn', 'splat'];
+    window.loud = async (n) => { const K = D().kit; K.ensure(); K.near = {}; if (!window.ear) { ear = K.ctx.createAnalyser(); ear.fftSize = 2048; K.master.connect(ear); } const d = new Float32Array(2048); let top = 0; K[n](1); const t = Date.now(); while (Date.now() - t < 650) { await new Promise((r) => setTimeout(r, 8)); ear.getFloatTimeDomainData(d); top = Math.max(top, Math.sqrt(d.reduce((a, v) => a + v * v, 0) / 2048)); } return +top.toFixed(4); };`;
 
   if (on('band')) {
     const p = await open(0); await p.evaluate(HEAR);
@@ -102,9 +106,18 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
   }
   // the music is resting (PLAYS in js/music.js): not a note of it is fetched, there is no switch for it, and every sound is there
   if (on('resting')) {
-    const got = [], p = await open(0, null, false, (p) => p.on('request', (r) => /\.mp3/.test(r.url()) && got.push(r.url().split('/').pop().split('?')[0])), ''); ok('the sounds arrive', await until(p, () => D().audio().box), await A(p)); await p.waitForTimeout(600); await own(p);
-    const r = await p.evaluate(() => { play(['right'], 60); const K = D().kit; let hits = 0; const src = K.ctx.createBufferSource.bind(K.ctx); K.ctx.createBufferSource = () => { hits++; return src(); }; K.jump(); K.music.clear(); play(['menu'], 3); play([], 3); return { hits, music: D().audio().music, menu: [...document.querySelectorAll('#menuSound button')].map((b) => [b.dataset.s, b.getBoundingClientRect().height]) }; });
-    ok('no tune plays and none is fetched', got.join() === 'kit.mp3' && !r.music.parts.length && r.music.vol === 0, [got, r]); ok('…the flag still has its sound', r.hits >= 2, r); ok('one switch in the menu: SOUNDS', r.menu.length === 1 && r.menu[0][0] === 'sound' && r.menu[0][1] >= 44, r.menu); await shut(p);
+    const got = [], p = await open(0, null, false, (p) => p.on('request', (r) => /\.mp3/.test(r.url()) && got.push(r.url())), ''); await p.waitForTimeout(600); await own(p); await p.evaluate(LOUD);      // no drawing while it listens
+    const r = await p.evaluate(async () => { const K = D().kit, o = { heard: {}, none: [] }; for (const n of NAMES) { o.heard[n] = await loud(n); if (o.heard[n] < 0.0002) o.none.push(n); } return o; });
+    ok('every sound is heard', !r.none.length, [r.none, r.heard]); ok('…and none of them is loud', Object.values(r.heard).every((v) => v < 0.12), r.heard);
+    if (process.env.SAY) console.log(JSON.stringify(r.heard));
+    const q = await p.evaluate(async () => {
+      const e = __eeri.exc, K = D().kit, o = {}; D().invincible(true); play(['right'], 60); o.foot = D().audio().engine; at(e.x - 1.9); play([], 40); for (let k = 0; k < 6 && __eeri.mode() !== 'riding'; k++) { play(['action'], 4); play([], 50); } play(['right'], 40); o.mode = __eeri.mode(); o.ride = D().audio().engine;
+      for (let k = 0; k < 6 && __eeri.mode() === 'riding'; k++) { play(['action'], 4); play([], 50); } play([], 200); o.out = D().audio().engine;
+      let n = 0; const src = K.ctx.createOscillator.bind(K.ctx); K.ctx.createOscillator = () => { n++; return src(); }; for (let k = 0; k < 12; k++) K.clank(); o.pile = n; n = 0; K.music.clear(); await new Promise((r) => setTimeout(r, 300)); o.flag = n;
+      play(['menu'], 3); play([], 3); o.menu = [...document.querySelectorAll('#menuSound button')].map((b) => [b.dataset.s, b.getBoundingClientRect().height]); o.a = D().audio(); return o; });
+    ok('no recording and no tune is fetched', !got.length && !q.a.box && !q.a.recorded && !q.a.music.parts.length && q.a.music.vol === 0, [got, q]); ok('the engine hums in a machine, and only there', q.mode === 'riding' && !q.foot && q.ride && !q.out, q);
+    ok('twelve crates at once are one clank', q.pile === 1, q.pile); ok('the flag still has its sound', q.flag >= 1, q.flag); ok('one switch in the menu: SOUNDS', q.menu.length === 1 && q.menu[0][0] === 'sound' && q.menu[0][1] >= 44, q.menu); await shut(p);
+    if (process.env.SAY) { const p = await open(0, null, false, null, '&kit'); await until(p, () => D().audio().box); await own(p); await p.evaluate(LOUD); console.log('RECORDED ' + JSON.stringify(await p.evaluate(async () => { const o = {}; for (const n of NAMES) o[n] = await loud(n); return o; }))); await shut(p); }
   }
   ok('no page errors', !errs.length, errs); console.log(`${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 })();

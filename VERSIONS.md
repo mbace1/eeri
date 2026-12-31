@@ -1,5 +1,13 @@
 # EERI — versions
 
+## v24.8 — the old sounds are back
+
+- **The sounds from before the band are back, at their old level.** The recordings were made to sit beside the music, and without it they were too loud. A typical sound is less than half as loud to the ear as in v24.7. The recordings stay in the box, and one word in `js/audio.js` brings them back.
+- The engine is the old hum again, but only while he is in a machine.
+- Kept from v24.6: a pile of boxes coming down does not add up to a wall of noise, and a landing sounds like how far he fell.
+- The gong is quieter than it ever was: it was the one old sound as loud as a recording.
+- `test/sound.cjs resting` measures every sound as it leaves the game.
+
 ## v24.7 — a walk through all eighteen
 
 Every level looked at in pictures from start to finish, and what still looked unfinished put right:
