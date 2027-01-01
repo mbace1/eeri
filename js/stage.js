@@ -23,9 +23,9 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { BACK, CARD } from './back.js?v=136';
-import { LANES } from './distance.js?v=136';
-import { blow } from './breeze.js?v=136';
+import { BACK, CARD } from './back.js?v=137';
+import { LANES } from './distance.js?v=137';
+import { blow } from './breeze.js?v=137';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -85,7 +85,7 @@ export class Stage {
 
   setWorld(world, hour = 'day') {
     const h = HOURS[world]?.[hour], hue = h?.lanes || COLOUR[world] || COLOUR.groundworks;
-    this.hour = h ? hour : 'day';
+    this.hour = HOURS[world] && hour in HOURS[world] ? hour : 'day';
     for (const { own, name } of sheets) hang(own, name, hue);
     for (const own of skies) { own.uHour.value = h ? 1 : 0; h?.sky.forEach((c, i) => own.uBand.value[i].set(...c)); }
     const [sun, k, sky, floor, fill] = h?.light || LIGHT[world] || LIGHT.groundworks;
@@ -238,10 +238,28 @@ const HOURS = {
     evening: { light: ['#ffb878', 3.1, '#d9b4e6', '#c98870', 1.5], sky: [[1, 0.62, 0.26], [0.86, 0.3, 0.34], [0.2, 0.16, 0.52], [1, 0.72, 0.62]],
       lanes: { near: [1.7, 0, '#ffdcc0'], mid: [1.6, 0.02, '#ffc890'], far: [1.4, 0.14, '#ff9a6a'], skyline: [1.2, 0.42, '#d07ab0'], sky: '#f08a78', between: ['#ffc2a8', '#f0a0c8', '#ffb6a4', '#ffc48c'] } },
   },
+  // one level of each of the others has a time or a weather of its own (js/weather.js lets it fall)
+  pipeworks: {
+    rain: { light: ['#e6f0f4', 2.3, '#c4dcea', '#8fb0b8', 1.75], sky: [[0.8, 0.9, 0.94], [0.56, 0.74, 0.84], [0.34, 0.52, 0.68], [0.84, 0.9, 0.94]],
+      lanes: { near: [1.6, 0], mid: [1.5, 0.05, '#dcebf0'], far: [1.15, 0.34, '#c6dae8'], skyline: [1.1, 0.4, '#b9cce4'], sky: '#9cc0d4', between: ['#e4eef4', '#c8dcea', '#cfe4ea', '#d4eae4'] } },
+  },
+  farm: {
+    evening: { light: ['#ffb06a', 3.1, '#d8b8e0', '#c98860', 1.5], sky: [[1, 0.66, 0.34], [0.93, 0.42, 0.42], [0.36, 0.26, 0.6], [1, 0.76, 0.62]],
+      lanes: { near: [1.15, 0, '#ffe2c4'], mid: [1.12, 0.03, '#ffd0a0'], far: [1.08, 0.14, '#ffb080'], skyline: [1.05, 0.34, '#e090a8'], sky: '#f09a80', between: ['#ffc4a8', '#e8a0c0', '#ffb890', '#ffcc8c'] } },
+  },
+  grove: {
+    autumn: { light: ['#ffd9a0', 3, '#f0dcc8', '#c08a58', 1.55], sky: [[1, 0.9, 0.7], [0.84, 0.86, 0.74], [0.5, 0.72, 0.76], [1, 0.95, 0.85]],
+      lanes: { near: [1.4, 0, '#ffe6c8'], mid: [1.5, 0, [1.95, 0.88, 0.4]], far: [1.5, 0.06, [2.3, 0.84, 0.3]], skyline: [1.4, 0.12, [2.2, 1.0, 0.36]], sky: '#f2dcb0', between: ['#fff2dc', '#f4cf9c', '#f0b878', '#eec070'] } },
+  },
+  yard: {
+    evening: { light: ['#ffb474', 3.1, '#d2b6e4', '#b88878', 1.5], sky: [[1, 0.66, 0.36], [0.92, 0.42, 0.46], [0.3, 0.24, 0.6], [1, 0.76, 0.66]],
+      lanes: { near: [1.15, 0, '#ffe0c4'], mid: [1.15, 0.02, '#ffd2a8'], far: [0.25, 0.3, [2.1, 0.95, 0.8]], skyline: [0.7, 0.36, [1.45, 0.72, 1.05]], sky: '#f08a80', between: ['#ffc2a8', '#e8a0c8', '#ffb6a4', '#ffc48c'] } },
+  },
+  nightshift: { snow: null },
 };
-const LEVEL_HOUR = ['morning', 'day', 'evening'];
+const LEVEL_HOUR = { groundworks: ['morning', 'day', 'evening'], pipeworks: ['day', 'rain', 'day'], farm: ['day', 'day', 'evening'], grove: ['day', 'day', 'autumn'], nightshift: ['day', 'day', 'snow'], yard: ['day', 'day', 'evening'] };
 /** What time it is in level `k` (0, 1, 2) of a world. */
-export const hourOf = (world, k) => (HOURS[world] && LEVEL_HOUR[k]) || 'day';
+export const hourOf = (world, k) => LEVEL_HOUR[world]?.[k] || 'day';
 let sheets = [], skies = [];
 /** A new set is being hung: forget the old one's sheets. */
 export function strikeSet() { sheets = []; skies = []; }

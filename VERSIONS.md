@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v25.2 — EVERY PLACE MORE ITSELF
+
+- **An hour or a weather for one level of each world** (`js/stage.js`, `js/weather.js`): a paper shower over the pipes in 2-2, the sun going down on the
+  farm in 3-3 and behind the cranes in 6-3, an autumn wood in 4-3, snow on the last night in 5-3. The other levels stay as they were.
+- **In front of the lens stands what belongs there**: tyres, barriers and girders in the yard, a spade and a pile of bricks on the building site, a big
+  pipe in the pipe world, barriers at night. The grass stays where grass grows.
+
 ## v25.1 — ONE THING TO DO
 
 "Actions need clear goals" (owner, 2027-01-01). Every level has always had one big thing in it; now it says so.
