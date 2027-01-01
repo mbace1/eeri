@@ -8,18 +8,18 @@
 // behind a hill. It is its own small scene: nothing of the level is touched, and it runs on
 // the game's clock (`update`), never on a timer. Ⓐ, or a finger, and he is there.
 import * as THREE from 'three';
-import { LINE } from './levelid.js?v=139';
-import { PAL, mix } from './palette.js?v=139';
-import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=139';
-import { getLayerTexture, manifestData } from './assets.js?v=139';
-import { LAYER_RECTS } from './layers.js?v=139';
-import { FolkPuppet } from './folk-cast.js?v=139';
-import { piece, HERS } from './farm-cast.js?v=139';
-import { paperRow } from './distance.js?v=139';
-import { COLOUR } from './stage.js?v=139';
-import { sheet, printOn, hang as cutEdge } from './crust.js?v=139';
-import { groundPalette } from './ground.js?v=139';
-import { grass } from './paper.js?v=139';
+import { LINE } from './levelid.js?v=140';
+import { PAL, mix } from './palette.js?v=140';
+import { craftMat, craftBox, cutMat, cutCopy } from './craft.js?v=140';
+import { getLayerTexture, manifestData } from './assets.js?v=140';
+import { LAYER_RECTS } from './layers.js?v=140';
+import { FolkPuppet } from './folk-cast.js?v=140';
+import { piece, HERS } from './farm-cast.js?v=140';
+import { paperRow } from './distance.js?v=140';
+import { COLOUR } from './stage.js?v=140';
+import { sheet, printOn, hang as cutEdge } from './crust.js?v=140';
+import { groundPalette } from './ground.js?v=140';
+import { grass } from './paper.js?v=140';
 
 const STEP = 100 / (LINE.length - 1);      // from one station to the next, in % of the line
 const OF = {
@@ -131,7 +131,9 @@ class Journey {
       for (const [n, w, px, py, z] of load) { const swings = n === 'lamp', o = stand(cut2, WAGON, n, w, swings ? 1 : n === 'valve' ? 0.5 : 0); o.position.set(px, py + (swings ? 0.9 : 0), z); body.add(o); if (n === 'valve') this.spin.push(o); if (swings) this.sway.push(o); }
       return body;
     };
-    const [name, wide, load] = LOAD[from]; const first = -3.75; car(first, name, wide, load); const open = name === 'flat' ? 'tub' : 'flat', seats = new THREE.Group(); seats.position.set(0, 0.85, -0.2); car(first - HOOKS + 0.35, open, 0.2, []).add(seats);
+    const [name, wide, load] = LOAD[from]; const first = -3.75; car(first, name, wide, load); const open = name === 'flat' ? 'tub' : 'flat', seats = new THREE.Group(); seats.position.set(0, 0.85, -0.2); car(first - HOOKS * 2 + 0.7, open, 0.2, []).add(seats);
+    // tree trunks go along on every trip (he asked for them, 2027-01-01)
+    car(first - HOOKS + 0.35, ...LOAD.grove);
     OF[from].folk.forEach((who, k) => {
       const p = new FolkPuppet(who, 1.35); for (const n of Object.keys(p.many)) if (p.many[n].length > 1) p.look(n, 0);
       p.g.position.set(k ? 1.55 : -1.55, 0, 0); seats.add(p.g); this.riders.push({ p, x: p.g.position.x, k });
@@ -218,8 +220,8 @@ class Journey {
 
   /** wide: the whole train. Upright: the engine, and him in it */
   frame(aspect) {
-    const c = this.camera, wide = aspect > 1.15; c.aspect = aspect; const need = wide ? 25.5 : 12.6, tall = max(12.5, need / aspect), z = tall / 2 / Math.tan(15 * PI / 180);
-    c.position.set(wide ? -2.2 : 3.6, 4 + tall * 0.34, z); c.lookAt(c.position.x, 4 + tall * 0.31, 0); c.updateProjectionMatrix();
+    const c = this.camera, wide = aspect > 1.15; c.aspect = aspect; const need = wide ? 31.6 : 12.6, tall = max(12.5, need / aspect), z = tall / 2 / Math.tan(15 * PI / 180);
+    c.position.set(wide ? -5.5 : 3.6, 4 + tall * 0.34, z); c.lookAt(c.position.x, 4 + tall * 0.31, 0); c.updateProjectionMatrix();
   }
 
   debug() { return { from: this.from, to: this.to, t: +this.t.toFixed(2), d: +this.d.toFixed(1), v: +this.v.toFixed(1), over: this.over, been: this.el.querySelectorAll('.been').length, stop: this.stop, wagons: this.cars.length, shown: !!this.markMat.map, engine: this.el.querySelector('.engine').style.left }; }

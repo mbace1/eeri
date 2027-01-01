@@ -1,5 +1,12 @@
 # EERI — versions
 
+## v25.5 — NEW PICTURES, TREE TRUNKS, THE WAY HOME
+
+- **Twenty-four more pictures in the hidden rooms** (js/secret-parts.js): three pairs to a world, and another pair at every visit. World 1 had only ever shown
+  the digger and the house, whichever of its three doors he took.
+- **A wagon of tree trunks on the train**, on every trip: it was there only when he left the forest.
+- **HOME is on the title screen**, in green, and second in the menu. Nobody had found it.
+
 ## v25.4 — NOTHING IN FRONT OF THE LENS
 
 - **The big soft shapes at the bottom of the picture are gone**, in every world (the owner: "No foreground assets. They don't work"). The code for them too.

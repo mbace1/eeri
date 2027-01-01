@@ -9,8 +9,8 @@
 //
 // Every write is one small JSON in localStorage, on the spot. Private mode or
 // a full disk costs the save and never the game.
-import { GIFT, COSTUMES } from './costume-parts.js?v=139';
-import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=139';
+import { GIFT, COSTUMES } from './costume-parts.js?v=140';
+import { BLANK, EXTRAS, EXTRA_AT, SAMPLE, clean } from './ownroom.js?v=140';
 
 const KEY = 'eeriSave';
 const PER_WORLD = 3;
@@ -51,6 +51,8 @@ export const save = {
   own: (k) => clean(list(s.own)[k]) || (k >= EXTRA_AT ? EXTRAS[k - EXTRA_AT] : [SAMPLE, BLANK, BLANK, null][k]),
   /** the extra sites he has been to the end of */
   won(k) { s.extra = list(s.extra); if (!s.extra.includes(k)) { s.extra.push(k); write(); } },
+  /** which pair of pictures hangs in a world's hidden room this time: another one at every visit */
+  peek(w, n) { s.peek = list(s.peek); const k = Number.isInteger(s.peek[w]) ? s.peek[w] : this.extra(30 - EXTRA_AT + w) ? 1 : 0; s.peek[w] = (k + 1) % n; write(); return k % n; },
   extra: (k) => list(s.extra).includes(k),
   keep(k, code) { s.own = list(s.own); s.own[k] = code; write(); },
   level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), star: !!r.star, goal: !!r.goal, seen: !!s.lv[i] }; },

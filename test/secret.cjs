@@ -1,4 +1,4 @@
-// EERI: the hidden rooms (js/secret-parts.js): the door at the top of the star steps, and all twelve pictures coloured in by a boy who floats.
+// EERI: the hidden rooms (js/secret-parts.js): the door at the top of the star steps, and all thirty-six pictures coloured in by a boy who floats.
 // `node test/secret.cjs [door | shut | map | 0..5]`
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -56,15 +56,20 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     const o = await p.evaluate(() => [...document.querySelectorAll('[data-secret]')].map((b) => [b.dataset.secret, b.disabled, b.getAttribute('aria-label'), b.offsetHeight])); ok('six doors on the map, and one of them open', o.length === 6 && o.filter((b) => !b[1]).map((b) => b[0]).join() === '1' && o.every((b) => b[3] >= 44), o);
     await p.evaluate(() => document.querySelector('[data-secret="1"]').scrollIntoView({ block: 'center' })); await shoot(p, 'map'); await p.click('[data-secret="1"]'); ok('and it takes him in', await inside(p)); await shut(p);
   });
-  for (let w = 0; w < 6; w++) if (on(String(w))) jobs.push(async () => {
-    const p = await open(w * 3, STARS(w), w % 2 === 1); await p.evaluate((k) => __eeri.debug.hidden(k, 20), w); ok(`world ${w + 1}: inside`, await inside(p));
+  if (on('map')) jobs.push(async () => {
+    const p = await open(0, STARS(0), false), saw = [], names = () => p.evaluate(() => D().siteEvents().filter((e) => e.constructor.name === 'Picture').map((e) => e.def.how).join());
+    for (let n = 0; n < 4; n++) { await p.evaluate(() => D().hidden(0, 20)); await inside(p); saw.push(await names()); await p.evaluate(`(() => { ${pre} at(56); play(['right'], 200, () => P().x > 61); })()`); await p.waitForFunction(() => __eeri.site() === 0 && !__eeri.debug.transitioning(), null, { timeout: 60000, polling: 100 }); }
+    ok('two other pictures at every visit, and the first two again after three', new Set(saw.slice(0, 3)).size === 3 && saw[3] === saw[0], saw); await shut(p);
+  });
+  for (let w = 0; w < 6; w++) for (let t = 0; t < 3; t++) if (on(String(w)) || on(`${w}${'abc'[t]}`)) jobs.push(async () => {
+    const p = await open(w * 3, STARS(w).replace('{', `{"peek":[${Array(6).fill(t)}],`), w % 2 === 1); await p.evaluate((k) => __eeri.debug.hidden(k, 20), w); ok(`world ${w + 1}: inside`, await inside(p));
     for (const k of [0, 1]) {
       const o = await p.evaluate(`(() => { ${pre} const E = () => D().siteEvents().filter((e) => e.constructor.name === 'Picture')[${k}], d = E().def, purse = () => JSON.parse(localStorage.eeriSave).purse; at(d.x - 2); play([], 20); const b = purse(); let n = 0, goal = null, since = 0, side = 0, from = 4;
         // to whatever is still pale and nearest, on foot or in the air, and up by the steps
         while (n++ < 2600 && !E().full) { const p = P(), pale = E().cells.filter((q) => !q.on); if (!goal || goal.on || n - since > 130) { goal = pale.sort((a, b) => Math.hypot(a.x - p.x, (a.y - p.y - 0.8) * 0.6) - Math.hypot(b.x - p.x, (b.y - p.y - 0.8) * 0.6))[goal && !goal.on ? n % pale.length : 0]; since = n; side = goal.x < E().list[1].x ? 0 : 2; } const c = goal, up = c.y - (p.grounded ? p.y : from) - 1.8, L = E().list, on = L.indexOf(p.carrier), low = p.grounded && c.y < p.y - 0.4; if (p.grounded) from = p.y; let to = c.x, high = false; if (low) to = L[on]?.x + (c.x > L[on]?.x ? 2.6 : -2.6) || c.x; else if (up > 5) { high = true; const k = from < L[0].y - 0.5 ? side : 1; to = L[k].x; } const keys = []; if (Math.abs(to - p.x) > 0.35) keys.push(to > p.x ? 'right' : 'left'); if (p.grounded ? !low && up > 0 && Math.abs(to - p.x) < (on >= 0 ? 6 : 1.6) : p.vy > 0 && (high || c.y > p.y + 0.8)) keys.push('jump'); play(keys, 3); if (n === 90) window.half = E().done; }
         play([], 40); return { ...E().debug(), n: n * 3, half, paid: purse() - b, won: JSON.parse(localStorage.eeriSave).extra }; })()`);
       ok(`world ${w + 1}: the ${o.how} is coloured in, ${Math.round(o.n / 60)} s`, o.full === 1 && o.done === o.of, o); ok('…and paid for', o.paid === 30, o); ok(k ? '…and that was the room' : '…with one to go', k ? (o.won || []).includes(20 + w) : !(o.won || []).includes(20 + w), o);
-      await p.waitForTimeout(300); await shoot(p, `w${w}${k}`);
+      await p.waitForTimeout(300); await shoot(p, `w${w}${t * 2 + k}`);
     }
     await shut(p);
   });

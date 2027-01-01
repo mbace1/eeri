@@ -23,9 +23,10 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { PLAYS } from './music.js?v=139';
-import { HAMMER } from './maker.js?v=139';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=139';
+import { HOUSE } from './intro.js?v=140';
+import { PLAYS } from './music.js?v=140';
+import { HAMMER } from './maker.js?v=140';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=140';
 
 const CSS = `
 #menu {
@@ -174,10 +175,10 @@ export function openMenu(api) {
     <div class="card">
       <h2>${STRINGS.en.title.toUpperCase()}</h2>
       <button type="button" class="go" data-a="resume"></button>
+      <button type="button" data-a="mine"></button>
       <button type="button" data-a="restart"></button>
       <button type="button" data-a="dress" aria-expanded="false"></button>
       <div id="menuDress"></div>
-      <button type="button" data-a="mine"></button>
       <div class="rowlbl" data-l="own"></div>
       <div class="grid" id="menuOwn"></div>
       <div class="rowlbl" data-l="levels"></div>
@@ -265,7 +266,7 @@ export function openMenu(api) {
   }
 
   const mine = el.querySelector('[data-a="mine"]'); if (!api.mine) mine.remove(); else {
-    mine.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 48H78V88H22Z" fill="#fff6e0"/><path d="M10 52L50 16L90 52" fill="none" stroke="#e2503f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 82Q30 68 36 58Q44 50 50 60Q56 50 64 58Q70 68 50 82Z" fill="#e2503f"/></svg><span></span><i aria-hidden="true">${api.mine.n()}/${api.mine.of}</i>`;
+    mine.innerHTML = `${HOUSE}<span></span><i aria-hidden="true">${api.mine.n()}/${api.mine.of}</i>`;
     mine.querySelector('span').textContent = t('mine'); mine.setAttribute('aria-current', String(api.mine.here())); mine.addEventListener('click', () => { closeMenu(); api.mine.open(); });
   }
 

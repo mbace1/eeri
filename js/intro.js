@@ -24,9 +24,9 @@
 // Nothing here blocks the game: if the logo 404s or the manifest has no
 // entry, the wordmark ships and START still starts.
 
-import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=139';
-import { uiAsset } from './assets.js?v=139';
-import { HAMMER } from './maker.js?v=139';
+import { t, lang, LANGS, setLang, STRINGS } from './lang.js?v=140';
+import { uiAsset } from './assets.js?v=140';
+import { HAMMER } from './maker.js?v=140';
 
 const CSS = `
 #intro {
@@ -88,10 +88,11 @@ html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { disp
   font: 900 22px/1 system-ui, sans-serif; letter-spacing: 0.14em;
   box-shadow: 0 5px 0 #1a1410; cursor: pointer; touch-action: manipulation;
 }
-#intro .go2 { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: stretch; max-width: 660px; }
+#intro .go2 { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: stretch; max-width: 780px; }
 #intro .small[hidden] { display: none; }
 #intro .small { display: grid; place-items: center; align-content: center; gap: 3px; min-width: 76px; min-height: 56px; padding: 4px 10px; border: 4px solid #1a1410; border-radius: 14px;
   background: #fff6e0; color: #1a1410; font: 900 11px/1 system-ui, sans-serif; letter-spacing: 0.04em; box-shadow: 0 5px 0 #1a1410; cursor: pointer; touch-action: manipulation; }
+#intro #introHome { background: #8fd05a; min-width: 96px; font-size: 14px; } #intro #introHome svg { width: 34px; height: 34px; }
 #intro .small svg { width: 26px; height: 26px; }
 #intro .small:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a1410; }
 #intro .small:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
@@ -113,6 +114,7 @@ html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { disp
 @media (prefers-reduced-motion: reduce) { #intro.go { animation: none; opacity: 0; } #intro.live #introLogo, #intro.live #introStart { animation: none; } }
 `;
 
+export const HOUSE = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 48H78V88H22Z" fill="#fff6e0"/><path d="M10 52L50 16L90 52" fill="none" stroke="#e2503f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 82Q30 68 36 58Q44 50 50 60Q56 50 64 58Q70 68 50 82Z" fill="#e2503f"/></svg>';
 const AGAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="#2f7fb5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12a7.5 7.5 0 1 0 2.500-5.600M4 3.500v5h5"/></svg>';
 const LEVELS = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#1a1410" stroke-width="1.5"><rect x="2.500" y="3" width="8.500" height="8" rx="1.500" fill="#6fc2f2"/><rect x="13" y="3" width="8.500" height="8" rx="1.500" fill="#5fbf6a"/><rect x="2.500" y="13" width="8.500" height="8" rx="1.500" fill="#e2574c"/><rect x="13" y="13" width="8.500" height="8" rx="1.500" fill="#ffb01f"/></g></svg>';
 
@@ -132,7 +134,7 @@ export function showIntro(started = false) {
     <div class="mid">
       <div id="introLogoSlot"></div>
       <p id="introBrief"></p>
-      <div class="go2"><button id="introStart" type="button"></button><button id="introAgain" class="small" type="button"></button><button id="introLevels" class="small" type="button"></button><button id="introMake" class="small" type="button"></button></div>
+      <div class="go2"><button id="introStart" type="button"></button><button id="introHome" class="small" type="button"></button><button id="introAgain" class="small" type="button"></button><button id="introLevels" class="small" type="button"></button><button id="introMake" class="small" type="button"></button></div>
     </div>
     <div class="lang" role="group"></div>`;
   document.body.appendChild(el);
@@ -161,6 +163,7 @@ export function showIntro(started = false) {
   const paint = () => {
     brief.textContent = t('brief');
     start.textContent = t(started ? 'cont' : 'start');
+    el.querySelector('#introHome').innerHTML = `${HOUSE}<span>${t('mine')}</span>`;
     el.querySelector('#introAgain').innerHTML = `${AGAIN}<span>${t('again')}</span>`; el.querySelector('#introLevels').innerHTML = `${LEVELS}<span>${t('levels')}</span>`;
     el.querySelector('#introMake').innerHTML = `${HAMMER}<span>${t('build')}</span>`;
     document.title = `${STRINGS.en.title.toUpperCase()} — ${t('brief')}`;
@@ -179,8 +182,8 @@ export function showIntro(started = false) {
   }
   paint();
   // somebody who has been here before can also start over, or pick where to go
-  const again = el.querySelector('#introAgain'), pick = el.querySelector('#introLevels'), make = el.querySelector('#introMake');
-  again.hidden = pick.hidden = !started;
+  const again = el.querySelector('#introAgain'), pick = el.querySelector('#introLevels'), make = el.querySelector('#introMake'), home = el.querySelector('#introHome');
+  again.hidden = pick.hidden = home.hidden = !started;
 
   return new Promise((resolve) => {
     let gone = false;
@@ -190,7 +193,7 @@ export function showIntro(started = false) {
       el.classList.add('go');
       // resolve immediately rather than after the fade: the level build is
       // the slow part, and running it under the fade hides the wait
-      resolve(['make', 'again', 'levels'].includes(how) ? how : 'play');
+      resolve(['make', 'again', 'levels', 'home'].includes(how) ? how : 'play');
       setTimeout(() => { el.remove(); style.remove(); }, 340);
     };
     // pointerup AND touchend, never click — the trap `hub/shell.js` and
@@ -199,20 +202,20 @@ export function showIntro(started = false) {
     start.addEventListener('pointerup', go);
     start.addEventListener('touchend', go);
     // his own site, the first level again, and all of them: straight from the front door
-    for (const [b, how] of [[make, 'make'], [again, 'again'], [pick, 'levels']]) {
+    for (const [b, how] of [[make, 'make'], [again, 'again'], [pick, 'levels'], [home, 'home']]) {
       for (const ev of ['pointerup', 'touchend']) b.addEventListener(ev, () => go(how));
       b.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') { e.stopPropagation(); e.preventDefault(); go(how); } });
     }
     // and any way in from a pad or a keyboard, since this is a controller-first
     // game: left and right walk along the buttons, and the one with the ring is the one
-    const row = [start, again, pick, make].filter((b) => !b.hidden);
+    const row = [start, home, again, pick, make].filter((b) => !b.hidden);
     const move = el.__padMove = (d) => { const k = Math.max(0, row.indexOf(document.activeElement)); row[Math.max(0, Math.min(row.length - 1, k + d))].focus({ preventScroll: true }); };
     addEventListener('keydown', (e) => {
       if (gone) return;
       if (/^Arrow/.test(e.code)) e.preventDefault();      // main.js reads those, the same as a pad's
       else if (['Enter', 'Space', 'KeyE'].includes(e.code) && !e.target?.closest?.('.lang')) go('play');
     });
-    el.__padStart = () => { const b = document.activeElement; go(b === make ? 'make' : b === again ? 'again' : b === pick ? 'levels' : 'play'); };   // main.js calls this when the pad's A/Start lands
+    el.__padStart = () => { const b = document.activeElement; go(b === make ? 'make' : b === again ? 'again' : b === pick ? 'levels' : b === home ? 'home' : 'play'); };   // main.js calls this when the pad's A/Start lands
     start.focus({ preventScroll: true });
   });
 }

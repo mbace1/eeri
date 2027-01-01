@@ -29,7 +29,7 @@ srv.listen(0, async () => {
       ok('from the site to the pipes, one station behind him', a.from === 'groundworks' && a.to === 'pipeworks' && a.been === 1, a);
       ok('the line hangs over it, and the score does not', await p.evaluate(() => !!document.getElementById('line') && getComputedStyle(document.getElementById('hud')).visibility === 'hidden'));
       await p.evaluate(() => play([], 240)); const c = await J(p); ok('it goes somewhere', c.d > a.d + 25 && parseFloat(c.engine) > parseFloat(a.engine) + 8, [a, c]);
-      ok('…with a landmark for every world on the line, and a wagon of his own world’s behind him', await p.evaluate(() => document.querySelectorAll('#line .stop').length === 6 && document.querySelectorAll('#line .engine s').length === 1 && __eeri.debug.journey().wagons === 2 && __eeri.debug.journey().shown === true));
+      ok('…with a landmark for every world on the line, and his own world’s wagon, the tree trunks and the riders behind him', await p.evaluate(() => document.querySelectorAll('#line .stop').length === 6 && document.querySelectorAll('#line .engine s').length === 1 && __eeri.debug.journey().wagons === 3 && __eeri.debug.journey().shown === true));
       const n = await p.evaluate(() => play([], 700, () => !__eeri.debug.journey() || __eeri.debug.journey().over)); ok('…and gets there by itself, in under ten seconds', n < 330, n);
       const e = await J(p); if (e) ok('…and stands at the station', Math.abs(e.d - e.stop) < 2.5, e);
       ok('and he steps out into the next world', await there(p) && await p.evaluate(() => __eeri.site() === 3 && __eeri.debug.world() === 'pipeworks' && !document.getElementById('line') && !document.documentElement.classList.contains('travelling')));
