@@ -137,7 +137,9 @@ export class Level {
   tarpAt(x, y) { return this.underfoot(x, y) === TARP_CHAR; }
   // …and the one on a tunnel's floor is the way out of a chase, so it does not
   // wait to be jumped on: run onto it and up you go
-  springs(x) { return this.def.tarps.some((t) => t.cy === 0 && x > t.c0 + 0.5 && x < t.c1 + 1); }
+  // (`v`: the one at the bottom of an emptied pool, js/pieces.js, throws him out of it and no further)
+  springs(x) { return this.def.tarps.some((t) => (t.cy === 0 || t.v) && x > t.c0 + 0.5 && x < t.c1 + 1); }
+  springV(x) { return this.def.tarps.find((t) => t.v && x > t.c0 && x < t.c1 + 1)?.v; }
 
   // Standing in shallow water. Same one-character read as the belt and the
   // tarp — the gizmos are all "what is under your boot", which is why they

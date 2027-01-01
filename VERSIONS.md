@@ -1,8 +1,9 @@
 # EERI — versions
 
-## v25.8 — NO FACE IN THE CORNER
+## v25.8 — A TRAMPOLINE IN THE POOL
 
 - **The floating Toko face is gone** from the game and from the pad on a phone. The words at the foot of the title stay.
+- **A trampoline at the bottom of an emptied pool.** It pops up when the last of the water has gone: run onto it and it throws him out on the far side.
 
 ## v25.7 — BACK TO THE LADDER
 

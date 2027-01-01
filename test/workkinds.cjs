@@ -39,7 +39,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     window.get = () => { at(X - 1); play([], 30); at(K().x - 1); play([], 10); play(['action'], 3); play([], 80); return __eeri.mode() === 'riding'; };
     window.near = () => play(['right'], 900, () => { const x = K().x; if (window.last !== undefined && Math.abs(window.last - x) < 0.001) { window.same = (window.same || 0) + 1; } else window.same = 0; window.last = x; return window.same > 40 || ('${type}' === 'crane' && x + 4.3 > B.c0); });
     window.job = () => { const o = []; for (let k = 0; k < 14 && !J().cleared; k++) { play(['down'], 45, () => J().cleared); o.push(K().kit); } return o; };
-    window.off = () => { play(['action'], 3); play([], 60); for (let k = 0; k < 25 && P().x <= B.c1 + 1.6; k++) { play(['right'], 24, () => P().x > B.c1 + 1.6); if ('${job}' === 'flooded' && P().x <= B.c1 + 1.6) play(['right', 'jump'], 12); } play([], 60); return [P().x, P().y, __eeri.mode()]; };`;
+    window.off = () => { play(['action'], 3); play([], 60); play(['right'], 900, () => P().x > B.c1 + 1.6); play([], 60); return [P().x, P().y, __eeri.mode()]; };`;
   for (const [room, how, type, job, n] of KINDS) if (on(how)) for (const still of [false, true]) {
     const p = await open(room, null, still), say = `${slugOf(room)}: ${type}, ${how}${still ? ', standing still' : ''}`;
     const o = await p.evaluate(`(() => { ${FIND(type, how, job)} const o = {}; o.first = [J(), solid()]; o.in = get(); o.kit = K().kit; near(); o.x = K().x; o.mid = job(); o.done = J(); o.left = solid(); play([], 260); o.after = K().kit; play(['down'], 200); o.idle = K().kit; o.off = off(); o.c1 = B.c1; o.end = K().kit; return o; })()`);

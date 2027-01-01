@@ -29,10 +29,10 @@ srv.listen(0, async () => {
     ok(`${slug}: eight falls in the machine's water, and still no board`, r.h.boards.length === 0, r); if (slug === 'eeri-2-2') return p.close();
     ok(`${slug}: an arrow, and nobody gets over it`, r.h.arrow && r.far < x + 4.5, r);
     const e = await p.evaluate((to) => {
-      const D = __eeri.debug, P = () => __eeri.player; for (let k = 0; k < 6 && !D.flooded().cleared; k++) { D.drain(); play(60); } const f = __eeri.debug.level?.def?.flooded; D.setPos(to - 2, 5, true); play(30); let low = 9, t = 0; D.press('right');
-      for (; t < 400 && P().x < to + 8; t++) { if (t % 40 === 0) D.press('jump'); if (t % 40 === 12) D.release('jump'); play(1); low = Math.min(low, P().y); } D.release('right'); D.release('jump'); return { low, x: P().x, t, f };
+      const D = __eeri.debug, P = () => __eeri.player; for (let k = 0; k < 6 && !D.flooded().cleared; k++) { D.drain(); play(60); } const f = __eeri.debug.level?.def?.flooded; D.setPos(to - 2, 5, true); play(30); let low = 9, high = 0, t = 0; D.press('right');
+      for (; t < 400 && P().x < to + 8; t++) { play(1); low = Math.min(low, P().y); high = Math.max(high, P().y); } D.release('right'); return { low, high, x: P().x, t, f };
     }, to);
-    ok(`${slug}: empty, he goes down into it and comes up again`, e.low < 2.1 && e.low > 1.9 && e.x > to + 7.5, e); await p.close();
+    ok(`${slug}: empty, he runs down into it, and the trampoline throws him out on the far side, and no higher than that`, e.low < 2.1 && e.low > 1.9 && e.high < 6.6 && e.x > to + 7.5, e); await p.close();
   };
   const arrow = async () => {
     const p = await open('eeri-2-2'), r = await p.evaluate(() => {

@@ -559,7 +559,7 @@ export class Player {
         // …and so does standing on it a moment, wondering what it is for
         || (this.still = Math.abs(this.vx) < 0.5 ? (this.still || 0) + dt : 0) > 0.6)) {
         this.still = 0;
-        this.vy = TARP_V;
+        this.vy = this.level.springV(this.x) || TARP_V;
         this.cutJump = false;         // …and this one
         this.justBounced = true;
         this.kid?.actor?.flung();

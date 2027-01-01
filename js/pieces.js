@@ -16,6 +16,8 @@ import { PAL, mix } from './palette.js?v=143';
 import { craftMat, craftBox, snugBox } from './craft.js?v=143';
 import { sheet, printOn, hang, stuffOf } from './crust.js?v=143';
 import { groundPalette } from './ground.js?v=143';
+import { bouncer } from './gizmos.js?v=143';
+import { TARP_CHAR } from './parts.js?v=143';
 import { grass, grassTop } from './paper.js?v=143';
 
 /** THE HEAP: the ground's own cards, piled up, in the colours of the world it is in. The top
@@ -624,7 +626,9 @@ export class Flood {
       const k = craftBox(bw, 0.12, 1.24, kerb); k.position.set(x, top - 0.055, -0.16); k.receiveShadow = true; this.group.add(o, k);
       for (let y = top - 0.62; y > 0; y -= 0.55) { const s = craftBox(bw - 0.02, 0.05, 1.22, line); s.position.set(x, y, -0.16); this.group.add(s); }
     };
-    slab(1, rect.c0 + 0.5, rect.cy); slab(1, rect.c1 + 0.5, rect.cy); slab(w - 2, cx, rect.cy - 1);
+    slab(1, rect.c0 + 0.5, rect.cy); slab(1, rect.c1 + 0.5, rect.cy); // …and two tiles of the bottom are a trampoline, let into it, so that the way out is a thing to see (the owner, 2027-01-01)
+    if (w > 4) slab(w - 4, cx - 1, rect.cy - 1); slab(2, rect.c1 - 1, rect.cy - 2);
+    this.tramp = bouncer(2); this.tramp.g.position.set(rect.c1 - 1, rect.cy - 1, -0.1); this.tramp.g.visible = false; this.group.add(this.tramp.g);
 
     // THE WATER ITSELF: three sheets of blue card with a wave cut along the
     // top, one behind the other, rocking. It was one flat felt lid seen edge
@@ -670,6 +674,7 @@ export class Flood {
   }
 
   update(t) {
+    if (this.cleared) { this.open ??= t; const u = Math.min(1, (t - this.open) / 0.45); this.tramp.g.scale.y = u < 1 ? 0.2 + 0.8 * (u + Math.sin(u * Math.PI) * 0.35) : 1; this.tramp.live(t); }
     for (let i = 0; i < this.sheets.length; i++) {
       this.sheets[i].position.x = Math.sin(t * 1.3 + (i >> 1) * 2.1) * 0.1;
     }
@@ -687,6 +692,8 @@ export class Flood {
       const { c0, c1, cy } = this.rect;
       for (let y = 0; y < cy - 1; y++) this.level.fillRow(c0, c1, y);
       this.level.fillRow(c0, c0, cy - 1); this.level.fillRow(c1, c1, cy - 1);      // the steps
+      this.level.fillRow(c1 - 2, c1 - 1, cy - 2, TARP_CHAR); this.level.def.tarps.push({ c0: c1 - 2, c1: c1 - 1, cy: cy - 2, v: 15 });
+      this.tramp.g.visible = true;
     }
     return true;
   }
