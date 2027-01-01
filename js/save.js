@@ -41,6 +41,8 @@ export const save = {
   /** how many of a world's three stars he has: three open its hidden room */
   stars(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).star ? 1 : 0; return n; },
   done(i) { const r = room(i); if (!r.done) { r.done = true; write(); } },
+  /** the one big thing of a level (js/goals.js), done once and for good */
+  goal(i) { const r = room(i); if (!r.goal) { r.goal = true; write(); } },
   finish() { s.ended = true; s.at = 0; write(); },
   plan(w) { s.plans = list(s.plans); if (!s.plans.includes(w)) { s.plans.push(w); write(); } },
   plans: () => list(s.plans).length,
@@ -51,7 +53,7 @@ export const save = {
   won(k) { s.extra = list(s.extra); if (!s.extra.includes(k)) { s.extra.push(k); write(); } },
   extra: (k) => list(s.extra).includes(k),
   keep(k, code) { s.own = list(s.own); s.own[k] = code; write(); },
-  level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), star: !!r.star, seen: !!s.lv[i] }; },
+  level(i) { const r = s.lv[i] || {}; return { bolts: r.b || 0, gold: list(r.g), friends: list(r.f), done: !!r.done, pups: list(r.p), star: !!r.star, goal: !!r.goal, seen: !!s.lv[i] }; },
   /** golden bolts found across one world: what its building is made of */
   worldGold(w) { let n = 0; for (let i = w * PER_WORLD; i < (w + 1) * PER_WORLD; i++) n += this.level(i).gold.length; return n; },
   /** the two switches in the menu, on until he says otherwise */

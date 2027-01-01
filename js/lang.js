@@ -39,6 +39,8 @@ export const STRINGS = {
     padHelp: 'CONTROLLER', padMove: 'RUN · CLIMB', padJump: 'JUMP · DO THE JOB', padAct: 'THROW · GET IN', padMenu: 'MENU', padPair: 'To connect a DualSense: hold CREATE and PS together until the light blinks, then choose it in Bluetooth.', ok: 'OK',
     cont: 'CARRY ON', again: 'FROM THE START', levels: 'PICK A LEVEL',
     hToss: 'Ⓑ  THROW!',
+    // the one thing to do in each level (js/goals.js)
+    g0: 'BUILD THE HOUSE!', g1: 'START THE BALL MACHINE!', g2: 'BUILD THE BRIDGE!', g3: 'RIDE THE WHALE!', g4: 'WASH THE DUCKS!', g5: 'RIDE THE SUBMARINE!', g6: 'FLY THE SEED AND GROW A TREE!', g7: 'RIDE THE CATERPILLAR!', g8: 'BUILD THE LOG BRIDGE!', g9: 'LIGHT ALL THE ROCKETS!', g10: 'RIDE THE MOON!', g11: 'WAKE UP THE STARS!', g12: 'TAKE THE PIGLETS HOME!', g13: 'TAKE THE GOAT HOME!', g14: 'TAKE THE ANIMALS HOME!', g15: 'MEND THE ROAD!', g16: 'KNOCK DOWN THE CHIMNEY!', g17: 'BUILD THE TOWER!', gWon: 'YOU DID IT!',
     friend: 'A NEW FRIEND!',
     goldBolt: 'GOLDEN BOLT!',
     friends: 'friends',
@@ -129,6 +131,8 @@ export const STRINGS = {
     padHelp: 'OHJAIN', padMove: 'JUOKSE · KIIPEÄ', padJump: 'HYPPÄÄ · TEE TYÖ', padAct: 'HEITÄ · KYYTIIN', padMenu: 'VALIKKO', padPair: 'DualSensen yhdistäminen: pidä CREATE ja PS yhtä aikaa pohjassa, kunnes valo vilkkuu. Valitse ohjain Bluetooth-asetuksista.', ok: 'OK',
     cont: 'JATKA', again: 'ALUSTA', levels: 'VALITSE TASO',
     hToss: 'Ⓑ  HEITÄ!',
+    // the one thing to do in each level (js/goals.js)
+    g0: 'RAKENNA TALO!', g1: 'KÄYNNISTÄ PALLOKONE!', g2: 'RAKENNA SILTA!', g3: 'RATSASTA VALAALLA!', g4: 'PESE ANKAT!', g5: 'AJA SUKELLUSVENEELLÄ!', g6: 'LENNÄ SIEMENELLÄ JA KASVATA PUU!', g7: 'RATSASTA TOUKALLA!', g8: 'RAKENNA TUKKISILTA!', g9: 'SYTYTÄ KAIKKI RAKETIT!', g10: 'RATSASTA KUULLA!', g11: 'HERÄTÄ TÄHDET!', g12: 'VIE POSSUT KOTIIN!', g13: 'VIE VUOHI KOTIIN!', g14: 'VIE ELÄIMET KOTIIN!', g15: 'KORJAA TIE!', g16: 'KAADA PIIPPU!', g17: 'RAKENNA TORNI!', gWon: 'SINÄ TEIT SEN!',
     friend: 'UUSI KAVERI!',
     goldBolt: 'KULTAPULTTI!',
     friends: 'kaverit',
@@ -212,6 +216,8 @@ export const STRINGS = {
     padHelp: 'コントローラー', padMove: 'はしる・のぼる', padJump: 'ジャンプ・しごと', padAct: 'なげる・のる', padMenu: 'メニュー', padPair: 'DualSenseの つなぎかた：CREATEと PSボタンを ひかりが てんめつするまで おして、Bluetoothで えらぶ。', ok: 'OK',
     cont: 'つづける', again: 'さいしょから', levels: 'レベルをえらぶ',
     hToss: 'Ⓑ  なげよう！',
+    // the one thing to do in each level (js/goals.js)
+    g0: 'いえを たてよう！', g1: 'ボールの きかいを うごかそう！', g2: 'はしを かけよう！', g3: 'くじらに のろう！', g4: 'あひるを あらおう！', g5: 'せんすいかんに のろう！', g6: 'たねで とんで きを そだてよう！', g7: 'いもむしに のろう！', g8: 'まるたの はしを かけよう！', g9: 'はなびを ぜんぶ あげよう！', g10: 'つきに のろう！', g11: 'ほしを おこそう！', g12: 'こぶたを おうちへ！', g13: 'やぎを おうちへ！', g14: 'みんなを おうちへ！', g15: 'みちを なおそう！', g16: 'えんとつを たおそう！', g17: 'とうを たてよう！', gWon: 'できた！',
     friend: 'あたらしい ともだち！',
     goldBolt: 'きんの ボルト！',
     friends: 'ともだち',

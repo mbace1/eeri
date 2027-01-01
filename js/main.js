@@ -57,6 +57,7 @@ import { crowded } from './street.js?v=135';
 import { Hoist } from './hoist.js?v=135';
 import { Plank } from './plank.js?v=135';
 import { Hints } from './hints.js?v=135';
+import { Goals, picture as goalPic } from './goals.js?v=135';
 import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=135';
 import { WreckingBall } from './hazards.js?v=135';
 import { AudioKit } from './audio.js?v=135';
@@ -757,6 +758,8 @@ async function boot() {
     return o.userData.room;
   };
   let tidied = { of: 0, away: [] };
+  const goalEl = document.createElement('span'); goalEl.id = 'goalchip'; document.getElementById('hud').append(goalEl);
+  const goals = new Goals(scene, goalEl, { words: (k) => tr(`g${k}`), won: () => tr('gWon'), done: (k) => { save.goal(k); audio.friend(); magic.burst(player.x, player.y + 2.6, 60, 1.1); for (const c of both()) pals.glad(c, 2.2); } });      // js/goals.js
   const hints = new Hints(scene);                                       // js/hints.js
   // what is right in front of the lens, put there last of all (js/front.js)
   const upClose = (dt = 0) => diorama.lens?.(camera, cam.aimX, mode === 'riding' && exc ? exc.y : player.y, dt, breeze);
@@ -802,7 +805,7 @@ async function boot() {
     const crowd = [...d.events.flatMap((e) => (e.type === 'Hill' ? [{ x: (e.x0 + e.x1) / 2, r: (e.x1 - e.x0) / 2 + 0.4, hard: true, hill: true }] : e.type === 'Piglets' || e.type === 'Herd' ? e.xs.map((x) => ({ x, r: 2.5 })) : [...(e.fences || []).map((x) => ({ x, r: 2.5 })), ...(e.eyes || []).map((x) => ({ x, r: 2 }))])),
       // …nor where a mole comes up, nor between the legs of a floodlight
       ...d.robots.filter((q) => q.cy == null).map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1.2 })), ...(diorama.floods || []).map((f) => ({ x: f.x, r: 2 }))];
-    hints.setLevel(site.events);
+    hints.setLevel(site.events); goals.setLevel(real(siteIndex) ? siteIndex : null, site.events);
     friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
     for (const e of site.events) for (const q of e.flowers || []) q.f.visible = !friends.all.some((o) => Math.abs(o.x - q.x) < 1.2);     // no flower in front of the eyes in a box
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
@@ -1216,6 +1219,7 @@ async function boot() {
     banner(' ');
     document.getElementById('banner').innerHTML = `<div class="slate"><b>${nameOf(siteIndex)}</b>`
       + `<span class="bits">${Array.from({ length: site.def.golden.length }, (_, i) => `<i class="${i < goldenGot ? 'on' : ''}">✦</i>`).join('')}</span>`
+      + (real(siteIndex) ? `<span class="goal${save.level(siteIndex).goal ? ' on' : ''}">${goalPic(siteIndex, 64)}</span>` : '')
       + `<span>⬡ ${collected}/${site.def.bolts.length}</span></div>`;
   }
   function banner(text, ms = 0) {
@@ -1653,7 +1657,7 @@ async function boot() {
         ...r, ...layerPx(k),
       }])),
       // where the camera actually is, so "it reframes" is testable
-      hints: () => hints.debug(),
+      hints: () => hints.debug(), goals: () => goals.debug(),
       camera: () => ({ x: cam?.aimX ?? camera.position.x, y: camera.position.y, z: camera.position.z }),
       // …and what the background is doing, so "it works" is too
       bg: () => diorama.positions(),
@@ -2446,6 +2450,7 @@ async function boot() {
         riding: mode !== 'foot', level: site.level, bank: site.bank, audio, magic,
         other: m ? m.player : null, toy: m && !toy.flying && m.toy.flying ? m.toy : toy, movers: [...(mode === 'foot' ? [player.cart ? { x: player.x, y: player.y, vx: player.vx, hw: 1.3, heavy: true } : player] : []), ...(m && !m.player.cart ? [m.player] : []), ...(toy.flying ? [toy] : []), ...(m && m.toy.flying ? [m.toy] : []), ...(exc && (on || exc.coming) ? [{ x: exc.x, y: exc.y, vx: exc.vx, hw: exc.hw, heavy: true }] : [])] };
       flip.update(dt, w);
+      goals.update(dt, Math.max(player.x, m ? m.player.x : -1e9), titled || making || transitioning || menuOpen() || padCardOpen() || !!document.getElementById('banner') || !!document.getElementById('clear') || !!document.getElementById('finale'), BACK.on, REDUCED);
       hints.update(dt, [{ x: player.x }, ...(m ? [{ x: m.player.x }] : [])], BACK.on || mode !== 'foot' || !!player.cart || jobOn, REDUCED);
       if (!m) for (const e of site.events) e.update(dt, w);
       else {

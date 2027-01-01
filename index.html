@@ -160,6 +160,16 @@
   .slate b { font: 900 clamp(22px, 6.4vw, 32px)/1.1 system-ui, sans-serif; }
   .slate .bits { display: flex; gap: 4px; font-size: clamp(22px, 7vw, 34px); line-height: 1; }
   .slate i { font-style: normal; color: #d9ccb0; } .slate i.on { color: #f0a010; }
+  /* ---- WHAT THERE IS TO DO HERE (js/goals.js): a card as he sets off, and the same picture in the corner */
+  #goal { position: fixed; left: 50%; top: max(84px, calc(var(--stage-top, 0px) + 9vh)); transform: translate(calc(-50% + 30vw), -22vh) scale(0.2); opacity: 0; z-index: 7; pointer-events: none; transition: transform 0.45s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.4s ease-in; }
+  #goal.on { transform: translate(-50%, 0) scale(1); opacity: 1; transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.2s; }
+  #goal .slate { padding: 12px 24px 14px; gap: 6px; width: max-content; } #goal .slate.won { background: #ffd64a; } #goal svg { width: clamp(84px, 24vh, 150px); height: auto; }
+  #goalchip { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: middle; } #goalchip:empty { display: none; }
+  #goalchip i { display: inline-flex; gap: 3px; } #goalchip u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #2a2018; background: #fffaf0; box-sizing: border-box; } #goalchip u.on { background: #58a83c; }
+  #goalchip.won svg { background: #ffd64a; border-radius: 9px; box-shadow: 0 0 0 2px #2a2018; } #goalchip.hop { animation: pop 0.4s ease-out; }
+  .slate .goal { position: relative; opacity: 0.35; } .slate .goal.on { opacity: 1; } .slate .goal.on::after { content: '✓'; position: absolute; right: -14px; bottom: 0; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #58a83c; color: #fff; font-weight: 900; border: 3px solid #2a2018; box-sizing: border-box; }
+  @media (max-height: 480px) { #goal { top: max(56px, calc(var(--stage-top, 0px) + 20px)); } #goal .slate { grid-template-columns: auto auto; align-items: center; } #goal svg { width: 74px; } #goal .slate b { font-size: 20px; } .slate .goal svg { width: 44px; height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { #goal, #goal.on { transition: opacity 0.2s; transform: translate(-50%, 0); } #goalchip.hop { animation: none; } }
   @keyframes pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { #clear, #banner { animation: none; } }
 
