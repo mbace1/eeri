@@ -1,5 +1,14 @@
 # EERI — versions
 
+## v25.1 — ONE THING TO DO
+
+"Actions need clear goals" (owner, 2027-01-01). Every level has always had one big thing in it; now it says so.
+
+- **A picture as he sets off** (`js/goals.js`): build the house, ride the whale, take the piglets home. Eighteen of them, drawn for somebody
+  who cannot read yet, with a few words in all three languages underneath.
+- **The same picture** stays small in the corner with a dot for every part, hangs over the very place when he gets near, and is on the card between two levels.
+- **A fuss when it is done**: a gold card, paper, and it is kept in the save. A level still ends at its flag, done or not, and nothing is said about what was left.
+
 ## v25.0 — ROOM TO BREATHE, AND EVERYBODY HAS A HOME
 
 After a day of playing (owner, 2027-01-01): "maybe too many things going on, less is more"; foreground "closer to the

@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=135';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=136';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=135';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=135';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=135';
-import { getLayerTexture } from './assets.js?v=135';
-import { buildGroundworksDressing } from './world1-dressing.js?v=135';
-import { buildPipeworksDressing } from './world2-dressing.js?v=135';
-import { craftMat, craftBox } from './craft.js?v=135';
-import { placeScenery } from './scenery.js?v=135';
-import { Street, crowded } from './street.js?v=135';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=135';
-import { applyMood, buildLamp, flicker } from './light.js?v=135';
-import { hangings } from './paper.js?v=135';
-import { frontRow, overhead } from './front.js?v=135';
-import { stepBack } from './quiet.js?v=135';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=136';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=136';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=136';
+import { getLayerTexture } from './assets.js?v=136';
+import { buildGroundworksDressing } from './world1-dressing.js?v=136';
+import { buildPipeworksDressing } from './world2-dressing.js?v=136';
+import { craftMat, craftBox } from './craft.js?v=136';
+import { placeScenery } from './scenery.js?v=136';
+import { Street, crowded } from './street.js?v=136';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=136';
+import { applyMood, buildLamp, flicker } from './light.js?v=136';
+import { hangings } from './paper.js?v=136';
+import { frontRow, overhead } from './front.js?v=136';
+import { stepBack } from './quiet.js?v=136';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //

@@ -3,7 +3,7 @@
 // with a dot for every part of it, the picture again over the very place, and a fuss when it is done.
 // It is never in the way: a level ends at its flag, done or not, and nobody says a word about what he left.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=135';
+import { GROUND } from './parts.js?v=136';
 
 const INK = '#2a2018', { min, max, abs, sin } = Math;
 const P = (d, f, w = 4) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -42,23 +42,23 @@ const one = (v) => [v ? 1 : 0, 1], first = (d) => d.c0;
 /** per level: which event it is, its picture, how much of it is done ([so many, of so many]), and where to hang the picture */
 export const GOALS = [
   { on: 'Raise', pic: 'house', got: (e) => [e.nails.filter((q) => q.d >= 3).length, e.nails.length], at: (d) => [d.x, 9.5] },
-  { on: 'Marble', pic: 'marble', got: (e) => one(e.pop), at: (d) => [d.x + 1, 8] },
+  { on: 'Marble', pic: 'marble', got: (e) => one(e.pop), at: (d) => [d.x - 1.5, 8.5] },
   { on: 'Bridge', pic: 'bridge', got: (e) => [e.done, 3], at: (d) => [first(d) + 2, 9] },
   { on: 'Whale', pic: 'whale', got: (e) => one(e.rides), at: (d) => [first(d) + 4, 9] },
-  { on: 'Ducks', pic: 'ducks', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [first(d) + 3.5, 10.5] },
+  { on: 'Ducks', pic: 'ducks', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [first(d) + 3.5, 9.8] },
   { on: 'Whale', pic: 'sub', got: (e) => one(e.rides), at: (d) => [first(d) + 4, 9] },
   { on: 'Seed', pic: 'seed', got: (e) => one(e.trees.length), at: (d) => [d.x + 2, d.y + 4.5] },
   { on: 'Moose', pic: 'bug', got: (e) => one(e.rides), at: (d) => [d.x, 8.5] },
   { on: 'Bridge', pic: 'logs', got: (e) => [e.done, 3], at: (d) => [first(d) + 2, 9] },
   { on: 'Fireworks', pic: 'rockets', got: (e) => [e.list.filter((q) => q.on).length, e.list.length], at: (d) => [d.x + 1, 9] },
   { on: 'Moon', pic: 'moon', got: (e) => one(e.rides), at: (d) => [d.x0, 9.5] },
-  { on: 'Garden', pic: 'zodiac', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [d.heads[0][0] - 2, 9] },
+  { on: 'Garden', pic: 'zodiac', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [d.heads[0][0] + 1, 11.5] },
   { on: 'Piglets', pic: 'pig', got: (e) => [e.home, e.list.length], at: null },
   { on: 'Dog', pic: 'goat', got: (e) => one(e.in), at: null },
   { on: 'Herd', pic: 'cow', got: (e) => [e.home, e.list.length], at: null },
   { on: 'Road', pic: 'road', got: (e) => [e.rows, 3], at: (d) => [first(d) + 3, 8.5] },
   { on: 'Blast', pic: 'boom', got: (e) => [e.state === 'up' ? min(e.jumps, 2) : 3, 3], at: (d) => [d.x, 9] },
-  { on: 'House', pic: 'tower', got: (e) => [e.done, 3], at: (d) => [(d.w0 + d.w1) / 2, 13] },
+  { on: 'House', pic: 'tower', got: (e) => [e.done, 3], at: (d) => [d.c0 + 5, 9.5] },
 ];
 export const picture = (k, size = 100) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${PIC[GOALS[k].pic]}</svg>`;
 
