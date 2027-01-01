@@ -468,21 +468,22 @@ export const deep = (c0, c1) => ({
 // hurt, so water hands him back exactly as a hole does). Until it is pumped
 // it is too wide to jump; pumped, it has a floor with a step at either end, so the ride
 // leaves the level visibly changed the way the dig does.
-export const flooded = (c0, c1) => ({
+// `how` 'fill': the same pump the other way round (js/pool-fill.js): dry, and he fills it.
+export const flooded = (c0, c1, how) => ({
   kind: 'flooded', c0, c1,
   stamp: (g) => rows(g, rowOf(GROUND - 1), H - 1, c0, c1, ' '),
   pit: { c0, c1, backX: c0 - 3 },
   water: { c0, c1, deep: true, respawns: true },
   // the drained floor is what the ride hands back, and `finishedGrid` needs
   // to know about it or every bolt over the trench reads as unreachable
-  drained: { c0, c1, cy: GROUND - 1 },
+  drained: { c0, c1, cy: GROUND - 1, how },
   // …and the RUNTIME needs it under its own name. `drained` above is the
   // PROVER's view — "assume this ends up floor" — and says nothing about
   // what is standing there until the pump arrives. Without this the room
   // compiled a hole with no owner: main.js had nothing to build the water
   // from, and `playthrough.cjs`'s bot has carried a `d.flooded` branch
   // since the day it was written that could never once fire.
-  piece: { type: 'flooded', c0, c1, cy: GROUND - 1 },
+  piece: { type: 'flooded', c0, c1, cy: GROUND - 1, how },
   obstacle: { at: c0, kind: 'gap', size: c1 - c0 + 1, clears: 'drain' },
   blocksMachine: true,
 });
@@ -762,7 +763,7 @@ function finishedGrid(r) {
     }
   }
   for (const d of r.drained || []) {
-    for (let c = d.c0; c <= d.c1; c++) for (let y = 0; y < (c === d.c0 || c === d.c1 ? d.cy : d.cy - 1); y++) g[H - 1 - y][c] = '#';      // a step, the bottom, a step (js/pieces.js, Flood)
+    for (let c = d.c0; c <= d.c1; c++) for (let y = 0; y < (d.how ? d.cy + 1 : c === d.c0 || c === d.c1 ? d.cy : d.cy - 1); y++) g[H - 1 - y][c] = '#';      // a step, the bottom, a step (js/pieces.js, Flood)
   }
   for (const l of r.lids) for (let c = l.c0; c <= l.c1; c++) g[H - 1 - 3][c] = ' ';
   if (r.tower) for (let c = r.tower.c0; c <= r.tower.c1 + 1; c++) g[H - 1 - GROUND][c] = 'G';

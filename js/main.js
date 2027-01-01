@@ -9,84 +9,85 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=143';
-import { Input, PadInput, pads } from './input.js?v=143';
-import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=143';
-import { Level, ROOMS, LAB } from './level.js?v=143';
+import { PAL, LAYER_Z } from './palette.js?v=144';
+import { Input, PadInput, pads } from './input.js?v=144';
+import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=144';
+import { Level, ROOMS, LAB } from './level.js?v=144';
 import {
   buildHeapModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=143';
-import { JOB, POND } from './work-kinds.js?v=143';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=143';
-import { Camera } from './camera.js?v=143';
-import { buildKidModel, Kid, Player } from './kid.js?v=143';
-import { Excavator } from './excavator.js?v=143';
-import { Crane } from './crane.js?v=143';
-import { Cue } from './cue.js?v=143';
-import { FOLLOW } from './distance.js?v=143';
-import { Stage, hourOf } from './stage.js?v=143';
-import { Magic } from './magic.js?v=143';
-import { Breeze } from './breeze.js?v=143';
-import { Magical } from './rules.js?v=143';
-import { Ball } from './ball.js?v=143';
-import { Near } from './near.js?v=143';
-import { Buried } from './buried.js?v=143';
-import { EVENTS } from './world-events.js?v=143';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=143';
-import { dominoRow } from './domino-events.js?v=143';
-import { Pals } from './pals.js?v=143';
-import { Mood } from './mood.js?v=143';
-import { Nap } from './sleep.js?v=143';
-import { Picker } from './picker.js?v=143';
-import { FloodTruck } from './floodtruck.js?v=143';
-import { buildHayModel, overgrown } from './farm-cast.js?v=143';
-import { Washer } from './washer.js?v=143';
-import { Combine } from './combine.js?v=143';
-import { Baler } from './baler.js?v=143';
-import { Mixer } from './mixer.js?v=143';
-import { CraneTruck } from './cranetruck.js?v=143';
-import { TowerCrane } from './towercrane.js?v=143';
-import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=143';
-import { SawBench, SteamVent } from './robots.js?v=143';
-import { buildJourney } from './journey.js?v=143';
-import { Folk } from './folk.js?v=143';
-import { Life } from './life.js?v=143';
-import { Clockwork } from './clockwork.js?v=143';
-import { crowded } from './street.js?v=143';
-import { Hoist } from './hoist.js?v=143';
-import { Plank } from './plank.js?v=143';
-import { Hints } from './hints.js?v=143';
-import { Weather } from './weather.js?v=143';
-import { Helping } from './helping.js?v=143';
-import { Goals, picture as goalPic } from './goals.js?v=143';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=143';
-import { WreckingBall } from './hazards.js?v=143';
-import { AudioKit } from './audio.js?v=143';
-import { goldStar } from './gizmos.js?v=143';
-import { buildGate } from './gate.js?v=143';
-import { buildBoard } from './board.js?v=143';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=143';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=143';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=143';
-import { FXPool, attach as attachFX } from './fx.js?v=143';
-import { t as tr } from './lang.js?v=143';
-import { showIntro } from './intro.js?v=143';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=143';
-import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=143';
-import { save } from './save.js?v=143';
-import { picture } from './costumes.js?v=143';
-import { Flip } from './flip.js?v=143';
-import { BACK } from './back.js?v=143';
-import { COSTUMES } from './costume-parts.js?v=143';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=143';
-import { Doodles } from './doodles.js?v=143';
-import { padCard, padCardOpen } from './padcard.js?v=143';
-import { HOME_AT, homeCode, isHome } from './home-parts.js?v=143';
-import { SECRET_AT, SECRETS, PAIRS, secretCode, isSecret } from './secret-parts.js?v=143';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=143';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=143';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=143';
+} from './pieces.js?v=144';
+import { JOB, POND } from './work-kinds.js?v=144';
+import { FillPool } from './pool-fill.js?v=144';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=144';
+import { Camera } from './camera.js?v=144';
+import { buildKidModel, Kid, Player } from './kid.js?v=144';
+import { Excavator } from './excavator.js?v=144';
+import { Crane } from './crane.js?v=144';
+import { Cue } from './cue.js?v=144';
+import { FOLLOW } from './distance.js?v=144';
+import { Stage, hourOf } from './stage.js?v=144';
+import { Magic } from './magic.js?v=144';
+import { Breeze } from './breeze.js?v=144';
+import { Magical } from './rules.js?v=144';
+import { Ball } from './ball.js?v=144';
+import { Near } from './near.js?v=144';
+import { Buried } from './buried.js?v=144';
+import { EVENTS } from './world-events.js?v=144';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=144';
+import { dominoRow } from './domino-events.js?v=144';
+import { Pals } from './pals.js?v=144';
+import { Mood } from './mood.js?v=144';
+import { Nap } from './sleep.js?v=144';
+import { Picker } from './picker.js?v=144';
+import { FloodTruck } from './floodtruck.js?v=144';
+import { buildHayModel, overgrown } from './farm-cast.js?v=144';
+import { Washer } from './washer.js?v=144';
+import { Combine } from './combine.js?v=144';
+import { Baler } from './baler.js?v=144';
+import { Mixer } from './mixer.js?v=144';
+import { CraneTruck } from './cranetruck.js?v=144';
+import { TowerCrane } from './towercrane.js?v=144';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=144';
+import { SawBench, SteamVent } from './robots.js?v=144';
+import { buildJourney } from './journey.js?v=144';
+import { Folk } from './folk.js?v=144';
+import { Life } from './life.js?v=144';
+import { Clockwork } from './clockwork.js?v=144';
+import { crowded } from './street.js?v=144';
+import { Hoist } from './hoist.js?v=144';
+import { Plank } from './plank.js?v=144';
+import { Hints } from './hints.js?v=144';
+import { Weather } from './weather.js?v=144';
+import { Helping } from './helping.js?v=144';
+import { Goals, picture as goalPic } from './goals.js?v=144';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=144';
+import { WreckingBall } from './hazards.js?v=144';
+import { AudioKit } from './audio.js?v=144';
+import { goldStar } from './gizmos.js?v=144';
+import { buildGate } from './gate.js?v=144';
+import { buildBoard } from './board.js?v=144';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=144';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=144';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=144';
+import { FXPool, attach as attachFX } from './fx.js?v=144';
+import { t as tr } from './lang.js?v=144';
+import { showIntro } from './intro.js?v=144';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=144';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=144';
+import { save } from './save.js?v=144';
+import { picture } from './costumes.js?v=144';
+import { Flip } from './flip.js?v=144';
+import { BACK } from './back.js?v=144';
+import { COSTUMES } from './costume-parts.js?v=144';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=144';
+import { Doodles } from './doodles.js?v=144';
+import { padCard, padCardOpen } from './padcard.js?v=144';
+import { HOME_AT, homeCode, isHome } from './home-parts.js?v=144';
+import { SECRET_AT, SECRETS, PAIRS, secretCode, isSecret } from './secret-parts.js?v=144';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=144';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=144';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=144';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -496,7 +497,7 @@ async function boot() {
     // this one has no GLB behind it and never wanted one: it is water and a
     // wet wall, both of which are craft material cut to the trench it is
     // standing in, so its size comes from the room and not from an asset.
-    const flooded = def.flooded ? new Flood(group, level, def.flooded, POND[kindOf(def.flooded, 'drain')]) : null;
+    const flooded = def.flooded ? def.flooded.how ? new FillPool(group, level, def.flooded) : new Flood(group, level, def.flooded, POND[kindOf(def.flooded, 'drain')]) : null;
     const ball = def.ball
       ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, level.groundTop(def.ball.px, def.ball.py - def.ball.len))
       : null;
@@ -510,7 +511,7 @@ async function boot() {
     // one list, filled here, rather than the player reaching into `site`.
     const hoists = (def.hoists || []).map((h) => new Hoist(group, level, h));
     const planks = (def.planks || []).map((p) => new Plank(group, level, p));
-    level.platforms = [...hoists, ...planks, ...robots.map((r) => r.deckTop).filter(Boolean)];
+    level.platforms = [...hoists, ...planks, ...robots.map((r) => r.deckTop), flooded?.deck].filter(Boolean);
     // the things that happen on their own (js/events.js)
     const lids = def.lids.map((l) => new Lid(group, level, l));
     const drums = def.lids.map((l, k) => {
@@ -1544,7 +1545,7 @@ async function boot() {
       sheet: () => site.sheet ? { remaining: site.sheet.remaining, cleared: site.sheet.cleared } : null,
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
-      flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
+      flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared, ring: site.flooded.ring ? [+site.flooded.x.toFixed(2), +site.flooded.y.toFixed(2)] : undefined } : null,
       audio: () => audio.debug(), kit: audio,
       cabs: () => site.cabs.map((c) => ({ kind: c.machine.kind, x: c.machine.x, asleep: c.machine.asleep, listening: c.machine === exc })),
       machine: () => exc ? { kind: exc.kind, x: exc.x, up: exc.up, swing: exc.swing ?? null, kit: exc.kit || exc.gear ? exc.debug() : null, bumped: !!exc.bumped, aim: exc.aim, lamp: exc.lamp?.() ?? null, want: exc.want ?? null, on: exc.on, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
@@ -2170,7 +2171,7 @@ async function boot() {
       // own job the way the roller sits on the sheet.
       // (…and only the pump's: a long level has another machine in it as well)
       if (exc.kind === 'pump' && site.flooded && !site.flooded.cleared) {
-        const fl = site.def.flooded; exc.full = site.flooded.done / site.flooded.passes;
+        const fl = site.def.flooded, level = () => { const k = site.flooded.done / site.flooded.passes; return fl.how ? 1 - k : k; }; exc.full = level();
         const tip = exc.bucketWorld(buck).x;
         const near = tip > fl.c0 - 2.2 && tip < fl.c1 + 2.2;
         exc.digging = works && near;
@@ -2178,7 +2179,7 @@ async function boot() {
           drainT += dt;
           if (drainT >= 0.8) {
             drainT = 0;
-            site.flooded.drain(); exc.gear?.gulp?.(site.flooded.cleared); exc.full = site.flooded.done / site.flooded.passes;
+            site.flooded.drain(); exc.gear?.gulp?.(site.flooded.cleared); exc.full = level();
             audio.splat();
             cam.punch(site.flooded.cleared ? 1.5 : 0.7);
           }
@@ -2618,6 +2619,7 @@ async function boot() {
     // while you were off riding something else.
     const also = second();
     for (const p of site.planks) { const on = (c) => p.overlaps(c.x, c.hw), who = also && !on(player) && on(also.player) ? also.player : player; p.update(dt, who.x, who.hw, REDUCED); }
+    site.flooded?.step?.(dt, { player, also: also?.player, exc, pumping: mode === 'riding' && exc.kind === 'pump' && exc.digging && !site.flooded.cleared, audio, reduced: REDUCED });
     site.helping.update(dt, { x: player.x, y: player.y, foot: mode === 'foot', exc, job: jobAt(), edge: cam.aimX - (cam.halfW || 12), audio, shake: (k) => { if (!REDUCED) cam.punch(k); }, reduced: REDUCED });
     friends.update(dt, focusAt); life.update(dt, { x: focusAt, y: mode === 'riding' && exc ? exc.y : player.y }, cam.aimX);
     { const cs = both(); pals.update(dt, cs, { audio, magic, busy: !!ending || !!player.cart });

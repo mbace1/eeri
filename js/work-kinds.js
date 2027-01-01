@@ -5,16 +5,16 @@
 //   leaves  a heap of autumn. No bucket: a big fan on a pipe, and the leaves go everywhere
 //   duck    the ball is a bath duck in a hard hat, and the wall is bathroom tiles
 //   pins    a bowling ball, and the wall is ten pins. The second time the chain lets go of it
-//   fish    the tank is made of glass, and the water had fish in it. They move in
+//   fish    the tank is made of glass, with fish in it, and the pool is dry (js/pool-fill.js). They move out
 //   cone    the pond is milk, and there is a cornet on the tank
 //   stars   the loader: they have fallen down in a heap. Out of the scoop they go back up, and make a picture
 //   pumpkins  the loader: out they roll, and every bounce is a drum
 // JOB is what is standing in the way (js/pieces.js asks it what to show); GEAR is what the machine wears.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=143';
-import { starShape } from './night-kinds.js?v=143';
-import { cushion } from './farm-kinds.js?v=143';
-import { buildLamp } from './light.js?v=143';
+import { put, block, cyl, ball, ring, group, shape, spring, M, lit } from './domino-events.js?v=144';
+import { starShape } from './night-kinds.js?v=144';
+import { cushion } from './farm-kinds.js?v=144';
+import { buildLamp } from './light.js?v=144';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, sqrt } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const see = (c, o) => new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: o, depthWrite: false });
@@ -272,31 +272,33 @@ export const GEAR = {
   },
 
   fish(P, w) {
-    const T = P.suit.tank, S = { full: 0 }, teal = M('#2c9d97'), L = 1.02, R = 0.7; for (const o of T.children) o.visible = false;
+    P.full = P.drunk = 1; const home = P.group.parent, T = P.suit.tank, S = { full: 0 }, teal = M('#2c9d97'), L = 1.02, R = 0.7; for (const o of T.children) o.visible = false;
     const skin = put(T, new THREE.Mesh(new THREE.CylinderGeometry(R, R, L * 1.72, 40, 1, true), Object.assign(see('#dff8ff', 0.26), { side: THREE.DoubleSide }))); skin.rotation.z = PI / 2; skin.castShadow = false; skin.renderOrder = 4;
     for (const s of [-1, 1]) { const e = put(T, new THREE.Mesh(new THREE.SphereGeometry(R, 32, 12, 0, PI * 2, 0, PI / 2), teal), s * L * 0.84, 0, 0); e.scale.y = 0.24; e.rotation.z = -s * PI / 2; const q = ring(T, R, 0.055, s * L * 0.84, 0, 0, M('#efb63c')); q.rotation.y = PI / 2; } cyl(T, 0.3, 0.3, 0.2, 0, R + 0.06, 0, teal); cyl(T, 0.36, 0.36, 0.07, 0, R + 0.18, 0, M('#efb63c'));
     const glint = put(T, new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.9, 4, 8), see('#ffffff', 0.8)), -0.2, 0.42, 0.57); glint.rotation.z = PI / 2; glint.castShadow = false; glint.renderOrder = 5;
     const wet = put(T, new THREE.Mesh(new THREE.CylinderGeometry(R - 0.03, R - 0.03, L * 1.68, 48, 1), see('#39b6e0', 0.5))); wet.castShadow = false; wet.renderOrder = 3; wet.geometry.rotateZ(PI / 2); const V0 = wet.geometry.attributes.position.array.slice(), back = put(T, new THREE.Mesh(new THREE.PlaneGeometry(L * 1.66, R * 1.9), M('#bfe9ee')), 0, 0, -0.45); back.castShadow = false;
     const weed = group(T, -0.5, -R + 0.08, 0); for (let k = 0; k < 3; k++) rod(weed, [k * 0.12, 0], [k * 0.12 + 0.05, 0.3 + (k % 2) * 0.2], 0.035, M('#5fae5a')); ball(T, 0.13, 0.45, -R + 0.13, 0.12, M('#e7d9b8'));
     const COL = ['#ff7a3d', '#ffd23f', '#e2574c', '#c06be0', '#57c264', '#ff9ec4'], fish = COL.map((c, k) => {
-      const g = group(P.group.parent), m = M(c), big = k === 5 ? 1.45 : 1; const b = ball(g, 0.2, 0, 0, 0, m); b.scale.set(1.35, 0.95, 0.55); const t = group(g, -0.24, 0, 0); const q = put(t, shape([[0, 0], [-0.24, 0.17], [-0.17, 0], [-0.24, -0.17]], m, 0.05), 0, 0, -0.025); void q; put(g, shape([[-0.1, 0.13], [0.03, 0.31], [0.1, 0.13]], m, 0.04), 0, 0, -0.02); block(g, 0.05, 0.3, 0.225, 0.04, 0, 0, M('#fff6e2')).scale.y = 0.98; for (const s of [-1, 1]) { ball(g, 0.055, 0.17, 0.05, s * 0.085, M('#ffffff')); ball(g, 0.03, 0.195, 0.055, s * 0.12, M('#1a1410')); }
-      return { g, t, k, s: big, x: 0, y: 0, z: 0, on: 'pond', at: 0, face: k % 2 ? 1 : -1 };
+      const g = group(T), m = M(c), big = k === 5 ? 1.45 : 1; const b = ball(g, 0.2, 0, 0, 0, m); b.scale.set(1.35, 0.95, 0.55); const t = group(g, -0.24, 0, 0); const q = put(t, shape([[0, 0], [-0.24, 0.17], [-0.17, 0], [-0.24, -0.17]], m, 0.05), 0, 0, -0.025); void q; put(g, shape([[-0.1, 0.13], [0.03, 0.31], [0.1, 0.13]], m, 0.04), 0, 0, -0.02); block(g, 0.05, 0.3, 0.225, 0.04, 0, 0, M('#fff6e2')).scale.y = 0.98; for (const s of [-1, 1]) { ball(g, 0.055, 0.17, 0.05, s * 0.085, M('#ffffff')); ball(g, 0.03, 0.195, 0.055, s * 0.12, M('#1a1410')); }
+      return { g, t, k, s: big, x: 0, y: 0, z: 0, on: 'tank', at: 1, face: k % 2 ? 1 : -1 };
     });
     return { S,
-      gulp(done) { let k = 0; for (const f of fish) if (f.on === 'pond' && k < 2) { f.on = 'suck'; f.at = -k * 0.16; f.from = [f.g.position.x, f.g.position.y, f.g.position.z]; k++; } if (done) S.done = true; w.audio.splash(0.6); },
+      gulp(done) { let k = 0; for (const f of fish) if (f.on === 'tank' && k < 2) { f.on = 'hose'; f.at = -k * 0.2; f.g.visible = false; k++; } if (done) S.done = true; w.audio.splash(0.6); },
       step(dt) {
         const J = this.job, h = min(dt, 0.04), t = P.t, k = P.drunk || 0, y1 = -R + 0.08 + (R * 1.62) * k; const A = wet.geometry.attributes.position;
         if (abs(y1 - S.full) > 0.002 || k > 0.02) { S.full = y1; for (let i = 0; i < A.count; i++) { const x = V0[i * 3], y = V0[i * 3 + 1], z = V0[i * 3 + 2], u = y1 + sin(x * 4 + t * 4) * 0.02; if (y > u) { const half = sqrt(max(0, (R - 0.03) ** 2 - u * u)); A.setXYZ(i, x, u, clamp(z, -half, half)); } else A.setXYZ(i, x, y, z); } A.needsUpdate = true; } wet.visible = k > 0.03;
-        weed.rotation.z = sin(t * 1.5) * 0.08; if (!J) return; const W = J.rect.c1 - J.rect.c0 + 1;
+        weed.rotation.z = sin(t * 1.5) * 0.08; if (J) this.pool = J; const pool = this.pool, W = pool ? pool.rect.c1 - pool.rect.c0 + 1 : 0;
         for (const f of fish) {
           f.at += h; f.t.rotation.y = sin(t * 11 + f.k * 2) * 0.6;
-          if (f.on === 'pond') { const q = t * (0.5 + f.k * 0.07) + f.k * 1.9, x = J.rect.c0 + 0.7 + (W - 1.4) * (0.5 + 0.5 * sin(q)), deep = J.water.position.y - 0.42 - (f.k % 3) * 0.36, hop = w.reduced ? 0 : max(0, sin(t * 0.9 + f.k * 2.6) - 0.86) * 8; f.g.position.set(x, max(J.rect.cy - 0.5, deep) + hop, 0.98 + (f.k % 2) * 0.08); f.g.rotation.set(0, cos(q) > 0 ? 0 : PI, hop > 0.05 ? 0.4 : sin(t * 2 + f.k) * 0.1); f.g.scale.setScalar(f.s); if (hop > 0.05 && !f.up && abs(P.x - x) < 14) w.audio.splash(0.12); f.up = hop > 0.05; continue; }
-          if (f.on === 'suck') { const q = clamp(f.at / 0.42, 0, 1); P.bucketWorld(V); f.g.position.set(f.from[0] + (V.x - f.from[0]) * q * q, f.from[1] + (V.y - f.from[1]) * q * q, f.from[2] + (V.z - f.from[2]) * q); f.g.rotation.z += 12 * h; f.g.scale.setScalar(f.s * (1 - q * 0.75)); if (q >= 1) { f.on = 'hose'; f.at = 0; f.g.visible = false; } continue; }
-          if (f.on === 'hose') { if (f.at < 0.55) continue; f.on = 'tank'; f.at = 0; f.g.visible = true; T.add(f.g); w.audio._blip(520 + f.k * 90, 0.12, 'sine', 0.2, 1.8); }
+          if (f.on === 'hose') { if (f.at < 0.5) continue; P.bucketWorld(V); f.on = 'fly'; f.at = 0; f.from = [V.x, V.y, V.z]; f.g.visible = true; home.add(f.g); w.audio._blip(520 + f.k * 90, 0.12, 'sine', 0.2, 1.8); }
+          // where it swims: along the pool, and now and then out of the water and back
+          const u = t * (0.5 + f.k * 0.07) + f.k * 1.9, x = pool ? pool.rect.c0 + 0.7 + (W - 1.4) * (0.5 + 0.5 * sin(u)) : 0, hop = f.on !== 'pond' || w.reduced ? 0 : max(0, sin(t * 0.9 + f.k * 2.6) - 0.86) * 8, y = pool ? max(1.3, pool.water.position.y - 0.42 - (f.k % 3) * 0.36) + hop : 0, z = 0.98 + (f.k % 2) * 0.08;
+          if (f.on === 'fly') { const q = clamp(f.at / 0.7, 0, 1); f.g.position.set(f.from[0] + (x - f.from[0]) * q, f.from[1] + (y - f.from[1]) * q + sin(q * PI) * 1.6, f.from[2] + (z - f.from[2]) * q); f.g.rotation.set(0, 0, 0.9 - q * 2); f.g.scale.setScalar(f.s * (0.5 + q * 0.5)); if (q >= 1) { f.on = 'pond'; w.audio.splash(0.25); } continue; }
+          if (f.on === 'pond') { f.g.position.set(x, y, z); f.g.rotation.set(0, cos(u) > 0 ? 0 : PI, hop > 0.05 ? 0.4 : sin(t * 2 + f.k) * 0.1); f.g.scale.setScalar(f.s); if (hop > 0.05 && !f.up && abs(P.x - x) < 14) w.audio.splash(0.12); f.up = hop > 0.05; continue; }
           const q = t * (0.8 + f.k * 0.1) + f.k * 1.3, room = max(0.05, y1 + R - 0.32); f.g.position.set(sin(q) * 0.62, -R + 0.2 + room * (0.12 + ((f.k * 0.37) % 1) * 0.8), 0.18 + (f.k % 3) * 0.1); f.g.rotation.set(0, cos(q) > 0 ? 0 : PI, sin(t * 2 + f.k) * 0.12); f.g.scale.setScalar(f.s * 0.72 * min(1, f.at * 4) * (1 + 0.5 * max(0, 0.4 - f.at)));
         }
       },
-      debug: () => ({ home: fish.filter((f) => f.on === 'tank').length }) };
+      debug: () => ({ home: fish.filter((f) => f.on === 'pond').length }) };
   },
 
   cone(P, w) {

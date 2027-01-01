@@ -34,6 +34,21 @@ srv.listen(0, async () => {
     }, to);
     ok(`${slug}: empty, he runs down into it, and the trampoline throws him out on the far side, and no higher than that`, e.low < 2.1 && e.low > 1.9 && e.high < 6.6 && e.x > to + 7.5, e); await p.close();
   };
+  // 2-3: dry, and he fills it (js/pool-fill.js)
+  const fill = async () => {
+    const p = await open('eeri-2-3'), r = await p.evaluate(() => {
+      const D = __eeri.debug, P = () => __eeri.player, o = {}; D.invincible(true); D.robotsLive().length = 0;
+      D.setPos(254, 5, true); play(30); D.press('right'); play(90); let high = 0; for (let k = 0; k < 6; k++) { D.press('jump'); play(24, () => { high = Math.max(high, P().y); }); D.release('jump'); play(30); } o.in = [P().x, P().y, high]; D.release('right');
+      D.press('left'); play(200, () => P().x < 257.6); D.release('left'); D.press('up'); play(90); D.press('left'); play(30); D.release('up'); play(60); D.release('left'); play(40); o.out = [P().x, P().y, P().grounded]; o.boards = D.helping().boards.length;
+      for (let k = 0; k < 3; k++) { D.drain(); play(50); } play(120); o.full = D.flooded(); o.falls = P().falls; D.setPos(254, 5, true); play(40);
+      let low = 9, wet = 0; D.press('right'); play(400, () => { low = Math.min(low, P().y); if (P().x > 257.5 && P().x < 262.5 && P().grounded) wet++; return P().x > 264; }); D.release('right'); o.over = [P().x, low, wet];
+      // …back again, with a stop in the middle and a jump on it
+      D.press('left'); play(300, () => P().x < 260); D.release('left'); play(40); D.press('jump'); play(14); D.release('jump'); play(80); o.mid = [P().x, P().y, P().grounded]; D.press('left'); play(300, () => P().x < 255); D.release('left'); play(10); o.back = [P().x, P().y]; return o;
+    });
+    ok('2-3, dry: he falls in, and cannot jump out on the far side', r.in[1] === 1 && r.in[0] > 261 && r.in[0] < 263 && r.in[2] < 4, r); ok('…the ladder takes him out again, and nothing comes down over it', r.out[1] >= 4 && r.out[0] < 257 && !r.boards, r);
+    ok('…full: the ring is up, and under him all the way', r.full.cleared && Math.abs(r.full.ring[1] - 3.7) < 0.01 && r.over[0] > 264 && r.over[1] > 3.97 && r.over[2] > 15, r);
+    ok('…he can stop on it, and jump on it, and go back', r.mid[2] && Math.abs(r.mid[1] - 4) < 0.02 && r.mid[0] > 258 && r.mid[0] < 262 && r.back[0] < 255 && r.back[1] > 3.97, r); await p.close();
+  };
   const arrow = async () => {
     const p = await open('eeri-2-2'), r = await p.evaluate(() => {
       const D = __eeri.debug, H = () => D.helping(), out = {}; D.invincible(true); D.setPos(265, 5, true); play(30); out.first = H().arrow;
@@ -49,6 +64,6 @@ srv.listen(0, async () => {
     });
     ok('a ladder he ran past, and a wall: an arrow back to it, after a while', !r.first && r.stood.arrow && r.stood.at < 340 && r.stood.at > r.c, r); await p.close();
   };
-  await Promise.all([ladder().then(() => pump('eeri-2-2', 74, 71)), pump('eeri-2-3', 259.5, 257).then(() => pump('eeri-2-1', 83, 81)).then(() => pump('eeri-farm-2', 284.5, 282)), hole('eeri-2-3', 17, 20).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
+  await Promise.all([ladder().then(() => pump('eeri-2-2', 74, 71)), fill().then(() => pump('eeri-2-1', 83, 81)).then(() => pump('eeri-farm-2', 284.5, 282)), hole('eeri-2-3', 17, 20).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
   ok('no page errors', !errs.length, errs); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 });

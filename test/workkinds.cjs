@@ -51,7 +51,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     if (how === 'leaves') ok(`${say}: three gusts`, k.blown === 0 && a.blown === 3 && o.idle.blown === 3, o);
     if (how === 'duck') ok(`${say}: two squeaks and it is through`, k.hits === 0 && a.hits === 2 && o.idle.hits === 2, o);
     if (how === 'pins') ok(`${say}: some, and then all ten, with the ball gone after them`, m.some((q) => q.down === 3 && !q.loose) && a.down === 10 && a.loose, o);
-    if (how === 'fish') ok(`${say}: all six of them have moved in`, k.home === 0 && m.some((q) => q.home > 0) && a.home === 6, o);
+    if (how === 'fish') ok(`${say}: all six of them have moved out, into the pool`, k.home === 0 && m.some((q) => q.home > 0) && a.home === 6, o);
     if (how === 'cone') ok(`${say}: it grows, and the cherry is last`, k.up === 0 && m.some((q) => q.up > 0.1 && !q.top) && a.up > 0.95 && a.top === 1, o);
     await shut(p);
   }

@@ -7,18 +7,18 @@
 //               the arrow stands at the edge and points back. The same for a
 //               ladder he ran past, when he stands before the wall behind it. He never has to read anything, and nothing is done for him.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=143';
-import { craftBox, craftMat } from './craft.js?v=143';
-import { arrowCard } from './gizmos.js?v=143';
+import { GROUND } from './parts.js?v=144';
+import { craftBox, craftMat } from './craft.js?v=144';
+import { arrowCard } from './gizmos.js?v=144';
 const { PI, abs, sin, max, min } = Math, LONG = 14, FALL = 0.45;
 
 export class Helping {
   constructor(scene, level, events) { this.scene = scene; this.level = level; this.events = events; this.boards = []; this.best = -1e9; this.still = 0; this.want = false; this.t = 0; level.helping = this; }
 
   /** the pump's water: no board, and no longer jump either (js/kid.js) */
-  locked(pit) { return this.level.def.flooded?.c0 === pit.c0; }
+  locked(pit) { const f = this.level.def.flooded; return !!f && !f.how && f.c0 === pit.c0; }
   /** the ducks in their bath: no board. But washing them is fiddly, so the longer jump stays, or he could be stuck there */
-  bath(pit) { return this.events.some((e) => e.constructor.name === 'Ducks' && e.def.c0 === pit.c0); }
+  bath(pit) { const f = this.level.def.flooded; return !!f?.how && f.c0 === pit.c0 || this.events.some((e) => e.constructor.name === 'Ducks' && e.def.c0 === pit.c0); }
   /** he fell in this one again (js/kid.js counts) */
   fell(pit, times) {
     if (times < 3) return;

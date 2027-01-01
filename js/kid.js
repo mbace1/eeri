@@ -9,14 +9,14 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=143';
+import { PAL } from './palette.js?v=144';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=143';
-import { muddy } from './mud.js?v=143';
-import { Face } from './face.js?v=143';
-import { Wear } from './costumes.js?v=143';
-import { Actor } from './acting.js?v=143';
+import { outlineShell, rimLight } from './craft.js?v=144';
+import { muddy } from './mud.js?v=144';
+import { Face } from './face.js?v=144';
+import { Wear } from './costumes.js?v=144';
+import { Actor } from './acting.js?v=144';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 

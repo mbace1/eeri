@@ -3,14 +3,14 @@
 // other way, behind the scenery, where it is all bare cardboard. Three puppies are lost there, each
 // under a bucket that wags its tail. Their mother waits by the flag.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=143';
-import { arrowCard } from './gizmos.js?v=143';
-import { PAL } from './palette.js?v=143';
-import { Fluff, bit } from './farm-events.js?v=143';
-import { Puppet, piece } from './farm-cast.js?v=143';
-import { bubble } from './rest-events.js?v=143';
-import { t as tr } from './lang.js?v=143';
-import { BACK, turnOver } from './back.js?v=143';
+import { craftMat, craftBox } from './craft.js?v=144';
+import { arrowCard } from './gizmos.js?v=144';
+import { PAL } from './palette.js?v=144';
+import { Fluff, bit } from './farm-events.js?v=144';
+import { Puppet, piece } from './farm-cast.js?v=144';
+import { bubble } from './rest-events.js?v=144';
+import { t as tr } from './lang.js?v=144';
+import { BACK, turnOver } from './back.js?v=144';
 
 const { sin, cos, PI, max, min, abs, floor, sign, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
 export const PUPS = 3; const TURN = 0.95, FLOOR = 4, PRESENT = 20;
