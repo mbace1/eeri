@@ -3,7 +3,7 @@
 ## v25.7 — BACK TO THE LADDER
 
 - **He ran past a ladder and stands before a wall:** after nine seconds the orange arrow shows the ladder, or points back to it when it is out of the picture. The robot that plays like a six-year-old stood there in 1-3.
-- **No board over the pump's water, or the ducks' bath.** In 25.6 three falls laid one there, and the machine was not needed any more. His longer jump after two falls does not work there either.
+- **No board over the pump's water, or the ducks' bath.** In 25.6 three falls laid one there, and the machine was not needed any more. His longer jump after two falls does not work over the pump's water either.
 - **An emptied pool is empty.** He used to walk across the top of it on nothing. Now it has a tiled bottom with a step at either end: down into it, along, and up again.
 
 ## v25.6 — HELP YOU CAN SEE

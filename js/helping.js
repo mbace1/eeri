@@ -15,13 +15,15 @@ const { PI, abs, sin, max, min } = Math, LONG = 14, FALL = 0.45;
 export class Helping {
   constructor(scene, level, events) { this.scene = scene; this.level = level; this.events = events; this.boards = []; this.best = -1e9; this.still = 0; this.want = false; this.t = 0; level.helping = this; }
 
-  /** a hole that is a machine's work: no board, and no longer jump either (js/kid.js) */
-  locked(pit) { return this.level.def.flooded?.c0 === pit.c0 || this.events.some((e) => e.constructor.name === 'Ducks' && e.def.c0 === pit.c0); }
+  /** the pump's water: no board, and no longer jump either (js/kid.js) */
+  locked(pit) { return this.level.def.flooded?.c0 === pit.c0; }
+  /** the ducks in their bath: no board. But washing them is fiddly, so the longer jump stays, or he could be stuck there */
+  bath(pit) { return this.events.some((e) => e.constructor.name === 'Ducks' && e.def.c0 === pit.c0); }
   /** he fell in this one again (js/kid.js counts) */
   fell(pit, times) {
     if (times < 3) return;
     // the pump's water, and the ducks in their bath: that is the machine's work, and nobody walks over it (the owner, 2027-01-01)
-    if (this.locked(pit)) { this.want = true; return; }
+    if (this.locked(pit) || this.bath(pit)) { this.want = true; return; }
     const span = this.events.find((e) => e.bridge && e.def.c0 === pit.c0 && !e.cleared); if (span && times < 6) { this.want = true; return; }
     if (this.boards.some((b) => b.c0 === pit.c0)) return;
     const w = pit.c1 - pit.c0 + 1, g = new THREE.Group(), card = craftMat('#d9a866', 'card'), edge = craftMat('#b98345', 'card'), tape = craftMat('#f4ead0', 'card');
