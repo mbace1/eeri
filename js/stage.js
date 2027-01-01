@@ -235,8 +235,9 @@ const HOURS = {
   groundworks: {
     morning: { light: ['#fff2c8', 2.9, '#dff0f4', '#d8b48a', 1.6], sky: [[1, 0.86, 0.62], [0.62, 0.83, 0.86], [0.32, 0.68, 0.86], [1, 0.95, 0.86]],
       lanes: { near: [1.6, 0], mid: [1.5, 0.02, '#fff0c4'], far: [1.4, 0.06, '#ffc98e'], skyline: [1.1, 0.3, '#ffd0b4'], sky: '#cfeee6', between: ['#fff6e6', '#ffe8d8', '#fff0d4', '#fff4d0'] } },
-    evening: { light: ['#ffb878', 3.1, '#d9b4e6', '#c98870', 1.5], sky: [[1, 0.62, 0.26], [0.86, 0.3, 0.34], [0.2, 0.16, 0.52], [1, 0.72, 0.62]],
-      lanes: { near: [1.7, 0, '#ffdcc0'], mid: [1.6, 0.02, '#ffc890'], far: [1.4, 0.14, '#ff9a6a'], skyline: [1.2, 0.42, '#d07ab0'], sky: '#f08a78', between: ['#ffc2a8', '#f0a0c8', '#ffb6a4', '#ffc48c'] } },
+    // it was a pink and purple sunset, and the boy did not like it (2027-01-01: "slightly different, but not as much"): late in the afternoon, the sky still blue
+    evening: { light: ['#ffdfa8', 3, '#e6e8ec', '#d0a078', 1.55], sky: [[1, 0.88, 0.66], [0.74, 0.86, 0.86], [0.36, 0.62, 0.84], [1, 0.95, 0.86]],
+      lanes: { near: [1.65, 0, '#fff0dc'], mid: [1.55, 0.02, '#ffe4b8'], far: [1.4, 0.08, '#ffd09a'], skyline: [1.1, 0.34, '#f0cfae'], sky: '#e6dcc0', between: ['#fff2e0', '#fbe0c4', '#ffe8c6', '#ffeec4'] } },
   },
   // one level of each of the others has a time or a weather of its own (js/weather.js lets it fall)
   pipeworks: {

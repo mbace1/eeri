@@ -1,7 +1,8 @@
 // EERI: HELP THAT CAN BE SEEN. Found by letting something play that jumps as badly as a six-year-old (2027-01-01): the same few
 // holes took him six and ten times over, and in front of a machine's job he could stand for a minute with the machine asleep behind him.
 //   THE BOARD   the third time the same hole has him, a piece of cardboard comes down over it, and stays. (The second time he already
-//               jumps a bit further: js/kid.js.) Not where a machine is to build the bridge: that is the whole fun of it.
+//               jumps a bit further: js/kid.js.) Not where a machine is to build the bridge: that is the whole fun of it. (Only after six: nobody is to
+//               stop playing at a hole. The bridge can be built all the same.)
 //   THE ARROW   …there, and anywhere he stays too long at a job for a machine, an arrow shows which one. If it is out of the picture
 //               the arrow stands at the edge and points back. He never has to read anything, and nothing is done for him.
 import * as THREE from 'three';
@@ -16,21 +17,21 @@ export class Helping {
   /** he fell in this one again (js/kid.js counts) */
   fell(pit, times) {
     if (times < 3) return;
-    if (this.events.some((e) => e.bridge && e.def.c0 === pit.c0 && !e.cleared)) { this.want = true; return; }
+    const span = this.events.find((e) => e.bridge && e.def.c0 === pit.c0 && !e.cleared); if (span && times < 6) { this.want = true; return; }
     if (this.boards.some((b) => b.c0 === pit.c0)) return;
     const w = pit.c1 - pit.c0 + 1, g = new THREE.Group(), card = craftMat('#d9a866', 'card'), edge = craftMat('#b98345', 'card'), tape = craftMat('#f4ead0', 'card');
     const box = (bw, h, d, m, x, y, z) => { const o = craftBox(bw, h, d, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); };
     box(w + 1.3, 0.16, 1.7, card, 0, -0.05, 0); box(w + 1.3, 0.05, 1.74, edge, 0, -0.1, 0);
     for (const s of [-1, 1]) box(0.5, 0.05, 1.9, tape, s * (w / 2 + 0.3), 0.04, 0);      // taped down at both ends
     g.name = 'board'; g.position.set((pit.c0 + pit.c1 + 1) / 2, GROUND + 7, 0); this.scene.add(g);
-    const b = { c0: pit.c0, x: g.position.x, hw: w / 2, g, t: 0, down: false, overlaps(x, hw) { return this.down && abs(x - this.x) < this.hw + hw; }, top: () => GROUND };
+    const b = { c0: pit.c0, span, x: g.position.x, hw: w / 2, g, t: 0, down: false, overlaps(x, hw) { return this.down && abs(x - this.x) < this.hw + hw; }, top: () => GROUND };
     this.boards.push(b); this.level.platforms.push(b);
   }
 
   /** `w`: x, foot (walking about), exc, job (where its work is, or null), edge (the left side of the picture), audio, shake, reduced */
   update(dt, w) {
     this.t += dt;
-    for (const b of this.boards) if (!b.down) { b.t += dt; const k = w.reduced ? 1 : min(1, b.t / FALL); b.g.position.y = GROUND + 7 * (1 - k * k); if (k === 1) { b.down = true; w.audio.thunk(); w.shake(0.35); } }
+    for (const b of this.boards) if (b.down) { if (b.span?.cleared) b.g.visible = false; } else { b.t += dt; const k = w.reduced ? 1 : min(1, b.t / FALL); b.g.position.y = GROUND + 7 * (1 - k * k) - (b.span ? 0.05 : 0); if (k === 1) { b.down = true; w.audio.thunk(); w.shake(0.35); } }
     if (w.x > this.best + 1.5 || w.x < this.best - 60) { this.best = w.x; this.still = 0; if (!this.sure(w)) this.want = false; } else if (w.foot) this.still += dt;
     if (!w.foot) { this.still = 0; this.want = false; }
     if (this.still > LONG && this.sure(w)) this.want = true;

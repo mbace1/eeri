@@ -25,9 +25,10 @@ srv.listen(0, async () => {
     const p = await open('eeri-2-2'), r = await p.evaluate(() => {
       const D = __eeri.debug, H = () => D.helping(), out = {}; D.invincible(true); D.setPos(265, 5, true); play(30); out.first = H().arrow;
       for (let k = 0; k < 3; k++) { D.setPos(274, 5, true); play(240, () => __eeri.player.x < 267 && __eeri.player.grounded); } play(20); out.after = H(); D.setPos(255, 5, true); play(10); out.by = H().arrow;
-      D.setPos(265, 5, true); play(60 * 16); out.stood = H(); return out;
+      D.setPos(265, 5, true); play(60 * 16); out.stood = H();
+      for (let k = 0; k < 3; k++) { D.setPos(274, 5, true); play(240, () => __eeri.player.x < 267 && __eeri.player.grounded); } play(60); out.six = H().boards.length; return out;
     });
-    ok('the bridge he is to build gets no board', r.after.boards.length === 0, r); ok('…an arrow to the crane instead, and not before', !r.first && r.after.arrow, r); ok('standing at a job for long brings the arrow as well', r.stood.arrow, r); await p.close();
+    ok('the bridge he is to build gets no board', r.after.boards.length === 0, r); ok('…an arrow to the crane instead, and not before', !r.first && r.after.arrow, r); ok('standing at a job for long brings the arrow as well', r.stood.arrow, r); ok('after six falls there is a board even here', r.six === 1, r); await p.close();
   };
   await Promise.all([hole('eeri-2-3', 257, 262).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
   ok('no page errors', !errs.length, errs); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);

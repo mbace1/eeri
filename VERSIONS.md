@@ -4,8 +4,9 @@
 
 - **The big goal card is gone**, and so is the sign over the place. The small picture in the corner stays, with its dots, and there is a cheer when it is done.
 - **An arrow, only when he has to go back:** if he runs past the goal, a small red arrow shows beside its picture.
-- **The third time the same hole has him, a cardboard board comes down over it** and stays. Found with a robot that plays like a six-year-old: a few holes took him six to ten times.
+- **The third time the same hole has him, a cardboard board comes down over it** and stays. At a bridge he is meant to build, only after the sixth. Found with a robot that plays like a six-year-old: a few holes took him six to ten times.
 - **Stuck at a machine's job?** An orange arrow shows which machine. If it is out of the picture, the arrow points back to it.
+- **1-3 is a late afternoon now**, not a pink sunset. The sky stays blue.
 - **The end of a world** no longer says "you built the barn" when no parts have been found.
 - Test: `test/helping.cjs`.
 
