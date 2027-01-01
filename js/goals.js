@@ -1,11 +1,10 @@
-// EERI: ONE THING TO DO, PER LEVEL. (The owner, 2027-01-01: "actions need clear goals".) Every level already had one big
-// thing in it, and nobody had told him. So: a card with a picture as he sets off, the same picture small in the corner
-// with a dot for every part of it, the picture again over the very place, and a fuss when it is done.
-// It is never in the way: a level ends at its flag, done or not, and nobody says a word about what he left.
+// EERI: ONE THING TO DO, PER LEVEL. Every level has one big thing in it. There is a small picture of it in the corner, with
+// a dot for every part, and a cheer when it is done. That is all: there was a card at the start and a sign over the place, and the
+// owner (2027-01-01): "too big, and maybe not needed, as you run into those. Only if you need to return, then an arrow". So: when
+// he has run past it and it is not done, a small arrow beside the picture points back. A level ends at its flag, done or not.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=140';
 
-const INK = '#2a2018', { min, max, abs, sin } = Math;
+const INK = '#2a2018', { min, sin } = Math;
 const P = (d, f, w = 4) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const L = (d, c, w = 5) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const R = (x, y, w, h, f, r = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${INK}" stroke-width="4"/>`;
@@ -38,27 +37,27 @@ const PIC = {
   tower: R(20, 64, 60, 26, '#ffe2a0') + R(26, 40, 48, 24, '#8fd0c0') + P('M20 42L50 18L80 42Z', '#e2503f') + R(44, 70, 14, 20, '#3f8fd0') + R(34, 47, 12, 11, '#fff6e0') + R(54, 47, 12, 11, '#fff6e0') + L('M50 2V12', INK, 5),
 };
 
-const one = (v) => [v ? 1 : 0, 1], first = (d) => d.c0;
-/** per level: which event it is, its picture, how much of it is done ([so many, of so many]), and where to hang the picture */
+const one = (v) => [v ? 1 : 0, 1];
+/** per level: which event it is, its picture, how much of it is done ([so many, of so many]) */
 export const GOALS = [
-  { on: 'Raise', pic: 'house', got: (e) => [e.nails.filter((q) => q.d >= 3).length, e.nails.length], at: (d) => [d.x, 9.5] },
-  { on: 'Marble', pic: 'marble', got: (e) => one(e.pop), at: (d) => [d.x - 1.5, 8.5] },
-  { on: 'Bridge', pic: 'bridge', got: (e) => [e.done, 3], at: (d) => [first(d) + 2, 9] },
-  { on: 'Whale', pic: 'whale', got: (e) => one(e.rides), at: (d) => [first(d) + 4, 9] },
-  { on: 'Ducks', pic: 'ducks', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [first(d) + 3.5, 9.8] },
-  { on: 'Whale', pic: 'sub', got: (e) => one(e.rides), at: (d) => [first(d) + 4, 9] },
-  { on: 'Seed', pic: 'seed', got: (e) => one(e.trees.length), at: (d) => [d.x + 2, d.y + 4.5] },
-  { on: 'Moose', pic: 'bug', got: (e) => one(e.rides), at: (d) => [d.x, 8.5] },
-  { on: 'Bridge', pic: 'logs', got: (e) => [e.done, 3], at: (d) => [first(d) + 2, 9] },
-  { on: 'Fireworks', pic: 'rockets', got: (e) => [e.list.filter((q) => q.on).length, e.list.length], at: (d) => [d.x + 1, 9] },
-  { on: 'Moon', pic: 'moon', got: (e) => one(e.rides), at: (d) => [d.x0, 9.5] },
-  { on: 'Garden', pic: 'zodiac', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length], at: (d) => [d.heads[0][0] + 1, 11.5] },
-  { on: 'Piglets', pic: 'pig', got: (e) => [e.home, e.list.length], at: null },
-  { on: 'Dog', pic: 'goat', got: (e) => one(e.in), at: null },
-  { on: 'Herd', pic: 'cow', got: (e) => [e.home, e.list.length], at: null },
-  { on: 'Road', pic: 'road', got: (e) => [e.rows, 3], at: (d) => [first(d) + 3, 8.5] },
-  { on: 'Blast', pic: 'boom', got: (e) => [e.state === 'up' ? min(e.jumps, 2) : 3, 3], at: (d) => [d.x, 9] },
-  { on: 'House', pic: 'tower', got: (e) => [e.done, 3], at: (d) => [d.c0 + 5, 9.5] },
+  { on: 'Raise', pic: 'house', got: (e) => [e.nails.filter((q) => q.d >= 3).length, e.nails.length] },
+  { on: 'Marble', pic: 'marble', got: (e) => one(e.pop) },
+  { on: 'Bridge', pic: 'bridge', got: (e) => [e.done, 3] },
+  { on: 'Whale', pic: 'whale', got: (e) => one(e.rides) },
+  { on: 'Ducks', pic: 'ducks', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length] },
+  { on: 'Whale', pic: 'sub', got: (e) => one(e.rides) },
+  { on: 'Seed', pic: 'seed', got: (e) => one(e.trees.length) },
+  { on: 'Moose', pic: 'bug', got: (e) => one(e.rides) },
+  { on: 'Bridge', pic: 'logs', got: (e) => [e.done, 3] },
+  { on: 'Fireworks', pic: 'rockets', got: (e) => [e.list.filter((q) => q.on).length, e.list.length] },
+  { on: 'Moon', pic: 'moon', got: (e) => one(e.rides) },
+  { on: 'Garden', pic: 'zodiac', got: (e) => [e.list.filter((q) => q.awake).length, e.list.length] },
+  { on: 'Piglets', pic: 'pig', got: (e) => [e.home, e.list.length] },
+  { on: 'Dog', pic: 'goat', got: (e) => one(e.in) },
+  { on: 'Herd', pic: 'cow', got: (e) => [e.home, e.list.length] },
+  { on: 'Road', pic: 'road', got: (e) => [e.rows, 3] },
+  { on: 'Blast', pic: 'boom', got: (e) => [e.state === 'up' ? min(e.jumps, 2) : 3, 3] },
+  { on: 'House', pic: 'tower', got: (e) => [e.done, 3] },
 ];
 export const picture = (k, size = 100) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${PIC[GOALS[k].pic]}</svg>`;
 
@@ -73,34 +72,26 @@ function sign(k) {
   const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false }); seen.set(k, m); return m;
 }
 
+// where it stands, from its own data. Not the animals: they walk about, and have their own way home
+const FAR = 15, where = (e) => (['Piglets', 'Dog', 'Herd'].includes(e.constructor.name) ? null : e.def.x ?? e.def.c0 ?? e.def.x0 ?? e.def.heads?.[0][0] ?? null);
 export class Goals {
-  /** `o`: words(k), done(k) when it is, sound and paper for the fuss */
-  constructor(scene, chip, o) {
-    this.chip = chip; this.o = o; this.k = null; this.e = null; this.t = 0; this.state = 'off'; this.n = 0; this.up = 0;
-    this.m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3).translate(0, 1.15, 0)); this.m.visible = false; this.m.renderOrder = 8; this.m.name = 'goal'; this.m.userData.noShadow = true; scene.add(this.m);
-    const el = this.el = document.createElement('div'); el.id = 'goal'; el.setAttribute('role', 'status'); document.body.append(el);
-  }
+  /** `o`: words(k), and done(k) when it is */
+  constructor(chip, o) { this.chip = chip; this.o = o; this.k = null; this.e = null; this.state = 'off'; this.n = 0; chip.setAttribute('role', 'img'); }
   setLevel(k, events) {
-    const G = GOALS[k]; this.e = G ? events.find((e) => e.constructor.name === G.on) || null : null; this.k = this.e ? k : null; this.state = this.e ? 'wait' : 'off'; this.t = 0; this.up = 0; this.el.className = ''; this.m.visible = false; this.n = 0;
-    if (!this.e) { this.chip.innerHTML = ''; return; }
-    this.at = G.at?.(this.e.def) || null; if (this.at) { this.m.material = sign(k); this.x = this.at[0]; } this.draw();
+    const G = GOALS[k]; this.e = G ? events.find((e) => e.constructor.name === G.on) || null : null; this.k = this.e ? k : null; this.state = this.e ? 'on' : 'off'; this.n = 0; this.back = false; this.x = this.e ? where(this.e) : null;
+    if (this.e) this.draw(); else this.chip.innerHTML = '';
   }
-  card(text, won) { this.el.innerHTML = `<div class="slate${won ? ' won' : ''}">${picture(this.k)}<b></b></div>`; this.el.querySelector('b').textContent = text; this.el.className = 'on'; }
   draw() {
-    const [n, of] = GOALS[this.k].got(this.e), all = n >= of; this.n = n; this.chip.classList.toggle('won', all);
-    this.chip.innerHTML = picture(this.k, 34) + `<i aria-hidden="true">${Array.from({ length: of }, (_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i>`; return all;
+    const [n, of] = GOALS[this.k].got(this.e), all = n >= of; this.n = n; this.chip.classList.toggle('won', all); this.chip.setAttribute('aria-label', `${this.o.words(this.k)} ${n}/${of}`);
+    if (all) this.back = false;
+    this.chip.innerHTML = (this.back ? '<b aria-hidden="true">◀</b>' : '') + picture(this.k, 30) + `<i aria-hidden="true">${Array.from({ length: of }, (_, i) => `<u class="${i < n ? 'on' : ''}"></u>`).join('')}</i>`; return all;
   }
-  /** `busy`: something else is on the screen (the title, the menu, another card) */
-  update(dt, x, busy, hide, still) {
-    if (!this.e) return; this.t += dt; const s = this.state, at = this.at;
-    if (s === 'wait') { if (busy) this.t = 0; else if (this.t > 0.5) { this.state = 'show'; this.t = 0; this.card(this.o.words(this.k), false); } }
-    else if (s === 'show') { if (busy || this.t > 3.6) { this.state = 'on'; this.el.className = ''; } }
-    else if (s === 'won' && !busy) { if (this.t > 0.7 && !this.el.className) { this.card(this.o.won(), true); this.t = 0.8; } else if (this.t > 3.4) { this.state = 'rest'; this.el.className = ''; } }
-    else if (busy && this.el.className) { this.el.className = ''; this.state = s === 'won' ? 'rest' : s; }
-    const n = GOALS[this.k].got(this.e)[0];
-    if (n !== this.n) { const all = this.draw(); this.chip.classList.remove('hop'); void this.chip.offsetWidth; this.chip.classList.add('hop'); if (all && this.state !== 'won' && this.state !== 'rest') { this.state = 'won'; this.t = 0; this.el.className = ''; this.o.done(this.k); } }
-    const want = at && !this.n && this.state !== 'won' && this.state !== 'rest' && !hide && abs(x - at[0]) < 17 && x < at[0] + 6; this.up += ((want ? 1 : 0) - this.up) * min(1, dt * 7); this.m.visible = !!at && this.up > 0.03;
-    if (this.m.visible) { this.m.scale.setScalar(this.up); this.m.position.set(at[0], max(at[1], GROUND + 3) + (still ? 0 : sin(performance.now() / 420) * 0.12), -0.9); }
+  /** `x`: where he is. `turned`: he is round the back, which is another errand altogether */
+  update(x, turned) {
+    if (!this.e) return;
+    if (this.x !== null && this.state !== 'won') { const back = !turned && x - this.x > FAR - (this.back ? 3 : 0); if (back !== this.back) { this.back = back; this.draw(); } }
+    if (GOALS[this.k].got(this.e)[0] === this.n) return; const all = this.draw();
+    this.chip.classList.remove('hop'); void this.chip.offsetWidth; this.chip.classList.add('hop'); if (all && this.state !== 'won') { this.state = 'won'; this.o.done(this.k); }
   }
-  debug() { return { k: this.k, state: this.state, n: this.n, got: this.e && GOALS[this.k].got(this.e), card: this.el.className, text: this.el.textContent, sign: this.m.visible }; }
+  debug() { return { k: this.k, state: this.state, n: this.n, x: this.x, back: this.back, got: this.e && GOALS[this.k].got(this.e), text: this.chip.getAttribute('aria-label') || '' }; }
 }

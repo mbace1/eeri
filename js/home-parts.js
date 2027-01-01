@@ -1,10 +1,10 @@
 // EERI: HOME (data; node reads this too, for the tests). Somewhere for all of it to be: who he brought home, what he
 // built and what he can wear. One plot for each world in the order he plays them, then the prize machine and a clothes
 // line. Nothing in here is a task and nothing can go wrong.
-import { ground, startAt, checkpoint, flagAt, GROUND } from './parts.js?v=140';
-import { indoors } from './land-parts.js?v=140';
-import { athome } from './rest-parts.js?v=140';
-import { prize, COSTUMES } from './costume-parts.js?v=140';
+import { ground, startAt, checkpoint, flagAt, GROUND } from './parts.js?v=141';
+import { indoors } from './land-parts.js?v=141';
+import { athome } from './rest-parts.js?v=141';
+import { prize, COSTUMES } from './costume-parts.js?v=141';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return; } };
 

@@ -4,10 +4,10 @@
 // after him has a home further along, and says so: a card over its head with a picture of the place. It comes up when
 // they meet, now and then on the way, and when the place is in sight an arrow bobs over the roof. Then they are home.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=140';
-import { craftMat, craftBox } from './craft.js?v=140';
-import { arrowCard } from './gizmos.js?v=140';
-import { Fluff, bit } from './farm-events.js?v=140';
+import { GROUND } from './parts.js?v=141';
+import { craftMat, craftBox } from './craft.js?v=141';
+import { arrowCard } from './gizmos.js?v=141';
+import { Fluff, bit } from './farm-events.js?v=141';
 
 const cards = new Map(), { abs, sin, min, max } = Math;
 /** the picture: a little house of the right sort, on a card with a tail */

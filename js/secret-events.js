@@ -1,10 +1,10 @@
 // EERI: THE HIDDEN ROOMS (js/secret-parts.js has the pictures): a pale one, and he colours it in by floating past.
 import * as THREE from 'three';
-import { put, block, group, M } from './domino-events.js?v=140';
-import { LOOKS } from './star-events.js?v=140';
-import { HW } from './star-parts.js?v=140';
-import { GROUND } from './parts.js?v=140';
-import { PAINT, PAID, WIDE, TALL, LOW } from './secret-parts.js?v=140';
+import { put, block, group, M } from './domino-events.js?v=141';
+import { LOOKS } from './star-events.js?v=141';
+import { HW } from './star-parts.js?v=141';
+import { GROUND } from './parts.js?v=141';
+import { PAINT, PAID, WIDE, TALL, LOW } from './secret-parts.js?v=141';
 
 const { sin, PI, max, min, abs, ceil } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean), Z = -1.05, FEW = 9, SCALE = [0, 2, 4, 7, 9];
 const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), e3 = new THREE.Euler(), col = new THREE.Color(), cream = new THREE.Color('#eadfc8'), dusk = new THREE.Color('#414c86');

@@ -9,9 +9,9 @@
 //   goat     it comes along like the dog, but it does not fetch the ball: it heads it back up
 //   board    a hen on a skateboard. She does fetch it
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=140';
-import { Puppet, piece } from './farm-cast.js?v=140';
-import { GROUND } from './parts.js?v=140';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=141';
+import { Puppet, piece } from './farm-cast.js?v=141';
+import { GROUND } from './parts.js?v=141';
 
 const { sin, cos, PI, max, min, abs, floor, sign, exp } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 /** bits that fly up and come down (js/farm-events.js has the same, and imports this file) */

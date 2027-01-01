@@ -2,8 +2,8 @@
 // indicators help".) A good many things already had an arrow of their own; the rest just stood there. So one arrow, always the
 // same white one with the orange edge, comes down over the next of those as he gets near, bobs, and is gone once he has been
 // there. One at a time, and never again for something he has used.
-import { arrowCard } from './gizmos.js?v=140';
-import { GROUND } from './parts.js?v=140';
+import { arrowCard } from './gizmos.js?v=141';
+import { GROUND } from './parts.js?v=141';
 
 const G = GROUND, mid = (d) => (d.c0 + d.c1 + 1) / 2;
 // where it points: [x, the height of the top of the thing]. Only what he has to get on, into, or bump

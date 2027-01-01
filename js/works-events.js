@@ -2,14 +2,14 @@
 // js/works-parts.js: hay that throws him higher every time, a tyre to swing over a hole in,
 // a well with a cellar under it; and the machines that work at the sawmill.
 import * as THREE from 'three';
-import { HANGS, DOWN as DOWNS } from './harvest-kinds.js?v=140';
-import { craftMat, craftBox } from './craft.js?v=140';
-import { piece, part } from './farm-cast.js?v=140';
-import { Fluff, bit } from './farm-events.js?v=140';
-import { GROUND } from './parts.js?v=140';
-import { SPRINGY } from './farm-kinds.js?v=140';
-import { HAY, SWING, WELL } from './works-parts.js?v=140';
-import { PAL } from './palette.js?v=140';
+import { HANGS, DOWN as DOWNS } from './harvest-kinds.js?v=141';
+import { craftMat, craftBox } from './craft.js?v=141';
+import { piece, part } from './farm-cast.js?v=141';
+import { Fluff, bit } from './farm-events.js?v=141';
+import { GROUND } from './parts.js?v=141';
+import { SPRINGY } from './farm-kinds.js?v=141';
+import { HAY, SWING, WELL } from './works-parts.js?v=141';
+import { PAL } from './palette.js?v=141';
 
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5) => { const o = piece('works2', n, w, px, py); o.position.set(x, y, z); g.add(o); return o; };
 const { sin, cos, PI, max, min, abs } = Math;

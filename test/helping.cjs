@@ -1,0 +1,34 @@
+// EERI: help that can be seen (js/helping.js). A board over the hole that has had him three times; an arrow to the machine when he stands at its work.
+// `node test/helping.cjs` (about half a minute)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..'), T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.css': 'text/css' };
+let pass = 0, fail = 0; const ok = (n, c, more = '') => { c ? pass++ : fail++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}${c ? '' : '  → ' + JSON.stringify(more)}`); };
+const srv = http.createServer((q, r) => { const f = q.url.split('?')[0].replace(/\/$/, '/index.html'); fs.readFile(path.join(ROOT, f), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+srv.listen(0, async () => {
+  const b = await chromium.launch(), errs = [];
+  const open = async (slug) => {
+    const p = await (await b.newContext({ viewport: { width: 480, height: 270 } })).newPage(); p.on('pageerror', (e) => errs.push(e.message));
+    await p.addInitScript(() => { const now = performance.now.bind(performance), raf = requestAnimationFrame.bind(window); let at = null, Q = [], quiet = false; performance.now = () => at ?? now(); window.requestAnimationFrame = (f) => (at === null ? raf(f) : Q.push(f)); window.own = () => { at = now(); };
+      for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) { const real = WebGL2RenderingContext.prototype[k]; WebGL2RenderingContext.prototype[k] = function (...a) { if (!quiet) return real.apply(this, a); }; }
+      window.play = (n, until) => { for (let i = 0; i < n; i++) { at += 1000 / 60; quiet = true; const q = Q; Q = []; q.forEach((f) => f(at)); quiet = false; if (until?.()) return i; } return -1; }; });
+    await p.goto(`http://localhost:${srv.address().port}/?skip#${slug}`); await p.waitForFunction(() => window.__eeri && !document.getElementById('boot') && __eeri.player.grounded, null, { timeout: 90000 }); await p.evaluate(() => own()); await p.waitForTimeout(300); return p;
+  };
+  const hole = async (slug, c0, c1) => {
+    const p = await open(slug), r = await p.evaluate(([c0, c1]) => {
+      const D = __eeri.debug, P = () => __eeri.player, H = () => D.helping(), mid = (c0 + c1 + 1) / 2, out = []; D.invincible(true);
+      for (let k = 0; k < 3; k++) { D.setPos(mid, 5, true); play(240, () => P().x < c0 && P().grounded); play(60); out.push(H().boards.length); }
+      D.setPos(c0 - 1.5, 4.2, true); play(20); D.press('right'); let low = 9; play(200, () => { low = Math.min(low, P().y); return P().x > c1 + 2.5; }); D.release('right'); return { out, low, x: P().x, h: H() };
+    }, [c0, c1]);
+    ok(`${slug} ${c0}-${c1}: a board, the third time and not before`, r.out.join() === '0,0,1' && r.h.boards[0].down, r); ok(`${slug} ${c0}-${c1}: and he walks over it`, r.x > c1 + 2 && r.low > 3.9, r); await p.close();
+  };
+  const arrow = async () => {
+    const p = await open('eeri-2-2'), r = await p.evaluate(() => {
+      const D = __eeri.debug, H = () => D.helping(), out = {}; D.invincible(true); D.setPos(265, 5, true); play(30); out.first = H().arrow;
+      for (let k = 0; k < 3; k++) { D.setPos(274, 5, true); play(240, () => __eeri.player.x < 267 && __eeri.player.grounded); } play(20); out.after = H(); D.setPos(255, 5, true); play(10); out.by = H().arrow;
+      D.setPos(265, 5, true); play(60 * 16); out.stood = H(); return out;
+    });
+    ok('the bridge he is to build gets no board', r.after.boards.length === 0, r); ok('…an arrow to the crane instead, and not before', !r.first && r.after.arrow, r); ok('standing at a job for long brings the arrow as well', r.stood.arrow, r); await p.close();
+  };
+  await Promise.all([hole('eeri-2-3', 257, 262).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
+  ok('no page errors', !errs.length, errs); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
+});

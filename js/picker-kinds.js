@@ -6,9 +6,9 @@
 //   squeeze  no arm here either: an accordion. It goes up in puffs, and plays every step of the way
 // `now` is what the lift is doing this frame: { lift: 1 | 0 | -1, on: is he in it, vy }.
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=140';
-import { Puppet } from './farm-cast.js?v=140';
-import { PICK } from './parts.js?v=140';
+import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=141';
+import { Puppet } from './farm-cast.js?v=141';
+import { PICK } from './parts.js?v=141';
 
 const { sin, cos, PI, max, min, abs, floor, hypot, atan2, exp } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a);
 const NOTE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];

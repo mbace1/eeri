@@ -10,16 +10,16 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=140';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=140';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=140';
-import { grass, grassOver, grassTop } from './paper.js?v=140';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=140';
+import { PAL, mix } from './palette.js?v=141';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=141';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=141';
+import { grass, grassOver, grassTop } from './paper.js?v=141';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=141';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=140';
-import { ROOMS, LAB } from './rooms.js?v=140';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=140';
-import { TUBES } from './bath-kinds.js?v=140';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=141';
+import { ROOMS, LAB } from './rooms.js?v=141';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=141';
+import { TUBES } from './bath-kinds.js?v=141';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -159,7 +159,7 @@ export class Level {
   // cost this game promised it would never charge (DESIGN §4)
   fallRespawn(x) {
     for (const p of this.def.pits) {
-      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5, to: p.c1 + 1 };
+      if (x > p.c0 - 1 && x < p.c1 + 2) return { x: p.backX, y: 5, to: p.c1 + 1, pit: p };
     }
     if (this.respawn) return { x: this.respawn.x, y: this.respawn.y + 1 };
     const s = this.def.spawn.kid;

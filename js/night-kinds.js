@@ -10,8 +10,8 @@
 //   neon       a sign for each lamp, and it stutters before it catches
 //   floats     paper lanterns with a candle in. They let go of their thread and go up
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=140';
-import { buildLamp } from './light.js?v=140';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=141';
+import { buildLamp } from './light.js?v=141';
 
 const { sin, cos, PI, max, min, abs, hypot, atan2, floor } = Math, clamp = (v, a, b) => max(a, min(b, v)), rnd = (a, b) => a + Math.random() * (b - a), ease = (k) => k * k * (3 - 2 * k);
 const glowing = (c, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o, toneMapped: false });

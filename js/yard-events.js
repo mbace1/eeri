@@ -1,15 +1,15 @@
 // EERI: who lives in the farm's third level (data: js/yard-parts.js). A horse to ride, a dog
 // that fetches the ball, a rooster, and a cow, a goat and a duck who want a barn.
-import { Home, Wish } from './homes.js?v=140';
+import { Home, Wish } from './homes.js?v=141';
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=140';
-import { Puppet, piece } from './farm-cast.js?v=140';
-import { Piglets, Fluff, bit } from './farm-events.js?v=140';
-import { buildLamp } from './light.js?v=140';
-import { Moose } from './forest-events.js?v=140';
-import { GROUND } from './parts.js?v=140';
-import { MOUNTS } from './harvest-kinds.js?v=140';
-import { PALS } from './farm-kinds.js?v=140';
+import { craftMat, craftBox } from './craft.js?v=141';
+import { Puppet, piece } from './farm-cast.js?v=141';
+import { Piglets, Fluff, bit } from './farm-events.js?v=141';
+import { buildLamp } from './light.js?v=141';
+import { Moose } from './forest-events.js?v=141';
+import { GROUND } from './parts.js?v=141';
+import { MOUNTS } from './harvest-kinds.js?v=141';
+import { PALS } from './farm-kinds.js?v=141';
 
 const M = (c, k = 'timber') => craftMat(c, k);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const o = craftBox(w, h, d, m); o.position.set(x, y, z); o.rotation.z = r; o.castShadow = o.receiveShadow = true; g.add(o); return o; };

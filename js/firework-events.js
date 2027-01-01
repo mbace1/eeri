@@ -1,12 +1,12 @@
 // EERI: fireworks out of cut paper. The data is js/firework-parts.js. Nothing flashes: they open, hang there
 // and come down, and the light they give comes and goes slowly.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=140';
-import { buildLamp } from './light.js?v=140';
-import { arrowCard } from './gizmos.js?v=140';
-import { GROUND } from './parts.js?v=140';
-import { ROCKETS, SHAPES } from './late-kinds.js?v=140';
-import { TUBE, tubes } from './firework-parts.js?v=140';
+import { craftMat, craftBox } from './craft.js?v=141';
+import { buildLamp } from './light.js?v=141';
+import { arrowCard } from './gizmos.js?v=141';
+import { GROUND } from './parts.js?v=141';
+import { ROCKETS, SHAPES } from './late-kinds.js?v=141';
+import { TUBE, tubes } from './firework-parts.js?v=141';
 
 const { sin, cos, PI, max, min, abs, random } = Math, them = (w) => [w.player, w.other].filter(Boolean);
 const COL = [['#ff6f5e', '#ffd84a'], ['#ffd84a', '#fff6dc'], ['#4fd0c0', '#b8fff0'], ['#ff9ac4', '#fff0f6'], ['#7fb2ff', '#ffe27a']], NOTE = [0, 4, 7, 12, 16, 19, 24];

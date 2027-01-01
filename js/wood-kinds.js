@@ -5,7 +5,7 @@
 //   HEADS  blossom                   what he goes through up in the air, and who lives there
 //   BOATS  acorn                     the log ride: an acorn's cup, down a gutter of leaves
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=140';
+import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=141';
 
 const { sin, cos, PI, max, min, abs } = Math, still = (o) => { o.traverse((q) => { q.userData.noShadow = true; q.castShadow = false; }); return o; };
 export const eye = (g, x, y, z, r) => { const e = group(g, x, y, z); still(ball(e, r, 0, 0, 0, M('#fffaf0'))).scale.z = 0.45; e.dot = still(ball(e, r * 0.56, r * 0.2, 0, r * 0.32, M('#2a2630'))); e.dot.scale.z = 0.4; return e; };
