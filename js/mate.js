@@ -3,13 +3,13 @@
 // what only a second child needs: the balloon, sharing a ride, and which of the two an
 // event is looking at. One controller: nothing in here is ever built or called.
 import * as THREE from 'three';
-import { Kid, Player } from './kid.js?v=137';
-import { Actor } from './acting.js?v=137';
-import { Ball } from './ball.js?v=137';
-import { getModel } from './assets.js?v=137';
-import { craftMat } from './craft.js?v=137';
-import { piece } from './farm-cast.js?v=137';
-import { buildLamp } from './light.js?v=137';
+import { Kid, Player } from './kid.js?v=138';
+import { Actor } from './acting.js?v=138';
+import { Ball } from './ball.js?v=138';
+import { getModel } from './assets.js?v=138';
+import { craftMat } from './craft.js?v=138';
+import { piece } from './farm-cast.js?v=138';
+import { buildLamp } from './light.js?v=138';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const Z = 0.4;                      // she walks a little nearer the lens, so the two never share a plane

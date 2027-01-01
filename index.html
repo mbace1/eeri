@@ -164,6 +164,7 @@
   #goal { position: fixed; width: max-content; text-align: center; left: 50%; top: max(84px, calc(var(--stage-top, 0px) + 9vh)); transform: translate(calc(-50% + 30vw), -22vh) scale(0.2); opacity: 0; z-index: 7; pointer-events: none; transition: transform 0.45s cubic-bezier(0.5, 0, 0.7, 0.4), opacity 0.4s ease-in; }
   #goal.on { transform: translate(-50%, 0) scale(1); opacity: 1; transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.2s; }
   #goal .slate { padding: 12px 24px 14px; gap: 6px; width: max-content; } #goal .slate.won { background: #ffd64a; } #goal svg { width: clamp(84px, 24vh, 150px); height: auto; }
+  #hud.calm br, #hud.calm span:not(#site) { display: none; }
   #goalchip { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; vertical-align: middle; } #goalchip:empty { display: none; }
   #goalchip i { display: inline-flex; gap: 3px; } #goalchip u { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #2a2018; background: #fffaf0; box-sizing: border-box; } #goalchip u.on { background: #58a83c; }
   #goalchip.won svg { background: #ffd64a; border-radius: 9px; box-shadow: 0 0 0 2px #2a2018; } #goalchip.hop { animation: pop 0.4s ease-out; }
@@ -672,7 +673,7 @@
 <div id="veil" aria-hidden="true"></div>
 <div id="boot">EERI</div>
 <script type="module" src="../hub/shell.js?v=31"></script>
-<script type="module" src="./js/main.js?v=137"></script>
+<script type="module" src="./js/main.js?v=138"></script>
 <script type="module">
   // bottom-right: the HOME button owns top-left and the HUD owns top-right.
   // Under a thumb that corner also holds the jump button (#tJ, 62px at

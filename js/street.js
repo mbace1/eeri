@@ -9,8 +9,8 @@
 // wherever that leaves flat ground empty another one is put down. Nothing is painted twice: the pieces are
 // windows on the same picture.
 import * as THREE from 'three';
-import { rise } from './land-parts.js?v=137';
-import { reach, softMap } from './breeze.js?v=137';
+import { rise } from './land-parts.js?v=138';
+import { reach, softMap } from './breeze.js?v=138';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing
@@ -112,6 +112,7 @@ export function crowded(def) {
     if (e.type === 'Hill') { let a = null; for (let x = e.x0; x <= e.x1; x += 0.25) if (rise(e.pts, x) > 0.45) { a ??= x; out.last = x; } if (a != null) out.push([a, out.last]); }
     else if (e.type === 'Indoors') out.push([e.c0 - 0.5, e.c1 + 1.5]);
     else if (e.type === 'Herd') out.push([e.sty - 6, e.sty + 5]);
+    else if (e.type === 'Plot') out.push([e.x + 1, e.x + 13]);
     else if (e.type === 'Mill') out.push([e.x - 3, e.x + 3]);
   }
   delete out.last; return out;

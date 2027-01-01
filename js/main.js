@@ -9,82 +9,83 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=137';
-import { Input, PadInput, pads } from './input.js?v=137';
-import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=137';
-import { Level, ROOMS, LAB } from './level.js?v=137';
+import { PAL, LAYER_Z } from './palette.js?v=138';
+import { Input, PadInput, pads } from './input.js?v=138';
+import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=138';
+import { Level, ROOMS, LAB } from './level.js?v=138';
 import {
   buildHeapModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=137';
-import { JOB, POND } from './work-kinds.js?v=137';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=137';
-import { Camera } from './camera.js?v=137';
-import { buildKidModel, Kid, Player } from './kid.js?v=137';
-import { Excavator } from './excavator.js?v=137';
-import { Crane } from './crane.js?v=137';
-import { Cue } from './cue.js?v=137';
-import { FOLLOW } from './distance.js?v=137';
-import { Stage, hourOf } from './stage.js?v=137';
-import { Magic } from './magic.js?v=137';
-import { Breeze } from './breeze.js?v=137';
-import { Magical } from './rules.js?v=137';
-import { Ball } from './ball.js?v=137';
-import { Near } from './near.js?v=137';
-import { Buried } from './buried.js?v=137';
-import { EVENTS } from './world-events.js?v=137';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=137';
-import { dominoRow } from './domino-events.js?v=137';
-import { Pals } from './pals.js?v=137';
-import { Mood } from './mood.js?v=137';
-import { Nap } from './sleep.js?v=137';
-import { Picker } from './picker.js?v=137';
-import { FloodTruck } from './floodtruck.js?v=137';
-import { buildHayModel, overgrown } from './farm-cast.js?v=137';
-import { Washer } from './washer.js?v=137';
-import { Combine } from './combine.js?v=137';
-import { Baler } from './baler.js?v=137';
-import { Mixer } from './mixer.js?v=137';
-import { CraneTruck } from './cranetruck.js?v=137';
-import { TowerCrane } from './towercrane.js?v=137';
-import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=137';
-import { SawBench, SteamVent } from './robots.js?v=137';
-import { buildJourney } from './journey.js?v=137';
-import { Folk } from './folk.js?v=137';
-import { Life } from './life.js?v=137';
-import { Clockwork } from './clockwork.js?v=137';
-import { crowded } from './street.js?v=137';
-import { Hoist } from './hoist.js?v=137';
-import { Plank } from './plank.js?v=137';
-import { Hints } from './hints.js?v=137';
-import { Weather } from './weather.js?v=137';
-import { Goals, picture as goalPic } from './goals.js?v=137';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=137';
-import { WreckingBall } from './hazards.js?v=137';
-import { AudioKit } from './audio.js?v=137';
-import { goldStar } from './gizmos.js?v=137';
-import { buildGate } from './gate.js?v=137';
-import { buildBoard } from './board.js?v=137';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=137';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=137';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=137';
-import { FXPool, attach as attachFX } from './fx.js?v=137';
-import { t as tr } from './lang.js?v=137';
-import { showIntro } from './intro.js?v=137';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=137';
-import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=137';
-import { save } from './save.js?v=137';
-import { picture } from './costumes.js?v=137';
-import { Flip } from './flip.js?v=137';
-import { BACK } from './back.js?v=137';
-import { COSTUMES } from './costume-parts.js?v=137';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=137';
-import { Doodles } from './doodles.js?v=137';
-import { padCard, padCardOpen } from './padcard.js?v=137';
-import { SECRET_AT, SECRETS, PICTURES, secretCode, isSecret } from './secret-parts.js?v=137';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=137';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=137';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=137';
+} from './pieces.js?v=138';
+import { JOB, POND } from './work-kinds.js?v=138';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=138';
+import { Camera } from './camera.js?v=138';
+import { buildKidModel, Kid, Player } from './kid.js?v=138';
+import { Excavator } from './excavator.js?v=138';
+import { Crane } from './crane.js?v=138';
+import { Cue } from './cue.js?v=138';
+import { FOLLOW } from './distance.js?v=138';
+import { Stage, hourOf } from './stage.js?v=138';
+import { Magic } from './magic.js?v=138';
+import { Breeze } from './breeze.js?v=138';
+import { Magical } from './rules.js?v=138';
+import { Ball } from './ball.js?v=138';
+import { Near } from './near.js?v=138';
+import { Buried } from './buried.js?v=138';
+import { EVENTS } from './world-events.js?v=138';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=138';
+import { dominoRow } from './domino-events.js?v=138';
+import { Pals } from './pals.js?v=138';
+import { Mood } from './mood.js?v=138';
+import { Nap } from './sleep.js?v=138';
+import { Picker } from './picker.js?v=138';
+import { FloodTruck } from './floodtruck.js?v=138';
+import { buildHayModel, overgrown } from './farm-cast.js?v=138';
+import { Washer } from './washer.js?v=138';
+import { Combine } from './combine.js?v=138';
+import { Baler } from './baler.js?v=138';
+import { Mixer } from './mixer.js?v=138';
+import { CraneTruck } from './cranetruck.js?v=138';
+import { TowerCrane } from './towercrane.js?v=138';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=138';
+import { SawBench, SteamVent } from './robots.js?v=138';
+import { buildJourney } from './journey.js?v=138';
+import { Folk } from './folk.js?v=138';
+import { Life } from './life.js?v=138';
+import { Clockwork } from './clockwork.js?v=138';
+import { crowded } from './street.js?v=138';
+import { Hoist } from './hoist.js?v=138';
+import { Plank } from './plank.js?v=138';
+import { Hints } from './hints.js?v=138';
+import { Weather } from './weather.js?v=138';
+import { Goals, picture as goalPic } from './goals.js?v=138';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=138';
+import { WreckingBall } from './hazards.js?v=138';
+import { AudioKit } from './audio.js?v=138';
+import { goldStar } from './gizmos.js?v=138';
+import { buildGate } from './gate.js?v=138';
+import { buildBoard } from './board.js?v=138';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=138';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=138';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=138';
+import { FXPool, attach as attachFX } from './fx.js?v=138';
+import { t as tr } from './lang.js?v=138';
+import { showIntro } from './intro.js?v=138';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=138';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=138';
+import { save } from './save.js?v=138';
+import { picture } from './costumes.js?v=138';
+import { Flip } from './flip.js?v=138';
+import { BACK } from './back.js?v=138';
+import { COSTUMES } from './costume-parts.js?v=138';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=138';
+import { Doodles } from './doodles.js?v=138';
+import { padCard, padCardOpen } from './padcard.js?v=138';
+import { HOME_AT, homeCode, isHome } from './home-parts.js?v=138';
+import { SECRET_AT, SECRETS, PICTURES, secretCode, isSecret } from './secret-parts.js?v=138';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=138';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=138';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=138';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -295,6 +296,8 @@ async function boot() {
   // this is arithmetic rather than a table — until a world wants a name
   // that is not its backdrop's, at which point it becomes one.
   const WORLDS = BUILT;                     // …as they were built; the order they are PLAYED in is js/levelid.js LINE
+  /** neither his own site nor a level: a hidden room, or home. Out of both he goes back to where he was */
+  const aside = () => isSecret(own.code) || isHome(own.code);
   const worldOf = (i) => (i === OWN ? WORLDS[worldIn(own.code)] : WORLDS[Math.floor(i / 3)]) || 'groundworks';
 
   // HIS OWN SITE (js/ownroom.js, js/maker.js) is one more room past the lab. It
@@ -730,7 +733,7 @@ async function boot() {
   // back at the handler that just moved the level, and the game reloads the
   // room it is already standing in. Same trap gameoflife documents.
   const setHash = (i) => {
-    const want = '#' + (i === OWN && isSecret(own.code) ? slugOf(own.ret?.i ?? 0, ROOMS.length) : i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
+    const want = '#' + (i === OWN && aside() ? slugOf(own.ret?.i ?? 0, ROOMS.length) : i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
     if (location.hash !== want) history.replaceState(null, '', want);
   };
 
@@ -808,7 +811,7 @@ async function boot() {
       // …nor where a mole comes up, nor between the legs of a floodlight
       ...d.robots.filter((q) => q.cy == null).map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1.2 })), ...(diorama.floods || []).map((f) => ({ x: f.x, r: 2 }))];
     hints.setLevel(site.events); goals.setLevel(real(siteIndex) ? siteIndex : null, site.events);
-    friends.setLevel(siteIndex, site.level, was.friends, [...busy, ...crowd]);
+    friends.setLevel(siteIndex, site.level, was.friends, siteIndex === OWN && isHome(own.code) ? [{ x: 0, r: 999, hard: true }] : [...busy, ...crowd]);
     for (const e of site.events) for (const q of e.flowers || []) q.f.visible = !friends.all.some((o) => Math.abs(o.x - q.x) < 1.2);     // no flower in front of the eyes in a box
     doodles.setLevel(worldOf(siteIndex), siteIndex, site.level);
     life.setLevel(worldOf(siteIndex), siteIndex, site.level, [...busy, ...crowd, ...friends.all.map((o) => ({ x: o.x, r: 1.6 })), ...d.robots.map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1 })), ...[...d.loose, ...d.lids].map((l) => ({ ...mid(l, 0.8), hard: true }))]);      // …and on no floor that falls away
@@ -822,7 +825,7 @@ async function boot() {
     stage.setWorld(diorama.world, real(siteIndex) ? hourOf(diorama.world, siteIndex % 3) : 'day'); weather.set(stage.hour);       // morning, day, evening
     // …nor does anything hang across what he is looking up at
     const shown = [...(d.ladders || []).filter((l) => l.cy1 > 9).map((l) => l.c + 0.5), ...site.hoists.map((h) => h.x), ...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'timber' ? [e.c0] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
-    const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })), d.events.filter((e) => e.sky || e.type === 'Picture').map((e) => { const [c0, c1] = e.sky || e.asks; return { c0, c1 }; }));      // …nor inside a house somebody is about to walk into
+    const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })), d.events.filter((e) => e.type === 'Plot').map((e) => ({ c0: e.x + 1, c1: e.x + 12 })), d.events.filter((e) => e.sky || e.type === 'Picture').map((e) => { const [c0, c1] = e.sky || e.asks; return { c0, c1 }; }));      // …nor inside a house somebody is about to walk into
     scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5) && !shown.some((x) => Math.abs(x - o.userData.x) < 4.5) && !d.events.some((e) => e.type === 'Bulbs' && !e.sign && e.y > 12 && o.userData.x > e.c0 - 2 && o.userData.x < e.c1 + 2); if (o.name === 'front') { const half = o.userData.half, home = o.userData.x0 ??= o.userData.x, free = (x) => { if (doodles.finds.some(([a, b]) => a < x + half && b > x - half)) return false; for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) return false; return true; };
       const x = [0, 2, -2, 4, -4, 6, -6, 8, -8, 10].map((k) => home + k).find(free); o.visible = x !== undefined; o.userData.x = x ?? home; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
     // …and what there is on the other side of all this, once he has been to the end of it (js/flip.js)
@@ -966,6 +969,7 @@ async function boot() {
   const paw = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on ? '#ffd64a' : 'rgba(255,255,255,0.28)'}" stroke="#1a1410" stroke-width="1.4"><ellipse cx="12" cy="16.200" rx="5.400" ry="4.600"/><circle cx="4.800" cy="10.500" r="2.300"/><circle cx="9.300" cy="6.200" r="2.500"/><circle cx="14.700" cy="6.200" r="2.500"/><circle cx="19.200" cy="10.500" r="2.300"/></svg>`;
   const setCounts = () => {
     palsEl.innerHTML = BACK.on ? flip.pups.map((q) => paw(q.state !== 'lost')).join('') : friends.all.map((o) => face(o.state === 'out')).join('');
+    boltsEl.hidden = siteIndex === OWN && isHome(own.code); document.getElementById('hud').classList.toggle('calm', boltsEl.hidden); if (boltsEl.hidden) { palsEl.innerHTML = boltsEl.textContent = goldEl.textContent = ''; return; }      // nothing to count at home
     const pics = site.events.filter((e) => e.constructor.name === 'Picture');
     boltsEl.textContent = pics.length ? `✎ ${pics.reduce((n, e) => n + e.done, 0)}/${pics.reduce((n, e) => n + e.cells.length, 0)}` : `⬡ ${collected}/${site.def.bolts.length}`;
     // BLUEPRINTS ONLY APPEAR ONCE YOU HAVE ONE. A 0/4 on the HUD from the
@@ -977,13 +981,13 @@ async function boot() {
   // the address beside the name, so what is on screen is what you can paste
   // to somebody: "1-2 · LEVEL 2 — THE SCAFFOLD"
   const setSiteName = () => {
-    const tag = siteIndex === OWN ? (isSecret(own.code) ? '★' : '✎') : labelOf(siteIndex, ROOMS.length);
+    const tag = siteIndex === OWN ? (isHome(own.code) ? '⌂' : isSecret(own.code) ? '★' : '✎') : labelOf(siteIndex, ROOMS.length);
     siteEl.textContent = `${tag} · ${nameOf(siteIndex)}`;
     document.title = `EERI ${tag} — ${nameOf(siteIndex)}`;
   };
   // `def.name` is the workshop's name for a room and stays English; what he
   // sees is the level's name in his own language
-  const nameOf = (i) => (i === OWN && isSecret(own.code) ? tr('secret') : i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
+  const nameOf = (i) => (i === OWN && isHome(own.code) ? tr('mine') : i === OWN && isSecret(own.code) ? tr('secret') : i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
   setSiteName();
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
@@ -1283,7 +1287,7 @@ async function boot() {
     const hammer = document.getElementById('ownBtn');
     if (on) { ending?.(); openMakerPanel(makerApi); player.x = bayX(bay); }
     else closeMakerPanel();
-    if (hammer) hammer.hidden = on || siteIndex !== OWN || isSecret(own.code);
+    if (hammer) hammer.hidden = on || siteIndex !== OWN || aside();
     refit();
     cam.setSite(on ? { shots: [{ x0: -99, x1: 999, z: 31, y: 2.4, minW: 13 }] } : site.def);
   }
@@ -1371,6 +1375,11 @@ async function boot() {
   function intoSecret(w, x = null) {
     if (transitioning || save.stars(w) < 3) return;
     own.ret = { i: real(siteIndex) ? siteIndex : back(), x: real(siteIndex) ? x : null }; own.slot = SECRET_AT + w; own.code = secretCode(w); own.undo = []; makeNext = false; goSite(OWN);
+  }
+  function goHome() {
+    if (transitioning || siteIndex === OWN && isHome(own.code)) return;
+    if (!(siteIndex === OWN && aside())) own.ret = { i: real(siteIndex) ? siteIndex : back(), x: null };
+    own.slot = HOME_AT; own.code = homeCode(save.dress().length); own.undo = []; makeNext = false; goSite(OWN);
   }
   async function goSite(i, train = false) {
     transitioning = true;
@@ -1492,7 +1501,7 @@ async function boot() {
       pals: () => ({ ...pals.debug(), ready: () => { pals.wait = 0; } }),
       mate: () => (A && A.on ? { x: (A.fly || A.player).x, y: (A.fly || A.player).y, fly: !!A.fly, pipe: !!A.pipe, lead: lead === A, cart: !!A.player.cart, player: A.player, badges: A.badges.b.map((g) => g.visible) } : null),
       siteEvents: () => site.events, mateReady: () => !!A, also: () => !!cam.also,
-      hidden: (w, x) => intoSecret(w, x),
+      hidden: (w, x) => intoSecret(w, x), homeward: () => goHome(),
       setPos: (x, y, cut) => { const player = E.player; player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
       cue: () => cue.id,
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
@@ -1704,6 +1713,7 @@ async function boot() {
     restart: () => { if (!transitioning) goSite(siteIndex); },
     home: () => { location.href = '../'; },
     own: { get list() { return [0, 1, 2, 3].map((k) => ({ k, code: save.own(k), here: siteIndex === OWN && own.slot === k })).filter((o) => o.code); }, open: (k) => openMaker(k) },
+    mine: { here: () => siteIndex === OWN && isHome(own.code), open: () => goHome(), n: () => ROOMS.filter((_, i) => save.level(i).goal || save.level(i).done).length, of: ROOMS.length },
     secrets: { get list() { return Array.from({ length: SECRETS }, (_, w) => ({ w, world: WORLDS[w], stars: save.stars(w), done: save.extra(SECRET_AT - EXTRA_AT + w), here: siteIndex === OWN && own.slot === SECRET_AT + w })); }, open: (w) => intoSecret(w) },
     extras: { get list() { return EXTRAS.map((_, k) => ({ k, world: WORLDS[worldIn(save.own(EXTRA_AT + k))], done: save.extra(k), here: siteIndex === OWN && own.slot === EXTRA_AT + k })); }, open: (k) => makerApi.extra(k) },
     padHelp: () => padCard(pad1.padKind),
@@ -2314,7 +2324,7 @@ async function boot() {
       if (ev === 'raised') audio.music.clear();
       if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
       // he finished one he made himself: a cheer, and back to the table with it
-      if (ev === 'raised' && siteIndex === OWN && isSecret(own.code)) {
+      if (ev === 'raised' && siteIndex === OWN && aside()) {
         audio.friend(); magic.burst(site.def.flag.x - 2, 9, 70, 1.1); const to = own.ret || { i: back(), x: null };
         curtain = setTimeout(() => { if (siteIndex === OWN && !transitioning) { arrive = to.x; goSite(to.i); } }, 1500);
       } else if (ev === 'raised' && siteIndex === OWN) {
