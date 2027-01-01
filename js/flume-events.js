@@ -1,13 +1,13 @@
 // EERI: the log ride (js/flume-parts.js has the way it goes). It drives as the cardboard car does (js/cart-events.js):
 // right is faster, left is slower, jump is a hop. What is its own is the channel, the log and the splash.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=141';
-import { arrowCard } from './gizmos.js?v=141';
-import { Cart } from './cart-events.js?v=141';
-import { Drops, FOAM, BLUE, cut } from './world2-events.js?v=141';
-import { GROUND } from './parts.js?v=141';
-import { flumeAt } from './flume-parts.js?v=141';
-import { BOATS } from './wood-kinds.js?v=141';
+import { craftMat, craftBox } from './craft.js?v=142';
+import { arrowCard } from './gizmos.js?v=142';
+import { Cart } from './cart-events.js?v=142';
+import { Drops, FOAM, BLUE, cut } from './world2-events.js?v=142';
+import { GROUND } from './parts.js?v=142';
+import { flumeAt } from './flume-parts.js?v=142';
+import { BOATS } from './wood-kinds.js?v=142';
 
 const { sin, cos, abs, min, max, PI, atan2, hypot, round } = Math, G = GROUND, M = (c, k = 'card') => craftMat(c, k);
 const wet = (c) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.22, side: THREE.DoubleSide });

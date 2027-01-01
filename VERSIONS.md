@@ -1,6 +1,10 @@
 # EERI — versions
 
-## v25.6 — help you can see, and nothing in the way
+## v25.7 — BACK TO THE LADDER
+
+- **He ran past a ladder and stands before a wall:** after nine seconds the orange arrow shows the ladder, or points back to it when it is out of the picture. The robot that plays like a six-year-old stood there in 1-3.
+
+## v25.6 — HELP YOU CAN SEE
 
 - **The big goal card is gone**, and so is the sign over the place. The small picture in the corner stays, with its dots, and there is a cheer when it is done.
 - **An arrow, only when he has to go back:** if he runs past the goal, a small red arrow shows beside its picture.

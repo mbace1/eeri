@@ -2,7 +2,7 @@
 // you, a sprinkler and a waterwheel. Data only: node imports this to prove the rooms (see
 // js/world2-parts.js for what an `event` may carry). What stands in the set is js/bath-events.js.
 // None of it can hurt him.
-import { GROUND, H } from './parts.js?v=141';
+import { GROUND, H } from './parts.js?v=142';
 
 const flat = (what, a, b, solidAt, note) => { for (let c = Math.floor(a); c <= b; c++) if (!solidAt(c, GROUND - 1)) { note(`${what} has no floor at x=${c}`); return false; } return true; };
 

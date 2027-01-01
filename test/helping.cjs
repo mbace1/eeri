@@ -30,6 +30,12 @@ srv.listen(0, async () => {
     });
     ok('the bridge he is to build gets no board', r.after.boards.length === 0, r); ok('…an arrow to the crane instead, and not before', !r.first && r.after.arrow, r); ok('standing at a job for long brings the arrow as well', r.stood.arrow, r); ok('after six falls there is a board even here', r.six === 1, r); await p.close();
   };
-  await Promise.all([hole('eeri-2-3', 257, 262).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
+  const ladder = async () => {
+    const p = await open('eeri-1-3'), r = await p.evaluate(() => {
+      const D = __eeri.debug, H = () => D.helping(), out = {}; D.invincible(true); const l = D.ladders().filter((q) => q.c > 300)[0]; out.c = l.c; D.setPos(341, 5, true); play(60); out.first = H().arrow; play(60 * 11); out.stood = H(); return out;
+    });
+    ok('a ladder he ran past, and a wall: an arrow back to it, after a while', !r.first && r.stood.arrow && r.stood.at < 340 && r.stood.at > r.c, r); await p.close();
+  };
+  await Promise.all([ladder(), hole('eeri-2-3', 257, 262).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
   ok('no page errors', !errs.length, errs); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 });

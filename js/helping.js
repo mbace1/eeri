@@ -4,11 +4,12 @@
 //               jumps a bit further: js/kid.js.) Not where a machine is to build the bridge: that is the whole fun of it. (Only after six: nobody is to
 //               stop playing at a hole. The bridge can be built all the same.)
 //   THE ARROW   …there, and anywhere he stays too long at a job for a machine, an arrow shows which one. If it is out of the picture
-//               the arrow stands at the edge and points back. He never has to read anything, and nothing is done for him.
+//               the arrow stands at the edge and points back. The same for a
+//               ladder he ran past, when he stands before the wall behind it. He never has to read anything, and nothing is done for him.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=141';
-import { craftBox, craftMat } from './craft.js?v=141';
-import { arrowCard } from './gizmos.js?v=141';
+import { GROUND } from './parts.js?v=142';
+import { craftBox, craftMat } from './craft.js?v=142';
+import { arrowCard } from './gizmos.js?v=142';
 const { PI, abs, sin, max, min } = Math, LONG = 14, FALL = 0.45;
 
 export class Helping {
@@ -28,17 +29,23 @@ export class Helping {
     this.boards.push(b); this.level.platforms.push(b);
   }
 
-  /** `w`: x, foot (walking about), exc, job (where its work is, or null), edge (the left side of the picture), audio, shake, reduced */
+  /** `w`: x, y, foot (walking about), exc, job (where its work is, or null), edge (the left side of the picture), audio, shake, reduced */
   update(dt, w) {
     this.t += dt;
     for (const b of this.boards) if (b.down) { if (b.span?.cleared) b.g.visible = false; } else { b.t += dt; const k = w.reduced ? 1 : min(1, b.t / FALL); b.g.position.y = GROUND + 7 * (1 - k * k) - (b.span ? 0.05 : 0); if (k === 1) { b.down = true; w.audio.thunk(); w.shake(0.35); } }
     if (w.x > this.best + 1.5 || w.x < this.best - 60) { this.best = w.x; this.still = 0; if (!this.sure(w)) this.want = false; } else if (w.foot) this.still += dt;
     if (!w.foot) { this.still = 0; this.want = false; }
     if (this.still > LONG && this.sure(w)) this.want = true;
-    const on = this.want && this.sure(w); if (on && !this.arrow) { this.arrow = arrowCard(1.15, '#ff8a1c', '#7a3a0c'); this.arrow.name = 'back'; this.scene.add(this.arrow); }
+    const lad = this.still > 9 && !this.want ? this.ladder(w) : null, on = (this.want && this.sure(w)) || !!lad; if (on && !this.arrow) { this.arrow = arrowCard(1.15, '#ff8a1c', '#7a3a0c'); this.arrow.name = 'back'; this.scene.add(this.arrow); }
     if (!this.arrow) return; this.arrow.visible = on; if (!on) return;
-    const hop = w.reduced ? 0 : abs(sin(this.t * 4)) * 0.35, out = w.exc.x < w.edge + 1.5;
+    const hop = w.reduced ? 0 : abs(sin(this.t * 4)) * 0.35, out = (lad ? lad.c + 0.5 : w.exc.x) < w.edge + 1.5;
+    if (lad && !out) { this.arrow.rotation.z = 0; this.arrow.position.set(lad.c + 0.5, lad.cy0 + 2.4 + hop, 1.2); return; }      // up here
     this.arrow.rotation.z = out ? PI / 2 : PI; this.arrow.position.set(out ? w.edge + 1.6 - hop : w.exc.x, out ? GROUND + 3 : w.exc.y + (w.exc.h || 2.5) + 1.5 + hop, 1.2);
+  }
+  /** he ran past a ladder, and now there is a wall: which one? */
+  ladder(w) {
+    if (!w.foot) return null; let wall = false; for (let k = 0; k < 4; k++) wall ||= this.level.solidCell(Math.floor(w.x) + k, Math.floor(w.y + 0.5)); if (!wall) return null;
+    return (this.level.def.ladders || []).filter((l) => l.c + 0.5 < w.x - 1 && l.c > w.x - 18 && l.cy0 < w.y + 1.5 && l.cy1 > w.y + 2).sort((a, b) => b.c - a.c)[0] || null;
   }
   /** is there a machine, and is its work still to be done, and is he past it? */
   sure(w) { return !!(w.exc && w.job && w.x > w.exc.x + 2 && w.x < w.job.x + 6); }

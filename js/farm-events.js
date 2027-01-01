@@ -1,12 +1,12 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
-import { Roof, Wish } from './homes.js?v=141';
+import { Roof, Wish } from './homes.js?v=142';
 import * as THREE from 'three';
-import { ROUND } from './harvest-kinds.js?v=141';
-import { mix, PAL } from './palette.js?v=141';
-import { craftMat, craftBox } from './craft.js?v=141';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=141';
-import { GROUND } from './parts.js?v=141';
-import { FLOCK, BACKS } from './farm-kinds.js?v=141';
+import { ROUND } from './harvest-kinds.js?v=142';
+import { mix, PAL } from './palette.js?v=142';
+import { craftMat, craftBox } from './craft.js?v=142';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=142';
+import { GROUND } from './parts.js?v=142';
+import { FLOCK, BACKS } from './farm-kinds.js?v=142';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };

@@ -3,9 +3,9 @@
 //   chimney  five rings of brick, still smoking. It goes over like a tower of building blocks, a ring at a time
 //   castle   a bouncy castle. He jumps the plug out of it, and it sighs, sags and lies down
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=141';
-import { cushion } from './farm-kinds.js?v=141';
-import { BLAST } from './blast-parts.js?v=141';
+import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=142';
+import { cushion } from './farm-kinds.js?v=142';
+import { BLAST } from './blast-parts.js?v=142';
 
 const { sin, cos, PI, max, min, abs, random } = Math, still = (o) => { o.userData.noShadow = true; return o; };
 const lamp = (g, x, y, z) => { const m = new THREE.MeshLambertMaterial({ color: '#8c8478', emissive: '#ff5a2e', emissiveIntensity: 0 }); still(put(g, new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), m), x, y, z)); return m; };

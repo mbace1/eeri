@@ -3,20 +3,20 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { marble } from './marble-parts.js?v=141';
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=141';
-import { hill, boltHill, indoors } from './land-parts.js?v=141';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=141';
-import { cart } from './cart-parts.js?v=141';
-import { rest, again, athome } from './rest-parts.js?v=141';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=141';
-import { horse, dog, kennel, rooster, herd, stack, mill } from './yard-parts.js?v=141';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=141';
-import { popcorn } from './popcorn-parts.js?v=141';
-import { cliff } from './world3-parts.js?v=141';
-import { ducks } from './world2-parts.js?v=141';
-import { zip, boltZip } from './zip-parts.js?v=141';
-import { hay, swing, well, prop } from './works-parts.js?v=141';
+import { marble } from './marble-parts.js?v=142';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=142';
+import { hill, boltHill, indoors } from './land-parts.js?v=142';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=142';
+import { cart } from './cart-parts.js?v=142';
+import { rest, again, athome } from './rest-parts.js?v=142';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, loose, flooded, boltRun, boltArc, boltCol, ladder, GROUND, turn, dominoes, crates, pit, hoist } from './parts.js?v=142';
+import { horse, dog, kennel, rooster, herd, stack, mill } from './yard-parts.js?v=142';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=142';
+import { popcorn } from './popcorn-parts.js?v=142';
+import { cliff } from './world3-parts.js?v=142';
+import { ducks } from './world2-parts.js?v=142';
+import { zip, boltZip } from './zip-parts.js?v=142';
+import { hay, swing, well, prop } from './works-parts.js?v=142';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];

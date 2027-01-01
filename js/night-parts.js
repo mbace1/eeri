@@ -1,7 +1,7 @@
 // EERI: a night out, in the night shift. Data only: node imports this to prove the rooms (see
 // js/world2-parts.js for what an `event` may carry). What stands in the set is js/night-events.js.
 // None of it can hurt him, and there is ground under all of it.
-import { GROUND, H } from './parts.js?v=141';
+import { GROUND, H } from './parts.js?v=142';
 
 const row = (g, cy, c0, c1) => { for (let c = c0; c <= c1; c++) if (g[H - 1 - cy]?.[c] === ' ') g[H - 1 - cy][c] = 'L'; };
 const air = (what, c0, c1, cy0, cy1, solidAt, note) => { for (let c = Math.floor(c0); c <= c1; c++) for (let cy = cy0; cy <= cy1; cy++) if (solidAt(c, cy)) return note(`${what} runs into something at (${c}, ${cy})`); };

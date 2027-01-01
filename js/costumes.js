@@ -2,9 +2,9 @@
 // a child makes a car out of a box: his own legs do the running. The head nods, the tail wags, the
 // wheels go round, and the whole thing swings a little behind what he does.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=141';
-import { piece, joints, rectOf } from './farm-cast.js?v=141';
-import { BUMPS } from './costume-parts.js?v=141';
+import { craftMat, craftBox } from './craft.js?v=142';
+import { piece, joints, rectOf } from './farm-cast.js?v=142';
+import { BUMPS } from './costume-parts.js?v=142';
 
 const { sin, cos, PI, max, min, abs } = Math, clamp = (v, a, b) => max(a, min(b, v)), RAD = PI / 180;
 const WIDE = 1.54, TALL = 1.02, SIDE = 0.38, LOW = 0.22;        // tiles: as long, as tall, half as deep, how far off the ground

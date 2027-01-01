@@ -7,8 +7,8 @@
 //
 // One mesh for a whole level per layer and part, so a level is about thirty of these.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=141';
-import { craftMat } from './craft.js?v=141';
+import { mix, PAL } from './palette.js?v=142';
+import { craftMat } from './craft.js?v=142';
 
 // from the grass down: [what it is made of, the print on it, how much of the print you see,
 // how its lower edge is cut]. The colours are js/ground.js's

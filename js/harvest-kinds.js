@@ -8,8 +8,8 @@
 //   MOUNTS ostrich    instead of the horse: long legs, and the fences are nothing to it
 //   POURED gravel     stones instead of concrete: they rattle, and jump when he runs over them
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=141';
-import { Toy, eye } from './wood-kinds.js?v=141';
+import { put, block, cyl, ball, ring, group, M } from './domino-events.js?v=142';
+import { Toy, eye } from './wood-kinds.js?v=142';
 
 const { sin, cos, PI, max, min, abs, sqrt } = Math, calm = (o) => { o.traverse((q) => { q.userData.noShadow = true; q.castShadow = false; }); return o; }, rnd = (k) => { const v = sin(k * 91.7 + 3) * 4375.5; return v - Math.floor(v); };
 const flat = (o) => { o.rotation.x = PI / 2; return o; }, both = (c) => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide });

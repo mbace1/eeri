@@ -23,9 +23,9 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { BACK, CARD } from './back.js?v=141';
-import { LANES } from './distance.js?v=141';
-import { blow } from './breeze.js?v=141';
+import { BACK, CARD } from './back.js?v=142';
+import { LANES } from './distance.js?v=142';
+import { blow } from './breeze.js?v=142';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a

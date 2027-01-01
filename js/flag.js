@@ -14,8 +14,8 @@
 // round of wood to stand in, felt with a stitched hem and a star sewn on. Names: `phase0 phase1 phase2 pole`.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=141';
-import { craftMat, craftBox } from './craft.js?v=141';
+import { PAL, mix } from './palette.js?v=142';
+import { craftMat, craftBox } from './craft.js?v=142';
 
 const CREAM = '#fff3d9', WOOD = '#e0a765', GOLD = '#ffc83a';
 const shade = (o) => { o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return o; };

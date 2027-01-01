@@ -2,14 +2,14 @@
 // js/foe-parts.js and what they are made of js/foe-cast.js. The house rules hold: everything says so
 // first, nobody is ever lost for good, and nothing comes after him.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=141';
-import { pilePiece, snapJaw, puffCloud, Face } from './foe-cast.js?v=141';
-import { FolkPuppet } from './folk-cast.js?v=141';
-import { piece } from './farm-cast.js?v=141';
-import { Fluff, bit } from './farm-events.js?v=141';
-import { R } from './ball.js?v=141';
-import { GROUND } from './parts.js?v=141';
-import { PILE, SNAP, PUFF, THROW } from './foe-parts.js?v=141';
+import { craftMat, craftBox } from './craft.js?v=142';
+import { pilePiece, snapJaw, puffCloud, Face } from './foe-cast.js?v=142';
+import { FolkPuppet } from './folk-cast.js?v=142';
+import { piece } from './farm-cast.js?v=142';
+import { Fluff, bit } from './farm-events.js?v=142';
+import { R } from './ball.js?v=142';
+import { GROUND } from './parts.js?v=142';
+import { PILE, SNAP, PUFF, THROW } from './foe-parts.js?v=142';
 
 const { sin, cos, PI, max, min, abs, sign, random, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v)), ease = (v, to, k) => v + (to - v) * min(1, k), rnd = (a, b) => a + random() * (b - a);
 const quiet = (o) => { o.userData.noShadow = true; return o; }, HW = 0.2, TALL = 1.2;
