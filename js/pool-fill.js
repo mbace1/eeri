@@ -1,6 +1,6 @@
 // EERI: THE POOL HE FILLS (2-3). The owner, 2027-01-01: 2-1 already has the pool that is pumped empty, "let's find something else for 2-3".
-// The same pump the other way round. The pool is DRY, and too deep to get out of on the far side: a tiled floor, a bath ladder on the near
-// side (so falling in costs a climb and nothing else), and a big swim ring asleep on the bottom. Three pulls of the pump: the water goes
+// The same pump the other way round. The pool is DRY, and too deep to get out of on the far side: a tiled floor, a step and a bath ladder on
+// the near side (so falling in costs a hop and nothing else), and a big swim ring asleep on the bottom. Three pulls of the pump: the water goes
 // IN, the fish go with it out of their glass tank (js/work-kinds.js), and the ring comes up. It is never away from under his feet: it runs along
 // below whoever is over the pool, so he only has to walk.
 // It answers to the same calls as js/pieces.js `Flood`: done, passes, remaining, cleared, drain(), water, rect.
@@ -20,6 +20,8 @@ export class FillPool {
     box(w, GROUND - BED, 0.2, tile, cx, (GROUND + BED) / 2, -0.85); box(w, BED + 0.6, 1.5, tile, cx, (BED - 0.6) / 2, -0.1); box(w, 0.1, 1.54, kerb, cx, BED - 0.045, -0.1);
     for (let y = BED + 0.6; y < GROUND - 0.6; y += 0.6) box(w, 0.045, 0.02, line, cx, y, -0.735); for (let c = c0 + 1; c <= c1; c++) box(0.045, GROUND - BED, 0.02, line, c, (GROUND + BED) / 2, -0.735);
     box(w, 0.2, 0.03, blue, cx, FULL, -0.73); box(w - 0.02, 0.045, 1.52, line, cx, BED - 0.62, -0.1);
+    // a step on the near side: one hop on to it, and one out (the far side stays too high from there)
+    box(1, 1, 1.5, tile, c0 + 0.5, BED + 0.5, -0.1); box(1, 0.1, 1.54, kerb, c0 + 0.5, BED + 0.955, -0.1);
     // the ladder out: two bent rails and four rungs
     const steel = craftMat('#e9eef2', 'balsa'), lx = c0 + 0.5; for (const s of [-0.3, 0.3]) { box(0.09, GROUND - BED + 0.75, 0.09, steel, lx + s, (GROUND + BED + 0.75) / 2, -0.55); box(0.09, 0.09, 0.3, steel, lx + s, GROUND + 0.72, -0.66); } for (let k = 0; k < 5; k++) box(0.6, 0.1, 0.16, steel, lx, BED + 0.35 + k * 0.6, -0.52);
     // the water, as in `Flood`: sheets of card with waves cut along the top
@@ -37,7 +39,7 @@ export class FillPool {
     // what water comes out of the hose
     this.drops = Array.from({ length: 16 }, (_, k) => { const o = new THREE.Mesh(new THREE.SphereGeometry(0.15 + (k % 3) * 0.035, 10, 8), craftMat(k % 4 ? '#45b4dc' : '#d8f4fa', 'felt')); o.visible = false; scene.add(o); return o; });
     // …and in the map: a floor, and rungs up the near side
-    level.fillRow(c0, c1, 0); for (let y = BED; y < GROUND; y++) level.fillRow(c0, c0, y, CLIMB_CHAR); level.def.ladders.push(this.lad = { c: c0, cy0: BED, cy1: GROUND - 1 });
+    level.fillRow(c0, c1, 0); level.fillRow(c0, c0, BED); for (let y = BED + 1; y < GROUND; y++) level.fillRow(c0, c0, y, CLIMB_CHAR); level.def.ladders.push(this.lad = { c: c0, cy0: BED + 1, cy1: GROUND - 1 });
   }
 
   get remaining() { return this.passes - this.done; }
@@ -58,7 +60,7 @@ export class FillPool {
     for (let i = 0; i < this.sheets.length; i++) this.sheets[i][0].position.x = w.reduced ? 0 : sin(this.t * 1.3 + (i >> 1) * 2.1) * 0.07;
     // the ring lies on the bottom till there is water enough, and then it floats; full, its mat is level with the grass
     const y = this.cleared && s >= FULL - 1e-6 ? GROUND - 0.3 : max(BED + 0.29, s - 0.1), was = this.y; this.y += clamp(y - this.y, -2 * h, 2 * h); this.v = h ? (this.y - was) / h : 0;
-    const on = (p) => p && p.x > this.rect.c0 - 3 && p.x < this.rect.c1 + 4, who = on(w.player) ? w.player : on(w.also) ? w.also : null, go = this.done ? clamp(who ? who.x : this.a, this.a, this.b) : this.cx, dx = go - this.x;
+    const on = (p) => p && p.x > this.rect.c0 - 3 && p.x < this.rect.c1 + 4, who = on(w.player) ? w.player : on(w.also) ? w.also : null, go = this.done ? clamp(who ? who.x : this.a, this.a + (this.y < BED + 1.5 ? 1 : 0), this.b) : this.cx, dx = go - this.x;
     this.x += clamp(dx * min(1, 9 * h), -9 * h, 9 * h);
     const here = [w.player, w.also].some((p) => p && p.carrier === this.deck); if (here && !this.here) { this.dv = -1.6; w.audio.splash?.(0.3); } this.here = here;
     this.dv += (-this.dip * 90 - this.dv * 7) * h; this.dip += this.dv * h; this.ring.rotation.z = w.reduced ? 0 : clamp(-dx * 0.12, -0.12, 0.12) + (this.done ? sin(this.t * 1.7) * 0.025 : 0); this.place();

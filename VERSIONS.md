@@ -3,7 +3,7 @@
 ## v25.9 — FILL IT UP
 
 - **2-3 has a pool of its own.** 2-1 has the one that is pumped empty; this one is dry. The fish are in the truck's glass tank: three pulls and the water goes in, the fish fly out after it, and a big swim ring comes up. It stays under his feet all the way across, and back.
-- Falling in while it is dry costs nothing: there is a bath ladder on the near side.
+- Falling in while it is dry costs nothing: there is a step and a bath ladder on the near side.
 
 ## v25.8 — A TRAMPOLINE IN THE POOL
 
