@@ -377,7 +377,7 @@
     },
     "flag": {
       "file": "3d/flag_v2.glb",
-      "status": "live",
+      "status": "placeholder",
       "_note": "The level's ending. It BUILDS in three steps as Eeri arrives and activates by being run past, so each phase has to read at a glance, mid-run. `pole` stands from the first frame; phase0/1/2 are exclusive — each is the whole flag at that stage, not the delta. ONE Meshy mesh, cut by slice.mjs and composed by phasemerge.mjs from cumulative subsets: three separate generations of 'a flag at stage N' come back as three DIFFERENT flags, and the build then reads as a cut between props instead of one prop being assembled. phase2's children are ordered [lamp, banner] because js/flag.js waves `phase2.children[1]`. The lamp is deliberately UNPAINTED so it keeps its own material and reads as lit.",
       "nodes": [
         "pole",
@@ -393,7 +393,7 @@
     },
     "flagBig": {
       "file": "3d/flag_big_v2.glb",
-      "status": "live",
+      "status": "placeholder",
       "_note": "Level 3 of a world. A DIFFERENT SHAPE rather than a bigger one — a two-post gantry with the cloth slung between — because a size difference is not tellable without the small flag beside it, and DESIGN §6.3 asks for it to be readable before you reach it. FOOTPRINT: 4.2 tiles wide by 3.8 tall, against the small flag's 2.3 x 3.8. Same height, three times the width. That is the number Design/Level may want to argue with; the mesh is the settled part.",
       "nodes": [
         "pole",
@@ -409,7 +409,7 @@
     },
     "checkpoint": {
       "file": "3d/checkpoint_v2.glb",
-      "status": "live",
+      "status": "placeholder",
       "_note": "The midway gate. `lamp` is the state (the game recolours it red before, green after) and `cloth` is hidden until it is lit, so those two nodes carry the whole read. The lamp is lit, so it stays BARE of any material map — and leaving it out of `paint` is what makes the runtime recolour SAFE: slice.mjs gives every node of a model ONE shared material, so painting body and cloth leaves the lamp as the only user of the original, and `lamp.material.color.set()` can no longer turn the whole post green. Cut with `flatten` so `lamp` IS a Mesh: a Group has no `.material` and the first light() threw.",
       "nodes": [
         "lamp",

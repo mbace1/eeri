@@ -1250,7 +1250,10 @@ async function boot() {
       el.style.transitionDuration = `${ms}ms`;
       el.classList.toggle('on', on);
     }
-    return new Promise((res) => setTimeout(res, ms));
+    // …and, going dark, until it has really been PAINTED dark: building a level is one long breath, and begun a frame too
+    // early the old room stood there, frozen, until the new one was up. (A page nobody is looking at paints nothing: 250 ms.)
+    const painted = () => new Promise((res) => { setTimeout(res, 250); requestAnimationFrame(() => requestAnimationFrame(res)); });
+    return new Promise((res) => setTimeout(res, ms)).then(() => (on && ms ? painted() : undefined));
   }
 
   // ---- HIS OWN SITE ------------------------------------------------------
