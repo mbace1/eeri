@@ -9,8 +9,8 @@
 // wherever that leaves flat ground empty another one is put down. Nothing is painted twice: the pieces are
 // windows on the same picture.
 import * as THREE from 'three';
-import { rise } from './land-parts.js?v=134';
-import { reach, softMap } from './breeze.js?v=134';
+import { rise } from './land-parts.js?v=135';
+import { reach, softMap } from './breeze.js?v=135';
 
 const COLS = 512;               // enough to find the gaps in a sheet of sixty tiles
 const GAP = 0.3;                // two things nearer than this are one thing
@@ -50,6 +50,7 @@ const quads = (list) => {
 };
 
 /** One painted lane: `sheets` are its planes in the world, left to right or turned over, each with the clear sheet over it (or none) */
+const ROOM = 17;                                              // how long a stretch of it may stand empty
 export class Street {
   constructor(sheets, z, gold = false) {
     this.z = z; this.slack = 8 * -z / 40;                  // how far it slides against the path while both are on the screen
@@ -73,15 +74,16 @@ export class Street {
   /** `land` is where nothing may stand: [[from, to], …] in tiles; `w` is how long the level is */
   lay(land, w = 190) {
     const key = JSON.stringify([land, w]); if (key === this.key) return; this.key = key;
+    // (on the nearest sheet a small thing keeps its distance from the one before it: less is more)
     const no = land.map(([a, b]) => [a - this.slack, b + this.slack]), clear = (a, b) => !no.some(([p, q]) => a < q && b > p), end = w + 16;
-    const put = this.put = this.things.filter((t) => clear(t.a, t.b)).map((t) => ({ t, a: t.a, b: t.b }));
-    // …and where that left a flat place empty, something else off the same sheet stands there: the
+    let last = -99; const put = this.put = this.things.filter((t) => clear(t.a, t.b)).sort((m, n) => m.a - n.a).filter((t) => { if (this.z > -4 && !t.cut && t.b - t.a < 7.5 && t.a - last < 6) return false; last = t.b; return true; }).map((t) => ({ t, a: t.a, b: t.b }));
+    // …and where that left a LONG flat place empty (a short one is somewhere for the eye to rest), something else off the same sheet stands there: the
     // one that has been used least, and never one that is already in the same picture
     const spare = this.things.filter((t) => !t.cut).sort((m, n) => (n.b - n.a) - (m.b - m.a)), used = new Map(put.map((p) => [p.t.id, 1])), stuck = [];
     for (let guard = 0; guard < 260; guard++) {
       const walls = [...no, ...put.map((p) => [p.a - 1, p.b + 1]), ...stuck].sort((m, n) => m[0] - n[0]); let x = -8, hole = null;
-      for (const [p, q] of walls) { if (p - x > 0.6 && p < end) { hole = [x, p]; const wide = Math.min(...put.map((o) => Math.max(o.a - p, x - o.b, 0))); if (p - x > 7 || wide > 3 || no.some((l) => l[1] === x || l[0] === p)) break; hole = null; } x = Math.max(x, q); }
-      if (!hole) { if (end - x > 7) hole = [x, end]; else break; }
+      for (const [p, q] of walls) { if (p - x > 0.6 && p < end) { hole = [x, p]; const wide = Math.min(...put.map((o) => Math.max(o.a - p, x - o.b, 0))); if (p - x > ROOM || (p - x > 9 && wide > 9)) break; hole = null; } x = Math.max(x, q); }
+      if (!hole) { if (end - x > ROOM) hole = [x, end]; else break; }
       const [p, q] = hole, near = put.filter((o) => o.a < q + 16 && o.b > p - 16).map((o) => o.t.id);
       const fits = spare.filter((t) => t.b - t.a <= q - p && !near.includes(t.id)).sort((m, n) => (used.get(m.id) || 0) - (used.get(n.id) || 0) || (n.b - n.a) - (m.b - m.a)), t = fits[0];
       if (!t) { stuck.push([p, q]); continue; }

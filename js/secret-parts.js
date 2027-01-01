@@ -3,7 +3,7 @@
 // in there, and whatever he floats past gets its colour back. That is all there is to do, and nothing can go wrong.
 //
 // Data only: the save and the proofs import this. What it looks like is js/secret-events.js.
-import { ground, startAt, flagAt, checkpoint, shot, GROUND, H } from './parts.js?v=134';
+import { ground, startAt, flagAt, checkpoint, shot, GROUND, H } from './parts.js?v=135';
 
 export const SECRET_AT = 30, SECRETS = 6, PAID = 30;       // the slots they are played from, and what a picture is worth
 export const PAINT = { k: '#3d3a44', y: '#ffc22e', r: '#e2503f', o: '#f08a34', b: '#3f7fc4', l: '#9fd8ee', g: '#63b04a', d: '#2f7a4a', w: '#fffdf4', p: '#f5a3b8', n: '#9a6438', s: '#a4aeb8', u: '#7d5bb0', t: '#e9c792' };

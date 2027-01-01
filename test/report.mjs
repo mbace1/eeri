@@ -11,7 +11,7 @@
 //
 //   asks/10   how much a stretch of level asks for, per ten tiles. The
 //             front half measures 1.3–1.9, worlds 3–4 measured 0.8–1.0.
-//   dead      the worst run with nothing in it (DEAD_AIR = 15 is the floor
+//   dead      the worst run with nothing in it (DEAD_AIR = 24 is the floor
 //             taken from the levels that already play).
 //   learned   estimate() — the run of someone who knows the route. DESIGN
 //             §4 wants 60–90s first time, ~40 learned.
@@ -41,9 +41,9 @@
 // token per module or its state splits" trap that twice unplugged 2.7 MB
 // of layer art, wearing a different hat: here it did not break the report,
 // it made the report right for the wrong reason.
-import { ROOMS } from '../js/rooms.js?v=134';
-import { compile, estimate, deadAir, DEAD_AIR, LEVEL } from '../js/parts.js?v=134';
-import { labelOf } from '../js/levelid.js?v=134';
+import { ROOMS } from '../js/rooms.js?v=135';
+import { compile, estimate, deadAir, DEAD_AIR, LEVEL } from '../js/parts.js?v=135';
+import { labelOf } from '../js/levelid.js?v=135';
 
 // ---- the vocabulary ------------------------------------------------------
 // What a level SAYS, as a set of words. Deliberately coarser than the parts

@@ -806,7 +806,8 @@ function surfaceBelow(g, c, cy) {
 // in the same place, the stretch between the second beat and the checkpoint.
 // They passed every other rule in this file while doing it, which is the
 // whole reason this rule exists: a gate that certifies WORKS cannot see DULL.
-export const DEAD_AIR = 15;
+// (it was 15 until v25.0. The owner, having played it: "too many things going on, spread them a bit, less is more")
+export const DEAD_AIR = 24;
 
 export function deadAir(room) {
   const r = compile(room);

@@ -1,13 +1,13 @@
 // EERI: a night out, off the night sheet (art PR #39): lanterns that sing, a clock that lifts him, a moon
 // to ride and a kiosk with buns. The data is js/night-parts.js.
 import * as THREE from 'three';
-import { craftMat, craftBox, cutMat } from './craft.js?v=134';
-import { buildLamp } from './light.js?v=134';
-import { piece } from './farm-cast.js?v=134';
-import { GROUND } from './parts.js?v=134';
-import { STALLS, TOWERS, FLIERS } from './late-kinds.js?v=134';
-import { HUNG } from './night-kinds.js?v=134';
-import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=134';
+import { craftMat, craftBox, cutMat } from './craft.js?v=135';
+import { buildLamp } from './light.js?v=135';
+import { piece } from './farm-cast.js?v=135';
+import { GROUND } from './parts.js?v=135';
+import { STALLS, TOWERS, FLIERS } from './late-kinds.js?v=135';
+import { HUNG } from './night-kinds.js?v=135';
+import { LANTERN, CLOCK, MOON, moonPath, moonStars } from './night-parts.js?v=135';
 
 const { sin, cos, PI, max, min, abs, random } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean);
 const put = (g, n, w, x, y, z, px = 0.5, py = 0.5, h = 0) => { const o = piece('nightout', n, w, px, py, h); o.position.set(x, y, z); g.add(o); return o; };

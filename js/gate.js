@@ -1,8 +1,8 @@
 // EERI: THE GATE AT THE END OF A WORLD. Every world has its own: a scaffold, a bent pipe, two
 // trees, two lamp posts, a barn's beam. The star in the sign is glad when the job is done.
 import * as THREE from 'three';
-import { cutMat } from './craft.js?v=134';
-import { goldStar } from './gizmos.js?v=134';
+import { cutMat } from './craft.js?v=135';
+import { goldStar } from './gizmos.js?v=135';
 
 // painted, each out of what its world is made of, with an empty round sign for the star
 // (art-src/tools/build-folk2.py prints these; `sign` is how far up the sign is)

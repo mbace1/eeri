@@ -1,11 +1,12 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
+import { Roof, Wish } from './homes.js?v=135';
 import * as THREE from 'three';
-import { ROUND } from './harvest-kinds.js?v=134';
-import { mix, PAL } from './palette.js?v=134';
-import { craftMat, craftBox } from './craft.js?v=134';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=134';
-import { GROUND } from './parts.js?v=134';
-import { FLOCK, BACKS } from './farm-kinds.js?v=134';
+import { ROUND } from './harvest-kinds.js?v=135';
+import { mix, PAL } from './palette.js?v=135';
+import { craftMat, craftBox } from './craft.js?v=135';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=135';
+import { GROUND } from './parts.js?v=135';
+import { FLOCK, BACKS } from './farm-kinds.js?v=135';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -89,7 +90,10 @@ export class Piglets {
   constructor(scene, level, def) {
     this.def = def; this.level = level; this.home = 0; this.path = []; const g = new THREE.Group(); scene.add(g);
     this.list = this.cast(def, scene); this.house(g, def.sty); g.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
+    for (const q of this.list) q.wish = new Wish(scene, this.place); this.roof = new Roof(scene, def.sty, this.peak);
   }
+  get place() { return 'pig'; }
+  get peak() { return GROUND + 4.6; }
   // (js/yard-events.js has a herd of its own, and a barn)
   get gap() { return 1.25; }
   get step() { return 9; }
@@ -124,7 +128,9 @@ export class Piglets {
       } else if (!w.reduced && Math.sin(q.t * 1.3 + q.slot * 2) > 0.86) { q.y = GROUND + Math.abs(Math.sin(q.t * 9)) * 0.3; if (Math.random() < dt) q.p.talk = 0.6; } else q.y = GROUND;
       const v = (q.x - ox) / Math.max(dt, 1e-3); if (Math.abs(v) > 0.4) { walk = Math.min(4, Math.abs(v)); q.dir = Math.sign(v); }
       q.p.g.position.x = q.x; q.p.g.position.y = q.y; q.p.g.scale.x = q.dir; q.p.update(dt, { walk, still: w.reduced });
+      q.wish.update(dt, q.x, q.y + (this.tall?.[q.kind] ?? 1.35), q.state === 'with' || (q.state === 'lost' && Math.abs(X - q.x) < 9 && Math.abs(X - q.x) > 2), w.reduced);
     }
+    this.roof.update(dt, X, this.list.some((q) => q.state === 'with'), w.reduced);
     if (this.pt > 0) { this.pt -= dt; this.sign.rotation.z = w.reduced ? 0 : Math.sin(this.pt * 14) * 0.2 * Math.min(1, this.pt); }
   }
   party(w) { this.pt = 3; w.audio.friend(); for (const q of [-2, 0, 2]) w.paper(this.def.sty + q, GROUND + 3.4, 50, 1.1); for (const q of this.list) q.p.talk = 2; w.shake(0.4); }

@@ -8,13 +8,13 @@
 // They are one family because they share their parts: the cab he can be seen in, the face on
 // the glass, the lamp, the wheels (js/wheels.js).
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=134';
-import { craftMat, snugBox } from './craft.js?v=134';
-import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=134';
-import { buildExcavatorModel } from './excavator.js?v=134';
-import { buildCraneModel } from './crane.js?v=134';
-import { buildFlattenerModel } from './flattener.js?v=134';
-import { pair, chair, treads } from './wheels.js?v=134';
+import { PAL } from './palette.js?v=135';
+import { craftMat, snugBox } from './craft.js?v=135';
+import { buildLoaderModel, buildSkidderModel, buildPumpModel } from './rigs.js?v=135';
+import { buildExcavatorModel } from './excavator.js?v=135';
+import { buildCraneModel } from './crane.js?v=135';
+import { buildFlattenerModel } from './flattener.js?v=135';
+import { pair, chair, treads } from './wheels.js?v=135';
 
 const RED = '#dc3a35', DEEP = '#b52b2c', CREAM = '#f3dcae', GOLD = '#efb63c', INK = '#3a3a3f', GREY = '#77787f', LAMP = '#ff8a1c', YEL = '#f3b71f', YDK = '#d08f0c', ST = '#b9bcc4', RUB = '#8b8d94';
 const mats = new Map(), M = (c) => mats.get(c) || mats.set(c, craftMat(c, 'card')).get(c);

@@ -13,9 +13,9 @@ srv.listen(0, '127.0.0.1', async () => {
     await page.goto(`http://127.0.0.1:${srv.address().port}/?skip#${slug}`); await page.waitForFunction(() => window.__eeri?.player?.grounded, null, { timeout: 60000 });
     // where each sheet is seen on the plane he runs in, with the lens at two places
     const at = async (x) => { await page.evaluate((x) => __eeri.debug.setPos(x, 8, true), x); let was = NaN, now = await page.evaluate(() => __eeri.debug.camera().x); for (let i = 0; i < 40 && !(Math.abs(now - was) < 0.02); i++) { was = now; await page.waitForTimeout(400); now = await page.evaluate(() => __eeri.debug.camera().x); }
-      return page.evaluate(() => { const lens = __eeri.debug.camera(), out = { lens: lens.x, z: lens.z }; __eeri.scene.updateMatrixWorld(true); __eeri.scene.traverse((o) => { const k = /^\w+\/(sky|skyline|far|mid|near|high|ridge|low|row|hedge|tufts)\b/.exec(o.name || '')?.[1] || (o.name === 'front' ? 'front' : null); if (!k || out[k] || /catcher/.test(o.name)) return; const e = o.matrixWorld.elements; out[k] = [e[12], e[14]]; }); return out; }); };
+      return page.evaluate(() => { const lens = __eeri.debug.camera(), out = { lens: lens.x, z: lens.z }; __eeri.scene.updateMatrixWorld(true); __eeri.scene.traverse((o) => { const k = /^\w+\/(sky|skyline|far|mid|near|high|ridge|low|row|hedge|tufts)\b/.exec(o.name || '')?.[1] || (o.name === 'front' ? 'front' : null); if (!k || out[k] || /catcher/.test(o.name)) return; const e = o.matrixWorld.elements; out[k] = k === 'front' ? [o.userData.pace, 0] : [e[12], e[14]]; }); return out; }); };
     const a = await at(40), c = await at(60), go = c.lens - a.lens, pace = {};
-    for (const k of Object.keys(a)) if (Array.isArray(a[k])) pace[k] = (go - (c[k][0] - a[k][0])) / go * c.z / (c.z - a[k][1]);
+    for (const k of Object.keys(a)) if (Array.isArray(a[k])) pace[k] = k === 'front' ? (a[k][0] - c[k][0]) / go : (go - (c[k][0] - a[k][0])) / go * c.z / (c.z - a[k][1]);
     const order = ['sky', 'ridge', 'skyline', 'row', 'far', 'hedge', 'mid', 'tufts', 'near', 'front'], seen = order.map((k) => `${k} ${pace[k]?.toFixed(2)}`).join(', ');
     ok(`${slug}: the lens moved`, go > 8, `${go}`);
     ok(`${slug}: ten sheets, each quicker than the one behind it`, order.every((k, i) => pace[k] > 0 && (!i || pace[k] > pace[order[i - 1]])), seen);

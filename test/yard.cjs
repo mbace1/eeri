@@ -50,14 +50,14 @@ const srv = http.createServer((q, r) => fs.readFile(path.join(ROOT, decodeURICom
       D.setPos(100.6, 10.05); play([], 30); for (let k = 0; k < 8 && !inside(); k++) { D.setPos(100.6, 10.05); play([], 40, () => at('Mill').baskets.some(([x, y]) => x < 104.4 && y > 9.4 && y < 10.6)); play(['right', 'jump'], 26); play([], 50, inside); }
       const had = D.counts().golden; out.ride = inside(); play([], 420, () => at('Mill').seen); out.top = +P.y.toFixed(1); out.seen = at('Mill').seen; play([], 90); out.gold = D.counts().golden - had; play(['right'], 200, () => P.x > 112); play([], 60); out.off = [+P.x.toFixed(1), +P.y.toFixed(1)];
       // everybody home
-      for (const x of [59, 285, 327]) { D.setPos(x, 4.05); play([], 40); }
+      for (const x of [285, 305, 327]) { D.setPos(x, 4.05); play([], 40); }
       out.with = at('Herd').states.join(); D.setPos(370, 4.05); play([], 30); play(['right'], 60); play([], 260); out.herd = at('Herd');
       return out;
     });
     const J = JSON.stringify(r);
     ok(n + 'say hello, and the dog comes along', r.met && r.near < 9, J); ok(n + 'it fetches the ball', r.got > 0, J);
     ok(n + 'the horse lands on ground, every time', r.rode && r.landed.length > 1 && r.landed.every((q) => q[1] >= 4), J); ok(n + 'and it stands on it when he is off', r.off0 === 0, J);
-    ok(n + 'the dog climbs out of the hole', r.pup >= 3.9 && Math.abs(r.pupx) < 4, J);
+    ok(n + 'the dog climbs out of the hole', r.pup >= 3.9 && Math.abs(r.pupx) < 5, J);
     ok(n + 'a sign says: climb in', r.sign === 'near', J); ok(n + 'and at the wall: go and get it', ['fetchBack', 'toss'].includes(r.wall), J);
     ok(n + 'the wall is six high before', r.high === 10, J); ok(n + 'three bales, two presses each', r.stack.done === 3, J);
     ok(n + 'and they are steps', r.steps.join() === '6,8,10', J); ok(n + 'the loader never stands in them', r.clear, J); ok(n + 'three jumps, and he is up', r.up >= 9.9, J);

@@ -4,7 +4,7 @@
 // Nobody has to. Nothing on the road needs it, and nothing up there can hurt him.
 //
 // Data only: node imports this to prove the rooms. What it looks like is js/star-events.js.
-import { GROUND, H, REACH } from './parts.js?v=134';
+import { GROUND, H, REACH } from './parts.js?v=135';
 
 // how the steps go about it, and how long they stay
 export const MOVES = {

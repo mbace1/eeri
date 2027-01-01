@@ -1,17 +1,12 @@
-// EERI: WHAT STANDS CLOSE TO THE LENS, and what hangs there. Each world has its own
-// three little scenes for the foot of the frame and a few things for the top of it,
-// painted for exactly this (art brief, pack X). They stand in front of the EARTH and
-// never in front of him: nothing here comes higher than the path he runs on, and what
-// hangs, hangs behind the set. js/main.js folds away any that would stand over a hole
-// or a way down.
+// EERI: WHAT GOES BY RIGHT IN FRONT OF THE LENS, and what hangs from the top of the set.
+// The first is a few big simple shapes, out of focus, along the bottom of the picture: never in
+// front of him, and js/main.js folds away any that would stand over a hole or a way down.
+// The second is painted (art brief, pack X), and hangs behind everything he can stand on.
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=134';
-import { grassOver, grassTop } from './paper.js?v=134';
-import { mix } from './palette.js?v=134';
-import { BOX, SHEET } from './life.js?v=134';
-import { RESIDENTS } from './farm-cast.js?v=134';
+import { cutMat } from './craft.js?v=135';
+import { BOX, SHEET } from './life.js?v=135';
 
 // …and a few off the small animals' sheet (js/life.js), a loop at the top of each
 const sky = (name, h) => [...BOX[name], h, [0.5], 'life', SHEET];
@@ -30,10 +25,7 @@ const PARTS = {
   yard: ['front_yard', [2048, 1024], { girders: [8, 8, 916, 604], tools: [932, 8, 916, 587] },
     { hook: [1856, 8, 172, 415, 2.5, [0.55]], cloud: sky('cloud', 1.3), bucket: [523, 620, 261, 395, 2.2, [0.5]] }],
 };
-// who sits behind the front hills on a stick, and looks over the top when he comes by
-const FOLKS = { groundworks: ['paint', 'forklift', 'mole'], pipeworks: ['frog', 'crab', 'drip'], farm: ['farmgirl', 'grandpa', 'hedgehog', 'grandma'], grove: ['hedgehog', 'owl', 'beaver', 'frog'], nightshift: ['bat', 'owl', 'moth'], yard: ['mixer', 'forklift', 'paint'] };
-export const AHEAD = 0.2;                                             // how much more than its depth asks for
-const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
+export const PACE = 1.85;                                              // how much quicker than he does it all goes by
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };
 const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
   const h = w * bh / bw, geo = new THREE.PlaneGeometry(w, h).translate(0, h * (0.5 - py), 0), u = geo.attributes.uv;
@@ -43,43 +35,61 @@ const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
 // a step out of the light, like anything that close to a lens
 const paint = (world, part) => cutMat(part[0], { color: world === 'nightshift' ? '#a3acd0' : '#e6e0da', alphaTest: 0.04, depthWrite: false });
 
-/** `n` is which level of the world it is: the same pieces, begun somewhere else, each time. */
-export function frontRow(scene, world, z, n0 = 0, w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]), lean = [], stage = [], folk = paint(world, ['residents']), wood = craftMat(night ? '#5a5570' : '#b98a55', 'balsa');
-  const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
-  for (let x = [24, 20, 28][n0 % 3], i = n0; x < w + 6; x += 17 + q(i) * 9, i++) {
-    const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); const past = Math.max(0, Math.abs(t) - half + 1.6); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4 - past * past * 0.62; }, out = half + 2.6;
-    // the hill they stand on, for a screen tall enough to see it: three sheets of felt
-    soils.forEach((m, n) => {
-      const s = new THREE.Shape(), e = out - n * 0.35, X = (k) => -e + e * 2 * k / 60, y = (t) => rise(t * out / e) - n * 0.42 - (n ? Math.sin(t * 1.7 + n * 2 + i) * 0.09 : 0);
-      s.moveTo(-e, -16); for (let k = 0; k <= 60; k++) s.lineTo(X(k), y(X(k))); s.lineTo(e, -16); s.closePath();
-      const o = new THREE.Mesh(new THREE.ShapeGeometry(s), m); o.position.z = 0.04 + n * 0.012; one.add(o);
-    });
-    const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f); lean.push({ f, x, s: { a: 0, v: 0 } });
-    // one on a stick, from below: down there until he is near, and it never comes higher than the path
-    {
-      const names = FOLKS[world] || FOLKS.groundworks, box = RESIDENTS[names[i % names.length]], tall = 1.75, pup = new THREE.Group(), m = plane(box, [2048, 1280], tall * box[2] / box[3], folk), stick = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 3), wood); m.renderOrder = 5.7; stick.position.set(0, -1.4, -0.01); stick.renderOrder = 5.6;
-      for (const o of [m, stick]) { o.userData.k = 1; o.userData.noShadow = true; } pup.add(stick, m); pup.position.set((i % 2 ? -1 : 1) * 2.05, -2.4, -0.06); pup.visible = false; one.add(pup); stage.push({ pup, x, k: 0, v: 0, hop: 0, hv: 0, t: i * 1.7, face: 1, px: pup.position.x });
-    }
-    const grass = grassOver(world, 0.15 - out, out - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
-    one.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; if (!o.userData.k) o.renderOrder = 5.9; } });
-    one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4 + 12 * AHEAD; g.add(one);          // …wherever on the screen it has got to
+// ---- RIGHT UP AGAINST THE LENS ----------------------------------------------------------------
+// There were little painted scenes here, each on a hill of its own, and they stood so near the set that they read as
+// more things on the ground (the owner: "they need to be closer to the screen, or simple items that are really close to
+// the screen"). So: one simple shape at a time, big, a little out of focus, in the bottom of the PICTURE and not of the
+// world. It goes by almost twice as fast as he does, and it ducks as he passes: it never comes as high as his boots.
+const INK = { groundworks: ['#2f6b46', '#3f8a55', '#e98a2f', '#fff0d6', '#3a4f5c'], pipeworks: ['#1f6a68', '#2f8c80', '#4f8fb0', '#dff3ee', '#2b5368'], farm: ['#4f7a34', '#6f9a3c', '#d99a2c', '#ffe9a8', '#7a5230'], grove: ['#215a3c', '#2f7a4c', '#c9553f', '#ffeed6', '#4a3a2c'], nightshift: ['#141d3a', '#1d2a4e', '#31407a', '#8fa0dc', '#101730'], yard: ['#3c6f4a', '#4f8d58', '#e0a02c', '#fff0d6', '#3d4a58'] };
+const leaf = (g, c, x, y, l, w, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -l * 0.45, 0, -l); g.quadraticCurveTo(-w, -l * 0.45, 0, 0); g.fill(); g.restore(); };
+const clump = (g, [a, b], x, n, l, w, spread, y = 400) => { for (let k = 0; k < n; k++) { const t = n > 1 ? k / (n - 1) * 2 - 1 : 0; leaf(g, k % 2 ? b : a, x + t * 26, y, l * (1 - 0.3 * t * t) * (0.86 + 0.14 * ((k * 7) % 3)), w, t * spread); } };
+const bar = (g, c, x, y, w, h, r = 6) => { g.fillStyle = c; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); g.fill(); };
+// each on a sheet 512 by 384, its foot off the bottom of it
+const SHAPES = {
+  leaves: (g, I) => { clump(g, I, 250, 9, 300, 62, 1.15); },
+  blades: (g, I) => { clump(g, I, 150, 7, 250, 22, 0.6); clump(g, [I[1], I[0]], 350, 7, 310, 24, 0.55); },
+  cone: (g, I) => { clump(g, I, 400, 5, 190, 26, 0.8); g.fillStyle = I[2]; g.beginPath(); g.moveTo(196, 92); g.lineTo(244, 92); g.lineTo(330, 400); g.lineTo(110, 400); g.fill(); g.fillStyle = I[3]; g.beginPath(); g.moveTo(171, 184); g.lineTo(269, 184); g.lineTo(290, 258); g.lineTo(150, 258); g.fill(); },
+  hoops: (g, I) => { for (const [x, y, r, c] of [[170, 290, 118, I[4]], [350, 320, 96, I[2]]]) { g.strokeStyle = c; g.lineWidth = 40; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); } clump(g, I, 470, 4, 170, 28, 0.5); },
+  reeds: (g, I) => { clump(g, I, 250, 9, 290, 18, 0.5); for (const [x, y, a] of [[190, 110, -0.1], [262, 70, 0.04], [330, 128, 0.16]]) { g.save(); g.translate(x, y); g.rotate(a); bar(g, I[4], -4, 40, 8, 320); bar(g, '#7a5138', -15, 0, 30, 92, 15); g.restore(); } },
+  fence: (g, I) => { for (const x of [70, 220, 370]) { bar(g, I[4], x, 120, 50, 300, 10); } for (const y of [176, 274]) bar(g, I[4], 0, y, 512, 34, 10); clump(g, I, 300, 5, 190, 26, 0.9); },
+  wheat: (g, I) => { for (let k = 0; k < 6; k++) { const x = 110 + k * 58, a = (k - 2.5) * 0.09, t = 96 + (k * 37) % 60; g.save(); g.translate(x, 400); g.rotate(a); bar(g, I[0], -7, t - 400, 14, 400 - t + 20); for (let j = 0; j < 5; j++) for (const s of [-1, 1]) leaf(g, j % 2 ? I[2] : '#e8b84a', 0, t - 400 + 20 + j * 24, 48, 15, s * 0.6); leaf(g, '#e8b84a', 0, t - 385, 50, 15, 0); g.restore(); } },
+  fern: (g, I) => { for (const [x, a] of [[250, -0.75], [256, -0.2], [262, 0.34], [268, 0.9]]) { g.save(); g.translate(x, 400); g.rotate(a); bar(g, I[0], -4, -300, 8, 310); for (let j = 0; j < 9; j++) for (const s of [-1, 1]) leaf(g, j % 2 ? I[0] : I[1], 0, -40 - j * 29, 92 - j * 7, 17, s * 1.05); g.restore(); } },
+  caps: (g, I) => { clump(g, I, 420, 5, 200, 30, 0.8); for (const [x, y, r] of [[170, 190, 120], [330, 282, 74]]) { bar(g, I[3], x - r * 0.24, y - 4, r * 0.48, 260, 16); g.fillStyle = I[2]; g.beginPath(); g.ellipse(x, y, r, r * 0.84, 0, Math.PI, 0); g.fill(); g.fillStyle = I[3]; for (const [a, b, c] of [[-0.45, -0.3, 0.13], [0.06, -0.52, 0.15], [0.52, -0.24, 0.11]]) { g.beginPath(); g.arc(x + a * r, y + b * r, c * r, 0, 7); g.fill(); } } },
+  girder: (g, I) => { g.save(); g.translate(60, 250); g.rotate(-0.12); bar(g, I[2], 0, 0, 420, 34); bar(g, I[2], 0, 130, 420, 34); for (let k = 0; k < 4; k++) { g.save(); g.translate(20 + k * 100, 30); g.rotate(-0.62); bar(g, I[2], 0, 0, 22, 130); g.restore(); g.save(); g.translate(112 + k * 100, 20); g.rotate(0.62); bar(g, I[2], 0, 0, 22, 130); g.restore(); } g.restore(); },
+};
+const KEPT = { groundworks: ['leaves', 'cone', 'blades', 'hoops'], pipeworks: ['reeds', 'hoops', 'leaves'], farm: ['wheat', 'fence', 'leaves'], grove: ['fern', 'caps', 'leaves'], nightshift: ['blades', 'fence', 'leaves'], yard: ['cone', 'girder', 'blades'] };
+// out of focus without a filter (an iPad has none for a canvas): drawn big, put down very small, and brought up again
+function drawn(world, name) {
+  const sheet = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; return [c, g]; };
+  const [a, g] = sheet(640, 480); g.translate(64, 88); SHAPES[name](g, INK[world] || INK.groundworks);
+  const [b, h] = sheet(80, 60), [c, k] = sheet(320, 240); h.drawImage(a, 0, 0, 80, 60); k.globalAlpha = 1; k.drawImage(b, 0, 0, 320, 240);
+  // how far down the sheet it begins, so that `top` means the top of the thing and not of the paper
+  const px = h.getImageData(0, 0, 80, 60).data; let at = 0; while (at < 59 && !Array.from({ length: 80 }, (_, x) => px[(at * 80 + x) * 4 + 3]).some((v) => v > 90)) at++;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.userData.begins = at / 60 * 0.75; return t;
+}
+
+/** `n0` is which level of the world it is: begun somewhere else, each time. */
+export function frontRow(scene, world, n0 = 0, w = 205) {
+  const g = new THREE.Group(), q = some(world + 'level'.slice(0, n0)), names = KEPT[world] || KEPT.groundworks, mats = names.map((n) => new THREE.MeshBasicMaterial({ map: drawn(world, n), transparent: true, depthTest: false, depthWrite: false, toneMapped: false })), geo = new THREE.PlaneGeometry(1, 0.75).translate(0, -0.375, 0);
+  for (let x = [26, 19, 33][n0 % 3], i = n0; x < w + 6; x += 20 + q(i) * 13, i++) {
+    const one = new THREE.Group(), m = new THREE.Mesh(geo, mats[i % mats.length]); m.renderOrder = 60; m.frustumCulled = false; m.userData.noShadow = true; m.visible = false; m.scale.x = q(i * 3) > 0.5 ? 1 : -1; one.add(m);
+    one.name = 'front'; one.position.x = x; Object.assign(one.userData, { x, half: 2, kind: names[i % names.length], begins: mats[i % mats.length].map.userData.begins, wide: 0.92 + q(i * 5) * 0.25, lean: 0, v: 0, t: q(i * 7) * 6 }); g.add(one);
   }
-  scene.add(g); let t = 0;
-  // he runs past, and they feel it
-  // …and they go by quicker than he does: they are nearer the lens than he is (js/distance.js)
-  const slide = (at) => { for (const o of g.children) o.position.x = o.userData.x + (o.userData.x - at) * AHEAD; };
-  return { group: g, slide, stage, update(dt, p, air) {
-    t += dt;
-    for (const q of stage) {
-      const one = q.pup.parent, d = p ? p.x - one.position.x : 99, near = one.visible && Math.abs(d) < 6.5 && p.y > 3.4; q.t += dt;
-      q.v += (((near ? 1 : 0) - q.k) * (near ? 46 : 22) - q.v * (near ? 6.5 : 9)) * dt; q.k = Math.max(0, q.k + q.v * dt); q.pup.visible = q.k > 0.01; if (!q.pup.visible) { q.hop = q.hv = 0; continue; }
-      // he jumps: so does it, a moment later and not as well
-      if (near && p.vy > 6 && q.hop <= 0 && !q.was) q.hv = 3.1; q.was = p.vy > 6; q.hv -= 13 * dt; q.hop = Math.max(0, q.hop + q.hv * dt); if (q.hop <= 0) q.hv = Math.max(0, q.hv);
-      q.face += ((d < 0 ? -1 : 1) - q.face) * Math.min(1, dt * 6); q.pup.position.y = Math.min(1.72, -1.1 + 2.75 * Math.min(1.08, q.k)) + Math.min(0.34, q.hop); q.pup.scale.x = q.face; q.pup.rotation.z = Math.sin(q.t * 4.2) * 0.07 + Math.sin(q.t * 11) * 0.05 * Math.max(0, 1 - Math.abs(d) / 3);
-    }
-    for (const { f, s } of lean) { const x = f.parent.position.x; if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5 + (air ? air(x) * 1.5 : 0)) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
-  } };
+  scene.add(g); let fade = 1, want = 1; const eye = new THREE.Vector3(), D = 9, turn = new THREE.Quaternion();
+  return { group: g, fade: (k) => { want = k; },
+    /** once a frame, when the lens is where it is going to be. `at`: what it looks at; `him`: where his boots are */
+    lens(camera, at, him, dt, still, air) {
+      fade += (want - fade) * Math.min(1, dt * 8); for (const m of mats) m.opacity = fade;
+      const H = Math.tan(camera.fov * Math.PI / 360) * D, W = H * camera.aspect, far = Math.abs(camera.position.z), foot = eye.set(at, Math.min(4, him), 0).project(camera).y; turn.copy(camera.quaternion);
+      for (const o of g.children) {
+        const u = o.userData, m = o.children[0], s = (u.x - at) * PACE * D / far, size = Math.min(H * 1.7, W * 1.35) * u.wide; u.pace = (u.x - at) * PACE; m.visible = fade > 0.02 && Math.abs(s) < W + size * 0.6; if (!m.visible) continue;
+        // as high as it may come: under his boots in the middle, and a little over the path out at the sides
+        const side = Math.min(1, Math.abs(s) / (W * 0.8)), top = Math.max(-0.84, Math.min(-1 + size * (0.72 - u.begins) / H, foot - 0.05 + side * side * 0.36, -0.2)); u.top = top; u.foot = foot; u.s = s / W;
+        if (!still) { u.t += dt; u.v += (-u.lean * 30 - u.v * 4 + (air ? air(u.x) * 0.5 : 0)) * Math.min(dt, 0.03); u.lean += u.v * Math.min(dt, 0.03); }
+        m.scale.set(Math.sign(m.scale.x) * size, size, 1); m.rotation.z = still ? 0 : Math.max(-0.12, Math.min(0.12, u.lean)) + Math.sin(u.t * 1.1) * 0.012;
+        m.position.set(s - 0, top * H + size * u.begins, -D); o.position.copy(camera.position); o.quaternion.copy(turn);
+      }
+    } };
 }
 
 /** What hangs from the top of the set, on its cords. Each swings a little, about the rail. It hangs BEHIND everything he can

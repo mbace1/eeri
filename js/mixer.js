@@ -4,12 +4,12 @@
 // folds out by itself, a press is a row, and four rows are a road. It is soft for a while:
 // run through it, and there are his footprints, and there they stay.
 import * as THREE from 'three';
-import { arrowCard } from './gizmos.js?v=134';
-import { craftMat, craftBox } from './craft.js?v=134';
-import { Truck } from './picker.js?v=134';
-import { Fluff, bit } from './farm-events.js?v=134';
-import { POURED } from './harvest-kinds.js?v=134';
-import { GROUND } from './parts.js?v=134';
+import { arrowCard } from './gizmos.js?v=135';
+import { craftMat, craftBox } from './craft.js?v=135';
+import { Truck } from './picker.js?v=135';
+import { Fluff, bit } from './farm-events.js?v=135';
+import { POURED } from './harvest-kinds.js?v=135';
+import { GROUND } from './parts.js?v=135';
 
 const ROWS = GROUND, POUR = 0.8, FILL = 1.7, WET = 30, STRIDE = 0.8;
 const GREYS = ['#c3cbce', '#aeb8bd', '#dbe0e1'];

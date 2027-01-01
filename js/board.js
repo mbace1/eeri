@@ -9,9 +9,9 @@
 //
 // When the job is done the board gets a green tick, because he will walk past.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=134';
-import { craftBox, craftMat } from './craft.js?v=134';
-import { pinned } from './work-kinds.js?v=134';
+import { PAL } from './palette.js?v=135';
+import { craftBox, craftMat } from './craft.js?v=135';
+import { pinned } from './work-kinds.js?v=135';
 
 // which picture in the strip: by the level's place in the run, and by the machine where a level has two such jobs
 const PHOTO = { 3: 0, 5: 0, 6: 1, 7: 2, 8: 3, 9: 4, scissors: 5, '15mixer': 6, '16cranetruck': 7 };

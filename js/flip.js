@@ -3,14 +3,14 @@
 // other way, behind the scenery, where it is all bare cardboard. Three puppies are lost there, each
 // under a bucket that wags its tail. Their mother waits by the flag.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=134';
-import { arrowCard } from './gizmos.js?v=134';
-import { PAL } from './palette.js?v=134';
-import { Fluff, bit } from './farm-events.js?v=134';
-import { Puppet, piece } from './farm-cast.js?v=134';
-import { bubble } from './rest-events.js?v=134';
-import { t as tr } from './lang.js?v=134';
-import { BACK, turnOver } from './back.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=135';
+import { arrowCard } from './gizmos.js?v=135';
+import { PAL } from './palette.js?v=135';
+import { Fluff, bit } from './farm-events.js?v=135';
+import { Puppet, piece } from './farm-cast.js?v=135';
+import { bubble } from './rest-events.js?v=135';
+import { t as tr } from './lang.js?v=135';
+import { BACK, turnOver } from './back.js?v=135';
 
 const { sin, cos, PI, max, min, abs, floor, sign, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
 export const PUPS = 3; const TURN = 0.95, FLOOR = 4, PRESENT = 20;
@@ -43,6 +43,7 @@ export class Flip {
     const w = min(flag - 9, hx - 5), spots = []; for (let k = 0; k < PUPS * 2; k++) { const want = 13 + (w - 13) * (k + 0.5) / (PUPS * 2); let x = null; for (const r of [2.2, 1.4, 0.8, 0.3]) for (let d = 0; d < 13 && x === null; d += 0.5) for (const q of [want + d, want - d]) if (x === null && q > 11 && q < w && free(q, r) && spots.every((o) => abs(o - q) > 5)) x = q; if (x !== null) spots.push(x); }
     spots.sort((a, b) => a - b); const n = spots.length, pick = [0, 1, 2].map((k) => min(n - 1, k * 2 + ((seed * 5 + k * 3) >> k & 1)));
     spots.forEach((x, k) => { const pup = pick.indexOf(k), y = level.groundTop(x, 9); if (y == null) return; const o = { x, y, pup, up: 0, o: bucket(PAIL[(k + seed) % 6]), v: 0, w: 0, s: 1, sv: 0, next: 1 + k * 0.7 }; o.o.position.set(x, y, -0.78); back.add(o.o); if (pup >= 0) { o.tail = piece('farm_cast2', 'dogTail', 0.34, 0.2, 0.8); o.tail.position.set(-0.52, 0.14, 0.12); o.o.add(o.tail); } this.pails.push(o); });
+    for (const q of this.pups) q.wish?.m.removeFromParent();
     for (let k = 0; k < PUPS; k++) { const p = new Puppet('dog', 0.78), s = shut(new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 8, 18), craftMat(SCARF[k]))); s.scale.y = 1.25; s.position.set(0, -0.12, 0.05); p.head.add(s); p.g.visible = false; back.add(p.g); this.pups.push({ k, p, state: 'lost', x: 0, y: 0, vy: 0, dir: 1, t: 0 }); }
     // …and where she lives
     this.kennel(back, hx, level.groundTop(hx, 5) ?? FLOOR, seed === NO_KENNEL);

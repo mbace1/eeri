@@ -14,8 +14,8 @@
 //   sky 0.16 · high cloud 0.21 · ridge 0.25 · skyline 0.3 · low cloud 0.38 · row 0.42
 //   far 0.52 · hedge 0.66 · mid 0.84 · tufts 0.89 · near 0.94 · him 1 · the lens's own 1.3
 import * as THREE from 'three';
-import { mix } from './palette.js?v=134';
-import { reach, softMap } from './breeze.js?v=134';
+import { mix } from './palette.js?v=135';
+import { reach, softMap } from './breeze.js?v=135';
 
 /** The share of the lens's travel each sheet goes along with. */
 export const FOLLOW = { sky: 0.6, high: 0.5, ridge: 0.45, skyline: 0.41, low: 0.3, row: 0.28, far: 0.25, hedge: 0.13, tufts: 0 };
@@ -110,12 +110,37 @@ const WORLDS = {
   },
 };
 const SKY = { groundworks: '#ffffff', pipeworks: '#ffffff', farm: '#fff4e4', grove: '#ffffff', nightshift: '#6f79c8', yard: '#ffffff' };
-const cloud = (seed, gap, size, y0, up) => (world) => (g) => along(g, seed, 4, gap, (x, a, b) => {
-  const c = SKY[world] || '#ffffff', w = size * (0.8 + a * 0.6), h = w * 0.36, y = y0 + b * up;
-  cut(g, mix(c, world === 'nightshift' ? '#4a53a4' : '#a9cdea', 0.32), lobes(x + w * 0.14, y + h * 0.16, w * 0.9, h, 5), { edge: 0, lines: 0 });
-  cut(g, c, lobes(x, y, w, h, 5), { edge: 0, lines: 0, shade: 0.2 });
-  sew(g, mix(c, world === 'nightshift' ? '#c9d0ff' : '#9cc3e4', 0.6), (p) => { p.moveTo(x - w * 0.3, y + h * 0.24); p.lineTo(x + w * 0.3, y + h * 0.24); });
-});
+// EIGHT CLOUDS, and no two next to each other the same (the owner: "most clouds look too similar"). Every one is made as the
+// rest of the set is: a sheet of pale card behind, a white one in front with its raw edge showing, and something sewn on.
+// Drawn in its own box, a unit high and as wide as it says; `y` up from its foot.
+const puffs = (...q) => (p) => { for (const [x, y, r] of q) { p.moveTo(x + r, y); p.arc(x, y, r, 0, 7); } };
+const pill = (p, x, y, w, h) => { const r = h / 2; p.moveTo(x - w / 2 + r, y); p.lineTo(x + w / 2 - r, y); p.arc(x + w / 2 - r, y + r, r, -Math.PI / 2, Math.PI / 2); p.lineTo(x - w / 2 + r, y + h); p.arc(x - w / 2 + r, y + r, r, Math.PI / 2, Math.PI * 1.5); p.closePath(); };
+const curl = (p, x, y, r, way = 1) => { for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 3.2, q = r * (1 - k / 44); p[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q * way, y + Math.sin(a) * q); } };
+const CLOUDS = [
+  // a loaf: flat underneath, three humps
+  { w: 2.7, cut: (p) => { puffs([-0.8, 0.34, 0.34], [-0.28, 0.58, 0.42], [0.36, 0.5, 0.36], [0.86, 0.3, 0.3])(p); p.rect(-0.82, 0, 1.68, 0.4); }, sew: (p) => { p.moveTo(-0.8, 0.16); p.lineTo(0.8, 0.16); } },
+  // long and thin: two strips, one sliding off the other
+  { w: 3.9, cut: (p) => { pill(p, -0.25, 0, 3.3, 0.36); pill(p, 0.45, 0.27, 1.9, 0.34); }, sew: (p) => { p.moveTo(-1.5, 0.18); p.lineTo(0.9, 0.18); } },
+  // a tower
+  { w: 1.9, cut: (p) => { puffs([-0.5, 0.34, 0.34], [0.52, 0.32, 0.32], [0, 0.5, 0.5], [0.08, 1.0, 0.4], [-0.26, 0.86, 0.3])(p); p.rect(-0.5, 0, 1.02, 0.4); }, sew: (p) => { p.arc(0.08, 1.0, 0.26, 0.3, 2.7); p.moveTo(-0.46, 0.3); p.arc(-0.2, 0.3, 0.26, Math.PI, Math.PI * 1.9); } },
+  // a snail of a cloud, wound up
+  { w: 2.5, cut: (p) => { puffs([0, 0.52, 0.52], [0.66, 0.3, 0.3], [-0.72, 0.26, 0.26], [1.05, 0.2, 0.2])(p); p.rect(-0.74, 0, 1.8, 0.34); }, sew: (p) => curl(p, 0, 0.52, 0.36) },
+  // one small round one
+  { w: 1.5, cut: (p) => { puffs([-0.3, 0.3, 0.3], [0.1, 0.4, 0.4], [0.46, 0.24, 0.24])(p); p.rect(-0.3, 0, 0.76, 0.3); }, sew: (p) => { p.arc(0.1, 0.4, 0.24, 0.5, 2.6); } },
+  // a feather: blown along, with a tail
+  { w: 3.4, cut: (p) => { p.moveTo(-1.7, 0.06); p.bezierCurveTo(-1, 0.02, 0.4, -0.06, 1.2, 0.08); p.bezierCurveTo(1.75, 0.2, 1.6, 0.86, 1.04, 0.8); p.bezierCurveTo(0.86, 1.12, 0.28, 1.06, 0.2, 0.72); p.bezierCurveTo(-0.24, 0.8, -0.56, 0.5, -0.66, 0.34); p.bezierCurveTo(-1, 0.3, -1.4, 0.22, -1.7, 0.06); }, sew: (p) => curl(p, 1.02, 0.44, 0.22, -1) },
+  // three sheets of waves, one behind the other
+  { w: 3.0, cut: (p) => { p.moveTo(-1.45, 0); for (let k = 0; k < 6; k++) { const x = -1.45 + k * 0.483, h = [0.34, 0.6, 0.78, 0.7, 0.5, 0.3][k]; p.quadraticCurveTo(x + 0.02, h + 0.16, x + 0.25, h); p.quadraticCurveTo(x + 0.46, h - 0.1, x + 0.483, [0.34, 0.6, 0.78, 0.7, 0.5, 0.3, 0][k + 1] * 0.8); } p.lineTo(1.45, 0); p.closePath(); }, sew: (p) => { for (const y of [0.14, 0.32]) { p.moveTo(-1.05 + y, y); p.lineTo(1.05 - y, y); } } },
+  // a big one with a little one in front of it
+  { w: 3.1, cut: (p) => { puffs([-0.5, 0.56, 0.5], [0.12, 0.74, 0.48], [0.62, 0.44, 0.38])(p); p.rect(-0.9, 0.1, 1.7, 0.4); }, two: (p) => { puffs([0.52, 0.22, 0.22], [0.86, 0.3, 0.3], [1.2, 0.18, 0.18])(p); p.rect(0.52, 0, 0.68, 0.22); }, sew: (p) => { p.arc(-0.5, 0.56, 0.3, 0.6, 2.5); } },
+];
+const cloud = (seed, gap, size, y0, up, order) => (world) => (g) => { const night = world === 'nightshift', turn = (world || '').length * 3 % order.length; along(g, seed, 4, gap, (x, a, b, i) => {
+  const c = SKY[world] || '#ffffff', K = CLOUDS[order[(i + turn) % order.length]], s = size * (0.85 + a * 0.4), y = y0 + b * up, flip = (i * 5) % 3 === 1 ? -1 : 1, back = mix(c, night ? '#4a53a4' : '#9fc9ea', 0.42), edge = mix(c, night ? '#a9b4ee' : '#ffe9cc', 0.55), thread = mix(c, night ? '#c9d0ff' : '#86b6de', 0.75);
+  const lay = (fn, k, dx, dy) => (p) => { const q = new Path2D(); fn(q); p.addPath(q, new DOMMatrix([s * k * flip, 0, 0, s * k, x + dx * s, y + dy * s])); };
+  cut(g, back, lay(K.cut, 0.94, 0.16, 0.12), { edge: 0, lines: 0, shade: 0.16 });
+  for (const [fn, tone] of [[K.cut, c], [K.two, mix(c, back, 0.18)]]) if (fn) { cut(g, edge, lay(fn, 1, 0, 0), { edge: 0, lines: 0, shade: 0.2 }); const q = new Path2D(); lay(fn, 1, 0, 0)(q); g.save(); g.clip(q); g.fillStyle = tone; const r = new Path2D(); lay(fn, 1, 0, 0.045)(r); g.fill(r); g.restore(); }
+  sew(g, thread, lay(K.sew, 1, 0, 0), 0.08);
+}); };
 
 // name → [depth, foot, top, dots to a tile of world, how far gone into the sky]
 export const LANES = {
@@ -126,7 +151,7 @@ export const LANES = {
   hedge: [-10, 0, 7.5, 40, 0.04],
   tufts: [-4, 0, 6.2, 48, 0],
 };
-const art = (world, name) => (name === 'high' ? cloud(51, [14, 25], 6.8, 14.2, 5.5)(world) : name === 'low' ? cloud(53, [20, 38], 5, 12.4, 3.4)(world) : (WORLDS[world] || WORLDS.groundworks)[name]);
+const art = (world, name) => (name === 'high' ? cloud(51, [20, 34], 2.1, 14.2, 5.5, [1, 4, 5, 0, 3, 6])(world) : name === 'low' ? cloud(53, [27, 44], 1.9, 12.4, 3.0, [3, 2, 6, 7, 1, 0])(world) : (WORLDS[world] || WORLDS.groundworks)[name]);
 
 /** One lane: its tile painted once, laid end to end on a single sheet. */
 export function paperRow(world, name) {

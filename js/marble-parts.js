@@ -9,7 +9,7 @@
 //
 // That is the first one he meets. Every other level has another kind of it (ROLL below, `how`): something
 // else rolls, he does something else to it, and it ends another way (js/roll-events.js).
-import { GROUND, shot } from './parts.js?v=134';
+import { GROUND, shot } from './parts.js?v=135';
 
 // where things are, from the first button on: the buttons, the spoon, the box
 export const RUN = { go: 0, spoon: 9.4, pivot: 11.7, pad: 14, wind: 18.4, box: 22.4, w: 25.2, high: 9.2 };

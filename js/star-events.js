@@ -1,11 +1,11 @@
 // EERI: THE STAR RUN (js/star-parts.js has the places and what it is for).
 import * as THREE from 'three';
-import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=134';
-import { Fluff, bit } from './farm-events.js?v=134';
-import { arrowCard } from './gizmos.js?v=134';
-import { starShape } from './night-kinds.js?v=134';
-import { GROUND } from './parts.js?v=134';
-import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=134';
+import { put, block, cyl, ball, ring, group, M, lit } from './domino-events.js?v=135';
+import { Fluff, bit } from './farm-events.js?v=135';
+import { arrowCard } from './gizmos.js?v=135';
+import { starShape } from './night-kinds.js?v=135';
+import { GROUND } from './parts.js?v=135';
+import { MOVES, HW, PRESENT, stepAt, beatAt } from './star-parts.js?v=135';
 
 const { sin, cos, PI, max, min, abs } = Math, clamp = (v, a, b) => max(a, min(b, v)), them = (w) => [w.player, w.other].filter(Boolean), quiet = (o) => { o.traverse((q) => { q.castShadow = false; q.userData.noShadow = true; }); return o; };
 const thick = (r, d, m, k = 0.5) => new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(r, k), { depth: d, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 }).translate(0, 0, -d / 2), m), flat = (o) => { o.rotation.x = PI / 2; return o; };

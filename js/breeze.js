@@ -14,10 +14,10 @@
 //
 // It is one sum in the vertex shader. A thousand leaves cost what none did.
 import * as THREE from 'three';
-import { AIR, WIDE } from './air.js?v=134';
+import { AIR, WIDE } from './air.js?v=135';
 
 const { sin, exp, abs, min, max, round, floor } = Math;
-export { AIR, blow, bend, airy } from './air.js?v=134';
+export { AIR, blow, bend, airy } from './air.js?v=135';
 
 /** Where a picture is leafy, 0…1, asked by uv. `gold`: here yellow and orange are leaves too. */
 const maps = new WeakMap();

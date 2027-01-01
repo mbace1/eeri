@@ -23,9 +23,9 @@
 // cannot hold the frame rate loses the sun's shadows and keeps 2 and 3, which
 // are nearly free. `?look=high|low` pins it for a picture or a test.
 
-import { BACK, CARD } from './back.js?v=134';
-import { LANES } from './distance.js?v=134';
-import { blow } from './breeze.js?v=134';
+import { BACK, CARD } from './back.js?v=135';
+import { LANES } from './distance.js?v=135';
+import { blow } from './breeze.js?v=135';
 import * as THREE from 'three';
 
 // Where the sun is, from what it is shining on. Upper left and in FRONT, so a
@@ -209,10 +209,12 @@ export const COLOUR = {
 
 // THE CLOUDS ARE COTTON, and cotton in the sun is white: photographed, they were grey. What
 // has no colour of its own in a day sky is lifted; the blue stays what it was.
-export function daySky(planes) {
-  const own = { uHour: { value: 0 }, uBand: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } }; skies.push(own);
+export function daySky(planes, bare = false) {
+  const own = { uHour: { value: 0 }, uBare: { value: bare ? 1 : 0 }, uBand: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } }; skies.push(own);
   for (const { material: m } of planes) {
-    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, own); sh.fragmentShader = `uniform float uHour; uniform vec3 uBand[4];\n${sh.fragmentShader}`.replace('#include <map_fragment>', `#include <map_fragment>
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, own); sh.fragmentShader = `uniform float uHour; uniform float uBare; uniform vec3 uBand[4];\n${sh.fragmentShader}`.replace('#include <map_fragment>', `#include <map_fragment>
+      // the sky had cotton glued to it, a dozen of the same: only the sun stays, and where they were it is the sky beside them
+      if ( uBare > 0.5 && diffuseColor.r < diffuseColor.b * 1.25 ) diffuseColor = textureLod( map, vec2( 0.34, vMapUv.y ), 0.0 );
       float most = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), least = min( diffuseColor.r, min( diffuseColor.g, diffuseColor.b ) );
       float plain = 1.0 - smoothstep( 0.2, 0.36, ( most - least ) / max( most, 0.001 ) );
       diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1.0, 0.985, 0.95 ) * sqrt( most ), plain );

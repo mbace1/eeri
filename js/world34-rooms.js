@@ -18,27 +18,27 @@
 // beats or budgets moved: what changed is that a forest clearing is no
 // longer being worked by a yellow digger borrowed from level 1.
 
-import { marble } from './marble-parts.js?v=134';
-import { hill, boltHill, indoors } from './land-parts.js?v=134';
-import { cart } from './cart-parts.js?v=134';
-import { bridge as road } from './site-parts.js?v=134';
-import { flume, boltFlume } from './flume-parts.js?v=134';
-import { fireworks, boltWork } from './firework-parts.js?v=134';
-import { zip, boltZip } from './zip-parts.js?v=134';
-import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=134';
-import { rest, again } from './rest-parts.js?v=134';
-import { lanterns, clock, moon, kiosk } from './night-parts.js?v=134';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=134';
-import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=134';
+import { marble } from './marble-parts.js?v=135';
+import { hill, boltHill, indoors } from './land-parts.js?v=135';
+import { cart } from './cart-parts.js?v=135';
+import { bridge as road } from './site-parts.js?v=135';
+import { flume, boltFlume } from './flume-parts.js?v=135';
+import { fireworks, boltWork } from './firework-parts.js?v=135';
+import { zip, boltZip } from './zip-parts.js?v=135';
+import { moose, bear, hare, fox, squirrel, badger } from './forest-parts.js?v=135';
+import { rest, again } from './rest-parts.js?v=135';
+import { lanterns, clock, moon, kiosk } from './night-parts.js?v=135';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=135';
+import { mushrooms, pail, treehouse, bridge, lookout, seed, hut } from './treetop-parts.js?v=135';
 import {
   ground, turn, tower, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, dominoes, ladder, loose, GROUND,
-} from './parts.js?v=134';
-import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=134';
-import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=134';
-import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=134';
+} from './parts.js?v=135';
+import { sawbench, bandsaw, shredder, chuteAt } from './works-parts.js?v=135';
+import { timber, topple, catapult, cliff, crown, stand, chips, lorry } from './world3-parts.js?v=135';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=135';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -160,7 +160,7 @@ export const WORLD34_ROOMS = [
       checkpoint(296), flume(300, 338, 7), boltFlume(300, 338, 7, 304, 311), boltFlume(300, 338, 7, 314, 322, 2), golden(12, [316]),
 
       // 10 · THE LAST TREE ── it is the bridge
-      snapper(345), timber(352, 359, 7.5), boltRun(5, 348, 360), boltRun(6, 352, 359), crates(364, 4), boltsAt(5, [345, 346]),
+      snapper(345), timber(352, 359, 7.5), boltRun(5, 348, 360), boltRun(6, 352, 359), boltsAt(5, [345, 346]),
       flagAt(371),
 
       shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
@@ -242,7 +242,7 @@ export const WORLD34_ROOMS = [
       topple(190, 6, 2.1), boltRun(5, 190, 203), pit(206, 208), boltArc(5, 205, 209, 2),
 
       // 7 · THE FELLER ── trees to cut, and the giant
-      checkpoint(212), machine('skidder', 218, [214, 238], 'scissors'), crates(222.5, 3), boltRun(5, 214, 220),
+      checkpoint(212), machine('skidder', 218, [214, 238], 'scissors'), boltRun(5, 214, 220),
       stand(227, 231, 235, 'tulip'), boltRun(5, 228, 230), timber(240, 248, 9, 'saw'), boltRun(5, 239, 249),
 
       // ── A BREATH ──
@@ -342,7 +342,7 @@ export const WORLD34_ROOMS = [
       shredder(201), chips(chuteAt(201), 9), girderBeam(208, 214, 8), boltRun(10, 208, 213), boltRun(11, 209, 213), boltRun(5, 209, 214),
 
       // ═══ THE SECOND HALF ═══
-      crates(217, 3), boltsAt(5, [218, 219]), checkpoint(219.8), turn(222),
+      boltsAt(5, [218, 219]), checkpoint(219.8), turn(222),
 
       // 8 · AT HIS HEELS
       topple(225, 6, 2, 3.6, 'toadstool'), boltRun(5, 225, 236), snapper(241.5), boltCol(241, 7, 10),
@@ -432,14 +432,14 @@ export const WORLD34_ROOMS = [
       hill(...RAMP), boltHill(RAMP, 154, 158), 
 
       // 6 · THE LANTERNS ── each of them sings when he lands on it, and all of them are one song. Then buns
-      checkpoint(163.2), crates(165.4, 3),
+      checkpoint(163.2),
       lanterns([[171, 6], [173.2, 6.5], [175.4, 7], [177.6, 6.5], [179.8, 7], [182, 7.5], [184.2, 7]]),
       lanterns([[187.5, 6], [189.7, 6.5], [191.9, 7], [194.1, 7.5], [196.3, 7], [198.5, 6.5], [200.7, 6]], 7),
       kiosk(207.5),
 
       // ═══ THE SECOND HALF ═══ (v22.8)
       checkpoint(211.4), turn(216),
-      hopper(219, 223), belt(225, 231, GROUND - 1, 1), boltRun(5, 225, 231), boltRun(6, 225, 231), crates(233.6, 4),
+      hopper(219, 223), belt(225, 231, GROUND - 1, 1), boltRun(5, 225, 231), boltRun(6, 225, 231),
 
       // 7 · FIREWORKS ── from one tube to the next, and the whole sky at the end (js/firework-parts.js)
       fireworks(239, 5, 5), boltWork(239, 5, 5, 3),
@@ -455,7 +455,7 @@ export const WORLD34_ROOMS = [
       clock(340), ledge(344, 351, 9), boltRun(11, 344, 350), golden(12, [351]), pile(346, 350),
 
       // 10 · THE NIGHT CAR ── over the last of the hills
-      cart(355, 383.4, { how: 'rocket' }), hill(...NIGHT_A), boltHill(NIGHT_A, 360, 374), pit(379, 380), boltArc(5, 378, 381, 1), crates(387, 3),
+      cart(355, 383.4, { how: 'rocket' }), hill(...NIGHT_A), boltHill(NIGHT_A, 360, 374), pit(379, 380), boltArc(5, 378, 381, 1),
       flagAt(390),
 
       shot(10, 26, { z: 36, y: 3.2, lead: 2.6 }),
@@ -547,7 +547,7 @@ export const WORLD34_ROOMS = [
       ...marble(192, 'bat', 'glow'),
 
       // ═══ THE SECOND HALF ═══
-      crates(219, 3), checkpoint(221.4), turn(224.8), snapper(228), boltCol(228, 7, 10), pile(231, 234), boltRun(5, 230, 238),
+      checkpoint(221.4), turn(224.8), snapper(228), boltCol(228, 7, 10), pile(231, 234), boltRun(5, 230, 238),
 
       // 7 · THE LANTERN SONG AGAIN ── higher
       lanterns([[237, 6], [239.2, 6.5], [241.4, 7], [243.6, 7.5], [245.8, 8], [248, 7.5], [250.2, 7]], 0, 'umbrellas'),
@@ -559,11 +559,11 @@ export const WORLD34_ROOMS = [
       ...again(281, 'moth', 0, 'clouds', 'slide'),
 
       // 9 · THE BELTS ── one with him, one against him, and up over the top in the lift
-      belt(319, 324, GROUND - 1, 1), boltRun(5, 319, 324), boltRun(6, 319, 324), crates(327, 3), belt(329, 333, GROUND - 1, -1), boltRun(5, 329, 333), boltRun(6, 329, 333),
+      belt(319, 324, GROUND - 1, 1), boltRun(5, 319, 324), boltRun(6, 319, 324), belt(329, 333, GROUND - 1, -1), boltRun(5, 329, 333), boltRun(6, 329, 333),
       hoist(318, 319, GROUND, 9, 4.4), ledge(320, 326, 9), loose(327, 333, 9), boltRun(11, 321, 333), ledge(334, 338, 9), golden(12, [338]), robot(335, 337, 'hopper', 10),
 
       // 10 · HOME ON THE MOON
-      hopper(334, 336), moon(344, 376), dominoes(352, 9, 'float'), crates(371, 4),
+      hopper(334, 336), moon(344, 376), dominoes(352, 9, 'float'),
       flagAt(381.5),
 
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
@@ -617,7 +617,7 @@ export const WORLD34_ROOMS = [
       boltRun(5, 48, 51), boltRun(6, 48, 51),
       pit(53, 55),
       boltArc(5, 52, 56, 2),
-      crates(58.6, 3),                          // a roller stood here and stopped him, with the dark at his heels
+                               // a roller stood here and stopped him, with the dark at his heels
       boltRun(5, 57, 61), boltRun(6, 57, 61),
       button(65, [0, 74], { how: 'bell' }),
 
@@ -646,7 +646,7 @@ export const WORLD34_ROOMS = [
       moon(163, 194, 'bed'),
 
       // ═══ THE SECOND HALF ═══
-      checkpoint(196.8), crates(199, 3), turn(202.4), snapper(205.6), crates(208.6, 4), boltsAt(5, [204, 205, 206]),
+      checkpoint(196.8), turn(202.4), snapper(205.6), boltsAt(5, [204, 205, 206]),
 
       // 6 · UP AND OVER ── thrown up on to the pipes, and two boxes with eyes on them
       tarp(212, 214, GROUND - 1), boltCol(213, 6, 8), girderBeam(216, 224, 7), robot(218, 222, 'skitter', 8), boltRun(9, 217, 223), hopper(218, 222), boltRun(5, 216, 224), boltRun(6, 217, 224),

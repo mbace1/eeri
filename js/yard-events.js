@@ -1,14 +1,15 @@
 // EERI: who lives in the farm's third level (data: js/yard-parts.js). A horse to ride, a dog
 // that fetches the ball, a rooster, and a cow, a goat and a duck who want a barn.
+import { Home, Wish } from './homes.js?v=135';
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=134';
-import { Puppet, piece } from './farm-cast.js?v=134';
-import { Piglets, Fluff, bit } from './farm-events.js?v=134';
-import { buildLamp } from './light.js?v=134';
-import { Moose } from './forest-events.js?v=134';
-import { GROUND } from './parts.js?v=134';
-import { MOUNTS } from './harvest-kinds.js?v=134';
-import { PALS } from './farm-kinds.js?v=134';
+import { craftMat, craftBox } from './craft.js?v=135';
+import { Puppet, piece } from './farm-cast.js?v=135';
+import { Piglets, Fluff, bit } from './farm-events.js?v=135';
+import { buildLamp } from './light.js?v=135';
+import { Moose } from './forest-events.js?v=135';
+import { GROUND } from './parts.js?v=135';
+import { MOUNTS } from './harvest-kinds.js?v=135';
+import { PALS } from './farm-kinds.js?v=135';
 
 const M = (c, k = 'timber') => craftMat(c, k);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const o = craftBox(w, h, d, m); o.position.set(x, y, z); o.rotation.z = r; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -49,7 +50,8 @@ export class Horse extends Moose {
 export class Dog {
   constructor(scene, level, def) {
     this.level = level; const K = this.kind = def.how ? PALS[def.how]() : null; this.p = K ? K.p : new Puppet('dog'); scene.add(this.p.g);      // js/farm-kinds.js
-    Object.assign(this, { x: def.x, y: GROUND, vx: 0, vy: 0, dir: -1, met: false, quiet: 0, got: 0, home: def.x, sit: 0 });
+    Object.assign(this, { x: def.x, y: GROUND, vx: 0, vy: 0, dir: -1, met: false, quiet: 0, got: 0, lives: def.home, in: 0 });
+    if (def.home) { const who = { goat: 'goat', board: 'hen' }[def.how] || 'dog'; this.house = new Home(scene, def.home, who); this.wish = new Wish(scene, who); }
     this.dust = new Fluff(scene, bit(new THREE.CircleGeometry(0.1, 8), ['#e8d9b8', '#d9c69a']), 14);
   }
   floor(x) { const y = this.level.groundTop(x, Math.max(this.y, GROUND) + 1.2); return y; }
@@ -57,9 +59,12 @@ export class Dog {
     const p = w.player, ride = w.mode !== 'foot' && w.exc, X = ride ? w.exc.x : w.x, Y = ride ? w.exc.y : w.y, ball = w.toy, chase = this.met && ball.flying && !ball.at && Math.abs(ball.x - this.x) < 16; this.quiet -= dt; this.busy = (this.busy || 0) - dt; this.dust.update(dt);
     if (!this.met) { this.dir = X > this.x ? 1 : -1; if (Math.abs(X - this.x) < 2.2) { this.met = true; this.bark(w); this.vy = 7; } else if (Math.abs(X - this.x) < 7 && this.quiet < 0) { this.quiet = 2.4; this.bark(w); } }
     // the ball first; then him; and when it is hopelessly behind it takes the short way
-    const by = X - Math.sign(X - this.x || 1) * (p.cart ? 3 : ride ? 3.4 : 1.7), goal = chase ? ball.x : this.floorNear(by) < GROUND - 1 ? X : by, d = goal - this.x, top = chase ? 15 : Math.min(13.5, 2 + Math.abs(d) * 3.2);
+    const H = this.lives, back = H && this.met && !chase && (X > H - 5 || this.in);      // its own house: that is as far as it goes
+    const by = back ? H - 1.9 : X - Math.sign(X - this.x || 1) * (p.cart ? 3 : ride ? 3.4 : 1.7), goal = chase ? ball.x : back ? by : this.floorNear(by) < GROUND - 1 ? X : by, d = goal - this.x, top = chase ? 15 : Math.min(13.5, 2 + Math.abs(d) * 3.2);
     const want = this.met && Math.abs(d) > (chase ? 0.15 : 0.5) ? Math.sign(d) * top : 0; this.vx += (want - this.vx) * Math.min(1, dt * 9);
-    if (this.met && (Math.abs(X - this.x) > 15 || (Math.abs(Y - this.y) > 6 && this.y <= GROUND && !chase))) { this.lost = (this.lost || 0) + dt; if (this.lost > 1.1 && p.grounded !== false) { this.lost = 0; this.x = X - (p.face || 1) * 11; this.y = Math.max(GROUND, this.floorNear(this.x)) + 0.2; this.vy = 0; } } else this.lost = 0;
+    if (back && !this.in && Math.abs(this.x - by) < 0.6) { this.in = 1; this.dir = 1; this.p.talk = 1.6; this.p.squash(6); this.bark(w); w.audio.friend(); this.house.cheer(); w.paper(H, GROUND + 2.6, 50, 1); w.gift?.(10); }
+    if (back && !this.in) { this.slow = (this.slow || 0) + dt; if (this.slow > 3.2) { this.slow = 0; this.x = by; this.y = GROUND + 1.6; this.vx = this.vy = 0; } } else this.slow = 0;      // there was a hole in the way: round it, and home
+    if (this.met && !back && (Math.abs(X - this.x) > 15 || (Math.abs(Y - this.y) > 6 && this.y <= GROUND && !chase))) { this.lost = (this.lost || 0) + dt; if (this.lost > 1.1 && p.grounded !== false) { this.lost = 0; this.x = X - (p.face || 1) * 11; this.y = Math.max(GROUND, this.floorNear(this.x)) + 0.2; this.vy = 0; } } else this.lost = 0;
     const nx = this.x + this.vx * dt, ahead = this.level.solidCell(Math.floor(nx + Math.sign(this.vx) * 0.5), Math.floor(this.y + 0.4)), floor = this.floor(this.x), land = this.y <= floor + 0.03;
     if (ahead && land && this.vx) this.vy = 12.5;                                              // whatever he can climb, it can jump
     if (!ahead) this.x = nx;
@@ -68,6 +73,7 @@ export class Dog {
     this.vy -= 30 * dt; this.y += this.vy * dt; if (this.y <= this.floor(this.x) && this.vy <= 0) { const f = this.floor(this.x); if (this.vy < -7) { this.p.squash(3); this.dust.puff(this.x, f + 0.1, 3, 0.5); } this.y = f; this.vy = 0; } if (this.y < 0.9) { this.x = X - (p.face || 1) * 2; if (this.floorNear(this.x) < GROUND - 1) this.x = X; this.y = Math.max(GROUND, this.floorNear(this.x)) + 1; this.vy = 0; }      // down a hole: it is back at his heels
     if (chase && Math.hypot(ball.x - this.x, ball.y - this.y - 0.4) < 0.95 && !(this.busy > 0)) { this.got++; if (this.kind?.has) { this.busy = 0.35; this.kind.has(ball, this, w); } else ball.t = 9; this.bark(w); this.p.squash(5); w.paper(this.x, this.y + 1, 14, 0.5); }
     if (Math.abs(this.vx) > 0.6) this.dir = Math.sign(this.vx); else if (this.met) this.dir = X > this.x ? 1 : -1;
+    if (H) { const going = this.met && !this.in; this.house.update(dt, X, going, w.reduced); this.wish.update(dt, this.x, this.y + 1.5 * (this.kind ? 1.15 : 1), going, w.reduced); if (this.in && !w.reduced && Math.abs(X - H) < 12 && land && Math.sin(this.p.t * 1.7) > 0.985) { this.vy = 6; this.p.talk = 0.5; } }
     const g = this.p.g; g.position.set(this.x, this.y, 0.46); g.scale.x = this.dir; g.rotation.z = this.y > floor + 0.2 ? Math.max(-0.4, Math.min(0.4, this.vy * 0.03)) * this.dir : 0;
     this.air = this.y > floor + 0.2; this.kind?.step?.(this, dt, w); if (this.kind?.glide && this.air && this.turn < 6.3) g.rotation.z += this.dir * -this.turn;
     this.p.update(dt, { walk: this.kind?.glide ? 0 : Math.min(3.2, Math.abs(this.vx) * 0.36), nod: this.met || Math.abs(X - this.x) < 7 ? -0.12 : 0.1, still: w.reduced });
@@ -75,7 +81,7 @@ export class Dog {
   }
   floorNear(x) { return this.level.groundTop(x, 40); }
   bark(w) { if (this.kind) this.kind.voice(w); else w.audio.bark(); this.p.talk = 0.5; }
-  debug() { return { type: 'Dog', x: this.x, y: this.y, met: this.met, got: this.got }; }
+  debug() { return { type: 'Dog', x: this.x, y: this.y, met: this.met, got: this.got, home: this.lives, in: !!this.in }; }
 }
 
 // ---- the rooster -------------------------------------------------------------------------
@@ -95,6 +101,9 @@ export class Rooster {
 // ---- the herd, and the barn they have been waiting for --------------------------------------
 const VOICE = { cow: 'moo', goat: 'bleat', duck: 'quack', pig: 'oink' }, SIZE = { cow: 1, goat: 1, duck: 1 };
 export class Herd extends Piglets {
+  get place() { return 'barn'; }
+  get peak() { return GROUND + 12.2; }
+  get tall() { return { cow: 2.5, goat: 1.7, duck: 1.4 }; }
   get gap() { return 2.15; }
   get step() { return 15; }
   get reach() { return 5; }
@@ -121,4 +130,6 @@ export class Herd extends Piglets {
   }
   debug() { return { type: 'Herd', home: this.home, states: this.list.map((q) => q.state) }; }
 }
-export const YARD = { Horse, Dog, Rooster, Herd };
+/** the house is the dog's own business (js/homes.js); this is only the place it stands on */
+export class Kennel { constructor(scene, level, def) { this.def = def; } update() {} debug() { return { type: 'Kennel', x: this.def.x }; } }
+export const YARD = { Horse, Dog, Rooster, Herd, Kennel };

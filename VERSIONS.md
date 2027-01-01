@@ -1,5 +1,22 @@
 # EERI — versions
 
+## v25.0 — ROOM TO BREATHE, AND EVERYBODY HAS A HOME
+
+After a day of playing (owner, 2027-01-01): "maybe too many things going on, less is more"; foreground "closer to the
+screen, or simple items really close"; "ending flag is a bit out of the current style"; "I had a dog run after me and I was
+looking for a dog house that never came"; "when things can be interacted with, some indicators help"; "most clouds look too similar".
+
+- **Fewer things.** Thirty-odd box piles that stood beside something else are gone, one thing on the path keeps eight tiles from
+  the next (`tidy`, reason `room`), and the near street leaves gaps up to 17 tiles empty. `DEAD_AIR` is 24, it was 15.
+- **Foreground.** The little scenes on hills and the puppets on sticks are gone. One big soft shape at a time goes by right in front of the
+  lens, 1.85 times as fast as he does, never as high as his boots in the middle (`frontRow` in `js/front.js`).
+- **The flag** is a striped pole with a felt pennant and a sewn star that runs up as he goes by; the third level of a world has two poles
+  with a banner between. The checkpoint is its little sister. No GLB behind any of them any more.
+- **Homes** (`js/homes.js`): the dog, the goat and the hen on the skateboard each have a house further along, and live there once they
+  have been brought. Whoever follows him (piglets and the herd too) shows a card with a picture of home, and an arrow bobs over it. The cow waits nearer the barn.
+- **Pointers** (`js/hints.js`): one white arrow over the next thing he can get on, into or push, until he has been there.
+- **Clouds**: eight cut-paper shapes, never two alike side by side; the photographed cotton is gone from the day sky.
+
 ## v24.9 — down the hill on the seat of his trousers
 
 - **He slides.** Press down on a hill and he sits, and off he goes, quicker than he can run. Whoever is in the way is bowled over, a jump takes the speed along, and he hops a hole by himself. It ends by itself on the flat, or when he is told the other way. Ade does it too. `test/slide.cjs`.
