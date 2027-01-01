@@ -8,9 +8,9 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { Excavator } from './excavator.js?v=138';
-import { PICK } from './parts.js?v=138';
-import { KIT } from './picker-kinds.js?v=138';
+import { Excavator } from './excavator.js?v=139';
+import { PICK } from './parts.js?v=139';
+import { KIT } from './picker-kinds.js?v=139';
 
 const HW = 1.75, BW = 0.62, KID = 1.75;
 

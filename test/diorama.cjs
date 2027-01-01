@@ -47,16 +47,7 @@ const SAVE = (more) => JSON.stringify({ v: 1, at: 0, seen: true, lv: {}, plans: 
     const h = await p.evaluate(() => { const o = __eeri.works.all[0]; o.going = 0; return [__eeri.works.horn(o.x + 8, 12), o.going, __eeri.works.horn(-60, 5)]; }); ok(`${k}…a horn does too, from as far as it is heard`, h[0] >= 1 && h[1] === 1 && h[2] === 0, h);
   };
 
-  // what goes by right in front of the lens: big, quicker than he is, and never up as high as his boots
-  const front = async (p, k, still) => {
-    const r = await p.evaluate(() => { const out = { seen: 0, over: [], lean: 0, pace: 0 }; const L = []; __eeri.scene.traverse((o) => { if (o.name === 'front' && o.visible) L.push(o); });
-      for (const one of L.slice(0, 5)) { const u = one.userData, ys = []; for (const d of [-6, -3, 0, 3, 6]) { at(u.x + d); play([], 50); const m = one.children[0]; if (!m.visible) continue; out.seen++; if (u.top > u.foot + 0.52 || (Math.abs(u.s) < 0.25 && u.top > u.foot + 0.01)) out.over.push([u.x, d, u.top, u.foot]); ys.push(m.rotation.z); play([], 30); ys.push(m.rotation.z); } out.lean = Math.max(out.lean, Math.max(...ys) - Math.min(...ys)); }
-      const one = L[1], u = one.userData; at(u.x - 3); play([], 90); const a = u.pace, c = __eeri.debug.camera().x; at(u.x + 3); play([], 90); out.pace = (a - u.pace) / (__eeri.debug.camera().x - c); return out; });
-    ok(`${k}big shapes go by in front of the lens, quicker than he does`, r.seen >= 8 && r.pace > 1.5, r); ok(`${k}…and none of them stands in front of him`, !r.over.length, r.over);
-    ok(`${k}${still ? '…and they stand still' : '…and they sway'}`, still ? r.lean < 0.001 : r.lean > 0.004, r.lean);
-  };
-
-  if (on('front')) { for (const i of [0, 7]) { const p = await open(i); await front(p, `${slugOf(i)}: `); await shut(p); } const p = await open(0, null, true); await front(p, 'standing still: ', true); await shut(p); }
+  if (on('front')) { const p = await open(0), n = await p.evaluate(() => { let k = 0; __eeri.scene.traverse((o) => { if (o.name === 'front') k++; }); return k; }); ok('nothing stands in front of the lens', n === 0, n); await shut(p); }
   // (4-1 is so full of its own things, hills, house, marble run and village, that there is room for one)
   if (on('all')) {
     const p = await open(0); for (let i = 0; i < 18; i++) {

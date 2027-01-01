@@ -1,19 +1,19 @@
 // EERI: HOME (js/home-parts.js says what stands where). He comes by and they are glad: each of them hops and says hello,
 // each does its one trick when he stops beside it, and whoever is nearest fetches the ball.
 import * as THREE from 'three';
-import { craftMat, craftBox } from './craft.js?v=138';
-import { GROUND } from './parts.js?v=138';
-import { Puppet } from './farm-cast.js?v=138';
-import { FolkPuppet } from './folk-cast.js?v=138';
-import { Fluff, bit } from './farm-events.js?v=138';
-import { picture as costume } from './costumes.js?v=138';
-import { goalSign } from './goals.js?v=138';
-import { getTexture } from './assets.js?v=138';
-import { bubble } from './rest-events.js?v=138';
-import { costumeName } from './lang.js?v=138';
-import { BUILT } from './levelid.js?v=138';
-import { save } from './save.js?v=138';
-import { PLOT, PEG } from './home-parts.js?v=138';
+import { craftMat, craftBox } from './craft.js?v=139';
+import { GROUND } from './parts.js?v=139';
+import { Puppet } from './farm-cast.js?v=139';
+import { FolkPuppet } from './folk-cast.js?v=139';
+import { Fluff, bit } from './farm-events.js?v=139';
+import { picture as costume } from './costumes.js?v=139';
+import { goalSign } from './goals.js?v=139';
+import { getTexture } from './assets.js?v=139';
+import { bubble } from './rest-events.js?v=139';
+import { costumeName } from './lang.js?v=139';
+import { BUILT } from './levelid.js?v=139';
+import { save } from './save.js?v=139';
+import { PLOT, PEG } from './home-parts.js?v=139';
 
 const { sin, cos, PI, max, min, abs, sign, floor, round } = Math, them = (w) => [w.player, w.other].filter(Boolean);
 const FOLK = { frog: 1.15, crab: 1.1, owl: 1.15 }, TALL = { bear: 1, moose: 1, cow: 1, horse: 1, sheep: 0.95, goat: 1.05, pig: 1.15, dog: 1.15, hare: 1.25, squirrel: 1.45, badger: 1.15, duck: 1.25, rooster: 1.3, hen: 1.35, fox: 1.1 };

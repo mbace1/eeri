@@ -4,11 +4,11 @@
 // goes by, somebody who says hello, a prize machine, and a second flag to start again from.
 //
 // Data only: node imports this to prove the rooms. What it looks like is js/rest-events.js.
-import { hill, boltHill } from './land-parts.js?v=138';
-import { row } from './row-parts.js?v=138';
-import { starrun } from './star-parts.js?v=138';
-import { prize } from './costume-parts.js?v=138';
-import { GROUND, boltRun, checkpoint, shot } from './parts.js?v=138';
+import { hill, boltHill } from './land-parts.js?v=139';
+import { row } from './row-parts.js?v=139';
+import { starrun } from './star-parts.js?v=139';
+import { prize } from './costume-parts.js?v=139';
+import { GROUND, boltRun, checkpoint, shot } from './parts.js?v=139';
 
 // [the hills, the columns with bolts over them, where somebody stands], from the start of the stretch
 const LIES = [

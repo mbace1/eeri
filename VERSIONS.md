@@ -1,5 +1,10 @@
 # EERI — versions
 
+## v25.4 — NOTHING IN FRONT OF THE LENS
+
+- **The big soft shapes at the bottom of the picture are gone**, in every world (the owner: "No foreground assets. They don't work"). The code for them too.
+- Rain, snow and leaves fall behind him.
+
 ## v25.3 — HOME
 
 - **A place of his own** (`js/home-parts.js`, `js/home-events.js`), from a green button on the map. It starts in the farmhouse with grandma.

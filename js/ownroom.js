@@ -9,25 +9,25 @@
 // rather than trusting it.
 //
 // This file is data and arithmetic only: no three.js, no DOM.
-import { isHome, homeRoom } from './home-parts.js?v=138';
-import { isSecret, secretRoom } from './secret-parts.js?v=138';
+import { isHome, homeRoom } from './home-parts.js?v=139';
+import { isSecret, secretRoom } from './secret-parts.js?v=139';
 import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=138';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=138';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=138';
-import { hill, boltHill, indoors } from './land-parts.js?v=138';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=138';
-import { toss } from './play-parts.js?v=138';
-import { zip, boltZip } from './zip-parts.js?v=138';
-import { bear, fox, badger } from './forest-parts.js?v=138';
-import { sheep, hens, wheat } from './farm-parts.js?v=138';
-import { dog } from './yard-parts.js?v=138';
-import { hay, swing, well } from './works-parts.js?v=138';
-import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=138';
-import { lanterns, clock, kiosk } from './night-parts.js?v=138';
+} from './parts.js?v=139';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=139';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=139';
+import { hill, boltHill, indoors } from './land-parts.js?v=139';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=139';
+import { toss } from './play-parts.js?v=139';
+import { zip, boltZip } from './zip-parts.js?v=139';
+import { bear, fox, badger } from './forest-parts.js?v=139';
+import { sheep, hens, wheat } from './farm-parts.js?v=139';
+import { dog } from './yard-parts.js?v=139';
+import { hay, swing, well } from './works-parts.js?v=139';
+import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=139';
+import { lanterns, clock, kiosk } from './night-parts.js?v=139';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';

@@ -28,7 +28,7 @@ export class Weather {
     for (let i = 0; i < K.n; i++) {
       const a = (i * 0.618034) % 1, b = (i * 0.754878) % 1, far = i % 3, v = K.fall * (0.8 + 0.4 * b), down = wrap(b * HIGH + t * v, HIGH), y = 21 - down;
       const X = x - WIDE / 2 + wrap(a * WIDE + K.slant * down + sin(t * 0.9 + i * 2.1) * K.sway - x, WIDE);
-      M.position.set(X, y, [-1.9, -3.4, 1.1][far]); M.rotation.set(K.spin > 1 ? sin(t * 1.9 + i) * 0.9 : 0, K.spin > 1 ? cos(t * 1.4 + i * 2) * 0.7 : 0, K.spin ? t * K.spin * (i % 2 ? 1 : -1) + i : K.slant);
+      M.position.set(X, y, [-1.9, -3.4, -1.3][far]); M.rotation.set(K.spin > 1 ? sin(t * 1.9 + i) * 0.9 : 0, K.spin > 1 ? cos(t * 1.4 + i * 2) * 0.7 : 0, K.spin ? t * K.spin * (i % 2 ? 1 : -1) + i : K.slant);
       // it lies down on the ground and is gone, it does not go through it
       M.scale.setScalar(K.big * (0.8 + 0.5 * a) * Math.min(1, Math.max(0, (y - 4.1) * 2))); M.updateMatrix(); this.m.setMatrixAt(i, M.matrix);
     }
