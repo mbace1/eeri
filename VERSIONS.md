@@ -1,5 +1,9 @@
 # EERI — versions
 
+## v25.8 — NO FACE IN THE CORNER
+
+- **The floating Toko face is gone** from the game and from the pad on a phone. The words at the foot of the title stay.
+
 ## v25.7 — BACK TO THE LADDER
 
 - **He ran past a ladder and stands before a wall:** after nine seconds the orange arrow shows the ladder, or points back to it when it is out of the picture. The robot that plays like a six-year-old stood there in 1-3.

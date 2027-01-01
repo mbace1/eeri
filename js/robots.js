@@ -32,10 +32,10 @@
 // and the danger read off the same number and cannot disagree.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=142';
-import { craftMat, craftBox, outlineShell } from './craft.js?v=142';
-import { CLOCK } from './parts.js?v=142';
-import { getModel } from './assets.js?v=142';
+import { PAL, mix } from './palette.js?v=143';
+import { craftMat, craftBox, outlineShell } from './craft.js?v=143';
+import { CLOCK } from './parts.js?v=143';
+import { getModel } from './assets.js?v=143';
 
 // The telegraph clock is DESIGN §4.1's, and it lives in parts.js so the room
 // prover can hold it to the 1.0s floor — these three were all under it.

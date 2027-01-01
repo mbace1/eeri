@@ -8,9 +8,9 @@
 // high walkway. One or two strong identifiers per screen, never wallpaper.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=142';
-import { craftMat, craftBox, cutQuad } from './craft.js?v=142';
-import { placeScenery } from './scenery.js?v=142';
+import { PAL, mix } from './palette.js?v=143';
+import { craftMat, craftBox, cutQuad } from './craft.js?v=143';
+import { placeScenery } from './scenery.js?v=143';
 
 export function buildPipeworksDressing(scene) {
   const root = new THREE.Group();

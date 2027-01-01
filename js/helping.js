@@ -7,9 +7,9 @@
 //               the arrow stands at the edge and points back. The same for a
 //               ladder he ran past, when he stands before the wall behind it. He never has to read anything, and nothing is done for him.
 import * as THREE from 'three';
-import { GROUND } from './parts.js?v=142';
-import { craftBox, craftMat } from './craft.js?v=142';
-import { arrowCard } from './gizmos.js?v=142';
+import { GROUND } from './parts.js?v=143';
+import { craftBox, craftMat } from './craft.js?v=143';
+import { arrowCard } from './gizmos.js?v=143';
 const { PI, abs, sin, max, min } = Math, LONG = 14, FALL = 0.45;
 
 export class Helping {

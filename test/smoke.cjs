@@ -260,26 +260,12 @@ s.listen(0, '127.0.0.1', async () => {
     if (m) { fetched.add(m[2]); fetched.add(path.basename(m[2])); }
   });
   p.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-  // hub/shell.js (the HOME button) and the toko/js/signature.js badge are
-  // arcade-wide chrome that lives in the sibling Suds-Jack repo, not in this
-  // one — this repo was split OUT of Suds-Jack with git-filter-repo on
-  // 2026-08-23 and no longer carries hub/ or toko/. Both are plain static
-  // <script>/import statements in index.html (neither is wrapped in a
-  // try/catch), so a 404 on either does not throw a page error — the game
-  // itself boots and plays regardless, just without a HOME button or brand
-  // badge — but Chromium logs one-or-more generic, URL-less "Failed to load
-  // resource" console errors per failed static import, and a failed static
-  // import can cascade into more than one such line. Rather than guess
-  // Chromium's exact count, `known404s` only confirms THAT both expected
-  // culprits really did 404 (via the network response, which does carry a
-  // URL); the generic console noise is only excused below once that is
-  // true, so an unrelated, unexpected 404 (known404s staying below 2) still
-  // fails the gate. On the real deploy (Suds-Jack's gh-pages) both are real
-  // siblings and load; only a standalone checkout of just this repo sees
-  // this at all.
+  // hub/shell.js (the HOME button) lives in the sibling Suds-Jack repo, not in this one. In a standalone
+  // checkout it 404s: no page error, the game plays, and Chromium logs a URL-less console line or more.
+  // `known404s` confirms that it really was that file; only then is the console noise excused.
   let known404s = 0;
   p.on('response', (r) => {
-    if (r.status() === 404 && /\/(hub\/shell\.js|toko\/js\/signature\.js)(\?|$)/.test(r.url())) known404s++;
+    if (r.status() === 404 && /\/hub\/shell\.js(\?|$)/.test(r.url())) known404s++;
   });
 
 
@@ -348,7 +334,7 @@ s.listen(0, '127.0.0.1', async () => {
   // the FIRST check for the wrong reason, only for both fetches to finish
   // and log by the time a LATER check reads the same array.
   function scrubKnown404s() {
-    if (known404s >= 2) {
+    if (known404s >= 1) {
       for (let i = errs.length - 1; i >= 0; i--) {
         if (/^console: Failed to load resource.*404/.test(errs[i])) errs.splice(i, 1);
       }
@@ -921,20 +907,15 @@ s.listen(0, '127.0.0.1', async () => {
     zWide > zOpen + 3, `open z=${zOpen.toFixed(1)} → wall z=${zWide.toFixed(1)}`);
 
   // ---- the house obligations --------------------------------------------
-  // Both of these mount from the two resources known404s already confirms
-  // are absent in a standalone checkout of this repo (see the response
-  // listener near the top): hub/shell.js draws the HOME button, toko/js/
-  // signature.js draws the badge. Skip rather than fail once that's
-  // confirmed true — on the real deploy, where both are real siblings
-  // again, this still runs for real.
-  if (known404s >= 2) {
+  // hub/shell.js draws the HOME button; skipped where it is known to be absent
+  if (known404s >= 1) {
     console.log('  ·    skipped: the way home is mounted (hub/ absent in this standalone repo)');
-    console.log('  ·    skipped: it is signed (toko/ absent in this standalone repo)');
   } else {
     ok('the way home is mounted', await p.locator('.hub-home, #hubHome, [data-hub-home]').count() > 0
       || await p.evaluate(() => !!document.querySelector('a[href*="../"], a[href$="/"]')));
-    ok('it is signed', await p.locator('.toko-sign, .toko-badge, [class*="toko"]').count() > 0);
   }
+  // the floating Toko face is gone from this game (the owner, 2027-01-01); the title says whose it is, in words
+  ok('no floating face over the game', await p.locator('[class*="toko"]').count() === 0 && !/signature\.js/.test(await p.content()));
 
   // the HUD must not sit under the HOME button — it did, and it was unreadable
   const clash = await p.evaluate(() => {
@@ -997,8 +978,7 @@ s.listen(0, '127.0.0.1', async () => {
       const withCtl = prompts.filter((s2) => /[◀▶▲▼ⒶⒷ]/.test(s2));
       ok('the prompts that name a control do it in glyphs', withCtl.length >= 8 * 3, String(withCtl.length));
     }
-    // The on-screen controls only EXIST on a coarse pointer, and the Toko
-    // badge takes a different inset there, so measuring them on the desktop
+    // The on-screen controls only EXIST on a coarse pointer, so measuring them on the desktop
     // page tests a layout nobody ever sees. This opens a real landscape
     // phone — the shape that actually matters — and measures that.
     const phone = await b.newContext({
@@ -1011,7 +991,6 @@ s.listen(0, '127.0.0.1', async () => {
     const geo = await pp.evaluate(() => {
       const btns = [...document.querySelectorAll('#touch button')]
         .map((e) => ({ id: e.id, r: e.getBoundingClientRect() }));
-      const badge = document.querySelector('[class*="toko"]');
       const hint = document.getElementById('hint');
       const over = (a, c) => !(a.right <= c.left || a.left >= c.right || a.bottom <= c.top || a.top >= c.bottom);
       return {
@@ -1019,7 +998,6 @@ s.listen(0, '127.0.0.1', async () => {
         small: btns.filter((x) => x.r.width < 44 || x.r.height < 44).map((x) => x.id),
         pairs: btns.flatMap((x, i) => btns.slice(i + 1)
           .filter((y) => over(x.r, y.r)).map((y) => x.id + '/' + y.id)),
-        onBadge: badge ? btns.filter((x) => over(x.r, badge.getBoundingClientRect())).map((x) => x.id) : [],
         hintTop: hint ? hint.getBoundingClientRect().top : 0,
         topBtn: Math.min(...btns.map((x) => x.r.top)),
         vh: innerHeight,
@@ -1044,10 +1022,6 @@ s.listen(0, '127.0.0.1', async () => {
       ok(`no two controls overlap, d-pad zones aside${bad.length ? ' — ' + bad.join(',') : ''}`,
         bad.length === 0);
     }
-    // the badge is inert under a thumb, but it must not COVER a control —
-    // v6 fixed this once for jump, and my first layout put Ⓑ under it
-    ok(`the signature covers no control${geo.onBadge.length ? ' — ' + geo.onBadge : ''}`,
-      geo.onBadge.length === 0);
     // and the controls must not eat the screen: on a landscape phone the
     // first cross layout stood 200 px tall and shoved the hint into the
     // middle of the picture
@@ -1674,30 +1648,11 @@ s.listen(0, '127.0.0.1', async () => {
       await pt.evaluate(() => ['tU', 'tD', 'tL', 'tR']
         .every((id) => getComputedStyle(document.getElementById(id)).pointerEvents === 'none')));
 
-    // THE STICKER IS ON THE PLATE, WHICH IS A LAYER QUESTION, NOT A
-    // z-index ONE. `#touch` was left at `z-index: auto`, so the whole hit
-    // layer — buttons, press tint and the Toko sticker with it — painted
-    // *under* `#pad`; a z-index of 9999 on the badge itself changed
-    // nothing, because a child cannot climb out of its parent's layer.
-    // Nothing was visible through the plated buttons except those two
-    // things, so it read as "the sticker never mounted".
-    //
-    // In a standalone checkout of this repo (post-split, no sibling toko/)
-    // `import { sign } from '../toko/js/signature.js'` 404s and `.toko-
-    // signature` never mounts at all — a fact, not a bug this gate should
-    // hide, but also not this LAYERING assertion's to prove when the badge
-    // was never going to exist. Skip rather than fail once known404s (the
-    // response listener above) confirms that's the actual situation; on the
-    // real deploy, where toko/ is a real sibling, this still runs for real.
-    if (known404s >= 2) {
-      console.log('  ·    skipped: the sticker layer sits above the plate (toko/ absent in this standalone repo)');
-    } else {
-      ok('the sticker layer sits above the plate', await pt.evaluate(() => {
-        const z = (id) => { const v = getComputedStyle(document.getElementById(id)).zIndex; return v === 'auto' ? 0 : +v; };
-        const bd = document.querySelector('.toko-signature');
-        return !!bd && !!bd.closest('#touch') && z('touch') > z('pad');
-      }));
-    }
+    // `#touch` was once left at `z-index: auto`, so the whole hit layer painted *under* `#pad`
+    ok('the hit layer sits above the plate', await pt.evaluate(() => {
+      const z = (id) => { const v = getComputedStyle(document.getElementById(id)).zIndex; return v === 'auto' ? 0 : +v; };
+      return z('touch') > z('pad');
+    }));
     ok('…and every hit area sits over the plate', await pt.evaluate(() => {
       const img = [...document.querySelectorAll('#pad img')].find((i) => getComputedStyle(i).display !== 'none');
       if (!img) return false;
