@@ -44,14 +44,14 @@ const CSS = `
 #intro::after { opacity: 0; background: linear-gradient(#0d2c4a99 0%, #0d2c4a33 45%, #0d2c4a00 60%, #1a1410aa 100%); }
 #intro.live::before { opacity: 0; }
 #intro.live::after { opacity: 1; }
-#intro.live { grid-template-rows: auto 1fr auto auto; gap: 14px; }
+#intro.live { grid-template-rows: auto 1fr auto auto auto; gap: 14px; }
 #intro.live .mid { display: contents; }
 #intro.live #introLogoSlot { grid-row: 1; }
 #intro.live #introLogo { max-height: min(42vh, 330px); animation: signIn 0.7s cubic-bezier(.3,1.5,.5,1) backwards; }
 #intro.live #introBrief { grid-row: 2; align-self: start; margin: 0; background: #fff6e0; color: #2a2018; text-shadow: none;
   padding: 9px 16px; border: 3px solid #2a2018; border-radius: 12px; box-shadow: 0 4px 0 rgba(26,20,16,0.35); font-size: clamp(14px, 3.2vw, 19px); }
 #intro.live .go2 { grid-row: 3; } #intro.live #introStart { animation: startBob 1.6s ease-in-out infinite; }
-#intro.live .lang { grid-row: 4; }
+#intro.live .lang { grid-row: 4; } #intro.live .of { grid-row: 5; }
 @keyframes signIn { from { transform: translateY(-130%) rotate(-7deg); } }
 /* it glows, it does not move: a button that moves is a harder button */
 @keyframes startBob { 50% { box-shadow: 0 5px 0 #1a1410, 0 0 0 9px rgba(255,214,74,0.55); } }
@@ -61,6 +61,7 @@ const CSS = `
   #intro.live #introLogoSlot { grid-area: 1 / 1 / 3 / 2; } #intro.live #introLogo { max-height: 58vh; }
   #intro.live #introBrief { grid-area: 3 / 1; align-self: end; } #intro.live .go2 { grid-area: 3 / 2; align-self: end; }
   #intro.live .lang { grid-area: 1 / 2; align-self: start; justify-self: end; }
+  #intro.live .of { grid-area: 1 / 2; align-self: start; justify-self: end; margin-top: 54px; }
 }
 html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { display: none !important; }
 #intro.go { animation: introOut 0.32s ease-in forwards; }
@@ -92,6 +93,7 @@ html.titled #hud, html.titled #hint, html.titled #touch, html.titled #pad { disp
 #intro .small[hidden] { display: none; }
 #intro .small { display: grid; place-items: center; align-content: center; gap: 3px; min-width: 76px; min-height: 56px; padding: 4px 10px; border: 4px solid #1a1410; border-radius: 14px;
   background: #fff6e0; color: #1a1410; font: 900 11px/1 system-ui, sans-serif; letter-spacing: 0.04em; box-shadow: 0 5px 0 #1a1410; cursor: pointer; touch-action: manipulation; }
+#intro .of { grid-row: 4; width: max-content; max-width: 92vw; margin: 0; text-align: center; font: 700 13px/1.25 system-ui, sans-serif; color: #2a2018; background: rgba(255, 250, 240, 0.86); padding: 4px 12px; border-radius: 99px; pointer-events: none; }
 #intro #introHome { background: #8fd05a; min-width: 96px; font-size: 14px; } #intro #introHome svg { width: 34px; height: 34px; }
 #intro .small svg { width: 26px; height: 26px; }
 #intro .small:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a1410; }
@@ -136,7 +138,8 @@ export function showIntro(started = false) {
       <p id="introBrief"></p>
       <div class="go2"><button id="introStart" type="button"></button><button id="introHome" class="small" type="button"></button><button id="introAgain" class="small" type="button"></button><button id="introLevels" class="small" type="button"></button><button id="introMake" class="small" type="button"></button></div>
     </div>
-    <div class="lang" role="group"></div>`;
+    <div class="lang" role="group"></div>
+    <p class="of">A part of Project Leave by Toko Midori Games</p>`;
   document.body.appendChild(el);
 
   const slot = el.querySelector('#introLogoSlot');

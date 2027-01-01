@@ -8,6 +8,7 @@
 - **Stuck at a machine's job?** An orange arrow shows which machine. If it is out of the picture, the arrow points back to it.
 - **1-3 is a late afternoon now**, not a pink sunset. The sky stays blue.
 - **The end of a world** no longer says "you built the barn" when no parts have been found.
+- **The title says whose it is:** "A part of Project Leave by Toko Midori Games", small, along the bottom.
 - Test: `test/helping.cjs`.
 
 ## v25.5 — NEW PICTURES, TREE TRUNKS, THE WAY HOME
