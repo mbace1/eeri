@@ -645,7 +645,7 @@ export class Player {
       // that a jump from standing lands short, which is how a hole turns into
       // the place somebody stops playing.)
       this.falls = this.fellAt === r.x ? (this.falls || 0) + 1 : 1;
-      this.fellAt = r.x; this.helpTo = r.to ? r.to + 0.5 : -1; if (r.pit) this.level.helping?.fell(r.pit, this.falls);      // …and the third time he can see it (js/helping.js)
+      this.fellAt = r.x; this.helpTo = r.to && !(r.pit && this.level.helping?.locked(r.pit)) ? r.to + 0.5 : -1; if (r.pit) this.level.helping?.fell(r.pit, this.falls);      // …and the third time he can see it (js/helping.js)
       this.x = r.x; this.y = r.y; this.vx = 0; this.vy = 0;
     }
 

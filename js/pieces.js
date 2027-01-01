@@ -613,9 +613,18 @@ export class Flood {
 
     // the wet sides, uncovered as the level falls — drawn once, always
     // there, and simply revealed by the surface dropping past them
-    const wall = craftBox(w, 2.2, 1.5, craftMat(mix(PAL.WATER_DK, PAL.INK, 0.45), 'card'));
-    wall.position.set(cx, rect.cy - 0.6, 0);
+    const wall = craftBox(w, 2.2, 0.2, craftMat(look ? '#a88458' : mix(PAL.WATER_DK, PAL.INK, 0.45), 'card'));
+    wall.position.set(cx, rect.cy - 0.6, -0.85);
     this.group.add(wall);
+    // THE BOTTOM. He walked across the top of an empty pool, on nothing (the owner, 2027-01-01). So there is a
+    // floor with a step at either end: down into it, along, and up again. It is there all the time, under the water
+    const tile = craftMat(look ? look[3] : '#8fd0e0', 'card'), line = craftMat(look ? look[4] : '#5fb0cc', 'card'), kerb = craftMat('#fff6e0', 'card');
+    const slab = (bw, x, top) => {
+      const h = top + 0.6, o = craftBox(bw, h, 1.2, tile); o.position.set(x, top - h / 2, -0.16); o.receiveShadow = true;
+      const k = craftBox(bw, 0.12, 1.24, kerb); k.position.set(x, top - 0.055, -0.16); k.receiveShadow = true; this.group.add(o, k);
+      for (let y = top - 0.62; y > 0; y -= 0.55) { const s = craftBox(bw - 0.02, 0.05, 1.22, line); s.position.set(x, y, -0.16); this.group.add(s); }
+    };
+    slab(1, rect.c0 + 0.5, rect.cy); slab(1, rect.c1 + 0.5, rect.cy); slab(w - 2, cx, rect.cy - 1);
 
     // THE WATER ITSELF: three sheets of blue card with a wave cut along the
     // top, one behind the other, rocking. It was one flat felt lid seen edge
@@ -674,7 +683,11 @@ export class Flood {
     if (this.cleared) return false;
     this.done++;
     this.place();
-    if (this.cleared) this.level.fillRow(this.rect.c0, this.rect.c1, this.rect.cy);
+    if (this.cleared) {
+      const { c0, c1, cy } = this.rect;
+      for (let y = 0; y < cy - 1; y++) this.level.fillRow(c0, c1, y);
+      this.level.fillRow(c0, c0, cy - 1); this.level.fillRow(c1, c1, cy - 1);      // the steps
+    }
     return true;
   }
 }

@@ -21,6 +21,19 @@ srv.listen(0, async () => {
     }, [c0, c1]);
     ok(`${slug} ${c0}-${c1}: a board, the third time and not before`, r.out.join() === '0,0,1' && r.h.boards[0].down, r); ok(`${slug} ${c0}-${c1}: and he walks over it`, r.x > c1 + 2 && r.low > 3.9, r); await p.close();
   };
+  const pump = async (slug, x, to) => {
+    const p = await open(slug), r = await p.evaluate(([x, to]) => {
+      const D = __eeri.debug, P = () => __eeri.player; D.invincible(true); for (let k = 0; k < 8; k++) { D.setPos(x, 5, true); play(240, () => P().x < to && P().grounded); } play(60);
+      let far = 0; for (let k = 0; k < 3; k++) { D.setPos(to - 2, 5, true); play(20); D.press('right'); play(150, () => { far = P().y > 3.5 ? Math.max(far, P().x) : far; if (P().x > to + 1.2) D.press('jump'); }); D.release('jump'); D.release('right'); play(60); } return { h: D.helping(), far };
+    }, [x, to]);
+    ok(`${slug}: eight falls in the machine's water, and still no board`, r.h.boards.length === 0, r); if (slug === 'eeri-2-2') return p.close();
+    ok(`${slug}: an arrow, and nobody gets over it`, r.h.arrow && r.far < x + 4.5, r);
+    const e = await p.evaluate((to) => {
+      const D = __eeri.debug, P = () => __eeri.player; for (let k = 0; k < 6 && !D.flooded().cleared; k++) { D.drain(); play(60); } const f = __eeri.debug.level?.def?.flooded; D.setPos(to - 2, 5, true); play(30); let low = 9, t = 0; D.press('right');
+      for (; t < 400 && P().x < to + 8; t++) { if (t % 40 === 0) D.press('jump'); if (t % 40 === 12) D.release('jump'); play(1); low = Math.min(low, P().y); } D.release('right'); D.release('jump'); return { low, x: P().x, t, f };
+    }, to);
+    ok(`${slug}: empty, he goes down into it and comes up again`, e.low < 2.1 && e.low > 1.9 && e.x > to + 7.5, e); await p.close();
+  };
   const arrow = async () => {
     const p = await open('eeri-2-2'), r = await p.evaluate(() => {
       const D = __eeri.debug, H = () => D.helping(), out = {}; D.invincible(true); D.setPos(265, 5, true); play(30); out.first = H().arrow;
@@ -36,6 +49,6 @@ srv.listen(0, async () => {
     });
     ok('a ladder he ran past, and a wall: an arrow back to it, after a while', !r.first && r.stood.arrow && r.stood.at < 340 && r.stood.at > r.c, r); await p.close();
   };
-  await Promise.all([ladder(), hole('eeri-2-3', 257, 262).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
+  await Promise.all([ladder().then(() => pump('eeri-2-2', 74, 71)), pump('eeri-2-3', 259.5, 257).then(() => pump('eeri-2-1', 83, 81)).then(() => pump('eeri-farm-2', 284.5, 282)), hole('eeri-2-3', 17, 20).then(() => hole('eeri-2-2', 225, 228)), arrow()].map((q) => q.catch((e) => ok('ran', false, e.message.slice(0, 300)))));
   ok('no page errors', !errs.length, errs); console.log(`\n${pass} passed, ${fail} failed`); await b.close(); srv.close(); process.exit(fail ? 1 : 0);
 });

@@ -466,7 +466,7 @@ export const deep = (c0, c1) => ({
 // It is a HOLE, not a wall — deep water is a pit wearing different paint,
 // and that is the rule the whole world rests on (DESIGN §4.1: he is never
 // hurt, so water hands him back exactly as a hole does). Until it is pumped
-// it is too wide to jump; pumped, it is floor you walk across, so the ride
+// it is too wide to jump; pumped, it has a floor with a step at either end, so the ride
 // leaves the level visibly changed the way the dig does.
 export const flooded = (c0, c1) => ({
   kind: 'flooded', c0, c1,
@@ -762,7 +762,7 @@ function finishedGrid(r) {
     }
   }
   for (const d of r.drained || []) {
-    for (let c = d.c0; c <= d.c1; c++) g[H - 1 - d.cy][c] = '#';
+    for (let c = d.c0; c <= d.c1; c++) for (let y = 0; y < (c === d.c0 || c === d.c1 ? d.cy : d.cy - 1); y++) g[H - 1 - y][c] = '#';      // a step, the bottom, a step (js/pieces.js, Flood)
   }
   for (const l of r.lids) for (let c = l.c0; c <= l.c1; c++) g[H - 1 - 3][c] = ' ';
   if (r.tower) for (let c = r.tower.c0; c <= r.tower.c1 + 1; c++) g[H - 1 - GROUND][c] = 'G';
